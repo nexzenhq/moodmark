@@ -47,7 +47,7 @@ const TagPill = ({
     className={`plasmo-px-3 plasmo-py-1 plasmo-rounded-lg plasmo-text-xs plasmo-mr-2 plasmo-mb-2 plasmo-border plasmo-transition-colors ${
       selected
         ? "plasmo-bg-orange-500 plasmo-text-white plasmo-border-orange-500"
-        : "plasmo-bg-slate-100 dark:plasmo-bg-slate-800 plasmo-text-slate-700 dark:plasmo-text-slate-200 plasmo-border-slate-200 dark:plasmo-border-slate-700"
+        : "plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-text-zinc-700 dark:plasmo-text-zinc-200 plasmo-border-zinc-200 dark:plasmo-border-zinc-700"
     }`}
     onClick={onClick}
     type="button">
@@ -142,11 +142,11 @@ function IndexPopup() {
 
   return (
     <div
-      className="plasmo-p-6 plasmo-bg-white dark:plasmo-bg-slate-900 plasmo-w-96
-     plasmo-max-w-[320px] plasmo-border-none plasmo-outline-none">
+      className="plasmo-p-6 plasmo-bg-white dark:plasmo-bg-zinc-900 plasmo-w-96
+     plasmo-max-w-[320px] plasmo-border-zinc-800">
       <div className="plasmo-flex plasmo-items-center plasmo-mb-4">
         <BookMarked className="plasmo-w-5 plasmo-h-5 plasmo-mr-2 plasmo-text-orange-500" />
-        <span className="plasmo-font-bold plasmo-text-lg plasmo-text-slate-900 dark:plasmo-text-slate-100">
+        <span className="plasmo-font-bold plasmo-text-lg plasmo-text-zinc-900 dark:plasmo-text-zinc-100">
           Moodmark
         </span>
       </div>
@@ -160,10 +160,10 @@ function IndexPopup() {
           />
         ))}
       </div>
-      <div className="plasmo-flex plasmo-mb-4">
+      <div className="plasmo-flex plasmo-mb-2">
         <input
-          className="plasmo-flex-1 plasmo-px-2 plasmo-py-1 plasmo-rounded-l plasmo-border plasmo-border-slate-200 dark:plasmo-border-slate-700 plasmo-bg-slate-50 dark:plasmo-bg-slate-800 plasmo-text-xs plasmo-text-slate-800 dark:plasmo-text-slate-100 focus:plasmo-outline-none"
-          placeholder="Enter custom tag"
+          className="plasmo-flex-1 plasmo-px-4 plasmo-py-2 plasmo-rounded-l plasmo-border plasmo-border-zinc-200 dark:plasmo-border-zinc-700 plasmo-bg-zinc-50 dark:plasmo-bg-zinc-800 plasmo-text-xs plasmo-text-zinc-800 dark:plasmo-text-zinc-100 focus:plasmo-outline-none"
+          placeholder="Add custom tag"
           value={customTag}
           onChange={(e) => setCustomTag(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleAddTag()}
@@ -175,36 +175,39 @@ function IndexPopup() {
           <Plus className="plasmo-w-4 plasmo-h-4" />
         </button>
       </div>
-      {existingBookmark ? (
-        <button
-          className="plasmo-w-full plasmo-py-2 plasmo-bg-gradient-to-b plasmo-from-orange-500 plasmo-to-orange-400 plasmo-text-white plasmo-font-bold plasmo-rounded-lg plasmo-shadow-md plasmo-mb-4 plasmo-transition-all hover:plasmo-from-orange-600 hover:plasmo-to-orange-500 disabled:plasmo-opacity-60"
-          onClick={handleUpdate}
-          disabled={loading || !tagsChanged}
-          type="button">
-          {tagsChanged ? "Update" : "Bookmarked!"}
-        </button>
-      ) : (
-        <button
-          className="plasmo-w-full plasmo-py-2 plasmo-bg-gradient-to-b plasmo-from-orange-500 plasmo-to-orange-400 plasmo-text-white plasmo-font-bold plasmo-rounded-lg plasmo-shadow-md plasmo-mb-4 plasmo-transition-all hover:plasmo-from-orange-600 hover:plasmo-to-orange-500 disabled:plasmo-opacity-60"
-          onClick={handleBookmark}
-          disabled={loading || bookmarked}
-          type="button">
-          {bookmarked
-            ? "Bookmarked!"
-            : loading
-              ? "Saving..."
-              : "Bookmarkify it"}
-        </button>
-      )}
+      <div className="plasmo-mb-6">
+        {existingBookmark ? (
+          <button
+            className="plasmo-w-full plasmo-py-2 plasmo-bg-gradient-to-b plasmo-from-orange-500 plasmo-to-orange-400 plasmo-text-white plasmo-font-bold plasmo-rounded-lg plasmo-shadow-md plasmo-transition-all hover:plasmo-from-orange-600 hover:plasmo-to-orange-500 disabled:plasmo-opacity-60"
+            onClick={handleUpdate}
+            disabled={loading || !tagsChanged}
+            type="button">
+            {tagsChanged ? "Update" : "Bookmarked!"}
+          </button>
+        ) : (
+          <button
+            className="plasmo-w-full plasmo-py-2 plasmo-bg-gradient-to-b plasmo-from-orange-500 plasmo-to-orange-400 plasmo-text-white plasmo-font-bold plasmo-rounded-lg plasmo-shadow-md plasmo-transition-all hover:plasmo-from-orange-600 hover:plasmo-to-orange-500 disabled:plasmo-opacity-60"
+            onClick={handleBookmark}
+            disabled={loading || bookmarked}
+            type="button">
+            {bookmarked
+              ? "Bookmarked!"
+              : loading
+                ? "Saving..."
+                : "Bookmarkify it"}
+          </button>
+        )}
+      </div>
+
       <div className="plasmo-flex plasmo-flex-col plasmo-gap-2">
         <button
-          className="plasmo-w-full plasmo-py-2 plasmo-bg-slate-100 dark:plasmo-bg-slate-800 plasmo-text-slate-800 dark:plasmo-text-slate-100 plasmo-rounded-lg plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-2 plasmo-font-medium plasmo-border-none plasmo-transition-colors hover:plasmo-bg-slate-200 dark:hover:plasmo-bg-slate-700"
+          className="plasmo-w-full plasmo-py-2 plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-text-zinc-800 dark:plasmo-text-zinc-100 plasmo-rounded-lg plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-2 plasmo-font-medium plasmo-border-none plasmo-transition-colors hover:plasmo-bg-zinc-200 dark:hover:plasmo-bg-zinc-700"
           onClick={() => chrome.runtime.openOptionsPage()}
           type="button">
           <FolderOpen className="plasmo-w-4 plasmo-h-4" /> Open bookmarks
         </button>
         <button
-          className="plasmo-w-full plasmo-py-2 plasmo-bg-slate-50 dark:plasmo-bg-slate-900 plasmo-text-slate-700 dark:plasmo-text-slate-200 plasmo-rounded-lg plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-2 plasmo-font-medium plasmo-border-none plasmo-transition-colors hover:plasmo-bg-slate-100 dark:hover:plasmo-bg-slate-800"
+          className="plasmo-w-full plasmo-py-2 plasmo-bg-zinc-50 dark:plasmo-bg-zinc-900 plasmo-text-zinc-700 dark:plasmo-text-zinc-200 plasmo-rounded-lg plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-2 plasmo-font-medium plasmo-border-none plasmo-transition-colors hover:plasmo-bg-zinc-100 dark:hover:plasmo-bg-zinc-800"
           onClick={() => window.open(GITHUB_URL, "_blank")}
           type="button">
           <Github className="plasmo-w-4 plasmo-h-4" /> Open GitHub

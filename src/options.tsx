@@ -95,17 +95,17 @@ const OptionsPage = () => {
   }
 
   return (
-    <div className="plasmo-bg-white dark:plasmo-bg-slate-900 plasmo-min-h-screen plasmo-pb-8">
-      <nav className="plasmo-flex plasmo-items-center plasmo-justify-between plasmo-p-4 plasmo-border-b plasmo-border-slate-200 dark:plasmo-border-slate-800">
+    <div className="plasmo-bg-white dark:plasmo-bg-zinc-900 plasmo-min-h-screen plasmo-pb-8">
+      <nav className="plasmo-flex plasmo-flex-wrap plasmo-w-[98vw] plasmo-items-center plasmo-justify-between plasmo-py-2 plasmo-px-4  plasmo-bg-zinc-200/80 dark:plasmo-bg-zinc-500/30 plasmo-backdrop-blur-3xl plasmo-fixed plasmo-top-3 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-lg">
         <div className="plasmo-flex plasmo-items-center plasmo-gap-2">
-          <Search className="plasmo-w-5 plasmo-h-5 plasmo-text-slate-400" />
+          <Search className="plasmo-w-5 plasmo-h-5 plasmo-text-zinc-400" />
           <input
-            className="plasmo-bg-transparent plasmo-border-none plasmo-outline-none plasmo-text-base plasmo-text-slate-900 dark:plasmo-text-slate-100"
+            className="plasmo-bg-transparent plasmo-border-none plasmo-outline-none plasmo-text-base plasmo-text-zinc-900 dark:plasmo-text-zinc-100"
             placeholder="Search bookmarks..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <span className="plasmo-ml-4 plasmo-text-xs plasmo-text-slate-500 dark:plasmo-text-slate-300 plasmo-font-mono">
+          <span className="plasmo-ml-4 plasmo-text-xs plasmo-text-zinc-500 dark:plasmo-text-zinc-300 plasmo-font-mono">
             {bookmarks.length} site{bookmarks.length === 1 ? "" : "s"} saved
           </span>
         </div>
@@ -113,27 +113,27 @@ const OptionsPage = () => {
           {VIEW_MODES.map(({ key, icon }) => (
             <button
               key={key}
-              className={`plasmo-p-2 plasmo-rounded plasmo-transition-colors ${view === key ? "plasmo-bg-orange-500 plasmo-text-white" : "plasmo-bg-slate-100 dark:plasmo-bg-slate-800 plasmo-text-slate-700 dark:plasmo-text-slate-200"}`}
+              className={`plasmo-p-2 plasmo-rounded plasmo-transition-colors ${view === key ? "plasmo-bg-orange-500 plasmo-text-white" : "plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-text-zinc-700 dark:plasmo-text-zinc-200"}`}
               onClick={() => setView(key as ViewMode)}
               type="button">
               {icon}
             </button>
           ))}
           {/* <button
-            className="plasmo-p-2 plasmo-rounded plasmo-bg-slate-100 dark:plasmo-bg-slate-800 plasmo-text-slate-700 dark:plasmo-text-slate-200 plasmo-transition-colors"
+            className="plasmo-p-2 plasmo-rounded plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-text-zinc-700 dark:plasmo-text-zinc-200 plasmo-transition-colors"
             onClick={() => setDark((d) => !d)}
             type="button">
             {dark ? <Sun /> : <Moon />}
           </button> */}
           <button
-            className="plasmo-p-2 plasmo-rounded plasmo-bg-slate-100 dark:plasmo-bg-slate-800 plasmo-text-slate-700 dark:plasmo-text-slate-200 plasmo-transition-colors"
+            className="plasmo-p-2 plasmo-rounded plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-text-zinc-700 dark:plasmo-text-zinc-200 plasmo-transition-colors"
             onClick={() => exportAsJson(filtered)}
             type="button"
             title="Export as JSON">
             <Download className="plasmo-w-4 plasmo-h-4" />
           </button>
           <button
-            className="plasmo-p-2 plasmo-rounded plasmo-bg-slate-100 dark:plasmo-bg-slate-800 plasmo-text-slate-700 dark:plasmo-text-slate-200 plasmo-transition-colors"
+            className="plasmo-p-2 plasmo-rounded plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-text-zinc-700 dark:plasmo-text-zinc-200 plasmo-transition-colors"
             onClick={() => exportAsMarkdown(filtered)}
             type="button"
             title="Export as Markdown">
@@ -151,11 +151,11 @@ const OptionsPage = () => {
       </nav>
       {showConfirm && (
         <div className="plasmo-fixed plasmo-inset-0 plasmo-bg-black/40 plasmo-flex plasmo-items-center plasmo-justify-center plasmo-z-50">
-          <div className="plasmo-bg-white dark:plasmo-bg-slate-800 plasmo-p-6 plasmo-rounded-xl plasmo-shadow-lg plasmo-flex plasmo-flex-col plasmo-items-center">
+          <div className="plasmo-bg-white dark:plasmo-bg-zinc-800 plasmo-p-6 plasmo-rounded-xl plasmo-shadow-lg plasmo-flex plasmo-flex-col plasmo-items-center">
             <div className="plasmo-mb-4 plasmo-text-lg plasmo-font-bold plasmo-text-red-600 dark:plasmo-text-red-400">
               Clear all bookmarks and tags?
             </div>
-            <div className="plasmo-mb-6 plasmo-text-slate-700 dark:plasmo-text-slate-200">
+            <div className="plasmo-mb-6 plasmo-text-zinc-700 dark:plasmo-text-zinc-200">
               This cannot be undone.
             </div>
             <div className="plasmo-flex plasmo-gap-4">
@@ -166,7 +166,7 @@ const OptionsPage = () => {
                 Yes, clear
               </button>
               <button
-                className="plasmo-px-4 plasmo-py-2 plasmo-bg-slate-200 dark:plasmo-bg-slate-700 plasmo-text-slate-800 dark:plasmo-text-slate-100 plasmo-rounded plasmo-font-bold plasmo-shadow hover:plasmo-bg-slate-300 dark:hover:plasmo-bg-slate-600"
+                className="plasmo-px-4 plasmo-py-2 plasmo-bg-zinc-200 dark:plasmo-bg-zinc-700 plasmo-text-zinc-800 dark:plasmo-text-zinc-100 plasmo-rounded plasmo-font-bold plasmo-shadow hover:plasmo-bg-zinc-300 dark:hover:plasmo-bg-zinc-600"
                 onClick={() => setShowConfirm(false)}
                 type="button">
                 Cancel
@@ -175,47 +175,41 @@ const OptionsPage = () => {
           </div>
         </div>
       )}
-      <main className="plasmo-p-4 plasmo-grid plasmo-gap-6 plasmo-grid-cols-1 sm:plasmo-grid-cols-2 md:plasmo-grid-cols-3">
-        {filtered.map((b) => (
-          <div
-            key={b.id}
-            className="plasmo-bg-slate-50 dark:plasmo-bg-slate-800 plasmo-rounded-lg plasmo-shadow plasmo-p-3 plasmo-flex plasmo-flex-col plasmo-gap-2">
-            <div className="plasmo-w-full plasmo-h-40 plasmo-bg-slate-200 dark:plasmo-bg-slate-700 plasmo-rounded plasmo-overflow-hidden plasmo-mb-2">
-              {b.ogImage ? (
-                <img
-                  src={b.ogImage}
-                  alt="preview"
-                  className="plasmo-w-full plasmo-h-full plasmo-object-cover"
-                />
-              ) : (
+      <main className="">
+        <div className="plasmo-pt-28 plasmo-p-4 plasmo-grid plasmo-gap-6 plasmo-grid-cols-1 sm:plasmo-grid-cols-2 md:plasmo-grid-cols-3 plasmo-border plasmo-border-red-400">
+          {filtered.map((b) => (
+            <div
+              key={b.id}
+              className="plasmo-bg-zinc-50 dark:plasmo-bg-zinc-800 plasmo-rounded-lg plasmo-shadow plasmo-p-3 plasmo-flex plasmo-flex-col plasmo-gap-2">
+              <div className="plasmo-w-full  plasmo-bg-zinc-200 dark:plasmo-bg-zinc-700 plasmo-rounded plasmo-overflow-hidden plasmo-mb-2">
                 <iframe
                   src={b.url}
-                  className="plasmo-w-full plasmo-h-full plasmo-border-none"
+                  className="plasmo-w-full plasmo-h-full plasmo-border-none plasmo-min-h-[600px]"
                   title={b.title}
                 />
-              )}
+              </div>
+              <a
+                href={b.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="plasmo-font-bold plasmo-text-zinc-900 dark:plasmo-text-zinc-100 plasmo-truncate">
+                {b.title || b.url}
+              </a>
+              <div className="plasmo-text-xs plasmo-text-zinc-600 dark:plasmo-text-zinc-300 plasmo-truncate">
+                {b.description}
+              </div>
+              <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-1">
+                {b.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="plasmo-bg-orange-100 dark:plasmo-bg-orange-900 plasmo-text-orange-700 dark:plasmo-text-orange-300 plasmo-px-2 plasmo-py-0.5 plasmo-rounded-full plasmo-text-xs">
+                    {tag}
+                  </span>
+                ))}
+              </div>
             </div>
-            <a
-              href={b.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="plasmo-font-bold plasmo-text-slate-900 dark:plasmo-text-slate-100 plasmo-truncate">
-              {b.title || b.url}
-            </a>
-            <div className="plasmo-text-xs plasmo-text-slate-600 dark:plasmo-text-slate-300 plasmo-truncate">
-              {b.description}
-            </div>
-            <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-1">
-              {b.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="plasmo-bg-orange-100 dark:plasmo-bg-orange-900 plasmo-text-orange-700 dark:plasmo-text-orange-300 plasmo-px-2 plasmo-py-0.5 plasmo-rounded-full plasmo-text-xs">
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </main>
     </div>
   )
