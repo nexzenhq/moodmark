@@ -61,4 +61,9 @@ export async function addTag(tag: string): Promise<void> {
 export async function removeTag(tag: string): Promise<void> {
     const tags = await getTags()
     await storage.set(TAGS_KEY, tags.filter(t => t !== tag))
+}
+
+export async function clearAllData(): Promise<void> {
+    await storage.set(BOOKMARKS_KEY, [])
+    await storage.set(TAGS_KEY, [])
 } 

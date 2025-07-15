@@ -10,7 +10,7 @@ import {
 } from "lucide-react"
 import React, { useEffect, useState } from "react"
 
-import { getBookmarks, getTags } from "~features/bookmark-storage"
+import { clearAllData, getBookmarks, getTags } from "~features/bookmark-storage"
 import type { Bookmark } from "~features/bookmark-storage"
 
 import "~style.css"
@@ -79,12 +79,19 @@ const OptionsPage = () => {
   const [query, setQuery] = useState("")
   const [view, setView] = useState<ViewMode>("grid")
   const [dark, setDark] = useDarkMode()
+  const [showConfirm, setShowConfirm] = useState(false)
 
   useEffect(() => {
     getBookmarks().then(setBookmarks)
   }, [])
 
   const filtered = filterBookmarks(bookmarks, query)
+
+  const handleClear = async () => {
+    await clearAllData()
+    setBookmarks([])
+    setShowConfirm(false)
+  }
 
   return (
     <div className="plasmo-bg-white dark:plasmo-bg-slate-900 plasmo-min-h-screen plasmo-pb-8">
@@ -97,6 +104,9 @@ const OptionsPage = () => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
+          <span className="plasmo-ml-4 plasmo-text-xs plasmo-text-slate-500 dark:plasmo-text-slate-300 plasmo-font-mono">
+            {bookmarks.length} site{bookmarks.length === 1 ? "" : "s"} saved
+          </span>
         </div>
         <div className="plasmo-flex plasmo-items-center plasmo-gap-2">
           {VIEW_MODES.map(({ key, icon }) => (
@@ -129,8 +139,41 @@ const OptionsPage = () => {
             <Download className="plasmo-w-4 plasmo-h-4" />
             <span className="plasmo-sr-only">Export as Markdown</span>
           </button>
+          <button
+            className="plasmo-p-2 plasmo-rounded plasmo-bg-red-100 dark:plasmo-bg-red-900 plasmo-text-red-700 dark:plasmo-text-red-300 plasmo-transition-colors plasmo-font-bold"
+            onClick={() => setShowConfirm(true)}
+            type="button"
+            title="Clear all data">
+            Clear
+          </button>
         </div>
       </nav>
+      {showConfirm && (
+        <div className="plasmo-fixed plasmo-inset-0 plasmo-bg-black/40 plasmo-flex plasmo-items-center plasmo-justify-center plasmo-z-50">
+          <div className="plasmo-bg-white dark:plasmo-bg-slate-800 plasmo-p-6 plasmo-rounded-xl plasmo-shadow-lg plasmo-flex plasmo-flex-col plasmo-items-center">
+            <div className="plasmo-mb-4 plasmo-text-lg plasmo-font-bold plasmo-text-red-600 dark:plasmo-text-red-400">
+              Clear all bookmarks and tags?
+            </div>
+            <div className="plasmo-mb-6 plasmo-text-slate-700 dark:plasmo-text-slate-200">
+              This cannot be undone.
+            </div>
+            <div className="plasmo-flex plasmo-gap-4">
+              <button
+                className="plasmo-px-4 plasmo-py-2 plasmo-bg-red-500 plasmo-text-white plasmo-rounded plasmo-font-bold plasmo-shadow hover:plasmo-bg-red-600"
+                onClick={handleClear}
+                type="button">
+                Yes, clear
+              </button>
+              <button
+                className="plasmo-px-4 plasmo-py-2 plasmo-bg-slate-200 dark:plasmo-bg-slate-700 plasmo-text-slate-800 dark:plasmo-text-slate-100 plasmo-rounded plasmo-font-bold plasmo-shadow hover:plasmo-bg-slate-300 dark:hover:plasmo-bg-slate-600"
+                onClick={() => setShowConfirm(false)}
+                type="button">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <main className="plasmo-p-4 plasmo-grid plasmo-gap-6 plasmo-grid-cols-1 sm:plasmo-grid-cols-2 md:plasmo-grid-cols-3">
         {filtered.map((b) => (
           <div

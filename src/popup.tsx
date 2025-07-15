@@ -5,7 +5,8 @@ import {
   addBookmark,
   addTag,
   getBookmarks,
-  getTags
+  getTags,
+  updateBookmark
 } from "~features/bookmark-storage"
 import type { Bookmark } from "~features/bookmark-storage"
 
@@ -66,6 +67,11 @@ function IndexPopup() {
   }>({ title: "", description: "", ogImage: "" })
   const [tabId, setTabId] = useState<number | null>(null)
   const [bookmarked, setBookmarked] = useState(false)
+  const [existingBookmark, setExistingBookmark] = useState<Bookmark | null>(
+    null
+  )
+  const [url, setUrl] = useState("")
+  const [tagsChanged, setTagsChanged] = useState(false)
 
   useEffect(() => {
     getTags().then(setAllTags)
@@ -73,8 +79,26 @@ function IndexPopup() {
       const tab = tabs[0]
       setTabId(tab.id)
       getPageMetadata(tab.id).then(setMeta)
+      const currentUrl = tab.url
+      setUrl(currentUrl)
+      getBookmarks().then((bookmarks) => {
+        const found = bookmarks.find((b) => b.url === currentUrl)
+        if (found) {
+          setExistingBookmark(found)
+          setSelectedTags(found.tags)
+          setBookmarked(true)
+        }
+      })
     })
   }, [])
+
+  useEffect(() => {
+    if (existingBookmark) {
+      setTagsChanged(
+        selectedTags.sort().join(",") !== existingBookmark.tags.sort().join(",")
+      )
+    }
+  }, [selectedTags, existingBookmark])
 
   const handleTagToggle = (tag: string) => {
     setSelectedTags((tags) =>
@@ -92,10 +116,8 @@ function IndexPopup() {
 
   const handleBookmark = async () => {
     setLoading(true)
-    const url = await getCurrentTabUrl()
-    const id = url // could hash for deduplication
     const bookmark: Bookmark = {
-      id,
+      id: url,
       url,
       title: meta.title,
       description: meta.description,
@@ -105,6 +127,16 @@ function IndexPopup() {
     }
     await addBookmark(bookmark)
     setBookmarked(true)
+    setExistingBookmark(bookmark)
+    setLoading(false)
+  }
+
+  const handleUpdate = async () => {
+    if (!existingBookmark) return
+    setLoading(true)
+    await updateBookmark(existingBookmark.id, { tags: selectedTags })
+    setExistingBookmark({ ...existingBookmark, tags: selectedTags })
+    setTagsChanged(false)
     setLoading(false)
   }
 
@@ -141,13 +173,27 @@ function IndexPopup() {
           <Plus className="plasmo-w-4 plasmo-h-4" />
         </button>
       </div>
-      <button
-        className="plasmo-w-full plasmo-py-2 plasmo-bg-gradient-to-b plasmo-from-orange-500 plasmo-to-orange-400 plasmo-text-white plasmo-font-bold plasmo-rounded-lg plasmo-shadow-md plasmo-mb-4 plasmo-transition-all hover:plasmo-from-orange-600 hover:plasmo-to-orange-500 disabled:plasmo-opacity-60"
-        onClick={handleBookmark}
-        disabled={loading || bookmarked}
-        type="button">
-        {bookmarked ? "Bookmarked!" : loading ? "Saving..." : "Bookmarkify it"}
-      </button>
+      {existingBookmark ? (
+        <button
+          className="plasmo-w-full plasmo-py-2 plasmo-bg-gradient-to-b plasmo-from-orange-500 plasmo-to-orange-400 plasmo-text-white plasmo-font-bold plasmo-rounded-lg plasmo-shadow-md plasmo-mb-4 plasmo-transition-all hover:plasmo-from-orange-600 hover:plasmo-to-orange-500 disabled:plasmo-opacity-60"
+          onClick={handleUpdate}
+          disabled={loading || !tagsChanged}
+          type="button">
+          {tagsChanged ? "Update" : "Bookmarked!"}
+        </button>
+      ) : (
+        <button
+          className="plasmo-w-full plasmo-py-2 plasmo-bg-gradient-to-b plasmo-from-orange-500 plasmo-to-orange-400 plasmo-text-white plasmo-font-bold plasmo-rounded-lg plasmo-shadow-md plasmo-mb-4 plasmo-transition-all hover:plasmo-from-orange-600 hover:plasmo-to-orange-500 disabled:plasmo-opacity-60"
+          onClick={handleBookmark}
+          disabled={loading || bookmarked}
+          type="button">
+          {bookmarked
+            ? "Bookmarked!"
+            : loading
+              ? "Saving..."
+              : "Bookmarkify it"}
+        </button>
+      )}
       <div className="plasmo-flex plasmo-flex-col plasmo-gap-2">
         <button
           className="plasmo-w-full plasmo-py-2 plasmo-bg-slate-100 dark:plasmo-bg-slate-800 plasmo-text-slate-800 dark:plasmo-text-slate-100 plasmo-rounded-lg plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-2 plasmo-font-medium plasmo-border-none plasmo-transition-colors hover:plasmo-bg-slate-200 dark:hover:plasmo-bg-slate-700"
