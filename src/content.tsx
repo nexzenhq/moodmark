@@ -48,11 +48,7 @@ if (typeof chrome !== "undefined" && chrome.runtime?.onMessage) {
 }
 
 const PlasmoOverlay = () => {
-  return (
-    <div className="plasmo-z-50 plasmo-flex plasmo-fixed plasmo-top-32 plasmo-right-8">
-      <CountButton />
-    </div>
-  )
+  return <div className="plasmo-hidden plasmo-w-0 plasmo-h-0"></div>
 }
 
 export default PlasmoOverlay

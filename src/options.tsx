@@ -70,6 +70,7 @@ function useDarkMode() {
   )
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark)
+    document.body.classList.toggle("dark", dark)
   }, [dark])
   return [dark, setDark] as const
 }
@@ -118,12 +119,12 @@ const OptionsPage = () => {
               {icon}
             </button>
           ))}
-          <button
+          {/* <button
             className="plasmo-p-2 plasmo-rounded plasmo-bg-slate-100 dark:plasmo-bg-slate-800 plasmo-text-slate-700 dark:plasmo-text-slate-200 plasmo-transition-colors"
             onClick={() => setDark((d) => !d)}
             type="button">
             {dark ? <Sun /> : <Moon />}
-          </button>
+          </button> */}
           <button
             className="plasmo-p-2 plasmo-rounded plasmo-bg-slate-100 dark:plasmo-bg-slate-800 plasmo-text-slate-700 dark:plasmo-text-slate-200 plasmo-transition-colors"
             onClick={() => exportAsJson(filtered)}

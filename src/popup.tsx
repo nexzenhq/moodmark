@@ -14,13 +14,13 @@ import "~style.css"
 
 const GITHUB_URL = "https://github.com/ardastroid/moodmark"
 
-function getCurrentTabUrl(): Promise<string> {
-  return new Promise((resolve) => {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      resolve(tabs[0]?.url || "")
-    })
-  })
-}
+// function getCurrentTabUrl(): Promise<string> {
+//   return new Promise((resolve) => {
+//     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+//       resolve(tabs[0]?.url || "")
+//     })
+//   })
+// }
 
 function getPageMetadata(
   tabId: number
@@ -141,7 +141,9 @@ function IndexPopup() {
   }
 
   return (
-    <div className="plasmo-p-4 plasmo-bg-white dark:plasmo-bg-slate-900 plasmo-rounded-xl plasmo-shadow-lg plasmo-w-80 plasmo-max-w-xs">
+    <div
+      className="plasmo-p-6 plasmo-bg-white dark:plasmo-bg-slate-900 plasmo-w-96
+     plasmo-max-w-[320px] plasmo-border-none plasmo-outline-none">
       <div className="plasmo-flex plasmo-items-center plasmo-mb-4">
         <BookMarked className="plasmo-w-5 plasmo-h-5 plasmo-mr-2 plasmo-text-orange-500" />
         <span className="plasmo-font-bold plasmo-text-lg plasmo-text-slate-900 dark:plasmo-text-slate-100">
@@ -149,9 +151,9 @@ function IndexPopup() {
         </span>
       </div>
       <div className="plasmo-flex plasmo-flex-wrap plasmo-mb-2">
-        {allTags.map((tag) => (
+        {allTags.map((tag, idx) => (
           <TagPill
-            key={tag}
+            key={tag + idx}
             tag={tag}
             selected={selectedTags.includes(tag)}
             onClick={() => handleTagToggle(tag)}
