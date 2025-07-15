@@ -2,6 +2,7 @@ import cssText from "data-text:~style.css"
 import type { PlasmoCSConfig } from "plasmo"
 
 import { CountButton } from "~features/count-button"
+import { extractPageMetadata } from "~features/extract-metadata"
 
 export const config: PlasmoCSConfig = {
   matches: ["<all_urls>"]
@@ -35,6 +36,15 @@ export const getStyle = (): HTMLStyleElement => {
   styleElement.textContent = updatedCssText
 
   return styleElement
+}
+
+// Plasmo content script message handler
+if (typeof chrome !== "undefined" && chrome.runtime?.onMessage) {
+  chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    if (msg?.type === "moodmark_extract_metadata") {
+      sendResponse(extractPageMetadata())
+    }
+  })
 }
 
 const PlasmoOverlay = () => {

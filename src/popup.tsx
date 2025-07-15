@@ -1,11 +1,167 @@
-import { CountButton } from "~features/count-button"
+import { BookMarked, FolderOpen, Github, Plus } from "lucide-react"
+import React, { useEffect, useState } from "react"
+
+import {
+  addBookmark,
+  addTag,
+  getBookmarks,
+  getTags
+} from "~features/bookmark-storage"
+import type { Bookmark } from "~features/bookmark-storage"
 
 import "~style.css"
 
+const GITHUB_URL = "https://github.com/ardastroid/moodmark"
+
+function getCurrentTabUrl(): Promise<string> {
+  return new Promise((resolve) => {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      resolve(tabs[0]?.url || "")
+    })
+  })
+}
+
+function getPageMetadata(
+  tabId: number
+): Promise<{ title: string; description: string; ogImage: string }> {
+  return new Promise((resolve) => {
+    chrome.tabs.sendMessage(
+      tabId,
+      { type: "moodmark_extract_metadata" },
+      (resp) => resolve(resp || { title: "", description: "", ogImage: "" })
+    )
+  })
+}
+
+const TagPill = ({
+  tag,
+  selected,
+  onClick
+}: {
+  tag: string
+  selected: boolean
+  onClick: () => void
+}) => (
+  <button
+    className={`plasmo-px-3 plasmo-py-1 plasmo-rounded-lg plasmo-text-xs plasmo-mr-2 plasmo-mb-2 plasmo-border plasmo-transition-colors ${
+      selected
+        ? "plasmo-bg-orange-500 plasmo-text-white plasmo-border-orange-500"
+        : "plasmo-bg-slate-100 dark:plasmo-bg-slate-800 plasmo-text-slate-700 dark:plasmo-text-slate-200 plasmo-border-slate-200 dark:plasmo-border-slate-700"
+    }`}
+    onClick={onClick}
+    type="button">
+    {tag}
+  </button>
+)
+
 function IndexPopup() {
+  const [allTags, setAllTags] = useState<string[]>([])
+  const [selectedTags, setSelectedTags] = useState<string[]>([])
+  const [customTag, setCustomTag] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [meta, setMeta] = useState<{
+    title: string
+    description: string
+    ogImage: string
+  }>({ title: "", description: "", ogImage: "" })
+  const [tabId, setTabId] = useState<number | null>(null)
+  const [bookmarked, setBookmarked] = useState(false)
+
+  useEffect(() => {
+    getTags().then(setAllTags)
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      const tab = tabs[0]
+      setTabId(tab.id)
+      getPageMetadata(tab.id).then(setMeta)
+    })
+  }, [])
+
+  const handleTagToggle = (tag: string) => {
+    setSelectedTags((tags) =>
+      tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag]
+    )
+  }
+
+  const handleAddTag = async () => {
+    if (!customTag.trim()) return
+    await addTag(customTag.trim())
+    setAllTags(await getTags())
+    setSelectedTags((tags) => [...tags, customTag.trim()])
+    setCustomTag("")
+  }
+
+  const handleBookmark = async () => {
+    setLoading(true)
+    const url = await getCurrentTabUrl()
+    const id = url // could hash for deduplication
+    const bookmark: Bookmark = {
+      id,
+      url,
+      title: meta.title,
+      description: meta.description,
+      tags: selectedTags,
+      ogImage: meta.ogImage,
+      createdAt: Date.now()
+    }
+    await addBookmark(bookmark)
+    setBookmarked(true)
+    setLoading(false)
+  }
+
   return (
-    <div className="plasmo-flex plasmo-items-center plasmo-justify-center plasmo-h-16 plasmo-w-40">
-      <CountButton />
+    <div className="plasmo-p-4 plasmo-bg-white dark:plasmo-bg-slate-900 plasmo-rounded-xl plasmo-shadow-lg plasmo-w-80 plasmo-max-w-xs">
+      <div className="plasmo-flex plasmo-items-center plasmo-mb-4">
+        <BookMarked className="plasmo-w-5 plasmo-h-5 plasmo-mr-2 plasmo-text-orange-500" />
+        <span className="plasmo-font-bold plasmo-text-lg plasmo-text-slate-900 dark:plasmo-text-slate-100">
+          Moodmark
+        </span>
+      </div>
+      <div className="plasmo-flex plasmo-flex-wrap plasmo-mb-2">
+        {allTags.map((tag) => (
+          <TagPill
+            key={tag}
+            tag={tag}
+            selected={selectedTags.includes(tag)}
+            onClick={() => handleTagToggle(tag)}
+          />
+        ))}
+      </div>
+      <div className="plasmo-flex plasmo-mb-4">
+        <input
+          className="plasmo-flex-1 plasmo-px-2 plasmo-py-1 plasmo-rounded-l plasmo-border plasmo-border-slate-200 dark:plasmo-border-slate-700 plasmo-bg-slate-50 dark:plasmo-bg-slate-800 plasmo-text-xs plasmo-text-slate-800 dark:plasmo-text-slate-100 focus:plasmo-outline-none"
+          placeholder="Enter custom tag"
+          value={customTag}
+          onChange={(e) => setCustomTag(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleAddTag()}
+        />
+        <button
+          className="plasmo-px-3 plasmo-bg-orange-500 plasmo-text-white plasmo-rounded-r plasmo-text-xs plasmo-font-bold plasmo-border-none plasmo-transition-colors hover:plasmo-bg-orange-600"
+          onClick={handleAddTag}
+          type="button">
+          <Plus className="plasmo-w-4 plasmo-h-4" />
+        </button>
+      </div>
+      <button
+        className="plasmo-w-full plasmo-py-2 plasmo-bg-gradient-to-b plasmo-from-orange-500 plasmo-to-orange-400 plasmo-text-white plasmo-font-bold plasmo-rounded-lg plasmo-shadow-md plasmo-mb-4 plasmo-transition-all hover:plasmo-from-orange-600 hover:plasmo-to-orange-500 disabled:plasmo-opacity-60"
+        onClick={handleBookmark}
+        disabled={loading || bookmarked}
+        type="button">
+        {bookmarked ? "Bookmarked!" : loading ? "Saving..." : "Bookmarkify it"}
+      </button>
+      <div className="plasmo-flex plasmo-flex-col plasmo-gap-2">
+        <button
+          className="plasmo-w-full plasmo-py-2 plasmo-bg-slate-100 dark:plasmo-bg-slate-800 plasmo-text-slate-800 dark:plasmo-text-slate-100 plasmo-rounded-lg plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-2 plasmo-font-medium plasmo-border-none plasmo-transition-colors hover:plasmo-bg-slate-200 dark:hover:plasmo-bg-slate-700"
+          onClick={() => chrome.runtime.openOptionsPage()}
+          type="button">
+          <FolderOpen className="plasmo-w-4 plasmo-h-4" /> Open bookmarks
+        </button>
+        <button
+          className="plasmo-w-full plasmo-py-2 plasmo-bg-slate-50 dark:plasmo-bg-slate-900 plasmo-text-slate-700 dark:plasmo-text-slate-200 plasmo-rounded-lg plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-2 plasmo-font-medium plasmo-border-none plasmo-transition-colors hover:plasmo-bg-slate-100 dark:hover:plasmo-bg-slate-800"
+          onClick={() => window.open(GITHUB_URL, "_blank")}
+          type="button">
+          <Github className="plasmo-w-4 plasmo-h-4" /> Open GitHub
+        </button>
+      </div>
     </div>
   )
 }
