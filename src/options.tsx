@@ -6,7 +6,8 @@ import {
   MonitorSmartphone,
   Moon,
   Search,
-  Sun
+  Sun,
+  Trash
 } from "lucide-react"
 import React, { useEffect, useState } from "react"
 
@@ -100,7 +101,7 @@ const OptionsPage = () => {
   }
 
   return (
-    <div className="plasmo-bg-white dark:plasmo-bg-zinc-900 plasmo-min-h-screen plasmo-pb-8">
+    <div className="plasmo-bg-white dark:plasmo-bg-zinc-950 plasmo-min-h-screen plasmo-pb-8">
       <nav className="plasmo-flex plasmo-flex-wrap plasmo-w-[98vw] plasmo-items-center plasmo-justify-between plasmo-py-2 plasmo-px-4  plasmo-bg-zinc-200/80 dark:plasmo-bg-zinc-500/30 plasmo-backdrop-blur-3xl plasmo-fixed plasmo-top-3 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-lg">
         <div className="plasmo-flex plasmo-items-center plasmo-gap-2">
           <Search className="plasmo-w-5 plasmo-h-5 plasmo-text-zinc-400" />
@@ -181,58 +182,50 @@ const OptionsPage = () => {
         </div>
       )}
       <main className="">
-        <div className="plasmo-pt-28 plasmo-p-4 plasmo-grid plasmo-gap-6 plasmo-grid-cols-1 sm:plasmo-grid-cols-2 md:plasmo-grid-cols-3 plasmo-border plasmo-border-red-400">
+        <div className="plasmo-pt-28 plasmo-p-4 plasmo-grid plasmo-gap-6  plasmo-grid-cols-2  plasmo-border plasmo-border-red-400">
           {filtered.map((b) => (
             <div
               key={b.id}
-              className="plasmo-bg-zinc-50 dark:plasmo-bg-zinc-800 plasmo-rounded-lg plasmo-shadow plasmo-p-3 plasmo-flex plasmo-flex-col plasmo-gap-2 plasmo-relative">
-              <button
-                className="plasmo-absolute plasmo-top-2 plasmo-right-2 plasmo-p-1 plasmo-rounded plasmo-bg-red-100 dark:plasmo-bg-red-900 plasmo-text-red-700 dark:plasmo-text-red-300 plasmo-transition-colors plasmo-z-10 hover:plasmo-bg-red-200 dark:hover:plasmo-bg-red-800"
-                title="Delete bookmark"
-                onClick={async () => {
-                  await removeBookmark(b.id)
-                  setBookmarks((prev) => prev.filter((bm) => bm.id !== b.id))
-                }}
-                type="button">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="plasmo-w-4 plasmo-h-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}>
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-              <div className="plasmo-w-full  plasmo-bg-zinc-200 dark:plasmo-bg-zinc-700 plasmo-rounded plasmo-overflow-hidden plasmo-mb-2">
-                <iframe
-                  src={b.url}
-                  className="plasmo-w-full plasmo-h-full plasmo-border-none plasmo-min-h-[600px]"
-                  title={b.title}
-                />
-              </div>
-              <a
-                href={b.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="plasmo-font-bold plasmo-text-zinc-900 dark:plasmo-text-zinc-100 plasmo-truncate">
-                {b.title || b.url}
-              </a>
-              <div className="plasmo-text-xs plasmo-text-zinc-600 dark:plasmo-text-zinc-300 plasmo-truncate">
-                {b.description}
-              </div>
-              <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-1">
-                {b.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="plasmo-bg-orange-100 dark:plasmo-bg-orange-900 plasmo-text-orange-700 dark:plasmo-text-orange-300 plasmo-px-2 plasmo-py-0.5 plasmo-rounded-full plasmo-text-xs">
-                    {tag}
-                  </span>
-                ))}
+              className=" plasmo-flex plasmo-flex-col plasmo-gap-2 plasmo-justify-center plasmo-relative">
+              <iframe
+                src={b.url}
+                className="plasmo-w-full plasmo-h-full plasmo-border-none  bookmark-iframe"
+                title={b.title}
+              />
+
+              <div className=" plasmo-flex plasmo-flex-wrap w-full border plasmo-place-items-center plasmo-gap-4 plasmo-justify-between">
+                <div className="plasmo-min-h-24">
+                  <a
+                    href={b.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="plasmo-font-bold plasmo-text-zinc-900 dark:plasmo-text-zinc-100 plasmo-truncate">
+                    {b.title || b.url}
+                  </a>
+                  <div className="plasmo-text-xs plasmo-text-zinc-600 dark:plasmo-text-zinc-300 plasmo-truncate">
+                    {b.description}
+                  </div>
+                  <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-1">
+                    {b.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="plasmo-bg-orange-100 dark:plasmo-bg-orange-900 plasmo-text-orange-700 dark:plasmo-text-orange-300 plasmo-px-2 plasmo-py-0.5 plasmo-rounded-full plasmo-text-xs">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <button
+                  className="plasmo-aspect-square flex plasmo-w-fit plasmo-place-items-center plasmo-p-1 plasmo-rounded plasmo-bg-red-100 dark:plasmo-bg-red-900 plasmo-text-red-700 dark:plasmo-text-red-300 plasmo-transition-colors hover:plasmo-bg-red-200 dark:hover:plasmo-bg-red-800"
+                  title="Delete bookmark"
+                  onClick={async () => {
+                    await removeBookmark(b.id)
+                    setBookmarks((prev) => prev.filter((bm) => bm.id !== b.id))
+                  }}
+                  type="button">
+                  <Trash className="plasmo-size-4" />
+                </button>
               </div>
             </div>
           ))}
