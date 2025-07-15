@@ -10,7 +10,12 @@ import {
 } from "lucide-react"
 import React, { useEffect, useState } from "react"
 
-import { clearAllData, getBookmarks, getTags } from "~features/bookmark-storage"
+import {
+  clearAllData,
+  getBookmarks,
+  getTags,
+  removeBookmark
+} from "~features/bookmark-storage"
 import type { Bookmark } from "~features/bookmark-storage"
 
 import "~style.css"
@@ -180,7 +185,29 @@ const OptionsPage = () => {
           {filtered.map((b) => (
             <div
               key={b.id}
-              className="plasmo-bg-zinc-50 dark:plasmo-bg-zinc-800 plasmo-rounded-lg plasmo-shadow plasmo-p-3 plasmo-flex plasmo-flex-col plasmo-gap-2">
+              className="plasmo-bg-zinc-50 dark:plasmo-bg-zinc-800 plasmo-rounded-lg plasmo-shadow plasmo-p-3 plasmo-flex plasmo-flex-col plasmo-gap-2 plasmo-relative">
+              <button
+                className="plasmo-absolute plasmo-top-2 plasmo-right-2 plasmo-p-1 plasmo-rounded plasmo-bg-red-100 dark:plasmo-bg-red-900 plasmo-text-red-700 dark:plasmo-text-red-300 plasmo-transition-colors plasmo-z-10 hover:plasmo-bg-red-200 dark:hover:plasmo-bg-red-800"
+                title="Delete bookmark"
+                onClick={async () => {
+                  await removeBookmark(b.id)
+                  setBookmarks((prev) => prev.filter((bm) => bm.id !== b.id))
+                }}
+                type="button">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="plasmo-w-4 plasmo-h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}>
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
               <div className="plasmo-w-full  plasmo-bg-zinc-200 dark:plasmo-bg-zinc-700 plasmo-rounded plasmo-overflow-hidden plasmo-mb-2">
                 <iframe
                   src={b.url}
