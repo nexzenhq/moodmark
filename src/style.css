@@ -39,7 +39,7 @@
   margin-bottom: -220px;
   position: relative;
   left: -50%;
-  /* border-radius: 6px; */
+  border-radius: 6px;
   border-style: none;
   border-image: initial;
 
@@ -54,4 +54,69 @@ iframe {
   border-style: inset;
   border-color: initial;
   border-image: initial;
+}
+
+/* grid sizes */
+.bookmarks-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  transition: margin-top 0.3s;
+}
+.fullscreen .bookmark-iframe {
+  width: 100%;
+  height: 88vh;
+  transform: none;
+  margin: 0;
+  position: static;
+  left: auto;
+}
+.gridded .bookmark-iframe {
+  width: 100%;
+  height: 70vh;
+  transform: none;
+  margin: 0;
+  position: static;
+  left: auto;
+}
+.bookmarks-container.gridded {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+}
+/* long */
+.long .bookmark-iframe {
+  width: 200%;
+  height: 1600px;
+  transform: scale(0.5);
+  margin-top: -401px;
+  margin-bottom: -389px;
+  position: relative;
+  left: -50%;
+}
+.bookmarks-container.long {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.threebutton .bookmark-iframe {
+  width: 200%;
+  height: 900px;
+  transform: scale(0.5);
+  margin-top: -210px;
+  margin-bottom: -220px;
+  position: relative;
+  left: -50%;
+}
+.bookmarks-container.threebutton {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+}
+@media only screen and (max-width: 1850px) {
+  .bookmarks-container.gridded {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+}
+.bookmarks-container.fullscreen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }

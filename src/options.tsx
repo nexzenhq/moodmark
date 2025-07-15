@@ -70,22 +70,22 @@ function exportAsMarkdown(bookmarks: Bookmark[]) {
   URL.revokeObjectURL(url)
 }
 
-function useDarkMode() {
-  const [dark, setDark] = useState(
-    () => window.matchMedia("(prefers-color-scheme: dark)").matches
-  )
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark)
-    document.body.classList.toggle("dark", dark)
-  }, [dark])
-  return [dark, setDark] as const
-}
+// function useDarkMode() {
+//   const [dark, setDark] = useState(
+//     () => window.matchMedia("(prefers-color-scheme: dark)").matches
+//   )
+//   useEffect(() => {
+//     document.documentElement.classList.toggle("dark", dark)
+//     document.body.classList.toggle("dark", dark)
+//   }, [dark])
+//   return [dark, setDark] as const
+// }
 
 const OptionsPage = () => {
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([])
   const [query, setQuery] = useState("")
   const [view, setView] = useState<ViewMode>("grid")
-  const [dark, setDark] = useDarkMode()
+  //   const [dark, setDark] = useDarkMode()
   const [showConfirm, setShowConfirm] = useState(false)
 
   useEffect(() => {
@@ -182,7 +182,7 @@ const OptionsPage = () => {
         </div>
       )}
       <main className="">
-        <div className="plasmo-pt-28 plasmo-p-4 plasmo-grid plasmo-gap-6  plasmo-grid-cols-2  plasmo-border plasmo-border-red-400">
+        <div className="bookmarks-container plasmo-pt-28 plasmo-p-4 plasmo-border plasmo-border-red-400 plasmo-gap-4">
           {filtered.map((b) => (
             <div
               key={b.id}
@@ -194,7 +194,7 @@ const OptionsPage = () => {
               />
 
               <div className=" plasmo-flex plasmo-flex-wrap w-full border plasmo-place-items-center plasmo-gap-4 plasmo-justify-between">
-                <div className="plasmo-min-h-24">
+                <div className="plasmo-min-h-24 plasmo-max-w-[400px]">
                   <a
                     href={b.url}
                     target="_blank"
