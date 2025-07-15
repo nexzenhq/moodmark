@@ -11,7 +11,7 @@ export function extractPageMetadata(): PageMetadata {
         document.querySelector(`meta[property='${name}']`)?.getAttribute('content') ||
         ''
 
-    const title = document.title || getMeta('og:title') || ''
+    const title = document.title || document.querySelector("title")?.textContent || ""
     const description = getMeta('description') || getMeta('og:description') || ''
     const ogImage = getMeta('og:image') || ''
 
