@@ -136,14 +136,14 @@ const OptionsPage = () => {
             onClick={() => exportAsJson(filtered)}
             type="button"
             title="Export as JSON">
-            <Download className="plasmo-w-4 plasmo-h-4" />
+            <Download className="plasmo-size-4" />
           </button>
           <button
             className="plasmo-p-2 plasmo-rounded plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-text-zinc-700 dark:plasmo-text-zinc-200 plasmo-transition-colors"
             onClick={() => exportAsMarkdown(filtered)}
             type="button"
             title="Export as Markdown">
-            <Download className="plasmo-w-4 plasmo-h-4" />
+            <Download className="plasmo-size-4" />
             <span className="plasmo-sr-only">Export as Markdown</span>
           </button>
           <button
@@ -182,19 +182,17 @@ const OptionsPage = () => {
         </div>
       )}
       <main className="">
-        <div className="bookmarks-container plasmo-pt-28 plasmo-p-4 plasmo-border plasmo-border-red-400 plasmo-gap-4">
+        <div className="bookmarks-container plasmo-pt-[4.5rem] plasmo-p-4 plasmo-border plasmo-border-red-400 plasmo-gap-4">
           {filtered.map((b) => (
-            <div
-              key={b.id}
-              className=" plasmo-flex plasmo-flex-col plasmo-gap-2 plasmo-justify-center plasmo-relative">
+            <div key={b.id} className="bookmark plasmo-h-fit">
               <iframe
                 src={b.url}
-                className="plasmo-w-full plasmo-h-full plasmo-border-none  bookmark-iframe"
+                className="plasmo-border-none  bookmark-iframe"
                 title={b.title}
               />
 
               <div className=" plasmo-flex plasmo-flex-wrap w-full border plasmo-place-items-center plasmo-gap-4 plasmo-justify-between">
-                <div className="plasmo-min-h-24 plasmo-max-w-[400px]">
+                <div className=" plasmo-max-w-[400px]">
                   <a
                     href={b.url}
                     target="_blank"

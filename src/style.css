@@ -33,16 +33,16 @@
 
 .bookmark-iframe {
   width: 200%;
-  height: 900px;
+  height: 1080px;
   transform: scale(0.5);
-  margin-top: -210px;
-  margin-bottom: -220px;
+  margin-top: -265px;
+  margin-bottom: -265px;
   position: relative;
   left: -50%;
   border-radius: 6px;
   border-style: none;
   border-image: initial;
-
+  border: 2px solid rgba(74, 74, 74, 0.7);
   box-shadow: -2px 2px 45px -8px rgba(74, 74, 74, 0.53);
   -webkit-box-shadow: -2px 2px 45px -8px rgba(74, 74, 74, 0.53);
   -moz-box-shadow: -2px 2px 45px -8px rgba(74, 74, 74, 0.53);
@@ -61,6 +61,11 @@ iframe {
   display: grid;
   grid-template-columns: 1fr 1fr;
   transition: margin-top 0.3s;
+}
+.bookmark {
+  list-style-type: none;
+  width: 100%;
+  position: relative;
 }
 .fullscreen .bookmark-iframe {
   width: 100%;
