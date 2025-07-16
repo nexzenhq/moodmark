@@ -142,7 +142,7 @@ function IndexPopup() {
 
   return (
     <div
-      className="plasmo-p-6 plasmo-bg-white dark:plasmo-bg-zinc-900 plasmo-w-96
+      className="plasmo-dark plasmo-p-6  plasmo-bg-zinc-900 plasmo-w-96
      plasmo-max-w-[320px] plasmo-border-zinc-800">
       <div className="plasmo-flex plasmo-items-center plasmo-mb-4">
         <BookMarked className="plasmo-w-5 plasmo-h-5 plasmo-mr-2 plasmo-text-orange-500" />

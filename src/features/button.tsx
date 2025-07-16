@@ -1,0 +1,74 @@
+import React from "react"
+
+// import { Tooltip } from "./tooltip"
+
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?:
+    | "default"
+    | "destructive"
+    | "outline"
+    | "secondary"
+    | "ghost"
+    | "link"
+  size?: "default" | "sm" | "lg" | "icon"
+  asChild?: boolean
+  tooltip?: string
+  tooltipSide?: "top" | "bottom" | "left" | "right"
+}
+
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  (
+    {
+      className = "",
+      variant = "default",
+      size = "default",
+      asChild = false,
+      tooltip,
+      tooltipSide = "top",
+      ...props
+    },
+    ref
+  ) => {
+    const baseClassName =
+      "plasmo-inline-flex plasmo-items-center plasmo-justify-center plasmo-whitespace-nowrap plasmo-rounded-md plasmo-text-sm plasmo-font-medium plasmo-ring-offset-white plasmo-transition-colors plasmo-focus-visible:outline-none plasmo-focus-visible:ring-2 plasmo-focus-visible:ring-zinc-950 plasmo-focus-visible:ring-offset-2 plasmo-disabled:pointer-events-none plasmo-disabled:opacity-50 dark:plasmo-ring-offset-zinc-950 dark:plasmo-focus-visible:ring-zinc-300"
+
+    const variants = {
+      default:
+        "plasmo-bg-indigo-600 plasmo-text-white plasmo-hover:bg-indigo-700 dark:plasmo-bg-indigo-600 dark:plasmo-text-white dark:hover:plasmo-bg-indigo-700",
+      destructive:
+        "plasmo-bg-red-600 plasmo-text-white plasmo-hover:bg-red-700 dark:plasmo-bg-red-600 dark:plasmo-text-white dark:hover:plasmo-bg-red-700",
+      outline:
+        "plasmo-border plasmo-border-zinc-200 plasmo-bg-white plasmo-hover:bg-zinc-100 plasmo-hover:text-zinc-900 dark:plasmo-border-zinc-800 dark:plasmo-bg-zinc-950 dark:hover:plasmo-bg-zinc-800 dark:hover:plasmo-text-zinc-50",
+      secondary:
+        "plasmo-bg-zinc-100 plasmo-text-zinc-900 plasmo-hover:bg-zinc-200 dark:plasmo-bg-zinc-800 dark:plasmo-text-zinc-50 dark:hover:plasmo-bg-zinc-700",
+      ghost:
+        "plasmo-hover:bg-zinc-100 plasmo-hover:text-zinc-900 dark:hover:plasmo-bg-zinc-800 dark:hover:plasmo-text-zinc-50",
+      link: "plasmo-text-indigo-600 plasmo-underline-offset-4 plasmo-hover:underline dark:plasmo-text-indigo-400"
+    }
+
+    const sizes = {
+      default: "plasmo-h-10 plasmo-px-4 plasmo-py-2",
+      sm: "plasmo-h-9 plasmo-rounded-md plasmo-px-3",
+      lg: "plasmo-h-11 plasmo-rounded-md plasmo-px-8",
+      icon: "plasmo-h-10 plasmo-w-10"
+    }
+
+    const classes = `${baseClassName} ${variants[variant]} ${sizes[size]} ${className}`
+
+    const button = <button className={classes} ref={ref} {...props} />
+
+    // if (tooltip) {
+    //   return (
+    //     <Tooltip content={tooltip} side={tooltipSide}>
+    //       {button}
+    //     </Tooltip>
+    //   )
+    // }
+
+    return button
+  }
+)
+
+Button.displayName = "Button"
+
+export { Button }

@@ -1,7 +1,7 @@
 {
   "name": "moodmark",
   "displayName": "Moodmark",
-  "version": "0.0.1",
+  "version": "0.2.4",
   "description": "Bookmarks meets moodboard. Save your faviourite website insperations in one place. No more lost tabs and screenshots. ",
   "author": "Ard Astroid <hello@ardastroid.com>",
   "scripts": {
