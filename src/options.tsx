@@ -1,11 +1,13 @@
 import {
   Columns2,
   Download,
+  Heart,
   LayoutGrid,
   Maximize2,
   MonitorSmartphone,
   Moon,
   Search,
+  Sparkles,
   Sun,
   Trash
 } from "lucide-react"
@@ -104,9 +106,9 @@ const OptionsPage = () => {
 
   return (
     <div>
-      <div className="plasmo-bg-white dark:plasmo-bg-zinc-900 plasmo-min-h-screen plasmo-pb-8">
+      <div className="plasmo-bg-white dark:plasmo-bg-zinc-950 plasmo-min-h-screen plasmo-pb-8">
         <Gradient />
-        <nav className="plasmo-flex plasmo-flex-wrap plasmo-w-[98vw] plasmo-items-center plasmo-justify-between plasmo-py-2 plasmo-px-4  plasmo-bg-zinc-200/80 dark:plasmo-bg-zinc-500/30 plasmo-backdrop-blur-3xl plasmo-fixed plasmo-top-3 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-lg">
+        <nav className="plasmo-flex plasmo-flex-wrap plasmo-w-[98vw] plasmo-items-center plasmo-justify-between plasmo-py-2 plasmo-px-4  plasmo-bg-zinc-100/75 dark:plasmo-bg-zinc-700/45 plasmo-backdrop-blur-3xl plasmo-fixed plasmo-top-3 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-lg">
           <div className="plasmo-flex plasmo-items-center plasmo-gap-2">
             <Search className="plasmo-w-5 plasmo-h-5 plasmo-text-zinc-400" />
             <input
@@ -130,9 +132,27 @@ const OptionsPage = () => {
               </button>
             ))}
 
-            <Button onClick={() => setDark((d) => !d)} size="icon">
-              {dark ? <Sun /> : <Moon />}
+            <Button
+              onClick={() => setDark((d) => !d)}
+              size="icon"
+              variant="navbtn">
+              {dark ? (
+                <Sun className="plasmo-size-5" />
+              ) : (
+                <Moon className="plasmo-size-5" />
+              )}
             </Button>
+            <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-[8px]">
+              <Button>
+                <Sparkles className="plasmo-mr-2 plasmo-size-4" />
+                Insperation
+              </Button>
+              <Button variant="navbtn">
+                <Heart className="plasmo-mr-2 plasmo-size-4" />
+                Donate
+              </Button>
+            </div>
+
             <button
               className="plasmo-p-2 plasmo-rounded plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-text-zinc-700 dark:plasmo-text-zinc-200 plasmo-transition-colors"
               onClick={() => exportAsJson(filtered)}
@@ -148,13 +168,10 @@ const OptionsPage = () => {
               <Download className="plasmo-size-4" />
               <span className="plasmo-sr-only">Export as Markdown</span>
             </button>
-            <button
-              className="plasmo-p-2 plasmo-rounded plasmo-bg-red-100 dark:plasmo-bg-red-900 plasmo-text-red-700 dark:plasmo-text-red-300 plasmo-transition-colors plasmo-font-bold"
-              onClick={() => setShowConfirm(true)}
-              type="button"
-              title="Clear all data">
+
+            <Button onClick={() => setShowConfirm(true)} variant="destructive">
               Clear
-            </button>
+            </Button>
           </div>
         </nav>
         {showConfirm && (

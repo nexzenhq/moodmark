@@ -8,22 +8,24 @@ import { cn } from "./utils"
 const baseClassName =
   "plasmo-inline-flex plasmo-items-center plasmo-justify-center plasmo-whitespace-nowrap plasmo-rounded-md plasmo-text-sm plasmo-font-medium plasmo-ring-offset-white plasmo-transition-colors plasmo-focus-visible:outline-none plasmo-focus-visible:ring-2 plasmo-focus-visible:ring-zinc-950 plasmo-focus-visible:ring-offset-2 plasmo-disabled:pointer-events-none plasmo-disabled:opacity-50 dark:plasmo-ring-offset-zinc-950 dark:plasmo-focus-visible:ring-zinc-300"
 
-const testClassName =
-  "plasmo-bg-indigo-600 plasmo-text-white plasmo-hover:bg-indigo-700 dark:plasmo-bg-indigo-400/35 dark:plasmo-text-white dark:hover:plasmo-bg-indigo-700"
+const testClassName = ""
 
 const buttonVariants = cva(baseClassName, {
   variants: {
     variant: {
-      default: testClassName,
+      default:
+        "plasmo-font-semibold plasmo-text-indigo-500 plasmo-bg-indigo-400/45 hover:plasmo-bg-indigo-400/60 dark:plasmo-bg-indigo-500/35  dark:plasmo-text-indigo-200 dark:hover:plasmo-bg-indigo-500/50 dark:hover:plasmo-text-indigo-100",
       destructive:
-        "plasmo-bg-red-600 plasmo-text-white plasmo-hover:bg-red-700 dark:plasmo-bg-red-600 dark:plasmo-text-white dark:hover:plasmo-bg-red-700",
+        "plasmo-bg-rose-400/35 plasmo-text-rose-700 hover:plasmo-bg-rose-400/50 dark:plasmo-text-rose-200 dark:hover:plasmo-text-rose-50 dark:plasmo-bg-rose-600/35  dark:hover:plasmo-bg-rose-600/50",
       outline:
-        "plasmo-border plasmo-border-zinc-200 plasmo-bg-white plasmo-hover:bg-zinc-100 plasmo-hover:text-zinc-900 dark:plasmo-border-zinc-800 dark:plasmo-bg-zinc-950 dark:hover:plasmo-bg-zinc-800 dark:hover:plasmo-text-zinc-50",
+        "plasmo-border plasmo-border-zinc-200 plasmo-bg-white hover:plasmo-bg-zinc-100 hover:plasmo-text-zinc-900 dark:plasmo-border-zinc-800 dark:plasmo-bg-zinc-950 dark:hover:plasmo-bg-zinc-800 dark:hover:plasmo-text-zinc-50",
       secondary:
-        "plasmo-bg-zinc-100 plasmo-text-zinc-900 plasmo-hover:bg-zinc-200 dark:plasmo-bg-zinc-800 dark:plasmo-text-zinc-50 dark:hover:plasmo-bg-zinc-700",
+        "plasmo-bg-zinc-100 plasmo-text-zinc-900 hover:plasmo-bg-zinc-200 dark:plasmo-bg-zinc-800 dark:plasmo-text-zinc-50 dark:hover:plasmo-bg-zinc-700",
       ghost:
-        "plasmo-hover:bg-zinc-100 plasmo-hover:text-zinc-900 dark:hover:plasmo-bg-zinc-800 dark:hover:plasmo-text-zinc-50",
-      link: "plasmo-text-indigo-600 plasmo-underline-offset-4 plasmo-hover:underline dark:plasmo-text-indigo-400"
+        "hover:plasmo-bg-zinc-100 hover:plasmo-text-zinc-900 dark:hover:plasmo-bg-zinc-800 dark:hover:plasmo-text-zinc-50",
+      link: "plasmo-text-indigo-600 plasmo-underline-offset-4 hover:plasmo-underline dark:plasmo-text-indigo-400",
+      navbtn:
+        "plasmo-bg-zinc-500/20 plasmo-text-zinc-900 hover:plasmo-bg-zinc-500/30 dark:plasmo-text-zinc-400 dark:hover:plasmo-text-zinc-100 dark:plasmo-bg-zinc-950/35 dark:hover:plasmo-bg-zinc-600/35"
     },
     size: {
       default: "plasmo-h-10 plasmo-px-4 plasmo-py-2",
