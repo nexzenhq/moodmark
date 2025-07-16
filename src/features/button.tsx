@@ -32,9 +32,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const baseClassName =
       "plasmo-inline-flex plasmo-items-center plasmo-justify-center plasmo-whitespace-nowrap plasmo-rounded-md plasmo-text-sm plasmo-font-medium plasmo-ring-offset-white plasmo-transition-colors plasmo-focus-visible:outline-none plasmo-focus-visible:ring-2 plasmo-focus-visible:ring-zinc-950 plasmo-focus-visible:ring-offset-2 plasmo-disabled:pointer-events-none plasmo-disabled:opacity-50 dark:plasmo-ring-offset-zinc-950 dark:plasmo-focus-visible:ring-zinc-300"
 
+    const testClassName =
+      "plasmo-bg-indigo-600 plasmo-text-white plasmo-hover:bg-indigo-700 dark:plasmo-bg-indigo-400/35 dark:plasmo-text-white dark:hover:plasmo-bg-indigo-700"
+
     const variants = {
-      default:
-        "plasmo-bg-indigo-600 plasmo-text-white plasmo-hover:bg-indigo-700 dark:plasmo-bg-indigo-600 dark:plasmo-text-white dark:hover:plasmo-bg-indigo-700",
+      default: testClassName,
       destructive:
         "plasmo-bg-red-600 plasmo-text-white plasmo-hover:bg-red-700 dark:plasmo-bg-red-600 dark:plasmo-text-white dark:hover:plasmo-bg-red-700",
       outline:
