@@ -59,19 +59,19 @@ const LayoutSelector: React.FC<LayoutSelectorProps> = ({
   return (
     <div
       className={cn(
-        "plasmo-inline-flex plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-rounded-lg plasmo-p-1",
+        "plasmo-inline-flex plasmo-items-center plasmo-justify-center plasmo-rounded-md dark:plasmo-bg-zinc-950/35 dark:plasmo-text-zinc-400 plasmo-gap-0",
         className
       )}>
       <RadioGroup
         value={value}
         onValueChange={onValueChange}
-        className="plasmo-flex plasmo-gap-1">
+        className="plasmo-flex plasmo-gap-0">
         {layouts.map((layout) => (
           <RadioGroupItem
             key={layout.value}
             value={layout.value}
             // Removed the conflicting text color class here
-            className="plasmo-flex plasmo-items-center plasmo-justify-center plasmo-rounded-md plasmo-border-0 plasmo-bg-transparent hover:plasmo-bg-white dark:hover:plasmo-bg-zinc-700 data-[state=checked]:plasmo-bg-white data-[state=checked]:plasmo-shadow-sm dark:data-[state=checked]:plasmo-bg-zinc-900 plasmo-cursor-pointer">
+            className="plasmo-flex plasmo-items-center plasmo-justify-center plasmo-rounded-md plasmo-border-0 plasmo-bg-transparent hover:plasmo-bg-white dark:hover:plasmo-bg-zinc-700 data-[state=checked]:plasmo-bg-white data-[state=checked]:plasmo-shadow-sm dark:data-[state=checked]:plasmo-bg-zinc-500/25 plasmo-cursor-pointer plasmo-size-10">
             {layout.icon}
           </RadioGroupItem>
         ))}

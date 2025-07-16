@@ -69,6 +69,7 @@ const RadioGroupItem = React.forwardRef<HTMLInputElement, RadioGroupItemProps>(
         />
         <label
           htmlFor={inputId}
+          data-state={isChecked ? "checked" : "unchecked"}
           className={cn(
             "cursor-pointer transition-all",
             isCompact
@@ -140,15 +141,6 @@ const RadioGroupItem = React.forwardRef<HTMLInputElement, RadioGroupItemProps>(
           )}
 
           {children}
-          {/* Focus ring */}
-          <div
-            className={cn(
-              "plasmo-absolute plasmo-inset-0 plasmo-rounded-lg plasmo-ring-2 plasmo-ring-offset-2 plasmo-ring-offset-white dark:plasmo-ring-offset-zinc-950 plasmo-transition-opacity",
-              isChecked
-                ? "plasmo-ring-indigo-600 dark:plasmo-ring-indigo-400 plasmo-opacity-0"
-                : "plasmo-ring-transparent plasmo-opacity-0"
-            )}
-          />
         </label>
       </div>
     )

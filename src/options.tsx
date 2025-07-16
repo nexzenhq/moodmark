@@ -163,7 +163,9 @@ const OptionsPage = () => {
                 {icon}
               </button>
             ))}
-
+            <LayoutSelector
+              value={selectedLayout}
+              onValueChange={setSelectedLayout}></LayoutSelector>
             <Button
               onClick={() => setDark((d) => !d)}
               size="icon"
@@ -283,9 +285,6 @@ const OptionsPage = () => {
               </div>
             ))}
           </div>
-          <LayoutSelector
-            value={selectedLayout}
-            onValueChange={setSelectedLayout}></LayoutSelector>
         </main>
       </div>
     </div>
