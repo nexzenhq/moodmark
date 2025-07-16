@@ -75,7 +75,7 @@ const RadioGroupItem = React.forwardRef<HTMLInputElement, RadioGroupItemProps>(
             isCompact
               ? cn(
                   isChecked
-                    ? "plasmo-bg-white plasmo-shadow-sm dark:plasmo-bg-zinc-900 plasmo-text-indigo-600 dark:plasmo-text-indigo-400"
+                    ? "plasmo-bg-white plasmo-shadow-sm dark:plasmo-bg-zinc-900 plasmo-text-indigo-500 dark:plasmo-text-indigo-400"
                     : "hover:plasmo-bg-white dark:hover:plasmo-bg-zinc-700"
                 )
               : cn(
