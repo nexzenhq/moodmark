@@ -1,5 +1,7 @@
 import React from "react"
 
+import { cn } from "./utils"
+
 // import { Tooltip } from "./tooltip"
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -55,7 +57,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       icon: "plasmo-h-10 plasmo-w-10"
     }
 
-    const classes = `${baseClassName} ${variants[variant]} ${sizes[size]} ${className}`
+    const classes = cn(baseClassName, variants[variant], sizes[size], className)
 
     const button = <button className={classes} ref={ref} {...props} />
 
