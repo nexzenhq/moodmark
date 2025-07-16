@@ -1,43 +1,19 @@
+import { cva, type VariantProps } from "class-variance-authority"
 import React from "react"
 
 import { cn } from "./utils"
 
 // import { Tooltip } from "./tooltip"
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?:
-    | "default"
-    | "destructive"
-    | "outline"
-    | "secondary"
-    | "ghost"
-    | "link"
-  size?: "default" | "sm" | "lg" | "icon"
-  asChild?: boolean
-  tooltip?: string
-  tooltipSide?: "top" | "bottom" | "left" | "right"
-}
+const baseClassName =
+  "plasmo-inline-flex plasmo-items-center plasmo-justify-center plasmo-whitespace-nowrap plasmo-rounded-md plasmo-text-sm plasmo-font-medium plasmo-ring-offset-white plasmo-transition-colors plasmo-focus-visible:outline-none plasmo-focus-visible:ring-2 plasmo-focus-visible:ring-zinc-950 plasmo-focus-visible:ring-offset-2 plasmo-disabled:pointer-events-none plasmo-disabled:opacity-50 dark:plasmo-ring-offset-zinc-950 dark:plasmo-focus-visible:ring-zinc-300"
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    {
-      className = "",
-      variant = "default",
-      size = "default",
-      asChild = false,
-      tooltip,
-      tooltipSide = "top",
-      ...props
-    },
-    ref
-  ) => {
-    const baseClassName =
-      "plasmo-inline-flex plasmo-items-center plasmo-justify-center plasmo-whitespace-nowrap plasmo-rounded-md plasmo-text-sm plasmo-font-medium plasmo-ring-offset-white plasmo-transition-colors plasmo-focus-visible:outline-none plasmo-focus-visible:ring-2 plasmo-focus-visible:ring-zinc-950 plasmo-focus-visible:ring-offset-2 plasmo-disabled:pointer-events-none plasmo-disabled:opacity-50 dark:plasmo-ring-offset-zinc-950 dark:plasmo-focus-visible:ring-zinc-300"
+const testClassName =
+  "plasmo-bg-indigo-600 plasmo-text-white plasmo-hover:bg-indigo-700 dark:plasmo-bg-indigo-400/35 dark:plasmo-text-white dark:hover:plasmo-bg-indigo-700"
 
-    const testClassName =
-      "plasmo-bg-indigo-600 plasmo-text-white plasmo-hover:bg-indigo-700 dark:plasmo-bg-indigo-400/35 dark:plasmo-text-white dark:hover:plasmo-bg-indigo-700"
-
-    const variants = {
+const buttonVariants = cva(baseClassName, {
+  variants: {
+    variant: {
       default: testClassName,
       destructive:
         "plasmo-bg-red-600 plasmo-text-white plasmo-hover:bg-red-700 dark:plasmo-bg-red-600 dark:plasmo-text-white dark:hover:plasmo-bg-red-700",
@@ -48,19 +24,48 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       ghost:
         "plasmo-hover:bg-zinc-100 plasmo-hover:text-zinc-900 dark:hover:plasmo-bg-zinc-800 dark:hover:plasmo-text-zinc-50",
       link: "plasmo-text-indigo-600 plasmo-underline-offset-4 plasmo-hover:underline dark:plasmo-text-indigo-400"
-    }
-
-    const sizes = {
+    },
+    size: {
       default: "plasmo-h-10 plasmo-px-4 plasmo-py-2",
       sm: "plasmo-h-9 plasmo-rounded-md plasmo-px-3",
       lg: "plasmo-h-11 plasmo-rounded-md plasmo-px-8",
       icon: "plasmo-h-10 plasmo-w-10"
     }
+  },
+  defaultVariants: {
+    variant: "default",
+    size: "default"
+  }
+})
 
-    const classes = cn(baseClassName, variants[variant], sizes[size], className)
+export interface ButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+    VariantProps<typeof buttonVariants> {
+  asChild?: boolean
+  tooltip?: string
+  tooltipSide?: "top" | "bottom" | "left" | "right"
+}
 
-    const button = <button className={classes} ref={ref} {...props} />
-
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  (
+    {
+      className,
+      variant,
+      size,
+      asChild = false,
+      tooltip,
+      tooltipSide = "top",
+      ...props
+    },
+    ref
+  ) => {
+    const button = (
+      <button
+        className={cn(buttonVariants({ variant, size, className }))}
+        ref={ref}
+        {...props}
+      />
+    )
     // if (tooltip) {
     //   return (
     //     <Tooltip content={tooltip} side={tooltipSide}>
