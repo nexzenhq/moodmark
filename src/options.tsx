@@ -27,13 +27,6 @@ import { LayoutSelector } from "~features/layout-selector"
 
 import "~style.css"
 
-const VIEW_MODES = [
-  { key: "grid", icon: <LayoutGrid /> },
-  { key: "columns", icon: <Columns2 /> },
-  { key: "wide", icon: <Maximize2 /> },
-  { key: "mobile", icon: <MonitorSmartphone /> }
-]
-
 type ViewMode = "grid" | "columns" | "wide" | "mobile"
 
 function filterBookmarks(bookmarks: Bookmark[], query: string) {
@@ -141,6 +134,22 @@ const OptionsPage = () => {
       <div className="plasmo-bg-white dark:plasmo-bg-zinc-950 plasmo-min-h-screen plasmo-pb-8">
         <Gradient />
         <nav className="plasmo-flex plasmo-flex-wrap plasmo-w-[98vw] plasmo-items-center plasmo-justify-between plasmo-py-2 plasmo-px-2  plasmo-bg-zinc-100/75 dark:plasmo-bg-zinc-700/45 plasmo-backdrop-blur-3xl plasmo-fixed plasmo-top-3 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-lg">
+          <div className="plasmo-inline-flex plasmo-gap-[8px]">
+            <Button
+              onClick={() => setDark((d) => !d)}
+              size="icon"
+              variant="navbtn">
+              {dark ? (
+                <Sun className="plasmo-size-5" />
+              ) : (
+                <Moon className="plasmo-size-5" />
+              )}
+            </Button>
+            <LayoutSelector
+              value={selectedLayout}
+              onValueChange={setSelectedLayout}
+            />
+          </div>
           <div className="plasmo-flex plasmo-items-center plasmo-gap-2">
             <Search className="plasmo-w-5 plasmo-h-5 plasmo-text-zinc-400" />
             <input
@@ -154,28 +163,6 @@ const OptionsPage = () => {
             </span>
           </div>
           <div className="plasmo-flex plasmo-items-center plasmo-gap-2">
-            {VIEW_MODES.map(({ key, icon }) => (
-              <button
-                key={key}
-                className={`plasmo-p-2 plasmo-rounded plasmo-transition-colors ${view === key ? "plasmo-bg-orange-500 plasmo-text-white" : "plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-text-zinc-700 dark:plasmo-text-zinc-200"}`}
-                onClick={() => setView(key as ViewMode)}
-                type="button">
-                {icon}
-              </button>
-            ))}
-            <LayoutSelector
-              value={selectedLayout}
-              onValueChange={setSelectedLayout}></LayoutSelector>
-            <Button
-              onClick={() => setDark((d) => !d)}
-              size="icon"
-              variant="navbtn">
-              {dark ? (
-                <Sun className="plasmo-size-5" />
-              ) : (
-                <Moon className="plasmo-size-5" />
-              )}
-            </Button>
             <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-[8px]">
               <Button>
                 <Sparkles className="plasmo-mr-2 plasmo-size-4" />
