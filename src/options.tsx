@@ -14,6 +14,7 @@ import {
 import React, { useEffect, useState } from "react"
 
 import {
+  addBookmark,
   clearAllData,
   getBookmarks,
   getTags,
@@ -58,20 +59,14 @@ function exportAsJson(bookmarks: Bookmark[]) {
   URL.revokeObjectURL(url)
 }
 
-function exportAsMarkdown(bookmarks: Bookmark[]) {
-  const md = bookmarks
-    .map(
-      (b) =>
-        `- [${b.title || b.url}](${b.url})\n  - ${b.description}\n  - Tags: ${b.tags.join(", ")}`
-    )
-    .join("\n\n")
-  const blob = new Blob([md], { type: "text/markdown" })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement("a")
-  a.href = url
-  a.download = "moodmark-bookmarks.md"
-  a.click()
-  URL.revokeObjectURL(url)
+function showToast(message: string, type: "error" | "success" = "success") {
+  const toast = document.createElement("div")
+  toast.textContent = message
+  toast.className = `plasmo-fixed plasmo-bottom-8 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-[9999] plasmo-px-4 plasmo-py-2 plasmo-rounded plasmo-shadow-lg plasmo-font-bold plasmo-text-white plasmo-text-center plasmo-text-base ${type === "error" ? "plasmo-bg-red-600" : "plasmo-bg-green-600"}`
+  document.body.appendChild(toast)
+  setTimeout(() => {
+    toast.remove()
+  }, 2500)
 }
 
 function useDarkMode() {
@@ -91,6 +86,7 @@ const OptionsPage = () => {
   const [view, setView] = useState<ViewMode>("grid")
   const [dark, setDark] = useDarkMode()
   const [showConfirm, setShowConfirm] = useState(false)
+  const fileInputRef = React.useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     getBookmarks().then(setBookmarks)
@@ -102,6 +98,40 @@ const OptionsPage = () => {
     await clearAllData()
     setBookmarks([])
     setShowConfirm(false)
+  }
+
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    try {
+      const text = await file.text()
+      const imported = JSON.parse(text)
+      if (
+        !Array.isArray(imported) ||
+        !imported.every((b) => b && typeof b === "object" && b.url && b.id)
+      ) {
+        throw new Error("Invalid format")
+      }
+      const existing = await getBookmarks()
+      const existingIds = new Set(existing.map((b) => b.id))
+      const newOnes = imported.filter((b) => !existingIds.has(b.id))
+      for (const b of newOnes) {
+        await addBookmark(b)
+      }
+      setBookmarks(await getBookmarks())
+      if (newOnes.length > 0) {
+        showToast(
+          `${newOnes.length} bookmark${newOnes.length === 1 ? "" : "s"} imported!`,
+          "success"
+        )
+      } else {
+        showToast("No new bookmarks imported.", "success")
+      }
+    } catch (err) {
+      showToast("Invalid JSON file", "error")
+    } finally {
+      e.target.value = ""
+    }
   }
 
   return (
@@ -159,11 +189,18 @@ const OptionsPage = () => {
               <Download className="plasmo-size-5 plasmo-mr-2" /> Export
             </Button>
             <Button
-              onClick={() => exportAsMarkdown(filtered)}
-              title="Export as Markdown"
+              onClick={() => fileInputRef.current?.click()}
+              title="Import from JSON"
               variant="navbtn">
-              <Download className="plasmo-size-5 plasmo-mr-2" /> Export
+              <Download className="plasmo-size-5 plasmo-mr-2" /> Import
             </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json"
+              style={{ display: "none" }}
+              onChange={handleImport}
+            />
             <Button onClick={() => setShowConfirm(true)} variant="destructive">
               Clear
             </Button>
