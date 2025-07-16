@@ -19,6 +19,7 @@ import {
 } from "~features/bookmark-storage"
 import type { Bookmark } from "~features/bookmark-storage"
 import { Button } from "~features/button"
+import { Gradient } from "~features/gradient"
 
 import "~style.css"
 
@@ -104,6 +105,7 @@ const OptionsPage = () => {
   return (
     <div>
       <div className="plasmo-bg-white dark:plasmo-bg-zinc-900 plasmo-min-h-screen plasmo-pb-8">
+        <Gradient />
         <nav className="plasmo-flex plasmo-flex-wrap plasmo-w-[98vw] plasmo-items-center plasmo-justify-between plasmo-py-2 plasmo-px-4  plasmo-bg-zinc-200/80 dark:plasmo-bg-zinc-500/30 plasmo-backdrop-blur-3xl plasmo-fixed plasmo-top-3 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-lg">
           <div className="plasmo-flex plasmo-items-center plasmo-gap-2">
             <Search className="plasmo-w-5 plasmo-h-5 plasmo-text-zinc-400" />
@@ -128,10 +130,7 @@ const OptionsPage = () => {
               </button>
             ))}
 
-            <Button
-              onClick={() => setDark((d) => !d)}
-              // variant="ghost"
-              size="icon">
+            <Button onClick={() => setDark((d) => !d)} size="icon">
               {dark ? <Sun /> : <Moon />}
             </Button>
             <button
