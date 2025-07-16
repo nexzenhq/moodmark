@@ -152,23 +152,18 @@ const OptionsPage = () => {
                 Donate
               </Button>
             </div>
-
-            <button
-              className="plasmo-p-2 plasmo-rounded plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-text-zinc-700 dark:plasmo-text-zinc-200 plasmo-transition-colors"
+            <Button
               onClick={() => exportAsJson(filtered)}
-              type="button"
-              title="Export as JSON">
-              <Download className="plasmo-size-4" />
-            </button>
-            <button
-              className="plasmo-p-2 plasmo-rounded plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-text-zinc-700 dark:plasmo-text-zinc-200 plasmo-transition-colors"
+              title="Export as JSON"
+              variant="navbtn">
+              <Download className="plasmo-size-5 plasmo-mr-2" /> Export
+            </Button>
+            <Button
               onClick={() => exportAsMarkdown(filtered)}
-              type="button"
-              title="Export as Markdown">
-              <Download className="plasmo-size-4" />
-              <span className="plasmo-sr-only">Export as Markdown</span>
-            </button>
-
+              title="Export as Markdown"
+              variant="navbtn">
+              <Download className="plasmo-size-5 plasmo-mr-2" /> Export
+            </Button>
             <Button onClick={() => setShowConfirm(true)} variant="destructive">
               Clear
             </Button>
@@ -232,19 +227,18 @@ const OptionsPage = () => {
                       ))}
                     </div>
                   </div>
-
-                  <button
-                    className="plasmo-aspect-square flex plasmo-w-fit plasmo-place-items-center plasmo-p-1 plasmo-rounded plasmo-bg-red-100 dark:plasmo-bg-red-900 plasmo-text-red-700 dark:plasmo-text-red-300 plasmo-transition-colors hover:plasmo-bg-red-200 dark:hover:plasmo-bg-red-800"
-                    title="Delete bookmark"
+                  <Button
                     onClick={async () => {
                       await removeBookmark(b.id)
                       setBookmarks((prev) =>
                         prev.filter((bm) => bm.id !== b.id)
                       )
                     }}
-                    type="button">
+                    title="Delete bookmark"
+                    variant="destructive"
+                    size="icon">
                     <Trash className="plasmo-size-4" />
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
