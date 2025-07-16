@@ -23,6 +23,7 @@ import {
 import type { Bookmark } from "~features/bookmark-storage"
 import { Button } from "~features/button"
 import { Gradient } from "~features/gradient"
+import { LayoutSelector } from "~features/layout-selector"
 
 import "~style.css"
 
@@ -85,6 +86,7 @@ const OptionsPage = () => {
   const [query, setQuery] = useState("")
   const [view, setView] = useState<ViewMode>("grid")
   const [dark, setDark] = useDarkMode()
+  const [selectedLayout, setSelectedLayout] = useState("grid-2x2")
   const [showConfirm, setShowConfirm] = useState(false)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
 
@@ -138,7 +140,7 @@ const OptionsPage = () => {
     <div>
       <div className="plasmo-bg-white dark:plasmo-bg-zinc-950 plasmo-min-h-screen plasmo-pb-8">
         <Gradient />
-        <nav className="plasmo-flex plasmo-flex-wrap plasmo-w-[98vw] plasmo-items-center plasmo-justify-between plasmo-py-2 plasmo-px-4  plasmo-bg-zinc-100/75 dark:plasmo-bg-zinc-700/45 plasmo-backdrop-blur-3xl plasmo-fixed plasmo-top-3 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-lg">
+        <nav className="plasmo-flex plasmo-flex-wrap plasmo-w-[98vw] plasmo-items-center plasmo-justify-between plasmo-py-2 plasmo-px-2  plasmo-bg-zinc-100/75 dark:plasmo-bg-zinc-700/45 plasmo-backdrop-blur-3xl plasmo-fixed plasmo-top-3 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-lg">
           <div className="plasmo-flex plasmo-items-center plasmo-gap-2">
             <Search className="plasmo-w-5 plasmo-h-5 plasmo-text-zinc-400" />
             <input
@@ -206,6 +208,7 @@ const OptionsPage = () => {
             </Button>
           </div>
         </nav>
+
         {showConfirm && (
           <div className="plasmo-fixed plasmo-inset-0 plasmo-bg-black/40 plasmo-flex plasmo-items-center plasmo-justify-center plasmo-z-50">
             <div className="plasmo-bg-white dark:plasmo-bg-zinc-800 plasmo-p-6 plasmo-rounded-xl plasmo-shadow-lg plasmo-flex plasmo-flex-col plasmo-items-center">
@@ -280,6 +283,9 @@ const OptionsPage = () => {
               </div>
             ))}
           </div>
+          <LayoutSelector
+            value={selectedLayout}
+            onValueChange={setSelectedLayout}></LayoutSelector>
         </main>
       </div>
     </div>

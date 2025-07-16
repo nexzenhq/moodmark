@@ -1,0 +1,83 @@
+import {
+  Grid2x2,
+  Grid3x2,
+  Maximize,
+  Smartphone,
+  StretchVertical
+} from "lucide-react"
+import type React from "react"
+
+import { cn } from "~features/utils"
+
+import { RadioGroup, RadioGroupItem } from "./radio-group"
+
+interface LayoutOption {
+  value: string
+  icon: React.ReactNode
+  label: string
+}
+
+interface LayoutSelectorProps {
+  value?: string
+  onValueChange?: (value: string) => void
+  className?: string
+}
+
+const LayoutSelector: React.FC<LayoutSelectorProps> = ({
+  value,
+  onValueChange,
+  className
+}) => {
+  const layouts: LayoutOption[] = [
+    {
+      value: "grid-2x2",
+      label: "2x2 Grid",
+      icon: <Grid2x2 className="size-5" />
+    },
+    {
+      value: "grid-3x2",
+      label: "3x2 Grid",
+      icon: <Grid3x2 className="size-5" />
+    },
+    {
+      value: "columns-2",
+      label: "2 Columns",
+      icon: <StretchVertical className="size-5" />
+    },
+    {
+      value: "focus",
+      label: "Focus Mode",
+      icon: <Maximize className="size-5" />
+    },
+    {
+      value: "single",
+      label: "Single Column",
+      icon: <Smartphone className="size-5" />
+    }
+  ]
+
+  return (
+    <div
+      className={cn(
+        "plasmo-inline-flex plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-rounded-lg plasmo-p-1",
+        className
+      )}>
+      <RadioGroup
+        value={value}
+        onValueChange={onValueChange}
+        className="plasmo-flex plasmo-gap-1">
+        {layouts.map((layout) => (
+          <RadioGroupItem
+            key={layout.value}
+            value={layout.value}
+            // Removed the conflicting text color class here
+            className="plasmo-flex plasmo-items-center plasmo-justify-center plasmo-rounded-md plasmo-border-0 plasmo-bg-transparent hover:plasmo-bg-white dark:hover:plasmo-bg-zinc-700 data-[state=checked]:plasmo-bg-white data-[state=checked]:plasmo-shadow-sm dark:data-[state=checked]:plasmo-bg-zinc-900 plasmo-cursor-pointer">
+            {layout.icon}
+          </RadioGroupItem>
+        ))}
+      </RadioGroup>
+    </div>
+  )
+}
+
+export { LayoutSelector }
