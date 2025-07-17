@@ -77,7 +77,7 @@ const OptionsPage = () => {
   const [dark, setDark] = useDarkMode()
   const [selectEnabled, setSelectEnabled] = useState(false)
   const [selectedLayout, setSelectedLayout] = useState("grid-2x2")
-  const [showConfirm, setShowConfirm] = useState(false)
+  // const [showConfirm, setShowConfirm] = useState(false)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -86,11 +86,11 @@ const OptionsPage = () => {
 
   const filtered = filterBookmarks(bookmarks, query)
 
-  const handleClear = async () => {
-    await clearAllData()
-    setBookmarks([])
-    setShowConfirm(false)
-  }
+  // const handleClear = async () => {
+  //   await clearAllData()
+  //   setBookmarks([])
+  //   setShowConfirm(false)
+  // }
 
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -199,10 +199,15 @@ const OptionsPage = () => {
                 style={{ display: "none" }}
                 onChange={handleImport}
               />
-              <Button
+              {/* <Button
                 onClick={() => setShowConfirm(true)}
                 variant="destructive">
                 Clear
+              </Button> */}
+              <Button
+                // onClick={}should delete the selected Items
+                variant="destructive">
+                Delete
               </Button>
             </div>
           ) : (
@@ -223,8 +228,13 @@ const OptionsPage = () => {
 
           </div> */}
         </nav>
+        {selectEnabled && (
+          <div className="plasmo-fixed plasmo-left-2 plasmo-bottom-2 plasmo-z-50">
+            {/* select all check box button should go here */}
+          </div>
+        )}
 
-        {showConfirm && (
+        {/* {showConfirm && (
           <div className="plasmo-fixed plasmo-inset-0 plasmo-bg-black/40 plasmo-flex plasmo-items-center plasmo-justify-center plasmo-z-50">
             <div className="plasmo-bg-white dark:plasmo-bg-zinc-800 plasmo-p-6 plasmo-rounded-xl plasmo-shadow-lg plasmo-flex plasmo-flex-col plasmo-items-center">
               <div className="plasmo-mb-4 plasmo-text-lg plasmo-font-bold plasmo-text-red-600 dark:plasmo-text-red-400">
@@ -249,9 +259,9 @@ const OptionsPage = () => {
               </div>
             </div>
           </div>
-        )}
+        )} */}
         <main className="">
-          <div className="bookmarks-container plasmo-pt-[4.5rem] plasmo-p-4 plasmo-gap-4">
+          <div className="bookmarks-container plasmo-pt-[5rem] plasmo-p-4 plasmo-gap-4 plasmo-px-8">
             {filtered.map((b) => (
               <div key={b.id} className="bookmark plasmo-h-fit">
                 <iframe
