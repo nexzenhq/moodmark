@@ -316,11 +316,13 @@ const OptionsPage = () => {
             {filtered.map((b) => (
               <div key={b.id} className="bookmark plasmo-h-fit">
                 {selectEnabled && (
-                  <Checkbox
-                    checked={selectedIds.includes(b.id)}
-                    onCheckedChange={() => toggleSelect(b.id)}
-                    className="plasmo-absolute plasmo-top-0 -plasmo-left-2 plasmo-z-50"
-                  />
+                  <>
+                    <Checkbox
+                      checked={selectedIds.includes(b.id)}
+                      onCheckedChange={() => toggleSelect(b.id)}
+                      className="plasmo-absolute plasmo-top-0 -plasmo-left-2 plasmo-z-50"
+                    />
+                  </>
                 )}
                 <iframe
                   src={b.url}
