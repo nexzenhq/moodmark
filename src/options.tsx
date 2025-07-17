@@ -198,7 +198,7 @@ const OptionsPage = () => {
                 className={cn(
                   "plasmo-size-5 plasmo-mr-2",
                   selectEnabled &&
-                    "plasmo-text-indigo-500 dark:plasmo-text-indigo-400"
+                    "plasmo-text-indigo-500 plasmo-fill-indigo-500 dark:plasmo-text-indigo-400 dark:plasmo-fill-indigo-400"
                 )}
               />
               Select

@@ -71,7 +71,7 @@ const LayoutSelector: React.FC<LayoutSelectorProps> = ({
             key={layout.value}
             value={layout.value}
             // Removed the conflicting text color class here
-            className="plasmo-flex plasmo-items-center plasmo-justify-center plasmo-rounded-md plasmo-border-0 plasmo-bg-transparent hover:plasmo-bg-zinc-500/35  dark:hover:plasmo-bg-zinc-700 data-[state=checked]:plasmo-bg-zinc-50/80 data-[state=checked]:plasmo-shadow-sm dark:data-[state=checked]:plasmo-bg-zinc-500/25 plasmo-cursor-pointer plasmo-size-10 dark:hover:plasmo-text-zinc-100 data-[state=checked]:dark:hover:plasmo-text-indigo-400">
+            className="plasmo-flex plasmo-items-center plasmo-justify-center plasmo-rounded-md plasmo-border-0 plasmo-bg-transparent hover:plasmo-bg-zinc-500/35  dark:hover:plasmo-bg-zinc-500/25 data-[state=checked]:plasmo-bg-zinc-50/80 data-[state=checked]:plasmo-shadow-sm dark:data-[state=checked]:plasmo-bg-zinc-500/35 plasmo-cursor-pointer plasmo-size-10 dark:hover:plasmo-text-zinc-100 data-[state=checked]:dark:hover:plasmo-text-indigo-400">
             {layout.icon}
           </RadioGroupItem>
         ))}
