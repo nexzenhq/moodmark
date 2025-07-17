@@ -1,13 +1,11 @@
 import {
-  Columns2,
   Download,
   Heart,
-  LayoutGrid,
-  Maximize2,
-  MonitorSmartphone,
   Moon,
+  MousePointer2,
   Search,
   Sparkles,
+  SquareDashedMousePointer,
   Sun,
   Trash
 } from "lucide-react"
@@ -24,10 +22,9 @@ import type { Bookmark } from "~features/bookmark-storage"
 import { Button } from "~features/button"
 import { Gradient } from "~features/gradient"
 import { LayoutSelector } from "~features/layout-selector"
+import { cn } from "~features/utils"
 
 import "~style.css"
-
-type ViewMode = "grid" | "columns" | "wide" | "mobile"
 
 function filterBookmarks(bookmarks: Bookmark[], query: string) {
   if (!query.trim()) return bookmarks
@@ -77,8 +74,8 @@ function useDarkMode() {
 const OptionsPage = () => {
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([])
   const [query, setQuery] = useState("")
-  const [view, setView] = useState<ViewMode>("grid")
   const [dark, setDark] = useDarkMode()
+  const [selectEnabled, setSelectEnabled] = useState(false)
   const [selectedLayout, setSelectedLayout] = useState("grid-2x2")
   const [showConfirm, setShowConfirm] = useState(false)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
@@ -149,6 +146,23 @@ const OptionsPage = () => {
               value={selectedLayout}
               onValueChange={setSelectedLayout}
             />
+            <Button
+              onClick={() => setSelectEnabled((v) => !v)}
+              className={cn(
+                selectEnabled &&
+                  "plasmo-bg-zinc-50/80 hover:plasmo-bg-zinc-50/80 dark:plasmo-bg-zinc-500/25 dark:!plasmo-text-zinc-50"
+              )}
+              title="Import from JSON"
+              variant="navbtn">
+              <MousePointer2
+                className={cn(
+                  "plasmo-size-5 plasmo-mr-2",
+                  selectEnabled &&
+                    "plasmo-text-indigo-500 dark:plasmo-text-indigo-400"
+                )}
+              />
+              Select
+            </Button>
           </div>
           <div
             className="plasmo-flex plasmo-items-center plasmo-gap-2"
@@ -164,9 +178,7 @@ const OptionsPage = () => {
               {bookmarks.length} site{bookmarks.length === 1 ? "" : "s"} saved
             </span>
           </div>
-          <div
-            className="plasmo-flex plasmo-items-center plasmo-flex-wrap plasmo-gap-[8px]"
-            id="right-btns">
+          {selectEnabled ? (
             <div className="plasmo-flex plasmo-items-center plasmo-gap-[8px]">
               <Button
                 onClick={() => exportAsJson(filtered)}
@@ -193,6 +205,7 @@ const OptionsPage = () => {
                 Clear
               </Button>
             </div>
+          ) : (
             <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-[8px]">
               <Button variant="navbtn">
                 <Heart className="plasmo-mr-2 plasmo-size-4" />
@@ -203,7 +216,12 @@ const OptionsPage = () => {
                 Insperation
               </Button>
             </div>
-          </div>
+          )}
+          {/* <div
+            className="plasmo-flex plasmo-items-center plasmo-flex-wrap plasmo-gap-[8px]"
+            id="right-btns">
+
+          </div> */}
         </nav>
 
         {showConfirm && (
