@@ -32,11 +32,13 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
         />
         <div
           className={cn(
-            "plasmo-size-8 plasmo-rounded plasmo-border-2 plasmo-transition-all plasmo-cursor-pointer plasmo-grid plasmo-place-items-center plasmo-backdrop-blur-sm plasmo-backdrop-saturate-200 ",
+            "plasmo-size-7 plasmo-rounded plasmo-border-2 plasmo-transition-all plasmo-cursor-pointer plasmo-grid plasmo-place-items-center plasmo-backdrop-blur-sm plasmo-backdrop-saturate-200 ",
             checked
-              ? "plasmo-bg-indigo-500/85 plasmo-border-indigo-500/85 dark:plasmo-bg-indigo-400/85 dark:plasmo-border-indigo-400/85 plasmo-shadow-[0px_0px_45px_10px_rgba(124,134,255,0.5)]"
-              : "plasmo-border-zinc-300 plasmo-bg-white plasmo-hover:plasmo-border-zinc-400 dark:plasmo-border-zinc-400/80 dark:plasmo-bg-zinc-400/80 dark:hover:plasmo-border-zinc-500"
+              ? "plasmo-bg-indigo-500/85 plasmo-border-indigo-500/85 dark:plasmo-bg-indigo-400/85 dark:plasmo-border-indigo-400/85 plasmo-shadow-[0px_0px_35px_7px_rgba(124,134,255,0.5)]"
+              : " plasmo-border-zinc-400/80 plasmo-bg-zinc-400/80 hover:plasmo-border-zinc-500/80"
           )}
+          //   plasmo-border-zinc-300 plasmo-bg-white plasmo-hover:plasmo-border-zinc-400
+          // dark:plasmo-border-zinc-400/80 dark:plasmo-bg-zinc-400/80 dark:hover:plasmo-border-zinc-500
           onClick={() => onCheckedChange?.(!checked)}>
           {checked && (
             <svg
