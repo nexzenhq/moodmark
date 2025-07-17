@@ -76,8 +76,8 @@ const OptionsPage = () => {
   const [dark, setDark] = useDarkMode()
   const [selectEnabled, setSelectEnabled] = useState(false)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [selectedLayout, setSelectedLayout] = useState("grid-2x2")
-  // const [showConfirm, setShowConfirm] = useState(false)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -98,12 +98,24 @@ const OptionsPage = () => {
     )
   }
   const handleDeleteSelected = async () => {
+    if (selectedIds.length === 0) {
+      showToast("Select bookmarks first!", "error")
+      return
+    }
+    setShowDeleteConfirm(true)
+  }
+  const confirmDelete = async () => {
     for (const id of selectedIds) await removeBookmark(id)
     setBookmarks((prev) => prev.filter((b) => !selectedIds.includes(b.id)))
     setSelectedIds([])
+    setShowDeleteConfirm(false)
     showToast("Deleted selected bookmarks", "success")
   }
   const handleExportSelected = () => {
+    if (selectedIds.length === 0) {
+      showToast("Select bookmarks first!", "error")
+      return
+    }
     exportAsJson(filtered.filter((b) => selectedIds.includes(b.id)))
   }
 
@@ -219,7 +231,7 @@ const OptionsPage = () => {
                 title="Export selected bookmakrs as JSON"
                 variant="navbtn"
                 className={cn(selectedIds.length === 0 && "plasmo-opacity-50")}
-                disabled={selectedIds.length === 0}>
+                disabled={false}>
                 <Download className="plasmo-size-5 plasmo-mr-2 plasmo-scale-y-[-1]" />{" "}
                 Export
               </Button>
@@ -228,9 +240,8 @@ const OptionsPage = () => {
                 variant="destructive"
                 title="Delete bookmarks"
                 className={cn(selectedIds.length === 0 && "plasmo-opacity-50")}
-                disabled={selectedIds.length === 0}>
-                <Trash2 className="plasmo-size-5 plasmo-mr-2" />
-                Delete
+                disabled={false}>
+                <Trash2 className="plasmo-size-5 plasmo-mr-2" /> Delete
               </Button>
             </div>
           ) : (
@@ -245,11 +256,6 @@ const OptionsPage = () => {
               </Button>
             </div>
           )}
-          {/* <div
-            className="plasmo-flex plasmo-items-center plasmo-flex-wrap plasmo-gap-[8px]"
-            id="right-btns">
-
-          </div> */}
         </nav>
         {selectEnabled && (
           <div className="plasmo-fixed plasmo-left-2 plasmo-bottom-2 plasmo-z-50">
@@ -259,11 +265,11 @@ const OptionsPage = () => {
           </div>
         )}
 
-        {/* {showConfirm && (
+        {showDeleteConfirm && (
           <div className="plasmo-fixed plasmo-inset-0 plasmo-bg-black/40 plasmo-flex plasmo-items-center plasmo-justify-center plasmo-z-50">
             <div className="plasmo-bg-white dark:plasmo-bg-zinc-800 plasmo-p-6 plasmo-rounded-xl plasmo-shadow-lg plasmo-flex plasmo-flex-col plasmo-items-center">
               <div className="plasmo-mb-4 plasmo-text-lg plasmo-font-bold plasmo-text-red-600 dark:plasmo-text-red-400">
-                Clear all bookmarks and tags?
+                Delete selected bookmarks?
               </div>
               <div className="plasmo-mb-6 plasmo-text-zinc-700 dark:plasmo-text-zinc-200">
                 This cannot be undone.
@@ -271,20 +277,21 @@ const OptionsPage = () => {
               <div className="plasmo-flex plasmo-gap-4">
                 <button
                   className="plasmo-px-4 plasmo-py-2 plasmo-bg-red-500 plasmo-text-white plasmo-rounded plasmo-font-bold plasmo-shadow hover:plasmo-bg-red-600"
-                  onClick={handleClear}
+                  onClick={confirmDelete}
                   type="button">
-                  Yes, clear
+                  Yes, delete
                 </button>
                 <button
                   className="plasmo-px-4 plasmo-py-2 plasmo-bg-zinc-200 dark:plasmo-bg-zinc-700 plasmo-text-zinc-800 dark:plasmo-text-zinc-100 plasmo-rounded plasmo-font-bold plasmo-shadow hover:plasmo-bg-zinc-300 dark:hover:plasmo-bg-zinc-600"
-                  onClick={() => setShowConfirm(false)}
+                  onClick={() => setShowDeleteConfirm(false)}
                   type="button">
                   Cancel
                 </button>
               </div>
             </div>
           </div>
-        )} */}
+        )}
+
         <main className="">
           <div className="bookmarks-container plasmo-pt-[5rem] plasmo-p-4 plasmo-gap-4 plasmo-px-8">
             {filtered.map((b) => (
