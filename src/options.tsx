@@ -5,9 +5,8 @@ import {
   MousePointer2,
   Search,
   Sparkles,
-  SquareDashedMousePointer,
   Sun,
-  Trash
+  Trash2
 } from "lucide-react"
 import React, { useEffect, useState } from "react"
 
@@ -217,15 +216,20 @@ const OptionsPage = () => {
               />
               <Button
                 onClick={handleExportSelected}
-                title="Export as JSON"
+                title="Export selected bookmakrs as JSON"
                 variant="navbtn"
+                className={cn(selectedIds.length === 0 && "plasmo-opacity-50")}
                 disabled={selectedIds.length === 0}>
-                <Download className="plasmo-size-5 plasmo-mr-2" /> Export
+                <Download className="plasmo-size-5 plasmo-mr-2 plasmo-scale-y-[-1]" />{" "}
+                Export
               </Button>
               <Button
                 onClick={handleDeleteSelected}
                 variant="destructive"
+                title="Delete bookmarks"
+                className={cn(selectedIds.length === 0 && "plasmo-opacity-50")}
                 disabled={selectedIds.length === 0}>
+                <Trash2 className="plasmo-size-5 plasmo-mr-2" />
                 Delete
               </Button>
             </div>
@@ -332,7 +336,7 @@ const OptionsPage = () => {
                       title="Delete bookmark"
                       variant="destructive"
                       size="icon">
-                      <Trash className="plasmo-size-4" />
+                      <Trash2 className="plasmo-size-4" />
                     </Button>
                   )}
                 </div>
