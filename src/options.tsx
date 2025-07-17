@@ -276,8 +276,13 @@ const OptionsPage = () => {
           </div>
         </nav>
         {selectEnabled && (
-          <div className="plasmo-fixed plasmo-left-2 plasmo-bottom-2 plasmo-z-50">
+          <div className="plasmo-flex plasmo-flex-wrap plasmo-w-fit plasmo-items-center plasmo-justify-between plasmo-py-2 plasmo-px-2  plasmo-bg-zinc-100/75 dark:plasmo-bg-zinc-700/45 plasmo-backdrop-blur-3xl plasmo-fixed plasmo-bottom-3 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-lg">
             <Button onClick={toggleSelectAll} variant="navbtn">
+              <Checkbox
+                checked={allSelected}
+                className="plasmo-mr-2 plasmo-size-[18px] !plasmo-shadow-none"
+                iconClassName="plasmo-size-[14px]"
+              />
               {allSelected ? "Unselect All" : "Select All"}
             </Button>
           </div>
@@ -320,7 +325,7 @@ const OptionsPage = () => {
                     <Checkbox
                       checked={selectedIds.includes(b.id)}
                       onCheckedChange={() => toggleSelect(b.id)}
-                      className="plasmo-absolute plasmo-top-0 -plasmo-left-2 plasmo-z-50"
+                      wrapperClassName="plasmo-absolute plasmo-top-0 -plasmo-left-2 plasmo-z-50"
                     />
                   </>
                 )}
