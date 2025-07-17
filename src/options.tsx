@@ -76,6 +76,7 @@ const OptionsPage = () => {
   const [query, setQuery] = useState("")
   const [dark, setDark] = useDarkMode()
   const [selectEnabled, setSelectEnabled] = useState(false)
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [selectedLayout, setSelectedLayout] = useState("grid-2x2")
   // const [showConfirm, setShowConfirm] = useState(false)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
@@ -85,6 +86,27 @@ const OptionsPage = () => {
   }, [])
 
   const filtered = filterBookmarks(bookmarks, query)
+
+  const allFilteredIds = filtered.map((b) => b.id)
+  const allSelected =
+    selectedIds.length === allFilteredIds.length && allFilteredIds.length > 0
+  const toggleSelectAll = () => {
+    setSelectedIds(allSelected ? [] : allFilteredIds)
+  }
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    )
+  }
+  const handleDeleteSelected = async () => {
+    for (const id of selectedIds) await removeBookmark(id)
+    setBookmarks((prev) => prev.filter((b) => !selectedIds.includes(b.id)))
+    setSelectedIds([])
+    showToast("Deleted selected bookmarks", "success")
+  }
+  const handleExportSelected = () => {
+    exportAsJson(filtered.filter((b) => selectedIds.includes(b.id)))
+  }
 
   // const handleClear = async () => {
   //   await clearAllData()
@@ -181,12 +203,6 @@ const OptionsPage = () => {
           {selectEnabled ? (
             <div className="plasmo-flex plasmo-items-center plasmo-gap-[8px]">
               <Button
-                onClick={() => exportAsJson(filtered)}
-                title="Export as JSON"
-                variant="navbtn">
-                <Download className="plasmo-size-5 plasmo-mr-2" /> Export
-              </Button>
-              <Button
                 onClick={() => fileInputRef.current?.click()}
                 title="Import from JSON"
                 variant="navbtn">
@@ -199,14 +215,17 @@ const OptionsPage = () => {
                 style={{ display: "none" }}
                 onChange={handleImport}
               />
-              {/* <Button
-                onClick={() => setShowConfirm(true)}
-                variant="destructive">
-                Clear
-              </Button> */}
               <Button
-                // onClick={}should delete the selected Items
-                variant="destructive">
+                onClick={handleExportSelected}
+                title="Export as JSON"
+                variant="navbtn"
+                disabled={selectedIds.length === 0}>
+                <Download className="plasmo-size-5 plasmo-mr-2" /> Export
+              </Button>
+              <Button
+                onClick={handleDeleteSelected}
+                variant="destructive"
+                disabled={selectedIds.length === 0}>
                 Delete
               </Button>
             </div>
@@ -230,7 +249,9 @@ const OptionsPage = () => {
         </nav>
         {selectEnabled && (
           <div className="plasmo-fixed plasmo-left-2 plasmo-bottom-2 plasmo-z-50">
-            {/* select all check box button should go here */}
+            <Button onClick={toggleSelectAll} variant="navbtn">
+              {allSelected ? "Unselect All" : "Select All"}
+            </Button>
           </div>
         )}
 
@@ -264,9 +285,17 @@ const OptionsPage = () => {
           <div className="bookmarks-container plasmo-pt-[5rem] plasmo-p-4 plasmo-gap-4 plasmo-px-8">
             {filtered.map((b) => (
               <div key={b.id} className="bookmark plasmo-h-fit">
+                {selectEnabled && (
+                  <input
+                    type="checkbox"
+                    className="plasmo-mr-2 plasmo-align-middle"
+                    checked={selectedIds.includes(b.id)}
+                    onChange={() => toggleSelect(b.id)}
+                  />
+                )}
                 <iframe
                   src={b.url}
-                  className="plasmo-border-none  bookmark-iframe"
+                  className="plasmo-border-none bookmark-iframe"
                   title={b.title}
                 />
 
@@ -292,18 +321,20 @@ const OptionsPage = () => {
                       ))}
                     </div>
                   </div>
-                  <Button
-                    onClick={async () => {
-                      await removeBookmark(b.id)
-                      setBookmarks((prev) =>
-                        prev.filter((bm) => bm.id !== b.id)
-                      )
-                    }}
-                    title="Delete bookmark"
-                    variant="destructive"
-                    size="icon">
-                    <Trash className="plasmo-size-4" />
-                  </Button>
+                  {!selectEnabled && (
+                    <Button
+                      onClick={async () => {
+                        await removeBookmark(b.id)
+                        setBookmarks((prev) =>
+                          prev.filter((bm) => bm.id !== b.id)
+                        )
+                      }}
+                      title="Delete bookmark"
+                      variant="destructive"
+                      size="icon">
+                      <Trash className="plasmo-size-4" />
+                    </Button>
+                  )}
                 </div>
               </div>
             ))}
