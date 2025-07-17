@@ -14,7 +14,7 @@ const buttonVariants = cva(baseClassName, {
   variants: {
     variant: {
       default:
-        "plasmo-font-semibold plasmo-text-indigo-500 plasmo-bg-indigo-400/45 hover:plasmo-bg-indigo-400/60 dark:plasmo-bg-indigo-500/35  dark:plasmo-text-indigo-200 dark:hover:plasmo-bg-indigo-500/50 dark:hover:plasmo-text-indigo-100",
+        "plasmo-font-semibold plasmo-text-indigo-500 plasmo-bg-indigo-400/45 hover:plasmo-bg-indigo-400/60 dark:plasmo-bg-indigo-500/55  dark:plasmo-text-indigo-200 dark:hover:plasmo-bg-indigo-500/80 dark:hover:plasmo-text-indigo-100",
       destructive:
         "plasmo-bg-rose-400/35 plasmo-text-rose-700 hover:plasmo-bg-rose-400/50 dark:plasmo-text-rose-200 dark:hover:plasmo-text-rose-50 dark:plasmo-bg-rose-600/35  dark:hover:plasmo-bg-rose-600/50",
       outline:
