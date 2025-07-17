@@ -10,6 +10,7 @@ import {
 } from "lucide-react"
 import React, { useEffect, useState } from "react"
 
+import { Badge } from "~features/badge"
 import {
   addBookmark,
   clearAllData,
@@ -273,8 +274,8 @@ const OptionsPage = () => {
           </div>
         </nav>
         {selectEnabled && (
-          <div className="plasmo-flex plasmo-flex-wrap plasmo-w-fit plasmo-items-center plasmo-justify-between plasmo-py-2 plasmo-px-2  plasmo-bg-zinc-100/75 dark:plasmo-bg-zinc-700/75 plasmo-backdrop-blur-3xl plasmo-fixed plasmo-bottom-3 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-lg plasmo-shadow-[0px_0px_20px_6px_rgba(113,113,183,0.25)] dark:plasmo-shadow-[0px_0px_20px_6px_rgba(9,9,11,0.17)]">
-            <div className="dark:plasmo-text-zinc-50 plasmo-px-4 plasmo-text-base plasmo-font-normal">
+          <div className="plasmo-flex plasmo-flex-wrap plasmo-w-fit plasmo-items-center plasmo-justify-between plasmo-py-2 plasmo-px-2  plasmo-bg-zinc-100/65 dark:plasmo-bg-zinc-700/65 plasmo-backdrop-blur-lg plasmo-fixed plasmo-bottom-5 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-xl plasmo-shadow-[0px_0px_20px_6px_rgba(113,113,183,0.15)] dark:plasmo-shadow-[0px_0px_20px_6px_rgba(9,9,11,0.17)]">
+            <div className="dark:plasmo-text-zinc-50 plasmo-mr-1 plasmo-px-2 plasmo-text-sm plasmo-font-normal">
               <h4 className="plasmo-text-xs plasmo-opacity-70">Selected</h4>
               <h3>
                 <span className="plasmo-font-bold plasmo-text-indigo-500 dark:plasmo-text-indigo-400">
@@ -341,42 +342,47 @@ const OptionsPage = () => {
                   title={b.title}
                 />
 
-                <div className=" plasmo-flex plasmo-flex-wrap w-full border plasmo-place-items-center plasmo-gap-4 plasmo-justify-between">
-                  <div className=" plasmo-max-w-[400px]">
-                    <a
-                      href={b.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="plasmo-font-bold plasmo-text-zinc-900 dark:plasmo-text-zinc-100 plasmo-truncate">
-                      {b.title || b.url}
-                    </a>
-                    <div className="plasmo-text-xs plasmo-text-zinc-600 dark:plasmo-text-zinc-300 plasmo-truncate">
-                      {b.description}
+                <div className="plasmo-flex plasmo-flex-col plasmo-gap-3 plasmo-mt-2 plasmo-px-2">
+                  <div className=" plasmo-flex plasmo-flex-wrap w-full border plasmo-place-items-center plasmo-gap-4 plasmo-justify-between">
+                    <div className=" plasmo-max-w-[400px]">
+                      <a
+                        href={b.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="plasmo-font-bold plasmo-text-zinc-900 dark:plasmo-text-zinc-100 plasmo-truncate">
+                        {b.title || b.url}
+                      </a>
+                      <div className="plasmo-text-xs plasmo-text-zinc-600 dark:plasmo-text-zinc-300 plasmo-truncate">
+                        {b.description}
+                      </div>
                     </div>
-                    <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-1">
-                      {b.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="plasmo-bg-orange-100 dark:plasmo-bg-orange-900 plasmo-text-orange-700 dark:plasmo-text-orange-300 plasmo-px-2 plasmo-py-0.5 plasmo-rounded-full plasmo-text-xs">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
+                    {!selectEnabled && (
+                      <Button
+                        onClick={async () => {
+                          await removeBookmark(b.id)
+                          setBookmarks((prev) =>
+                            prev.filter((bm) => bm.id !== b.id)
+                          )
+                        }}
+                        title="Delete bookmark"
+                        variant="destructive"
+                        size="icon">
+                        <Trash2 className="plasmo-size-4" />
+                      </Button>
+                    )}
                   </div>
-                  {!selectEnabled && (
-                    <Button
-                      onClick={async () => {
-                        await removeBookmark(b.id)
-                        setBookmarks((prev) =>
-                          prev.filter((bm) => bm.id !== b.id)
-                        )
-                      }}
-                      title="Delete bookmark"
-                      variant="destructive"
-                      size="icon">
-                      <Trash2 className="plasmo-size-4" />
-                    </Button>
-                  )}
+                  {/* tags */}
+                  <div className="plasmo-w-full plasmo-h-[1px] plasmo-bg-indigo-500/25"></div>
+                  <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-1">
+                    {b.tags.map((tag) => (
+                      <Badge
+                        key={tag}
+                        className="plasmo-px-2.8 plasmo-py-0.7 plasmo-cursor-pointer"
+                        variant="transparent">
+                        {tag}
+                      </Badge>
+                    ))}
+                  </div>
                 </div>
               </div>
             ))}
