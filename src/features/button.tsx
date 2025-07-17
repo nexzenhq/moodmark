@@ -6,7 +6,7 @@ import { cn } from "./utils"
 // import { Tooltip } from "./tooltip"
 
 const baseClassName =
-  "plasmo-inline-flex plasmo-items-center plasmo-justify-center plasmo-whitespace-nowrap plasmo-rounded-md plasmo-text-sm plasmo-font-medium plasmo-ring-offset-white plasmo-transition-colors plasmo-focus-visible:outline-none plasmo-focus-visible:ring-2 plasmo-focus-visible:ring-zinc-950 plasmo-focus-visible:ring-offset-2 plasmo-disabled:pointer-events-none plasmo-disabled:opacity-50 dark:plasmo-ring-offset-zinc-950 dark:plasmo-focus-visible:ring-zinc-300"
+  "plasmo-inline-flex plasmo-items-center plasmo-justify-center plasmo-whitespace-nowrap plasmo-rounded-md plasmo-text-sm plasmo-font-medium plasmo-ring-offset-white plasmo-transition-colors plasmo-focus-visible:outline-none plasmo-focus-visible:ring-2 plasmo-focus-visible:ring-zinc-950 plasmo-focus-visible:ring-offset-2 plasmo-disabled:pointer-events-none plasmo-disabled:opacity-50 dark:plasmo-ring-offset-zinc-950 dark:plasmo-focus-visible:ring-zinc-300 plasmo-cursor-pointer"
 
 const testClassName = ""
 

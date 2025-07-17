@@ -169,7 +169,8 @@ const OptionsPage = () => {
       <div className="plasmo-bg-white dark:plasmo-bg-zinc-950 plasmo-min-h-screen plasmo-pb-8">
         <Gradient />
         <nav className="plasmo-flex plasmo-flex-wrap plasmo-w-[98vw] plasmo-items-center plasmo-justify-between plasmo-py-2 plasmo-px-2  plasmo-bg-zinc-100/75 dark:plasmo-bg-zinc-700/45 plasmo-backdrop-blur-3xl plasmo-fixed plasmo-top-3 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-lg">
-          <div className="plasmo-inline-flex plasmo-gap-[8px]" id="left-btns">
+          {/* left action btns */}
+          <div className="plasmo-flex plasmo-gap-[8px]" id="left-btns">
             <Button
               onClick={() => setDark((d) => !d)}
               size="icon"
@@ -202,6 +203,7 @@ const OptionsPage = () => {
               Select
             </Button>
           </div>
+          {/* mid actions */}
           <div
             className="plasmo-flex plasmo-items-center plasmo-gap-2"
             id="mid-btns">
@@ -216,54 +218,61 @@ const OptionsPage = () => {
               {bookmarks.length} site{bookmarks.length === 1 ? "" : "s"} saved
             </span>
           </div>
-          {selectEnabled ? (
-            <div className="plasmo-flex plasmo-items-center plasmo-gap-[8px]">
-              <span className="plasmo-text-xs plasmo-text-indigo-600 dark:plasmo-text-indigo-300 plasmo-font-mono plasmo-mr-2">
-                {selectedIds.length} selected
-              </span>
-              <Button
-                onClick={() => fileInputRef.current?.click()}
-                title="Import from JSON"
-                variant="navbtn">
-                <Download className="plasmo-size-5 plasmo-mr-2" /> Import
-              </Button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="application/json"
-                style={{ display: "none" }}
-                onChange={handleImport}
-              />
-              <Button
-                onClick={handleExportSelected}
-                title="Export selected bookmakrs as JSON"
-                variant="navbtn"
-                className={cn(selectedIds.length === 0 && "plasmo-opacity-50")}
-                disabled={false}>
-                <Download className="plasmo-size-5 plasmo-mr-2 plasmo-scale-y-[-1]" />{" "}
-                Export
-              </Button>
-              <Button
-                onClick={handleDeleteSelected}
-                variant="destructive"
-                title="Delete bookmarks"
-                className={cn(selectedIds.length === 0 && "plasmo-opacity-50")}
-                disabled={false}>
-                <Trash2 className="plasmo-size-5 plasmo-mr-2" /> Delete
-              </Button>
-            </div>
-          ) : (
-            <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-[8px]">
-              <Button variant="navbtn">
-                <Heart className="plasmo-mr-2 plasmo-size-4" />
-                Donate
-              </Button>
-              <Button>
-                <Sparkles className="plasmo-mr-2 plasmo-size-4" />
-                Insperation
-              </Button>
-            </div>
-          )}
+          {/* right action btns */}
+          <div className="plasmo-flex plasmo-flex-wrap pllasmo-items-center plasmo-gap-[8px]">
+            <Button
+              onClick={() => fileInputRef.current?.click()}
+              title="Import from JSON"
+              variant="navbtn">
+              <Download className="plasmo-size-5 plasmo-mr-2" /> Import
+            </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json"
+              style={{ display: "none" }}
+              onChange={handleImport}
+            />
+            {selectEnabled ? (
+              <div className="plasmo-flex plasmo-items-center plasmo-gap-[8px]">
+                {/* <span className="plasmo-text-xs plasmo-text-indigo-600 dark:plasmo-text-indigo-300 plasmo-font-mono plasmo-mr-2">
+                  {selectedIds.length} selected
+                </span> */}
+                <Button
+                  onClick={handleExportSelected}
+                  title="Export selected bookmakrs as JSON"
+                  variant="navbtn"
+                  className={cn(
+                    selectedIds.length === 0 && "plasmo-opacity-50"
+                  )}
+                  disabled={false}>
+                  <Download className="plasmo-size-5 plasmo-mr-2 plasmo-scale-y-[-1]" />{" "}
+                  Export
+                </Button>
+                <Button
+                  onClick={handleDeleteSelected}
+                  variant="destructive"
+                  title="Delete bookmarks"
+                  className={cn(
+                    selectedIds.length === 0 && "plasmo-opacity-50"
+                  )}
+                  disabled={false}>
+                  <Trash2 className="plasmo-size-5 plasmo-mr-2" /> Delete
+                </Button>
+              </div>
+            ) : (
+              <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-[8px]">
+                <Button variant="navbtn">
+                  <Heart className="plasmo-mr-2 plasmo-size-4" />
+                  Donate
+                </Button>
+                <Button>
+                  <Sparkles className="plasmo-mr-2 plasmo-size-4" />
+                  Insperation
+                </Button>
+              </div>
+            )}
+          </div>
         </nav>
         {selectEnabled && (
           <div className="plasmo-fixed plasmo-left-2 plasmo-bottom-2 plasmo-z-50">
@@ -308,14 +317,14 @@ const OptionsPage = () => {
                 {selectEnabled && (
                   <input
                     type="checkbox"
-                    className="plasmo-mr-2 plasmo-align-middle"
+                    className="plasmo-mr-2 plasmo-align-middle plasmo-absolute plasmo-top-0 plasmo-left-0 plasmo-z-[100] p-4"
                     checked={selectedIds.includes(b.id)}
                     onChange={() => toggleSelect(b.id)}
                   />
                 )}
                 <iframe
                   src={b.url}
-                  className="plasmo-border-none bookmark-iframe"
+                  className="plasmo-border-none bookmark-iframe plasmo-relative"
                   title={b.title}
                 />
 
