@@ -213,11 +213,15 @@ const OptionsPage = () => {
           </div>
           {selectEnabled ? (
             <div className="plasmo-flex plasmo-items-center plasmo-gap-[8px]">
+              <span className="plasmo-text-xs plasmo-text-indigo-600 dark:plasmo-text-indigo-300 plasmo-font-mono plasmo-mr-2">
+                {selectedIds.length} selected
+              </span>
               <Button
                 onClick={() => fileInputRef.current?.click()}
                 title="Import from JSON"
                 variant="navbtn">
-                <Download className="plasmo-size-5 plasmo-mr-2" /> Import
+                <Download className="plasmo-size-5 plasmo-mr-2 plasmo-scale-y-[-1]" />{" "}
+                Import
               </Button>
               <input
                 ref={fileInputRef}
@@ -269,7 +273,8 @@ const OptionsPage = () => {
           <div className="plasmo-fixed plasmo-inset-0 plasmo-bg-black/40 plasmo-flex plasmo-items-center plasmo-justify-center plasmo-z-50">
             <div className="plasmo-bg-white dark:plasmo-bg-zinc-800 plasmo-p-6 plasmo-rounded-xl plasmo-shadow-lg plasmo-flex plasmo-flex-col plasmo-items-center">
               <div className="plasmo-mb-4 plasmo-text-lg plasmo-font-bold plasmo-text-red-600 dark:plasmo-text-red-400">
-                Delete selected bookmarks?
+                Delete {selectedIds.length} site
+                {selectedIds.length === 1 ? "" : "s"}?
               </div>
               <div className="plasmo-mb-6 plasmo-text-zinc-700 dark:plasmo-text-zinc-200">
                 This cannot be undone.
