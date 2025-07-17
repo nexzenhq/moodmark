@@ -52,10 +52,15 @@ function exportAsJson(bookmarks: Bookmark[]) {
 function showToast(message: string, type: "error" | "success" = "success") {
   const toast = document.createElement("div")
   toast.textContent = message
-  toast.className = `plasmo-fixed plasmo-bottom-8 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-[9999] plasmo-px-4 plasmo-py-2 plasmo-rounded plasmo-shadow-lg plasmo-font-bold plasmo-text-white plasmo-text-center plasmo-text-base ${type === "error" ? "plasmo-bg-red-600" : "plasmo-bg-green-600"}`
+  toast.className = `plasmo-toast-anim plasmo-fixed plasmo-bottom-8 plasmo-right-6 plasmo-z-[9999] plasmo-px-4 plasmo-py-2 plasmo-rounded plasmo-shadow-lg plasmo-font-bold plasmo-text-white plasmo-text-center plasmo-text-base ${type === "error" ? "plasmo-bg-rose-600" : "plasmo-bg-green-600"}`
   document.body.appendChild(toast)
+  // Animate in
+  setTimeout(() => toast.classList.add("plasmo-toast-in"), 10)
+  // Animate out before removal
   setTimeout(() => {
-    toast.remove()
+    toast.classList.remove("plasmo-toast-in")
+    toast.classList.add("plasmo-toast-out")
+    setTimeout(() => toast.remove(), 300)
   }, 2500)
 }
 
@@ -109,7 +114,7 @@ const OptionsPage = () => {
     setBookmarks((prev) => prev.filter((b) => !selectedIds.includes(b.id)))
     setSelectedIds([])
     setShowDeleteConfirm(false)
-    showToast("Deleted selected bookmarks", "success")
+    showToast(`Deleted selected bookmarks`, "success")
   }
   const handleExportSelected = () => {
     if (selectedIds.length === 0) {
@@ -183,7 +188,7 @@ const OptionsPage = () => {
               onClick={() => setSelectEnabled((v) => !v)}
               className={cn(
                 selectEnabled &&
-                  "plasmo-bg-zinc-50/80 hover:plasmo-bg-zinc-50/80 dark:plasmo-bg-zinc-500/25 dark:!plasmo-text-zinc-50"
+                  "!plasmo-bg-zinc-50/80 hover:plasmo-bg-zinc-50/80 dark:!plasmo-bg-zinc-500/25 dark:!plasmo-text-zinc-50"
               )}
               title="Import from JSON"
               variant="navbtn">
@@ -220,8 +225,7 @@ const OptionsPage = () => {
                 onClick={() => fileInputRef.current?.click()}
                 title="Import from JSON"
                 variant="navbtn">
-                <Download className="plasmo-size-5 plasmo-mr-2 plasmo-scale-y-[-1]" />{" "}
-                Import
+                <Download className="plasmo-size-5 plasmo-mr-2" /> Import
               </Button>
               <input
                 ref={fileInputRef}
