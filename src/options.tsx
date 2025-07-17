@@ -169,7 +169,7 @@ const OptionsPage = () => {
     <div>
       <div className="plasmo-bg-white dark:plasmo-bg-zinc-950 plasmo-min-h-screen plasmo-pb-8">
         <Gradient />
-        <nav className="plasmo-flex plasmo-flex-wrap plasmo-w-[98vw] plasmo-items-center plasmo-justify-between plasmo-py-2 plasmo-px-2  plasmo-bg-zinc-100/75 dark:plasmo-bg-zinc-700/60 plasmo-backdrop-blur-3xl plasmo-fixed plasmo-top-3 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-lg plasmo-shadow-[0px_0px_35px_10px_rgba(113,113,183,0.25)] dark:plasmo-shadow-[0px_0px_35px_10px_rgba(9,9,11,0.17)]">
+        <nav className="plasmo-flex plasmo-flex-wrap plasmo-w-[98vw] plasmo-items-center plasmo-justify-between plasmo-gap-6 plasmo-py-2 plasmo-px-2  plasmo-bg-zinc-100/75 dark:plasmo-bg-zinc-700/75 plasmo-backdrop-blur-3xl plasmo-fixed plasmo-top-3 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-lg plasmo-shadow-[0px_0px_35px_10px_rgba(113,113,183,0.25)] dark:plasmo-shadow-[0px_0px_35px_10px_rgba(9,9,11,0.17)]">
           {/* left action btns */}
           <div className="plasmo-flex plasmo-gap-[8px]" id="left-btns">
             <Button
@@ -236,9 +236,6 @@ const OptionsPage = () => {
             />
             {selectEnabled ? (
               <div className="plasmo-flex plasmo-items-center plasmo-gap-[8px]">
-                {/* <span className="plasmo-text-xs plasmo-text-indigo-600 dark:plasmo-text-indigo-300 plasmo-font-mono plasmo-mr-2">
-                  {selectedIds.length} selected
-                </span> */}
                 <Button
                   onClick={handleExportSelected}
                   title="Export selected bookmakrs as JSON"
@@ -276,14 +273,23 @@ const OptionsPage = () => {
           </div>
         </nav>
         {selectEnabled && (
-          <div className="plasmo-flex plasmo-flex-wrap plasmo-w-fit plasmo-items-center plasmo-justify-between plasmo-py-2 plasmo-px-2  plasmo-bg-zinc-100/75 dark:plasmo-bg-zinc-700/45 plasmo-backdrop-blur-3xl plasmo-fixed plasmo-bottom-3 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-lg">
+          <div className="plasmo-flex plasmo-flex-wrap plasmo-w-fit plasmo-items-center plasmo-justify-between plasmo-py-2 plasmo-px-2  plasmo-bg-zinc-100/75 dark:plasmo-bg-zinc-700/75 plasmo-backdrop-blur-3xl plasmo-fixed plasmo-bottom-3 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-lg plasmo-shadow-[0px_0px_20px_6px_rgba(113,113,183,0.25)] dark:plasmo-shadow-[0px_0px_20px_6px_rgba(9,9,11,0.17)]">
+            <div className="dark:plasmo-text-zinc-50 plasmo-px-4 plasmo-text-base plasmo-font-normal">
+              <h4 className="plasmo-text-xs plasmo-opacity-70">Selected</h4>
+              <h3>
+                <span className="plasmo-font-bold plasmo-text-indigo-500 dark:plasmo-text-indigo-400">
+                  {selectedIds.length}
+                </span>{" "}
+                Bookmarks
+              </h3>
+            </div>
             <Button onClick={toggleSelectAll} variant="navbtn">
               <Checkbox
                 checked={allSelected}
                 className="plasmo-mr-2 plasmo-size-[18px] !plasmo-shadow-none"
                 iconClassName="plasmo-size-[14px]"
               />
-              {allSelected ? "Unselect All" : "Select All"}
+              {allSelected ? "Unselect all" : "Select all"}
             </Button>
           </div>
         )}
@@ -325,7 +331,7 @@ const OptionsPage = () => {
                     <Checkbox
                       checked={selectedIds.includes(b.id)}
                       onCheckedChange={() => toggleSelect(b.id)}
-                      wrapperClassName="plasmo-absolute plasmo-top-0 -plasmo-left-2 plasmo-z-50"
+                      wrapperClassName="plasmo-absolute plasmo-top-0 -plasmo-left-2 plasmo-z-40"
                     />
                   </>
                 )}
