@@ -19,6 +19,7 @@ import {
 } from "~features/bookmark-storage"
 import type { Bookmark } from "~features/bookmark-storage"
 import { Button } from "~features/button"
+import { Checkbox } from "~features/checkbox"
 import { Gradient } from "~features/gradient"
 import { LayoutSelector } from "~features/layout-selector"
 import { cn } from "~features/utils"
@@ -315,11 +316,10 @@ const OptionsPage = () => {
             {filtered.map((b) => (
               <div key={b.id} className="bookmark plasmo-h-fit">
                 {selectEnabled && (
-                  <input
-                    type="checkbox"
-                    className="plasmo-mr-2 plasmo-align-middle plasmo-absolute plasmo-top-0 plasmo-left-0 plasmo-z-[100] p-4"
+                  <Checkbox
                     checked={selectedIds.includes(b.id)}
-                    onChange={() => toggleSelect(b.id)}
+                    onCheckedChange={() => toggleSelect(b.id)}
+                    className="plasmo-absolute plasmo-top-0 -plasmo-left-2 plasmo-z-50"
                   />
                 )}
                 <iframe

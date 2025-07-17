@@ -17,7 +17,11 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
     }
 
     return (
-      <div className="relative plasmo-inline-flex plasmo-items-center">
+      <div
+        className={cn(
+          "relative plasmo-inline-flex plasmo-items-center",
+          className
+        )}>
         <input
           type="checkbox"
           ref={ref}
@@ -28,16 +32,15 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
         />
         <div
           className={cn(
-            "plasmo-w-4 plasmo-h-4 plasmo-rounded plasmo-border-2 plasmo-transition-all plasmo-cursor-pointer",
+            "plasmo-size-6 plasmo-rounded plasmo-border-2 plasmo-transition-all plasmo-cursor-pointer plasmo-grid plasmo-place-items-center",
             checked
               ? "plasmo-bg-indigo-600 plasmo-border-indigo-600 dark:plasmo-bg-indigo-600 dark:plasmo-border-indigo-600"
-              : "plasmo-border-zinc-300 plasmo-bg-white plasmo-hover:plasmo-border-zinc-400 dark:plasmo-border-zinc-600 dark:plasmo-bg-zinc-950 dark:hover:plasmo-border-zinc-500",
-            className
+              : "plasmo-border-zinc-300 plasmo-bg-white plasmo-hover:plasmo-border-zinc-400 dark:plasmo-border-zinc-600 dark:plasmo-bg-zinc-950 dark:hover:plasmo-border-zinc-500"
           )}
           onClick={() => onCheckedChange?.(!checked)}>
           {checked && (
             <svg
-              className="plasmo-w-3 plasmo-h-3 plasmo-text-white plasmo-absolute plasmo-top-0.5 plasmo-left-0.5"
+              className="plasmo-size-5 plasmo-text-white"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24">
@@ -54,4 +57,6 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
     )
   }
 )
+
 Checkbox.displayName = "Checkbox"
+export { Checkbox }
