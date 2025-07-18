@@ -71,12 +71,15 @@ function showToast(message: string, type: "error" | "success" = "success") {
 }
 
 function useDarkMode() {
-  const [dark, setDark] = useState(
-    () => window.matchMedia("(prefers-color-scheme: dark)").matches
-  )
+  const [dark, setDark] = useState(() => {
+    const stored = localStorage.getItem("plasmo-dark")
+    if (stored !== null) return stored === "true"
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+  })
   useEffect(() => {
     document.documentElement.classList.toggle("plasmo-dark", dark)
     document.body.classList.toggle("plasmo-dark", dark)
+    localStorage.setItem("plasmo-dark", String(dark))
   }, [dark])
   return [dark, setDark] as const
 }
