@@ -3,7 +3,12 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
+/* to prevent white flashes on dark mode */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+  }
+}
 #plasmo-shadow-container {
   all: initial;
   box-sizing: border-box;
