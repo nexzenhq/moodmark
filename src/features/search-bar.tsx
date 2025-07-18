@@ -1,0 +1,70 @@
+import { Search, Tag } from "lucide-react" // Using Lucide React for icons
+import React from "react"
+
+import { cn } from "~features/utils"
+
+import { Button } from "./button"
+import { Input } from "./input"
+import { Label } from "./label"
+
+interface SearchBarProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange"> {
+  placeholder?: string
+  onSearch?: (query: string) => void
+  onTagClick?: () => void
+  onChange?: (query: string) => void
+}
+
+const SearchBar = React.forwardRef<HTMLDivElement, SearchBarProps>(
+  (
+    {
+      className,
+      placeholder = "Search 4 bookmarks...",
+      onSearch,
+      onTagClick,
+      onChange,
+      ...props
+    },
+    ref
+  ) => {
+    const [query, setQuery] = React.useState("")
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const newQuery = e.target.value
+      setQuery(newQuery)
+      onChange?.(newQuery) // Call the new onChange prop
+    }
+
+    const handleSearch = () => {
+      onSearch?.(query)
+    }
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === "Enter") {
+        handleSearch()
+      }
+    }
+
+    return (
+      <div ref={ref} className={cn("plasmo-relative", className)} {...props}>
+        <Label htmlFor="search-input" className="plasmo-sr-only">
+          search
+        </Label>
+        <Search className="plasmo-absolute plasmo-left-3 plasmo-top-1/2 -plasmo-translate-y-1/2 plasmo-h-5 plasmo-w-5 plasmo-text-zinc-400 dark:plasmo-text-zinc-400" />
+        <Input
+          id="search-input"
+          type="text"
+          placeholder={placeholder}
+          value={query}
+          onChange={handleInputChange}
+          onKeyDown={handleKeyDown}
+          className="plasmo-pl-10 plasmo-pr-4 plasmo-py-2 plasmo-rounded-lg plasmo-bg-white plasmo-border-zinc-200 plasmo-text-zinc-950 dark:plasmo-bg-zinc-800 dark:plasmo-border-zinc-700 dark:plasmo-text-zinc-50 plasmo-placeholder:text-zinc-500 dark:placeholder:plasmo-text-zinc-400 focus-visible:plasmo-ring-indigo-600 dark:focus-visible:plasmo-ring-indigo-400"
+        />
+      </div>
+    )
+  }
+)
+
+SearchBar.displayName = "SearchBar"
+
+export { SearchBar }

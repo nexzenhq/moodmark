@@ -8,6 +8,7 @@ import {
   Sparkles,
   SquareArrowOutUpRight,
   Sun,
+  Tag,
   Trash2
 } from "lucide-react"
 import React, { useEffect, useState } from "react"
@@ -28,6 +29,7 @@ import { DialogBase } from "~features/dialog-base"
 import { EditBookmarkModal } from "~features/edit-bookmark-modal"
 import { Gradient } from "~features/gradient"
 import { LayoutSelector } from "~features/layout-selector"
+import { SearchBar } from "~features/search-bar"
 import { cn } from "~features/utils"
 
 import "~style.css"
@@ -237,16 +239,17 @@ const OptionsPage = () => {
           <div
             className="plasmo-flex plasmo-items-center plasmo-gap-2"
             id="mid-btns">
-            <Search className="plasmo-w-5 plasmo-h-5 plasmo-text-zinc-400" />
-            <input
-              className="plasmo-bg-transparent plasmo-border-none plasmo-outline-none plasmo-text-base plasmo-text-zinc-900 dark:plasmo-text-zinc-100"
-              placeholder="Search bookmarks..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
             <span className="plasmo-ml-4 plasmo-text-xs plasmo-text-zinc-500 dark:plasmo-text-zinc-300 plasmo-font-mono">
-              {bookmarks.length} site{bookmarks.length === 1 ? "" : "s"} saved
+              {bookmarks.length}
             </span>
+            <SearchBar
+              className="plasmo-w-[400px]"
+              placeholder="Search bookmarks..."
+              onChange={setQuery}
+            />
+            <Button variant="navbtn" size="icon" className="">
+              <Tag className="plasmo-h-5 plasmo-w-5" />
+            </Button>
           </div>
           {/* right action btns */}
           <div className="plasmo-flex plasmo-flex-wrap pllasmo-items-center plasmo-gap-[8px]">
