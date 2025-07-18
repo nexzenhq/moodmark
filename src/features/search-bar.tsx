@@ -58,7 +58,8 @@ const SearchBar = React.forwardRef<HTMLDivElement, SearchBarProps>(
           value={query}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
-          className="plasmo-bg-zinc-500/20 plasmo-text-zinc-900 hover:plasmo-bg-zinc-500/30 dark:plasmo-text-zinc-400 dark:hover:plasmo-text-zinc-100 dark:plasmo-bg-zinc-950/35 dark:hover:plasmo-bg-zinc-600/35 plasmo-pl-10 plasmo-pr-4 plasmo-py-2 plasmo-rounded-lg plasmo-border-zinc-200 dark:plasmo-border-zinc-700 placeholder:plasmo-text-zinc-700 dark:placeholder:plasmo-text-zinc-400 focus-visible:plasmo-ring-indigo-600 dark:focus-visible:plasmo-ring-indigo-400"
+          borderless
+          className="plasmo-bg-zinc-500/20 plasmo-text-zinc-900 hover:plasmo-bg-zinc-500/30 dark:plasmo-text-zinc-400 dark:hover:plasmo-text-zinc-100 dark:plasmo-bg-zinc-950/35 dark:hover:plasmo-bg-zinc-600/35 plasmo-pl-10 plasmo-pr-4 plasmo-py-2 plasmo-rounded-lg placeholder:plasmo-text-zinc-700 dark:placeholder:plasmo-text-zinc-400"
         />
       </div>
     )
