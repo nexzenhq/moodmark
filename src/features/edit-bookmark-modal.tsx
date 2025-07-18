@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react"
 import { Badge } from "~features/badge"
 import type { Bookmark } from "~features/bookmark-storage"
 import { Button } from "~features/button"
+import { Input } from "~features/input"
+import { Label } from "~features/label"
 
 interface EditBookmarkModalProps {
   bookmark: Bookmark | null
@@ -60,18 +62,18 @@ export const EditBookmarkModal: React.FC<EditBookmarkModalProps> = ({
             }
             await onSave(updated)
           }}>
-          <label className="plasmo-text-sm dark:plasmo-text-zinc-400 plasmo-font-semibold">
+          <Label className="plasmo-text-sm dark:plasmo-text-zinc-400 plasmo-font-semibold">
             Title
-            <input
-              className="plasmo-w-full plasmo-mt-1 plasmo-px-2 plasmo-py-1 plasmo-rounded plasmo-border plasmo-bg-zinc-100 dark:plasmo-bg-zinc-700 plasmo-text-zinc-900 dark:plasmo-text-zinc-100"
+            <Input
               value={editForm.title}
               onChange={(e) =>
                 setEditForm((f) => ({ ...f, title: e.target.value }))
               }
               required
+              placeholder="Bookmark title"
             />
-          </label>
-          <label className="plasmo-text-sm dark:plasmo-text-zinc-400 plasmo-font-semibold">
+          </Label>
+          <Label className="plasmo-text-sm dark:plasmo-text-zinc-400 plasmo-font-semibold">
             Description
             <textarea
               className="plasmo-w-full plasmo-mt-1 plasmo-px-2 plasmo-py-1 plasmo-rounded plasmo-border plasmo-bg-zinc-100 dark:plasmo-bg-zinc-700 plasmo-text-zinc-900 dark:plasmo-text-zinc-100"
@@ -80,22 +82,23 @@ export const EditBookmarkModal: React.FC<EditBookmarkModalProps> = ({
                 setEditForm((f) => ({ ...f, description: e.target.value }))
               }
               rows={2}
+              placeholder="Description (optional)"
             />
-          </label>
-          <label className="plasmo-text-sm dark:plasmo-text-zinc-400 plasmo-font-semibold">
+          </Label>
+          <Label className="plasmo-text-sm dark:plasmo-text-zinc-400 plasmo-font-semibold">
             URL
-            <input
-              className="plasmo-w-full plasmo-mt-1 plasmo-px-2 plasmo-py-1 plasmo-rounded plasmo-border plasmo-bg-zinc-100 dark:plasmo-bg-zinc-700 plasmo-text-zinc-900 dark:plasmo-text-zinc-100"
+            <Input
               value={editForm.url}
               onChange={(e) =>
                 setEditForm((f) => ({ ...f, url: e.target.value }))
               }
               required
               type="url"
+              placeholder="https://example.com"
             />
-          </label>
+          </Label>
 
-          <label className="plasmo-text-sm dark:plasmo-text-zinc-400 plasmo-font-semibold">
+          <Label className="plasmo-text-sm dark:plasmo-text-zinc-400 plasmo-font-semibold">
             Tags
             <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-1 plasmo-mb-2">
               {editForm.tags.map((tag, i) => (
@@ -119,8 +122,7 @@ export const EditBookmarkModal: React.FC<EditBookmarkModalProps> = ({
               ))}
             </div>
             <div className="plasmo-flex plasmo-gap-2 plasmo-mt-1">
-              <input
-                className="plasmo-flex-1 plasmo-px-2 plasmo-py-1 plasmo-rounded plasmo-border plasmo-bg-zinc-100 dark:plasmo-bg-zinc-700 plasmo-text-zinc-900 dark:plasmo-text-zinc-100"
+              <Input
                 value={editTagInput}
                 onChange={(e) => setEditTagInput(e.target.value)}
                 onKeyDown={(e) => {
@@ -174,7 +176,7 @@ export const EditBookmarkModal: React.FC<EditBookmarkModalProps> = ({
                   </Badge>
                 ))}
             </div>
-          </label>
+          </Label>
           <div className="plasmo-flex plasmo-gap-3 plasmo-mt-4 plasmo-w-full plasmo-justify-between">
             <Button
               type="button"
