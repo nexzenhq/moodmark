@@ -18,7 +18,8 @@ import {
   clearAllData,
   getBookmarks,
   getTags,
-  removeBookmark
+  removeBookmark,
+  storage
 } from "~features/bookmark-storage"
 import type { Bookmark } from "~features/bookmark-storage"
 import { Button } from "~features/button"
@@ -164,6 +165,19 @@ const OptionsPage = () => {
       for (const b of newOnes) {
         await addBookmark(b)
       }
+      // Sync all tags from all bookmarks after import
+      const allImportedTags = Array.from(
+        new Set(imported.flatMap((b) => b.tags || []))
+      )
+      const tags = await getTags()
+      let changed = false
+      for (const tag of allImportedTags) {
+        if (!tags.includes(tag)) {
+          tags.push(tag)
+          changed = true
+        }
+      }
+      if (changed) await storage.set("moodmark_tags", tags)
       setBookmarks(await getBookmarks())
       if (newOnes.length > 0) {
         showToast(

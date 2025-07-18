@@ -2,6 +2,7 @@
 import { Storage } from "@plasmohq/storage"
 
 const storage = new Storage({ area: "local" })
+export { storage }
 
 export type Bookmark = {
     id: string // uuid or url hash
@@ -27,6 +28,16 @@ export async function addBookmark(b: Bookmark): Promise<void> {
     const bookmarks = await getBookmarks()
     bookmarks.push(b)
     await storage.set(BOOKMARKS_KEY, bookmarks)
+    // Sync tags
+    const tags = await getTags()
+    let changed = false
+    for (const tag of b.tags) {
+        if (!tags.includes(tag)) {
+            tags.push(tag)
+            changed = true
+        }
+    }
+    if (changed) await storage.set(TAGS_KEY, tags)
 }
 
 // Remove a bookmark by id
@@ -42,6 +53,17 @@ export async function updateBookmark(id: string, update: Partial<Bookmark>): Pro
     if (idx !== -1) {
         bookmarks[idx] = { ...bookmarks[idx], ...update }
         await storage.set(BOOKMARKS_KEY, bookmarks)
+        // Sync tags
+        const tags = await getTags()
+        let changed = false
+        const newTags = (update.tags || bookmarks[idx].tags) || []
+        for (const tag of newTags) {
+            if (!tags.includes(tag)) {
+                tags.push(tag)
+                changed = true
+            }
+        }
+        if (changed) await storage.set(TAGS_KEY, tags)
     }
 }
 
