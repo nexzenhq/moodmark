@@ -132,7 +132,7 @@ export const EditBookmarkModal: React.FC<EditBookmarkModalProps> = ({
                 </Badge>
               ))}
             </div>
-            <div className="plasmo-flex plasmo-gap-2 plasmo-mt-1">
+            <div className="plasmo-flex  plasmo-gap-2 plasmo-mt-1 plasmo-place-items-center">
               <Input
                 value={editTagInput}
                 onChange={(e) => setEditTagInput(e.target.value)}
@@ -152,11 +152,10 @@ export const EditBookmarkModal: React.FC<EditBookmarkModalProps> = ({
                   }
                 }}
                 className="dark:plasmo-text-zinc-100"
-                placeholder="Add tag"
+                placeholder="Add custom tag"
               />
               <Button
                 type="button"
-                size="sm"
                 onClick={() => {
                   if (
                     editTagInput.trim() &&
