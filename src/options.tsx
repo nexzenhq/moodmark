@@ -227,12 +227,12 @@ const OptionsPage = () => {
               variant="navbtn">
               <MousePointer2
                 className={cn(
-                  "plasmo-size-5 plasmo-mr-2",
+                  "plasmo-size-5 min-[1250px]:plasmo-mr-2",
                   selectEnabled &&
                     "plasmo-text-indigo-500 plasmo-fill-indigo-500 dark:plasmo-text-indigo-400 dark:plasmo-fill-indigo-400"
                 )}
               />
-              Select
+              <span className="max-[1250px]:plasmo-sr-only">Select</span>
             </Button>
           </div>
           {/* mid actions */}
@@ -247,7 +247,7 @@ const OptionsPage = () => {
               <span>bookmarks</span>
             </div> */}
             <SearchBar
-              className="plasmo-w-[400px]"
+              className="plasmo-w-[300px] min-[1100px]:plasmo-w-[350px] min-[1300px]:plasmo-w-[400px]"
               placeholder={`Search ${bookmarks.length} bookmarks...`}
               onChange={setQuery}
             />
@@ -261,7 +261,8 @@ const OptionsPage = () => {
               onClick={() => fileInputRef.current?.click()}
               title="Import from JSON"
               variant="navbtn">
-              <Download className="plasmo-size-5 plasmo-mr-2" /> Import
+              <Download className="plasmo-size-5 min-[1250px]:plasmo-mr-2" />
+              <span className="max-[1250px]:plasmo-sr-only">Import</span>
             </Button>
             <input
               ref={fileInputRef}
@@ -280,8 +281,8 @@ const OptionsPage = () => {
                     selectedIds.length === 0 && "plasmo-opacity-50"
                   )}
                   disabled={false}>
-                  <Download className="plasmo-size-5 plasmo-mr-2 plasmo-scale-y-[-1]" />{" "}
-                  Export
+                  <Download className="plasmo-size-5 min-[1250px]:plasmo-mr-2 plasmo-scale-y-[-1]" />{" "}
+                  <span className="max-[1250px]:plasmo-sr-only">Export</span>
                 </Button>
                 <Button
                   onClick={handleDeleteSelected}
@@ -297,8 +298,8 @@ const OptionsPage = () => {
             ) : (
               <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-[8px]">
                 <Button variant="navbtn">
-                  <Heart className="plasmo-mr-2 plasmo-size-4" />
-                  Donate
+                  <Heart className="min-[1250px]:plasmo-mr-2 plasmo-size-4" />
+                  <span className="max-[1250px]:plasmo-sr-only">Donate</span>
                 </Button>
                 <Button>
                   <Sparkles className="plasmo-mr-2 plasmo-size-4" />
