@@ -23,6 +23,7 @@ import {
 import type { Bookmark } from "~features/bookmark-storage"
 import { Button } from "~features/button"
 import { Checkbox } from "~features/checkbox"
+import { EditBookmarkModal } from "~features/edit-bookmark-modal"
 import { Gradient } from "~features/gradient"
 import { LayoutSelector } from "~features/layout-selector"
 import { cn } from "~features/utils"
@@ -88,10 +89,17 @@ const OptionsPage = () => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [selectedLayout, setSelectedLayout] = useState("grid-2x2")
   const fileInputRef = React.useRef<HTMLInputElement>(null)
+  const [editingBookmark, setEditingBookmark] = useState<Bookmark | null>(null)
+  const [allTags, setAllTags] = useState<string[]>([])
 
   useEffect(() => {
     getBookmarks().then(setBookmarks)
+    getTags().then(setAllTags)
   }, [])
+
+  useEffect(() => {
+    getTags().then(setAllTags)
+  }, [bookmarks])
 
   const filtered = filterBookmarks(bookmarks, query)
 
@@ -325,6 +333,29 @@ const OptionsPage = () => {
           </div>
         )}
 
+        {editingBookmark && (
+          <EditBookmarkModal
+            bookmark={editingBookmark}
+            onClose={() => setEditingBookmark(null)}
+            onSave={async (updated) => {
+              await removeBookmark(editingBookmark.id)
+              await addBookmark(updated)
+              setBookmarks((prev) =>
+                prev.map((bm) => (bm.id === editingBookmark.id ? updated : bm))
+              )
+              setEditingBookmark(null)
+              showToast("Bookmark updated!", "success")
+            }}
+            onDelete={async (id) => {
+              await removeBookmark(id)
+              setBookmarks((prev) => prev.filter((bm) => bm.id !== id))
+              setEditingBookmark(null)
+              showToast("Bookmark deleted!", "success")
+            }}
+            allTags={allTags}
+          />
+        )}
+
         <main className="">
           <div className="bookmarks-container plasmo-pt-[5rem] plasmo-p-4 plasmo-gap-5 plasmo-px-8">
             {filtered.map((b) => (
@@ -361,29 +392,13 @@ const OptionsPage = () => {
                       </a>
                     </div>
                     <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-2">
-                      {!selectEnabled && (
-                        <>
-                          {/* <Button
-                            onClick={async () => {
-                              await removeBookmark(b.id)
-                              setBookmarks((prev) =>
-                                prev.filter((bm) => bm.id !== b.id)
-                              )
-                            }}
-                            title="Delete bookmark"
-                            variant="destructive"
-                            size="icon">
-                            <Trash2 className="plasmo-size-4" />
-                          </Button> */}
-                          <Button
-                            // onClick={} edit bookmark metadata btn
-                            title="Edit bookmark"
-                            variant="secondary"
-                            size="icon">
-                            <PencilLine className="plasmo-size-4" />
-                          </Button>
-                        </>
-                      )}
+                      <Button
+                        onClick={() => setEditingBookmark(b)}
+                        title="Edit bookmark"
+                        variant="secondary"
+                        size="icon">
+                        <PencilLine className="plasmo-size-4" />
+                      </Button>
                       <a href={b.url} target="_blank">
                         <Button
                           title="Go to website"
