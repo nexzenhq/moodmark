@@ -47,8 +47,16 @@ export const EditBookmarkModal: React.FC<EditBookmarkModalProps> = ({
 
   return (
     <div className="plasmo-fixed plasmo-inset-0 plasmo-bg-black/50 plasmo-flex plasmo-items-center plasmo-justify-center plasmo-z-50">
-      <div className="plasmo-bg-zinc-50/85 dark:plasmo-bg-zinc-900/65 plasmo-p-6 plasmo-rounded-xl plasmo-shadow-lg plasmo-flex plasmo-flex-col plasmo-items-center plasmo-w-full plasmo-max-w-[450px] plasmo-backdrop-blur-xl plasmo-backdrop-saturate-200">
-        <div className="plasmo-mb-4 plasmo-text-2xl plasmo-font-bold plasmo-text-indigo-600 dark:plasmo-text-indigo-400">
+      <div className="plasmo-bg-zinc-50/85 dark:plasmo-bg-zinc-900/65 plasmo-p-8 plasmo-rounded-xl plasmo-shadow-lg plasmo-flex plasmo-flex-col plasmo-w-full plasmo-max-w-[460px] plasmo-backdrop-blur-xl plasmo-backdrop-saturate-200 plasmo-relative">
+        <Button
+          className="plasmo-absolute plasmo-top-3 plasmo-right-3 plasmo-z-10 dark:plasmo-bg-zinc-600/20"
+          onClick={onClose}
+          variant="navbtn"
+          size="icon"
+          aria-label="Close">
+          <X className="plasmo-size-5" />
+        </Button>
+        <div className="plasmo-mb-6 plasmo-text-2xl plasmo-font-bold plasmo-text-indigo-500 dark:plasmo-text-indigo-400 plasmo-text-left">
           Edit Bookmark
         </div>
         <form
