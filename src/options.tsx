@@ -310,7 +310,7 @@ const OptionsPage = () => {
           </div>
         </nav>
         {selectEnabled && (
-          <div className="plasmo-flex plasmo-flex-wrap plasmo-w-fit plasmo-items-center plasmo-justify-between plasmo-py-2 plasmo-px-2  plasmo-bg-zinc-100/65 dark:plasmo-bg-zinc-700/65 plasmo-backdrop-blur-lg plasmo-fixed plasmo-bottom-5 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-xl plasmo-shadow-[0px_0px_20px_6px_rgba(113,113,183,0.15)] dark:plasmo-shadow-[0px_0px_20px_6px_rgba(9,9,11,0.17)]">
+          <div className="select-bar-anim plasmo-flex plasmo-flex-wrap plasmo-w-fit plasmo-items-center plasmo-justify-between plasmo-py-2 plasmo-px-2  plasmo-bg-zinc-100/65 dark:plasmo-bg-zinc-700/65 plasmo-backdrop-blur-lg plasmo-fixed plasmo-bottom-5 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-xl plasmo-shadow-[0px_0px_20px_6px_rgba(113,113,183,0.15)] dark:plasmo-shadow-[0px_0px_20px_6px_rgba(9,9,11,0.17)]">
             <div className="dark:plasmo-text-zinc-50 plasmo-mr-1 plasmo-px-2 plasmo-text-sm plasmo-font-normal">
               <h4 className="plasmo-text-xs plasmo-opacity-70">Selected</h4>
               <h3>
