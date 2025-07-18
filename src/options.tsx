@@ -3,6 +3,7 @@ import {
   Heart,
   Moon,
   MousePointer2,
+  PencilLine,
   Search,
   Sparkles,
   SquareArrowOutUpRight,
@@ -361,22 +362,31 @@ const OptionsPage = () => {
                     </div>
                     <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-2">
                       {!selectEnabled && (
-                        <Button
-                          onClick={async () => {
-                            await removeBookmark(b.id)
-                            setBookmarks((prev) =>
-                              prev.filter((bm) => bm.id !== b.id)
-                            )
-                          }}
-                          title="Delete bookmark"
-                          variant="destructive"
-                          size="icon">
-                          <Trash2 className="plasmo-size-4" />
-                        </Button>
+                        <>
+                          {/* <Button
+                            onClick={async () => {
+                              await removeBookmark(b.id)
+                              setBookmarks((prev) =>
+                                prev.filter((bm) => bm.id !== b.id)
+                              )
+                            }}
+                            title="Delete bookmark"
+                            variant="destructive"
+                            size="icon">
+                            <Trash2 className="plasmo-size-4" />
+                          </Button> */}
+                          <Button
+                            // onClick={} edit bookmark metadata btn
+                            title="Edit bookmark"
+                            variant="secondary"
+                            size="icon">
+                            <PencilLine className="plasmo-size-4" />
+                          </Button>
+                        </>
                       )}
                       <a href={b.url} target="_blank">
                         <Button
-                          title="Delete bookmark"
+                          title="Go to website"
                           variant="secondary"
                           size="icon">
                           <SquareArrowOutUpRight className="plasmo-size-4" />
