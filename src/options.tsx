@@ -308,13 +308,17 @@ const OptionsPage = () => {
 
         {showDeleteConfirm && (
           <>
-            <DialogBase onClose={() => setShowDeleteConfirm(false)}>
-              <div className="plasmo-mb-4 plasmo-text-lg plasmo-font-bold plasmo-text-red-600 dark:plasmo-text-red-400">
+            <DialogBase
+              onClose={() => setShowDeleteConfirm(false)}
+              wrapperClassName="plasmo-p-3 plasmo-shadow-[0px_0px_35px_10px_rgba(9,9,11,0.17)]">
+              <div className="plasmo-text-xl plasmo-font-bold plasmo-text-indigo-500 dark:plasmo-text-indigo-400 plasmo-text-left plasmo-flex plasmo-flex-wrap plasmo-gap-1 plasmo-place-items-center -plasmo-ml-2 plasmo-mb-2">
+                <Trash2 />
                 Delete {selectedIds.length} site
                 {selectedIds.length === 1 ? "" : "s"}?
               </div>
-              <div className="plasmo-mb-6 plasmo-text-zinc-700 dark:plasmo-text-zinc-200">
-                This cannot be undone.
+              <div className="plasmo-mb-4 plasmo-text-zinc-700 dark:plasmo-text-zinc-400 plasmo-text-sm plasmo-ml-1">
+                This cannot be undone. You can export your sites first as a
+                backup.
               </div>
               <div className="plasmo-flex plasmo-gap-2 plasmo-w-full plasmo-justify-end">
                 <Button
