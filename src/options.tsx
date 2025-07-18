@@ -200,9 +200,9 @@ const OptionsPage = () => {
     <div>
       <div className="plasmo-bg-white dark:plasmo-bg-zinc-950 plasmo-min-h-screen plasmo-pb-8">
         <Gradient />
-        <nav className="plasmo-flex plasmo-flex-wrap plasmo-w-[98vw] plasmo-items-center plasmo-justify-between plasmo-gap-6 plasmo-py-2 plasmo-px-2  plasmo-bg-zinc-100/75 dark:plasmo-bg-zinc-700/75 plasmo-backdrop-blur-3xl plasmo-fixed plasmo-top-3 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-lg plasmo-shadow-[0px_0px_35px_10px_rgba(113,113,183,0.25)] dark:plasmo-shadow-[0px_0px_35px_10px_rgba(9,9,11,0.17)]">
+        <nav className="plasmo-flex plasmo-flex-wrap plasmo-w-[98vw] plasmo-items-center plasmo-justify-between plasmo-gap-6 plasmo-py-2 plasmo-px-2  plasmo-bg-zinc-100/75 dark:plasmo-bg-zinc-700/60 plasmo-backdrop-blur-3xl plasmo-fixed plasmo-top-3 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-rounded-lg plasmo-shadow-[0px_0px_35px_10px_rgba(113,113,183,0.25)] dark:plasmo-shadow-[0px_0px_35px_10px_rgba(9,9,11,0.17)]">
           {/* left action btns */}
-          <div className="plasmo-flex plasmo-gap-[8px]" id="left-btns">
+          <div className="plasmo-flex plasmo-gap-2" id="left-btns">
             <Button
               onClick={() => setDark((d) => !d)}
               size="icon"
@@ -239,12 +239,16 @@ const OptionsPage = () => {
           <div
             className="plasmo-flex plasmo-items-center plasmo-gap-2"
             id="mid-btns">
-            <span className="plasmo-ml-4 plasmo-text-xs plasmo-text-zinc-500 dark:plasmo-text-zinc-300 plasmo-font-mono">
+            <div className="plasmo-flex plasmo-flex-col plasmo-text-xs plasmo-text-zinc-500 dark:plasmo-text-zinc-300 plasmo-font-mono">
               {bookmarks.length}
-            </span>
+            </div>
+            {/* <div className="plasmo-flex plasmo-flex-col plasmo-text-xs plasmo-text-zinc-500 dark:plasmo-text-zinc-300 plasmo-font-mono plasmo-text-right">
+              <span>{bookmarks.length}</span>
+              <span>bookmarks</span>
+            </div> */}
             <SearchBar
               className="plasmo-w-[400px]"
-              placeholder="Search bookmarks..."
+              placeholder={`Search ${bookmarks.length} bookmarks...`}
               onChange={setQuery}
             />
             <Button variant="navbtn" size="icon" className="">
