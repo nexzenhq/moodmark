@@ -28,7 +28,7 @@ export const DialogBase: React.FC<DialogBaseProps> = ({
   return (
     <div
       className={cn(
-        "plasmo-fixed plasmo-inset-0 plasmo-bg-black/50 plasmo-flex plasmo-items-center plasmo-justify-center plasmo-z-50",
+        "plasmo-fixed plasmo-inset-0 plasmo-bg-black/50 dark:plasmo-bg-black/70 plasmo-flex plasmo-items-center plasmo-justify-center plasmo-z-50",
         bgClassName
       )}>
       <div
