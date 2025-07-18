@@ -23,6 +23,7 @@ import {
 import type { Bookmark } from "~features/bookmark-storage"
 import { Button } from "~features/button"
 import { Checkbox } from "~features/checkbox"
+import { DialogBase } from "~features/dialog-base"
 import { EditBookmarkModal } from "~features/edit-bookmark-modal"
 import { Gradient } from "~features/gradient"
 import { LayoutSelector } from "~features/layout-selector"
@@ -306,8 +307,8 @@ const OptionsPage = () => {
         )}
 
         {showDeleteConfirm && (
-          <div className="plasmo-fixed plasmo-inset-0 plasmo-bg-black/40 plasmo-flex plasmo-items-center plasmo-justify-center plasmo-z-50">
-            <div className="plasmo-bg-white dark:plasmo-bg-zinc-800 plasmo-p-6 plasmo-rounded-xl plasmo-shadow-lg plasmo-flex plasmo-flex-col plasmo-items-center">
+          <>
+            <DialogBase onClose={() => setShowDeleteConfirm(false)}>
               <div className="plasmo-mb-4 plasmo-text-lg plasmo-font-bold plasmo-text-red-600 dark:plasmo-text-red-400">
                 Delete {selectedIds.length} site
                 {selectedIds.length === 1 ? "" : "s"}?
@@ -315,22 +316,22 @@ const OptionsPage = () => {
               <div className="plasmo-mb-6 plasmo-text-zinc-700 dark:plasmo-text-zinc-200">
                 This cannot be undone.
               </div>
-              <div className="plasmo-flex plasmo-gap-4">
-                <button
-                  className="plasmo-px-4 plasmo-py-2 plasmo-bg-red-500 plasmo-text-white plasmo-rounded plasmo-font-bold plasmo-shadow hover:plasmo-bg-red-600"
-                  onClick={confirmDelete}
-                  type="button">
-                  Yes, delete
-                </button>
-                <button
-                  className="plasmo-px-4 plasmo-py-2 plasmo-bg-zinc-200 dark:plasmo-bg-zinc-700 plasmo-text-zinc-800 dark:plasmo-text-zinc-100 plasmo-rounded plasmo-font-bold plasmo-shadow hover:plasmo-bg-zinc-300 dark:hover:plasmo-bg-zinc-600"
+              <div className="plasmo-flex plasmo-gap-2 plasmo-w-full plasmo-justify-end">
+                <Button
+                  variant="secondary"
                   onClick={() => setShowDeleteConfirm(false)}
                   type="button">
                   Cancel
-                </button>
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={confirmDelete}
+                  type="button">
+                  Yes, delete
+                </Button>
               </div>
-            </div>
-          </div>
+            </DialogBase>
+          </>
         )}
 
         {editingBookmark && (
