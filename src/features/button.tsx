@@ -6,7 +6,7 @@ import { cn } from "./utils"
 // import { Tooltip } from "./tooltip"
 
 const baseClassName =
-  "plasmo-inline-flex plasmo-items-center plasmo-justify-center plasmo-whitespace-nowrap plasmo-rounded-md plasmo-text-sm plasmo-font-medium plasmo-ring-offset-white plasmo-transition-colors plasmo-focus-visible:outline-none plasmo-focus-visible:ring-2 plasmo-focus-visible:ring-zinc-950 plasmo-focus-visible:ring-offset-2 plasmo-disabled:pointer-events-none plasmo-disabled:opacity-50 dark:plasmo-ring-offset-zinc-950 dark:plasmo-focus-visible:ring-zinc-300 plasmo-cursor-pointer"
+  "plasmo-inline-flex plasmo-items-center plasmo-justify-center plasmo-whitespace-nowrap plasmo-rounded-md plasmo-text-sm plasmo-font-medium plasmo-ring-offset-white plasmo-transition-colors plasmo-focus-visible:outline-none plasmo-focus-visible:ring-2 plasmo-focus-visible:ring-zinc-950 plasmo-focus-visible:ring-offset-2 plasmo-disabled:pointer-events-none plasmo-disabled:opacity-50 dark:plasmo-ring-offset-zinc-950 dark:plasmo-focus-visible:ring-zinc-300 plasmo-cursor-pointer "
 
 const testClassName = ""
 
@@ -20,7 +20,7 @@ const buttonVariants = cva(baseClassName, {
       outline:
         "plasmo-border plasmo-border-zinc-200 plasmo-bg-white hover:plasmo-bg-zinc-100 hover:plasmo-text-zinc-900 dark:plasmo-border-zinc-800 dark:plasmo-bg-zinc-950 dark:hover:plasmo-bg-zinc-800 dark:hover:plasmo-text-zinc-50",
       secondary:
-        "plasmo-bg-zinc-100 plasmo-text-zinc-900 hover:plasmo-bg-zinc-200 dark:plasmo-bg-zinc-800 dark:plasmo-text-zinc-50 dark:hover:plasmo-bg-zinc-700",
+        "plasmo-bg-zinc-100 plasmo-text-zinc-500 hover:plasmo-bg-zinc-200 dark:plasmo-bg-zinc-800 dark:plasmo-text-zinc-50 dark:hover:plasmo-bg-zinc-700 plasmo-shadow-sm",
       ghost:
         "hover:plasmo-bg-zinc-100 hover:plasmo-text-zinc-900 dark:hover:plasmo-bg-zinc-800 dark:hover:plasmo-text-zinc-50",
       link: "plasmo-text-indigo-600 plasmo-underline-offset-4 hover:plasmo-underline dark:plasmo-text-indigo-400",
