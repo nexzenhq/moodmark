@@ -5,6 +5,7 @@ import {
   MousePointer2,
   Search,
   Sparkles,
+  SquareArrowOutUpRight,
   Sun,
   Trash2
 } from "lucide-react"
@@ -324,7 +325,7 @@ const OptionsPage = () => {
         )}
 
         <main className="">
-          <div className="bookmarks-container plasmo-pt-[5rem] plasmo-p-4 plasmo-gap-4 plasmo-px-8">
+          <div className="bookmarks-container plasmo-pt-[5rem] plasmo-p-4 plasmo-gap-5 plasmo-px-8">
             {filtered.map((b) => (
               <div key={b.id} className="bookmark plasmo-h-fit">
                 {selectEnabled && (
@@ -342,47 +343,63 @@ const OptionsPage = () => {
                   title={b.title}
                 />
 
-                <div className="plasmo-flex plasmo-flex-col plasmo-gap-3 plasmo-mt-2 plasmo-px-2">
-                  <div className=" plasmo-flex plasmo-flex-wrap w-full border plasmo-place-items-center plasmo-gap-4 plasmo-justify-between">
-                    <div className=" plasmo-max-w-[400px]">
+                <div className="plasmo-flex plasmo-flex-col plasmo-gap-3 plasmo-mt-1 plasmo-px-2">
+                  <div className=" plasmo-flex plasmo-flex-wrap w-full plasmo-place-items-center plasmo-gap-4 plasmo-justify-between">
+                    <div className="plasmo-max-w-[400px] plasmo-flex plasmo-flex-col">
                       <a
                         href={b.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="plasmo-font-bold plasmo-text-zinc-900 dark:plasmo-text-zinc-100 plasmo-truncate">
+                        className="plasmo-font-semibold plasmo-text-base plasmo-text-zinc-900 dark:plasmo-text-zinc-100 plasmo-truncate">
                         {b.title || b.url}
                       </a>
-                      <div className="plasmo-text-xs plasmo-text-zinc-600 dark:plasmo-text-zinc-300 plasmo-truncate">
-                        {b.description}
-                      </div>
+                      <a
+                        className="plasmo-text-sm plasmo-text-zinc-500 plasmo-truncate"
+                        href={b.url}>
+                        @{b.url}
+                      </a>
                     </div>
-                    {!selectEnabled && (
-                      <Button
-                        onClick={async () => {
-                          await removeBookmark(b.id)
-                          setBookmarks((prev) =>
-                            prev.filter((bm) => bm.id !== b.id)
-                          )
-                        }}
-                        title="Delete bookmark"
-                        variant="destructive"
-                        size="icon">
-                        <Trash2 className="plasmo-size-4" />
-                      </Button>
-                    )}
+                    <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-2">
+                      {!selectEnabled && (
+                        <Button
+                          onClick={async () => {
+                            await removeBookmark(b.id)
+                            setBookmarks((prev) =>
+                              prev.filter((bm) => bm.id !== b.id)
+                            )
+                          }}
+                          title="Delete bookmark"
+                          variant="destructive"
+                          size="icon">
+                          <Trash2 className="plasmo-size-4" />
+                        </Button>
+                      )}
+                      <a href={b.url} target="_blank">
+                        <Button
+                          title="Delete bookmark"
+                          variant="secondary"
+                          size="icon">
+                          <SquareArrowOutUpRight className="plasmo-size-4" />
+                        </Button>
+                      </a>
+                    </div>
                   </div>
                   {/* tags */}
-                  <div className="plasmo-w-full plasmo-h-[1px] plasmo-bg-indigo-500/25"></div>
-                  <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-1">
-                    {b.tags.map((tag) => (
-                      <Badge
-                        key={tag}
-                        className="plasmo-px-2.8 plasmo-py-0.7 plasmo-cursor-pointer"
-                        variant="transparent">
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
+                  {b.tags.length !== 0 && (
+                    <>
+                      <div className="plasmo-w-full plasmo-h-[1px] plasmo-bg-indigo-500/25"></div>
+                      <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-1 plasmo-mb-2">
+                        {b.tags.map((tag) => (
+                          <Badge
+                            key={tag}
+                            className="plasmo-px-2.8 plasmo-py-0.7 plasmo-cursor-pointer"
+                            variant="transparent">
+                            {tag}
+                          </Badge>
+                        ))}
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             ))}
