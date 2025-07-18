@@ -1,4 +1,4 @@
-import { X } from "lucide-react"
+import { Trash2, X } from "lucide-react"
 import React, { useEffect, useState } from "react"
 
 import { Badge } from "~features/badge"
@@ -6,6 +6,7 @@ import type { Bookmark } from "~features/bookmark-storage"
 import { Button } from "~features/button"
 import { Input } from "~features/input"
 import { Label } from "~features/label"
+import { Textarea } from "~features/textarea"
 
 interface EditBookmarkModalProps {
   bookmark: Bookmark | null
@@ -63,30 +64,31 @@ export const EditBookmarkModal: React.FC<EditBookmarkModalProps> = ({
             await onSave(updated)
           }}>
           <Label className="plasmo-text-sm dark:plasmo-text-zinc-400 plasmo-font-semibold">
-            Title
+            <h2 className="plasmo-mb-2">Title</h2>
             <Input
               value={editForm.title}
               onChange={(e) =>
                 setEditForm((f) => ({ ...f, title: e.target.value }))
               }
               required
+              className="dark:plasmo-text-zinc-100"
               placeholder="Bookmark title"
             />
           </Label>
           <Label className="plasmo-text-sm dark:plasmo-text-zinc-400 plasmo-font-semibold">
-            Description
-            <textarea
-              className="plasmo-w-full plasmo-mt-1 plasmo-px-2 plasmo-py-1 plasmo-rounded plasmo-border plasmo-bg-zinc-100 dark:plasmo-bg-zinc-700 plasmo-text-zinc-900 dark:plasmo-text-zinc-100"
+            <h2 className="plasmo-mb-2">Description</h2>
+            <Textarea
               value={editForm.description}
               onChange={(e) =>
                 setEditForm((f) => ({ ...f, description: e.target.value }))
               }
               rows={2}
+              className="dark:plasmo-text-zinc-100"
               placeholder="Description (optional)"
             />
           </Label>
           <Label className="plasmo-text-sm dark:plasmo-text-zinc-400 plasmo-font-semibold">
-            URL
+            <h2 className="plasmo-mb-2">URL / Link</h2>
             <Input
               value={editForm.url}
               onChange={(e) =>
@@ -94,12 +96,13 @@ export const EditBookmarkModal: React.FC<EditBookmarkModalProps> = ({
               }
               required
               type="url"
+              className="dark:plasmo-text-zinc-100"
               placeholder="https://example.com"
             />
           </Label>
 
           <Label className="plasmo-text-sm dark:plasmo-text-zinc-400 plasmo-font-semibold">
-            Tags
+            <h2 className="plasmo-mb-2">Tags</h2>
             <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-1 plasmo-mb-2">
               {editForm.tags.map((tag, i) => (
                 <Badge
@@ -140,6 +143,7 @@ export const EditBookmarkModal: React.FC<EditBookmarkModalProps> = ({
                     setEditTagInput("")
                   }
                 }}
+                className="dark:plasmo-text-zinc-100"
                 placeholder="Add tag"
               />
               <Button
@@ -184,7 +188,7 @@ export const EditBookmarkModal: React.FC<EditBookmarkModalProps> = ({
               onClick={async () => {
                 await onDelete(bookmark.id)
               }}>
-              Delete
+              <Trash2 className="plasmo-size-4 plasmo-mr-2" /> Delete
             </Button>
             <div className="plasmo-flex plasmo-gap-2">
               <Button type="button" variant="secondary" onClick={onClose}>
