@@ -50,7 +50,7 @@ const SearchBar = React.forwardRef<HTMLDivElement, SearchBarProps>(
         <Label htmlFor="search-input" className="plasmo-sr-only">
           search
         </Label>
-        <Search className="plasmo-absolute plasmo-left-3 plasmo-top-1/2 -plasmo-translate-y-1/2 plasmo-h-5 plasmo-w-5 plasmo-text-zinc-400 dark:plasmo-text-zinc-400" />
+        <Search className="plasmo-absolute plasmo-left-3 plasmo-top-1/2 -plasmo-translate-y-1/2 plasmo-h-5 plasmo-w-5 plasmo-text-zinc-700 dark:plasmo-text-zinc-400" />
         <Input
           id="search-input"
           type="text"
@@ -58,7 +58,7 @@ const SearchBar = React.forwardRef<HTMLDivElement, SearchBarProps>(
           value={query}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
-          className="plasmo-pl-10 plasmo-pr-4 plasmo-py-2 plasmo-rounded-lg plasmo-bg-white plasmo-border-zinc-200 plasmo-text-zinc-950 dark:plasmo-bg-zinc-800 dark:plasmo-border-zinc-700 dark:plasmo-text-zinc-50 plasmo-placeholder:text-zinc-500 dark:placeholder:plasmo-text-zinc-400 focus-visible:plasmo-ring-indigo-600 dark:focus-visible:plasmo-ring-indigo-400"
+          className="plasmo-bg-zinc-500/20 plasmo-text-zinc-900 hover:plasmo-bg-zinc-500/30 dark:plasmo-text-zinc-400 dark:hover:plasmo-text-zinc-100 dark:plasmo-bg-zinc-950/35 dark:hover:plasmo-bg-zinc-600/35 plasmo-pl-10 plasmo-pr-4 plasmo-py-2 plasmo-rounded-lg plasmo-border-zinc-200 dark:plasmo-border-zinc-700 placeholder:plasmo-text-zinc-700 dark:placeholder:plasmo-text-zinc-400 focus-visible:plasmo-ring-indigo-600 dark:focus-visible:plasmo-ring-indigo-400"
         />
       </div>
     )
