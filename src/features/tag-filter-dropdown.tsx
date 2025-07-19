@@ -135,21 +135,33 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
             <Heart
               className={cn(
                 "plasmo-h-4 plasmo-w-4 plasmo-mr-2",
-                showFavourites && "plasmo-text-indigo-500"
+                showFavourites &&
+                  "plasmo-text-indigo-500 plasmo-fill-indigo-500 dark:plasmo-fill-indigo-400 dark:plasmo-text-indigo-400"
               )}
               strokeWidth={3}
             />
             Favourites
           </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setEditMode((v) => !v)}
+            className={cn(
+              editMode &&
+                "!plasmo-bg-indigo-500/25 !plasmo-text-indigo-500 dark:!plasmo-bg-indigo-400/20 dark:!plasmo-text-indigo-400"
+            )}
+            type="button">
+            <PencilLine
+              className={cn(
+                "plasmo-size-4 plasmo-mr-2",
+                editMode &&
+                  "plasmo-text-indigo-500 plasmo-fill-indigo-500 dark:plasmo-fill-indigo-400 dark:plasmo-text-indigo-400"
+              )}
+            />{" "}
+            Edit Tags
+          </Button>
           {!editMode ? (
             <>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setEditMode(true)}
-                type="button">
-                <PencilLine className="plasmo-size-4 plasmo-mr-2" /> Edit Tags
-              </Button>
               <div className="plasmo-flex plasmo-items-center plasmo-gap-2 plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-rounded-lg plasmo-px-2 plasmo-py-1">
                 <Search className="plasmo-h-4 plasmo-w-4 plasmo-text-zinc-400" />
                 <Input
@@ -186,12 +198,6 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
             </>
           ) : (
             <>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setEditMode(false)}>
-                Done
-              </Button>
               <div className="plasmo-flex plasmo-items-center plasmo-gap-1 plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-rounded-lg plasmo-px-1 plasmo-py-1">
                 <Plus className="plasmo-size-5 plasmo-text-zinc-400 plasmo-mx-1" />
                 <Input

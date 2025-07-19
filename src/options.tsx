@@ -111,12 +111,19 @@ const OptionsPage = () => {
     getTags().then(setAllTags)
   }, [bookmarks])
 
-  const filtered = filterBookmarks(bookmarks, query).filter((b) =>
-    selectedTags.includes("__FAVOURITES__")
-      ? b.favourite
-      : selectedTags.length === 0 ||
-        selectedTags.every((tag) => b.tags.includes(tag))
-  )
+  const filtered = filterBookmarks(bookmarks, query).filter((b) => {
+    const favActive = selectedTags.includes("__FAVOURITES__")
+    const tags = selectedTags.filter((t) => t !== "__FAVOURITES__")
+    if (favActive && tags.length > 0) {
+      return b.favourite && tags.every((tag) => b.tags.includes(tag))
+    } else if (favActive) {
+      return b.favourite
+    } else if (tags.length > 0) {
+      return tags.every((tag) => b.tags.includes(tag))
+    } else {
+      return true
+    }
+  })
 
   const allFilteredIds = filtered.map((b) => b.id)
   const allSelected =
@@ -442,11 +449,16 @@ const OptionsPage = () => {
                         }}
                         title="Add to favourites"
                         variant="secondary"
+                        className={cn(
+                          b.favourite &&
+                            "!plasmo-bg-indigo-500/25 !plasmo-text-indigo-500 dark:!plasmo-bg-indigo-400/20 dark:!plasmo-text-indigo-400"
+                        )}
                         size="icon">
                         <Heart
                           className={cn(
                             "plasmo-size-4",
-                            b.favourite && "plasmo-text-indigo-500"
+                            b.favourite &&
+                              "plasmo-text-indigo-500 plasmo-fill-indigo-500 dark:plasmo-fill-indigo-400 dark:plasmo-text-indigo-400"
                           )}
                           strokeWidth={2}
                         />
