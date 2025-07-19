@@ -30,6 +30,7 @@ import { EditBookmarkModal } from "~features/edit-bookmark-modal"
 import { Gradient } from "~features/gradient"
 import { LayoutSelector } from "~features/layout-selector"
 import { SearchBar } from "~features/search-bar"
+import { TagFilterDropdown } from "~features/tag-filter-dropdown"
 import { cn } from "~features/utils"
 
 import "~style.css"
@@ -98,6 +99,7 @@ const OptionsPage = () => {
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const [editingBookmark, setEditingBookmark] = useState<Bookmark | null>(null)
   const [allTags, setAllTags] = useState<string[]>([])
+  const [selectedTags, setSelectedTags] = useState<string[]>([])
 
   useEffect(() => {
     getBookmarks().then(setBookmarks)
@@ -108,7 +110,11 @@ const OptionsPage = () => {
     getTags().then(setAllTags)
   }, [bookmarks])
 
-  const filtered = filterBookmarks(bookmarks, query)
+  const filtered = filterBookmarks(bookmarks, query).filter(
+    (b) =>
+      selectedTags.length === 0 ||
+      selectedTags.every((tag) => b.tags.includes(tag))
+  )
 
   const allFilteredIds = filtered.map((b) => b.id)
   const allSelected =
@@ -242,18 +248,16 @@ const OptionsPage = () => {
             <div className="plasmo-flex plasmo-flex-col plasmo-text-xs plasmo-text-zinc-500 dark:plasmo-text-zinc-300 plasmo-font-mono">
               {bookmarks.length}
             </div>
-            {/* <div className="plasmo-flex plasmo-flex-col plasmo-text-xs plasmo-text-zinc-500 dark:plasmo-text-zinc-300 plasmo-font-mono plasmo-text-right">
-              <span>{bookmarks.length}</span>
-              <span>bookmarks</span>
-            </div> */}
             <SearchBar
               className="plasmo-w-[300px] min-[1100px]:plasmo-w-[350px] min-[1300px]:plasmo-w-[400px]"
               placeholder={`Search ${bookmarks.length} bookmarks...`}
               onChange={setQuery}
             />
-            <Button variant="navbtn" size="icon" className="">
-              <Tag className="plasmo-h-5 plasmo-w-5" />
-            </Button>
+
+            <TagFilterDropdown
+              selected={selectedTags}
+              onChange={setSelectedTags}
+            />
           </div>
           {/* right action btns */}
           <div className="plasmo-flex plasmo-flex-wrap pllasmo-items-center plasmo-gap-[8px]">
