@@ -227,7 +227,7 @@ const OptionsPage = () => {
               onClick={() => setSelectEnabled((v) => !v)}
               className={cn(
                 selectEnabled &&
-                  "!plasmo-bg-zinc-50/80 hover:plasmo-bg-zinc-50/80 dark:!plasmo-bg-zinc-500/25 dark:!plasmo-text-zinc-50"
+                  "!plasmo-bg-indigo-500/25 hover:plasmo-bg-zinc-50/80 dark:!plasmo-bg-indigo-400/20 dark:!plasmo-text-zinc-50"
               )}
               title="Import from JSON"
               variant="navbtn">
@@ -253,7 +253,6 @@ const OptionsPage = () => {
               placeholder={`Search ${bookmarks.length} bookmarks...`}
               onChange={setQuery}
             />
-
             <TagFilterDropdown
               selected={selectedTags}
               onChange={setSelectedTags}

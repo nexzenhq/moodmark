@@ -80,7 +80,10 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
         variant="navbtn"
         size="icon"
         className={cn(
-          open && "plasmo-bg-zinc-200/80 dark:plasmo-bg-zinc-700/60"
+          selected.length > 0
+            ? "dark:!plasmo-bg-indigo-400/20 dark:!plasmo-text-indigo-400"
+            : open &&
+                "!plasmo-bg-zinc-50/80 hover:plasmo-bg-zinc-50/80 dark:!plasmo-bg-zinc-500/25 dark:!plasmo-text-zinc-50"
         )}
         onClick={() => {
           setOpen((v) => !v)
@@ -88,7 +91,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
         }}
         title="Filter by tags"
         type="button">
-        <Tag className="plasmo-h-5 plasmo-w-5" />
+        <Tag className="plasmo-size-5 " />
       </Button>
       {open && (
         <div className="plasmo-absolute plasmo-top-12 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-w-[340px] plasmo-bg-zinc-50 dark:plasmo-bg-zinc-800/85 plasmo-rounded-2xl plasmo-shadow-2xl plasmo-p-4 plasmo-flex plasmo-flex-col plasmo-gap-3 plasmo-border plasmo-border-zinc-200 dark:plasmo-border-zinc-800 plasmo-backdrop-blur-3xl">
