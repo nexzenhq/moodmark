@@ -426,6 +426,13 @@ const OptionsPage = () => {
                     </div>
                     <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-2">
                       <Button
+                        // onClick={}should toggle fav for the bookmark
+                        title="Add to favourites"
+                        variant="secondary"
+                        size="icon">
+                        <Heart className="plasmo-size-4" strokeWidth={3} />
+                      </Button>
+                      <Button
                         onClick={() => setEditingBookmark(b)}
                         title="Edit bookmark"
                         variant="secondary"
