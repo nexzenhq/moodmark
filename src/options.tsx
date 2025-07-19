@@ -500,7 +500,12 @@ const OptionsPage = () => {
                           <Badge
                             key={tag}
                             className="plasmo-px-2.8 plasmo-py-0.7 plasmo-cursor-pointer"
-                            variant="transparent">
+                            variant="transparent"
+                            onClick={() => {
+                              setSelectedTags((prev) =>
+                                prev.includes(tag) ? prev : [...prev, tag]
+                              )
+                            }}>
                             {tag}
                           </Badge>
                         ))}
