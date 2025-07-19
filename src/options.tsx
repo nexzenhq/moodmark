@@ -96,7 +96,7 @@ const OptionsPage = () => {
   const [selectEnabled, setSelectEnabled] = useState(false)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
-  const [selectedLayout, setSelectedLayout] = useState("grid-2x2")
+  const [selectedLayout, setSelectedLayout] = useState("2grid")
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const [editingBookmark, setEditingBookmark] = useState<Bookmark | null>(null)
   const [allTags, setAllTags] = useState<string[]>([])
