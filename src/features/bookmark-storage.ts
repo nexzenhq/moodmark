@@ -12,6 +12,7 @@ export type Bookmark = {
     tags: string[]
     ogImage: string
     createdAt: number
+    favourite: boolean // NEW
 }
 
 // Storage keys
@@ -20,13 +21,15 @@ const TAGS_KEY = "moodmark_tags"
 
 // Get all bookmarks
 export async function getBookmarks(): Promise<Bookmark[]> {
-    return (await storage.get<Bookmark[]>(BOOKMARKS_KEY)) || []
+    const raw = (await storage.get<Bookmark[]>(BOOKMARKS_KEY)) || []
+    // Patch legacy bookmarks to include favourite
+    return raw.map(b => ({ ...b, favourite: b.favourite ?? false }))
 }
 
 // Add a new bookmark
 export async function addBookmark(b: Bookmark): Promise<void> {
     const bookmarks = await getBookmarks()
-    bookmarks.push(b)
+    bookmarks.push({ ...b, favourite: b.favourite ?? false })
     await storage.set(BOOKMARKS_KEY, bookmarks)
     // Sync tags
     const tags = await getTags()
@@ -52,6 +55,8 @@ export async function updateBookmark(id: string, update: Partial<Bookmark>): Pro
     const idx = bookmarks.findIndex(b => b.id === id)
     if (idx !== -1) {
         bookmarks[idx] = { ...bookmarks[idx], ...update }
+        // Patch favourite for legacy
+        if (bookmarks[idx].favourite === undefined) bookmarks[idx].favourite = false
         await storage.set(BOOKMARKS_KEY, bookmarks)
         // Sync tags
         const tags = await getTags()

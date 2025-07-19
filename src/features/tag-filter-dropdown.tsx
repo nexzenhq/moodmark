@@ -31,11 +31,18 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
   const [search, setSearch] = useState("")
   const [input, setInput] = useState("")
   const [loading, setLoading] = useState(false)
+  const [showFavourites, setShowFavourites] = useState(
+    selected.includes("__FAVOURITES__")
+  )
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (open) getTags().then(setTags)
   }, [open])
+
+  useEffect(() => {
+    setShowFavourites(selected.includes("__FAVOURITES__"))
+  }, [selected])
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -107,10 +114,29 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
           <Button
             variant="secondary"
             size="sm"
-            // onClick={}should filter by favivourits
-          >
+            onClick={() => {
+              if (showFavourites) {
+                setShowFavourites(false)
+                onChange(selected.filter((t) => t !== "__FAVOURITES__"))
+              } else {
+                setShowFavourites(true)
+                onChange([
+                  "__FAVOURITES__",
+                  ...selected.filter((t) => t !== "__FAVOURITES__")
+                ])
+              }
+            }}
+            className={
+              showFavourites
+                ? "!plasmo-bg-indigo-500/25 !plasmo-text-indigo-500 dark:!plasmo-bg-indigo-400/20 dark:!plasmo-text-indigo-400"
+                : ""
+            }
+            type="button">
             <Heart
-              className="plasmo-h-4 plasmo-w-4 plasmo-text-zinc-400 plasmo-mr-2"
+              className={cn(
+                "plasmo-h-4 plasmo-w-4 plasmo-mr-2",
+                showFavourites && "plasmo-text-indigo-500"
+              )}
               strokeWidth={3}
             />
             Favourites

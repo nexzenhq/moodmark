@@ -20,7 +20,8 @@ import {
   getBookmarks,
   getTags,
   removeBookmark,
-  storage
+  storage,
+  updateBookmark
 } from "~features/bookmark-storage"
 import type { Bookmark } from "~features/bookmark-storage"
 import { Button } from "~features/button"
@@ -110,10 +111,11 @@ const OptionsPage = () => {
     getTags().then(setAllTags)
   }, [bookmarks])
 
-  const filtered = filterBookmarks(bookmarks, query).filter(
-    (b) =>
-      selectedTags.length === 0 ||
-      selectedTags.every((tag) => b.tags.includes(tag))
+  const filtered = filterBookmarks(bookmarks, query).filter((b) =>
+    selectedTags.includes("__FAVOURITES__")
+      ? b.favourite
+      : selectedTags.length === 0 ||
+        selectedTags.every((tag) => b.tags.includes(tag))
   )
 
   const allFilteredIds = filtered.map((b) => b.id)
@@ -426,11 +428,28 @@ const OptionsPage = () => {
                     </div>
                     <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-2">
                       <Button
-                        // onClick={}should toggle fav for the bookmark
+                        onClick={async () => {
+                          await updateBookmark(b.id, {
+                            favourite: !b.favourite
+                          })
+                          setBookmarks((prev) =>
+                            prev.map((bm) =>
+                              bm.id === b.id
+                                ? { ...bm, favourite: !bm.favourite }
+                                : bm
+                            )
+                          )
+                        }}
                         title="Add to favourites"
                         variant="secondary"
                         size="icon">
-                        <Heart className="plasmo-size-4" strokeWidth={3} />
+                        <Heart
+                          className={cn(
+                            "plasmo-size-4",
+                            b.favourite && "plasmo-text-indigo-500"
+                          )}
+                          strokeWidth={2}
+                        />
                       </Button>
                       <Button
                         onClick={() => setEditingBookmark(b)}
