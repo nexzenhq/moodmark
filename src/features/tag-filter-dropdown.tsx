@@ -1,4 +1,13 @@
-import { Check, PencilLine, Plus, Search, Tag, Trash2, X } from "lucide-react"
+import {
+  Check,
+  Heart,
+  PencilLine,
+  Plus,
+  Search,
+  Tag,
+  Trash2,
+  X
+} from "lucide-react"
 import React, { useEffect, useRef, useState } from "react"
 
 import { Badge } from "~features/badge"
@@ -94,12 +103,23 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
         <Tag className="plasmo-size-5 " />
       </Button>
       {open && (
-        <div className="plasmo-absolute plasmo-top-11 -plasmo-right-2 plasmo-z-50 plasmo-w-[340px] plasmo-bg-zinc-50 dark:plasmo-bg-zinc-900/95 plasmo-rounded-xl plasmo-shadow-2xl plasmo-p-4 plasmo-flex plasmo-flex-col plasmo-gap-3 plasmo-border plasmo-border-zinc-200 dark:plasmo-border-zinc-800 plasmo-backdrop-blur-3xl">
+        <div className="plasmo-absolute plasmo-top-11 -plasmo-right-2 plasmo-z-50 plasmo-w-[340px] plasmo-bg-zinc-50 dark:plasmo-bg-zinc-900/95 plasmo-rounded-xl plasmo-shadow-2xl plasmo-p-4 plasmo-flex plasmo-flex-col plasmo-gap-3 plasmo-border plasmo-border-zinc-200 dark:plasmo-border-zinc-800 ">
+          <Button
+            variant="secondary"
+            size="sm"
+            // onClick={}should filter by favivourits
+          >
+            <Heart
+              className="plasmo-h-4 plasmo-w-4 plasmo-text-zinc-400 plasmo-mr-2"
+              strokeWidth={3}
+            />
+            Favourites
+          </Button>
           {!editMode ? (
             <>
               <Button
                 variant="secondary"
-                className="plasmo-w-full plasmo-mt-2 plasmo-flex plasmo-items-center plasmo-gap-2 plasmo-justify-center plasmo-py-2 plasmo-rounded-lg plasmo-bg-zinc-200/60 dark:plasmo-bg-zinc-700/40 plasmo-text-zinc-700 dark:plasmo-text-zinc-100 plasmo-font-semibold plasmo-text-base"
+                size="sm"
                 onClick={() => setEditMode(true)}
                 type="button">
                 <PencilLine className="plasmo-size-4 plasmo-mr-2" /> Edit Tags
@@ -142,7 +162,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
             <>
               <Button
                 variant="secondary"
-                className="plasmo-w-full plasmo-mt-2 plasmo-flex plasmo-items-center plasmo-gap-2 plasmo-justify-center plasmo-py-2 plasmo-rounded-lg plasmo-bg-zinc-200/60 dark:plasmo-bg-zinc-700/40 plasmo-text-zinc-700 dark:plasmo-text-zinc-100 plasmo-font-semibold plasmo-text-base"
+                size="sm"
                 onClick={() => setEditMode(false)}>
                 Done
               </Button>
