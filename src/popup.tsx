@@ -123,7 +123,8 @@ function IndexPopup() {
       description: meta.description,
       tags: selectedTags,
       ogImage: meta.ogImage,
-      createdAt: Date.now()
+      createdAt: Date.now(),
+      favourite: false
     }
     await addBookmark(bookmark)
     setBookmarked(true)

@@ -30,28 +30,28 @@ const LayoutSelector: React.FC<LayoutSelectorProps> = ({
 }) => {
   const layouts: LayoutOption[] = [
     {
-      value: "grid-2x2",
-      label: "2x2 Grid",
+      value: "2grid",
+      label: "2grid",
       icon: <Grid2x2 className="size-4" />
     },
     {
-      value: "grid-3x2",
-      label: "3x2 Grid",
+      value: "threeColumnGird",
+      label: "threeColumnGird",
       icon: <Grid3x2 className="size-4" />
     },
     {
-      value: "columns-2",
-      label: "2 Columns",
+      value: "long",
+      label: "long",
       icon: <StretchVertical className="size-4" />
     },
     {
-      value: "focus",
-      label: "Focus Mode",
+      value: "fullscreen",
+      label: "fullscreen",
       icon: <Maximize className="size-4" />
     },
     {
-      value: "single",
-      label: "Single Column",
+      value: "mobile",
+      label: "gridded",
       icon: <Smartphone className="size-4" />
     }
   ]
