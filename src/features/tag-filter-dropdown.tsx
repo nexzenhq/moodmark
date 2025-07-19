@@ -94,7 +94,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
         <Tag className="plasmo-size-5 " />
       </Button>
       {open && (
-        <div className="plasmo-absolute plasmo-top-12 plasmo-left-1/2 -plasmo-translate-x-1/2 plasmo-z-50 plasmo-w-[340px] plasmo-bg-zinc-50 dark:plasmo-bg-zinc-800/85 plasmo-rounded-2xl plasmo-shadow-2xl plasmo-p-4 plasmo-flex plasmo-flex-col plasmo-gap-3 plasmo-border plasmo-border-zinc-200 dark:plasmo-border-zinc-800 plasmo-backdrop-blur-3xl">
+        <div className="plasmo-absolute plasmo-top-11 -plasmo-right-2 plasmo-z-50 plasmo-w-[340px] plasmo-bg-zinc-50 dark:plasmo-bg-zinc-900/95 plasmo-rounded-xl plasmo-shadow-2xl plasmo-p-4 plasmo-flex plasmo-flex-col plasmo-gap-3 plasmo-border plasmo-border-zinc-200 dark:plasmo-border-zinc-800 plasmo-backdrop-blur-3xl">
           {!editMode ? (
             <>
               <div className="plasmo-flex plasmo-items-center plasmo-gap-2 plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-rounded-lg plasmo-px-2 plasmo-py-1">
@@ -140,8 +140,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
             </>
           ) : (
             <>
-              <div className="plasmo-flex plasmo-items-center plasmo-gap-2 plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-rounded-lg plasmo-px-2 plasmo-py-1">
-                <Plus className="plasmo-h-4 plasmo-w-4 plasmo-text-zinc-400" />
+              <div className="plasmo-flex plasmo-items-center plasmo-gap-1 plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-rounded-lg plasmo-px-1 plasmo-py-1">
                 <Input
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
@@ -158,15 +157,17 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
                   disabled={
                     loading || !input.trim() || tags.includes(input.trim())
                   }
-                  className="plasmo-px-2 plasmo-py-1 plasmo-h-8 plasmo-text-xs">
+                  className="plasmo-text-xs"
+                  size="sm">
                   Add
                 </Button>
                 <Button
                   type="button"
                   variant="secondary"
-                  className="plasmo-ml-auto plasmo-px-2 plasmo-h-8 plasmo-text-xs"
+                  className="plasmo-text-xs"
+                  size="sm"
                   onClick={() => setEditMode(false)}>
-                  <X className="plasmo-size-4 plasmo-mr-1" /> Done
+                  Done
                 </Button>
               </div>
               <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-2 plasmo-max-h-32 plasmo-overflow-y-auto plasmo-mt-2">
