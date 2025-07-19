@@ -265,6 +265,7 @@ const OptionsPage = () => {
             <TagFilterDropdown
               selected={selectedTags}
               onChange={setSelectedTags}
+              onTagsChanged={async () => setAllTags(await getTags())}
             />
           </div>
           {/* right action btns */}

@@ -19,11 +19,13 @@ import { cn } from "~features/utils"
 interface TagFilterDropdownProps {
   selected: string[]
   onChange: (tags: string[]) => void
+  onTagsChanged?: () => void
 }
 
 export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
   selected,
-  onChange
+  onChange,
+  onTagsChanged
 }) => {
   const [open, setOpen] = useState(false)
   const [editMode, setEditMode] = useState(false)
@@ -76,6 +78,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
     setTags(newTags)
     setInput("")
     setLoading(false)
+    onTagsChanged?.()
   }
 
   const handleRemove = async (tag: string) => {
@@ -88,6 +91,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
     if (selected.includes(tag)) {
       onChange(selected.filter((t) => t !== tag))
     }
+    onTagsChanged?.()
   }
 
   return (
