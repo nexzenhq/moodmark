@@ -81,9 +81,9 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
         size="icon"
         className={cn(
           selected.length > 0
-            ? "dark:!plasmo-bg-indigo-400/20 dark:!plasmo-text-indigo-400"
+            ? "!plasmo-bg-indigo-500/25 !plasmo-text-indigo-500 dark:!plasmo-bg-indigo-400/20 dark:!plasmo-text-indigo-400"
             : open &&
-                "!plasmo-bg-zinc-50/80 hover:plasmo-bg-zinc-50/80 dark:!plasmo-bg-zinc-500/25 dark:!plasmo-text-zinc-50"
+                "!plasmo-bg-zinc-500/30 dark:!plasmo-bg-zinc-500/25 dark:!plasmo-text-zinc-50"
         )}
         onClick={() => {
           setOpen((v) => !v)
