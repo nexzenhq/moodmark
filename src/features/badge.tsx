@@ -11,7 +11,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          "plasmo-border-transparent plasmo-bg-indigo-600 plasmo-text-white plasmo-hover:bg-indigo-700 dark:plasmo-bg-indigo-600 dark:plasmo-text-white dark:hover:plasmo-bg-indigo-700",
+          "plasmo-border-transparent plasmo-bg-indigo-600 plasmo-text-white hover:plasmo-bg-indigo-700 dark:plasmo-bg-indigo-500 dark:plasmo-text-white dark:hover:plasmo-bg-indigo-600",
         secondary:
           "plasmo-border-transparent plasmo-bg-zinc-100 plasmo-text-zinc-900 plasmo-hover:bg-zinc-200 dark:plasmo-bg-zinc-800 dark:plasmo-text-zinc-50 dark:hover:plasmo-bg-zinc-700",
         destructive:

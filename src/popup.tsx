@@ -1,6 +1,7 @@
 import { BookMarked, FolderOpen, Github, Plus } from "lucide-react"
 import React, { useEffect, useState } from "react"
 
+import { Badge } from "~features/badge"
 import {
   addBookmark,
   addTag,
@@ -44,10 +45,10 @@ const TagPill = ({
   onClick: () => void
 }) => (
   <button
-    className={`plasmo-px-3 plasmo-py-1 plasmo-rounded-lg plasmo-text-xs plasmo-mr-2 plasmo-mb-2 plasmo-border plasmo-transition-colors ${
+    className={`plasmo-border-transparent plasmo-inline-flex plasmo-items-center plasmo-rounded-full plasmo-border plasmo-px-2.5 plasmo-py-0.5 plasmo-text-xs plasmo-font-normal plasmo-transition-colors  ${
       selected
-        ? "plasmo-bg-orange-500 plasmo-text-white plasmo-border-orange-500"
-        : "plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-text-zinc-700 dark:plasmo-text-zinc-200 plasmo-border-zinc-200 dark:plasmo-border-zinc-700"
+        ? "plasmo-font-semibold plasmo-bg-indigo-500/70 plasmo-text-indigo-100 hover:plasmo-bg-indigo-500/85"
+        : " plasmo-bg-zinc-100 plasmo-text-zinc-900 plasmo-hover:bg-zinc-200 dark:plasmo-bg-zinc-800 dark:plasmo-text-zinc-50 dark:hover:plasmo-bg-zinc-700"
     }`}
     onClick={onClick}
     type="button">
@@ -186,15 +187,15 @@ function IndexPopup() {
 
   return (
     <div
-      className="plasmo-dark plasmo-p-6  plasmo-bg-zinc-900 plasmo-w-96
-     plasmo-max-w-[320px] plasmo-border-zinc-800">
+      className="plasmo-dark plasmo-p-6  plasmo-bg-zinc-950 plasmo-w-96
+     plasmo-max-w-[320px] plasmo-border-zinc-900 ">
       <div className="plasmo-flex plasmo-items-center plasmo-mb-4">
         <BookMarked className="plasmo-w-5 plasmo-h-5 plasmo-mr-2 plasmo-text-orange-500" />
         <span className="plasmo-font-bold plasmo-text-lg plasmo-text-zinc-900 dark:plasmo-text-zinc-100">
           Moodmark
         </span>
       </div>
-      <div className="plasmo-flex plasmo-flex-wrap plasmo-mb-2">
+      <div className="plasmo-flex plasmo-flex-wrap plasmo-mb-2 plasmo-gap-1">
         {allTags.map((tag, idx) => (
           <TagPill
             key={tag + idx}
