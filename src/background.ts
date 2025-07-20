@@ -52,3 +52,48 @@ async function setupHeaderRemovalRules() {
         ] as any
     });
 }
+
+// --- ICON UPDATE LOGIC ---
+// async function updateExtensionIcon(tabId: number, url: string) {
+//     const { moodmark_bookmarks } = await chrome.storage.local.get("moodmark_bookmarks");
+//     const bookmarks = Array.isArray(moodmark_bookmarks) ? moodmark_bookmarks : [];
+//     const isBookmarked = bookmarks.some((b: any) => b.url === url);
+
+//     chrome.action.setIcon({
+//         tabId,
+//         path: isBookmarked
+//             ? {
+//                 "16": "icon_marked.png",
+//                 "32": "icon_marked.png",
+//                 "48": "icon_marked.png",
+//                 "128": "icon_marked.png"
+//             }
+//             : {
+//                 "16": "icon.png",
+//                 "32": "icon.png",
+//                 "48": "icon.png",
+//                 "128": "icon.png"
+//             }
+//     });
+// }
+
+// chrome.tabs.onActivated.addListener(async ({ tabId }) => {
+//     try {
+//         const tab = await chrome.tabs.get(tabId);
+//         if (tab.url) updateExtensionIcon(tabId, tab.url);
+//     } catch (e) {
+//         // Tab may not exist
+//     }
+// });
+
+// chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+//     if (tab.active && changeInfo.url) {
+//         updateExtensionIcon(tabId, changeInfo.url);
+//     }
+// });
+
+// chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+//     if (tabs[0]?.id && tabs[0]?.url) {
+//         updateExtensionIcon(tabs[0].id, tabs[0].url);
+//     }
+// });
