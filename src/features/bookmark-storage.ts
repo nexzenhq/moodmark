@@ -21,26 +21,12 @@ const TAGS_KEY = "moodmark_tags"
 
 // Default tags that come with the extension
 const DEFAULT_TAGS = [
-    "work",
-    "personal",
-    "research",
-    "tutorial",
-    "inspiration",
-    "tools",
-    "news",
-    "entertainment",
-    "shopping",
-    "health",
-    "finance",
-    "travel",
-    "cooking",
-    "fitness",
-    "music",
-    "books",
-    "movies",
-    "games",
-    "tech",
-    "design"
+    "dark",
+    "light",
+    "dashboard",
+    "3d",
+    "blog",
+    "porfolio"
 ]
 
 // Get all bookmarks

@@ -6,7 +6,6 @@ import {
   addTag,
   getBookmarks,
   getTags,
-  isDefaultTag,
   updateBookmark
 } from "~features/bookmark-storage"
 import type { Bookmark } from "~features/bookmark-storage"
@@ -45,19 +44,14 @@ const TagPill = ({
   onClick: () => void
 }) => (
   <button
-    className={`plasmo-px-3 plasmo-py-1 plasmo-rounded-lg plasmo-text-xs plasmo-mr-2 plasmo-mb-2 plasmo-border plasmo-transition-colors plasmo-flex plasmo-items-center plasmo-gap-1 ${
+    className={`plasmo-px-3 plasmo-py-1 plasmo-rounded-lg plasmo-text-xs plasmo-mr-2 plasmo-mb-2 plasmo-border plasmo-transition-colors ${
       selected
         ? "plasmo-bg-orange-500 plasmo-text-white plasmo-border-orange-500"
-        : isDefaultTag(tag)
-          ? "plasmo-bg-blue-100 dark:plasmo-bg-blue-900/30 plasmo-text-blue-700 dark:plasmo-text-blue-300 plasmo-border-blue-200 dark:plasmo-border-blue-700"
-          : "plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-text-zinc-700 dark:plasmo-text-zinc-200 plasmo-border-zinc-200 dark:plasmo-border-zinc-700"
+        : "plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-text-zinc-700 dark:plasmo-text-zinc-200 plasmo-border-zinc-200 dark:plasmo-border-zinc-700"
     }`}
     onClick={onClick}
     type="button">
     {tag}
-    {isDefaultTag(tag) && (
-      <span className="plasmo-text-xs plasmo-opacity-60">•</span>
-    )}
   </button>
 )
 

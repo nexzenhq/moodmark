@@ -3,12 +3,10 @@ import React, { useEffect, useState } from "react"
 
 import { Badge } from "~features/badge"
 import type { Bookmark } from "~features/bookmark-storage"
-import { isDefaultTag } from "~features/bookmark-storage"
 import { Button } from "~features/button"
 import { Input } from "~features/input"
 import { Label } from "~features/label"
 import { Textarea } from "~features/textarea"
-import { cn } from "~features/utils"
 
 interface EditBookmarkModalProps {
   bookmark: Bookmark | null
@@ -181,21 +179,11 @@ export const EditBookmarkModal: React.FC<EditBookmarkModalProps> = ({
                   <Badge
                     key={tag}
                     variant="secondary"
-                    className={cn(
-                      "plasmo-cursor-pointer plasmo-border",
-                      isDefaultTag(tag)
-                        ? "plasmo-bg-blue-100/65 hover:plasmo-bg-blue-200 plasmo-text-blue-700 dark:plasmo-bg-blue-900/30 dark:plasmo-text-blue-300"
-                        : "plasmo-bg-zinc-100/65 hover:plasmo-bg-zinc-100"
-                    )}
+                    className="plasmo-cursor-pointer plasmo-bg-zinc-100/65 hover:plasmo-bg-zinc-100 plasmo-border"
                     onClick={() =>
                       setEditForm((f) => ({ ...f, tags: [...f.tags, tag] }))
                     }>
                     + {tag}
-                    {isDefaultTag(tag) && (
-                      <span className="plasmo-text-xs plasmo-opacity-60 plasmo-ml-1">
-                        •
-                      </span>
-                    )}
                   </Badge>
                 ))}
             </div>

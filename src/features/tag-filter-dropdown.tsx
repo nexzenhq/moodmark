@@ -3,7 +3,6 @@ import {
   Heart,
   PencilLine,
   Plus,
-  RotateCcw,
   Search,
   Tag,
   Trash2,
@@ -12,13 +11,7 @@ import {
 import React, { useEffect, useRef, useState } from "react"
 
 import { Badge } from "~features/badge"
-import {
-  addTag,
-  getTags,
-  isDefaultTag,
-  removeTag,
-  resetTagsToDefault
-} from "~features/bookmark-storage"
+import { addTag, getTags, removeTag } from "~features/bookmark-storage"
 import { Button } from "~features/button"
 import { Input } from "~features/input"
 import { cn } from "~features/utils"
@@ -102,17 +95,6 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
     onTagsChanged?.()
   }
 
-  const handleResetToDefault = async () => {
-    setLoading(true)
-    await resetTagsToDefault()
-    const newTags = await getTags()
-    setTags(newTags)
-    setLoading(false)
-    // Clear selected tags since they might not exist anymore
-    onChange([])
-    onTagsChanged?.()
-  }
-
   return (
     <div className="plasmo-relative" ref={ref}>
       <Button
@@ -183,16 +165,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
             />{" "}
             Edit Tags
           </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleResetToDefault}
-            disabled={loading}
-            className="plasmo-text-orange-600 dark:plasmo-text-orange-400 hover:plasmo-bg-orange-50 dark:hover:plasmo-bg-orange-900/20"
-            type="button">
-            <RotateCcw className="plasmo-size-4 plasmo-mr-2" />
-            Reset to Default
-          </Button>
+
           {!editMode ? (
             <>
               <div className="plasmo-flex plasmo-items-center plasmo-gap-2 plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-rounded-lg plasmo-px-2 plasmo-py-1">
@@ -217,18 +190,11 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
                       "plasmo-px-3 plasmo-py-1 plasmo-cursor-pointer plasmo-transition-all plasmo-flex plasmo-items-center plasmo-gap-1",
                       selected.includes(tag)
                         ? "plasmo-bg-indigo-500/90 plasmo-text-white dark:plasmo-bg-indigo-400 plasmo-shadow-md"
-                        : isDefaultTag(tag)
-                          ? "plasmo-bg-blue-100/80 plasmo-text-blue-700 dark:plasmo-bg-blue-900/30 dark:plasmo-text-blue-300 hover:plasmo-bg-blue-200 dark:hover:plasmo-bg-blue-900/50"
-                          : "plasmo-bg-zinc-200/80 plasmo-text-zinc-700 dark:plasmo-bg-zinc-700/60 dark:plasmo-text-zinc-100 hover:plasmo-bg-indigo-100 dark:hover:plasmo-bg-indigo-900/30"
+                        : "plasmo-bg-zinc-200/80 plasmo-text-zinc-700 dark:plasmo-bg-zinc-700/60 dark:plasmo-text-zinc-100 hover:plasmo-bg-indigo-100 dark:hover:plasmo-bg-indigo-900/30"
                     )}
                     variant="transparent"
                     onClick={() => toggleTag(tag)}>
                     {tag}
-                    {isDefaultTag(tag) && (
-                      <span className="plasmo-text-xs plasmo-opacity-60 plasmo-ml-1">
-                        •
-                      </span>
-                    )}
                     {selected.includes(tag) && (
                       <Check className="plasmo-size-3 plasmo-ml-1" />
                     )}
@@ -269,17 +235,8 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
                   <Badge
                     key={tag}
                     variant="secondary"
-                    className={cn(
-                      "plasmo-flex plasmo-items-center plasmo-gap-1 plasmo-px-2.5 plasmo-py-1",
-                      isDefaultTag(tag) &&
-                        "plasmo-bg-blue-100/80 plasmo-text-blue-700 dark:plasmo-bg-blue-900/30 dark:plasmo-text-blue-300"
-                    )}>
+                    className="plasmo-flex plasmo-items-center plasmo-gap-1 plasmo-px-2.5 plasmo-py-1">
                     {tag}
-                    {isDefaultTag(tag) && (
-                      <span className="plasmo-text-xs plasmo-opacity-60 plasmo-mr-1">
-                        •
-                      </span>
-                    )}
                     <button
                       type="button"
                       className="plasmo-ml-1 plasmo-text-zinc-400 hover:plasmo-text-rose-500 plasmo-transition-colors"
