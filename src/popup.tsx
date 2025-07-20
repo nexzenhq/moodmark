@@ -1,3 +1,4 @@
+import moodmark_icon_light from "data-base64:/assets/icon_light.png"
 import moodmark_icon from "data-base64:/assets/icon.png"
 import {
   BookMarked,
@@ -223,7 +224,7 @@ function IndexPopup() {
       <div className="plasmo-flex plasmo-items-center plasmo-justify-between plasmo-gap-4 plasmo-mb-5">
         <div className="plasmo-flex plasmo-items-center">
           <img
-            src={moodmark_icon}
+            src={dark ? moodmark_icon : moodmark_icon_light}
             className="plasmo-size-6 plasmo-mr-2"
             alt="mdmrk"
           />
