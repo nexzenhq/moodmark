@@ -401,8 +401,9 @@ const OptionsPage = () => {
             bookmark={editingBookmark}
             onClose={() => setEditingBookmark(null)}
             onSave={async (updated) => {
-              await removeBookmark(editingBookmark.id)
-              await addBookmark(updated)
+              // await removeBookmark(editingBookmark.id)
+              // await addBookmark(updated)
+              await updateBookmark(editingBookmark.id, updated)
               setBookmarks((prev) =>
                 prev.map((bm) => (bm.id === editingBookmark.id ? updated : bm))
               )
