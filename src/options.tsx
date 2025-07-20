@@ -291,7 +291,7 @@ const OptionsPage = () => {
             </div>
             <SearchBar
               className="plasmo-w-[300px] min-[1100px]:plasmo-w-[350px] min-[1300px]:plasmo-w-[400px] "
-              placeholder={`Search ${bookmarks.length} bookmarks...`}
+              placeholder={`Search ${filtered.length} bookmarks...`}
               onChange={setQuery}
             />
             <TagFilterDropdown
