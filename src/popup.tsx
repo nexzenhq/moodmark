@@ -26,6 +26,8 @@ import { Input } from "~features/input"
 
 import "~style.css"
 
+import { cn } from "~features/utils"
+
 const GITHUB_URL = "https://github.com/ardzero/moodmarkit"
 
 // function getCurrentTabUrl(): Promise<string> {
@@ -272,7 +274,12 @@ function IndexPopup() {
       <div className="plasmo-mb-6">
         {existingBookmark ? (
           <Button
-            className="plasmo-w-full"
+            className={cn(
+              "plasmo-w-full",
+              bookmarked &&
+                !tagsChanged &&
+                "plasmo-pointer-events-none !plasmo-bg-emerald-600/25 !plasmo-text-emerald-600/60 dark:!plasmo-text-emerald-500/60"
+            )}
             onClick={handleUpdate}
             disabled={loading || !tagsChanged}>
             {tagsChanged ? (
@@ -289,7 +296,13 @@ function IndexPopup() {
           </Button>
         ) : (
           <Button
-            className="plasmo-w-full "
+            className={cn(
+              "plasmo-w-full",
+              bookmarked
+                ? "plasmo-pointer-events-none plasmo-bg-emerald-600/25 plasmo-text-emerald-500"
+                : loading &&
+                    "plasmo-bg-zinc-200 plasmo-text-zinc-500 dark:plasmo-bg-zinc-800 dark:plasmo-text-zinc-400"
+            )}
             onClick={handleBookmark}
             disabled={loading || bookmarked}>
             {bookmarked ? (
