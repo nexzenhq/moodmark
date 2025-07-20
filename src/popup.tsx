@@ -258,7 +258,7 @@ function IndexPopup() {
             ) : (
               <>
                 <Grid2x2Check className="plasmo-mr-2 plasmo-size-4" />
-                Bookmarked!
+                Moodmarked!
               </>
             )}
           </Button>
@@ -270,7 +270,7 @@ function IndexPopup() {
             {bookmarked ? (
               <>
                 <Grid2x2Check className="plasmo-mr-2 plasmo-size-4" />
-                Bookmarked!
+                Moodmarked!
               </>
             ) : loading ? (
               "Saving..."
