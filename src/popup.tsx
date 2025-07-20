@@ -10,6 +10,7 @@ import {
   updateBookmark
 } from "~features/bookmark-storage"
 import type { Bookmark } from "~features/bookmark-storage"
+import { Button } from "~features/button"
 
 import "~style.css"
 
@@ -247,7 +248,9 @@ function IndexPopup() {
       <div className="plasmo-flex plasmo-flex-col plasmo-gap-2">
         <button
           className="plasmo-w-full plasmo-py-2 plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-text-zinc-800 dark:plasmo-text-zinc-100 plasmo-rounded-lg plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-2 plasmo-font-medium plasmo-border-none plasmo-transition-colors hover:plasmo-bg-zinc-200 dark:hover:plasmo-bg-zinc-700"
-          onClick={() => chrome.runtime.openOptionsPage()}
+          onClick={() =>
+            chrome.tabs.create({ url: chrome.runtime.getURL("moodmark.html") })
+          }
           type="button">
           <FolderOpen className="plasmo-w-4 plasmo-h-4" /> Open bookmarks
         </button>
