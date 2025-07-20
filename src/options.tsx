@@ -86,6 +86,16 @@ function useDarkMode() {
     document.body.classList.toggle("plasmo-dark", dark)
     localStorage.setItem("plasmo-dark", String(dark))
   }, [dark])
+  // Listen for localStorage changes (from other tabs/popups)
+  useEffect(() => {
+    const handler = (e: StorageEvent) => {
+      if (e.key === "plasmo-dark") {
+        setDark(e.newValue === "true")
+      }
+    }
+    window.addEventListener("storage", handler)
+    return () => window.removeEventListener("storage", handler)
+  }, [])
   return [dark, setDark] as const
 }
 
