@@ -31,27 +31,27 @@ const LayoutSelector: React.FC<LayoutSelectorProps> = ({
   const layouts: LayoutOption[] = [
     {
       value: "2grid",
-      label: "2grid",
+      label: "two gird",
       icon: <Grid2x2 className="size-4" />
     },
     {
-      value: "threeColumnGird",
-      label: "threeColumnGird",
+      value: "moodmark-cs-threeColumn",
+      label: "three column gird",
       icon: <Grid3x2 className="size-4" />
     },
     {
-      value: "long",
+      value: "moodmark-cs-long",
       label: "long",
       icon: <StretchVertical className="size-4" />
     },
     {
-      value: "fullscreen",
+      value: "moodmark-cs-fullscreen",
       label: "fullscreen",
       icon: <Maximize className="size-4" />
     },
     {
-      value: "mobile",
-      label: "gridded",
+      value: "moodmark-cs-mobile",
+      label: "mobile",
       icon: <Smartphone className="size-4" />
     }
   ]

@@ -424,10 +424,7 @@ const OptionsPage = () => {
           <div
             className={cn(
               "bookmarks-container plasmo-pt-[5rem] plasmo-p-4 plasmo-gap-5 plasmo-px-8",
-              selectedLayout === "threeColumnGird" && "moodmark-cs-threeColumn",
-              selectedLayout === "long" && "moodmark-cs-long",
-              selectedLayout === "fullscreen" && "moodmark-cs-fullscreen",
-              selectedLayout === "mobile" && "moodmark-cs-mobile"
+              selectedLayout
             )}>
             {filtered.map((b) => (
               <div key={b.id} className="bookmark plasmo-h-fit">
@@ -453,7 +450,12 @@ const OptionsPage = () => {
                       "plasmo-mt-3 "
                   )}>
                   <div className=" plasmo-flex plasmo-flex-wrap w-full plasmo-place-items-center plasmo-gap-4 plasmo-justify-between">
-                    <div className="plasmo-max-w-[400px] plasmo-flex plasmo-flex-col">
+                    <div
+                      className={cn(
+                        "plasmo-max-w-[400px] plasmo-flex plasmo-flex-col",
+                        selectedLayout === "moodmark-cs-mobile" &&
+                          "plasmo-max-w-[325px]"
+                      )}>
                       <a
                         href={b.url}
                         target="_blank"
