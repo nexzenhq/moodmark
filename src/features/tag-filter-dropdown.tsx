@@ -117,7 +117,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
       {open && (
         <div className="plasmo-absolute plasmo-top-11 -plasmo-right-2 plasmo-z-50 plasmo-w-[340px] plasmo-bg-zinc-50 dark:plasmo-bg-zinc-900/95 plasmo-rounded-xl plasmo-shadow-2xl plasmo-p-4 plasmo-flex plasmo-flex-col plasmo-gap-3 plasmo-border plasmo-border-zinc-200 dark:plasmo-border-zinc-800 ">
           <Button
-            variant="secondary"
+            variant="navbtn"
             size="sm"
             onClick={() => {
               if (showFavourites) {
@@ -148,7 +148,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
             Favourites
           </Button>
           <Button
-            variant="secondary"
+            variant="navbtn"
             size="sm"
             onClick={() => setEditMode((v) => !v)}
             className={cn(
