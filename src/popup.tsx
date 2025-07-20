@@ -21,6 +21,7 @@ import {
 } from "~features/bookmark-storage"
 import type { Bookmark } from "~features/bookmark-storage"
 import { Button } from "~features/button"
+import { Input } from "~features/input"
 
 import "~style.css"
 
@@ -229,20 +230,17 @@ function IndexPopup() {
           />
         ))}
       </div>
-      <div className="plasmo-flex plasmo-mb-2">
-        <input
-          className="plasmo-flex-1 plasmo-px-4 plasmo-py-2 plasmo-rounded-l plasmo-border plasmo-border-zinc-200 dark:plasmo-border-zinc-700 plasmo-bg-zinc-50 dark:plasmo-bg-zinc-800 plasmo-text-xs plasmo-text-zinc-800 dark:plasmo-text-zinc-100 focus:plasmo-outline-none"
+      <div className="plasmo-flex plasmo-mb-2 plasmo-gap-1">
+        <Input
+          className="plasmo-flex-1 plasmo-px-4 plasmo-py-2 plasmo-rounded-l plasmo-border plasmo-border-zinc-200 dark:plasmo-border-zinc-700 plasmo-bg-zinc-50 dark:plasmo-bg-zinc-800 plasmo-text-xs plasmo-text-zinc-800 dark:plasmo-text-zinc-100 focus:plasmo-outline-none focus-visible:plasmo-ring-0"
           placeholder="Add custom tag"
           value={customTag}
           onChange={(e) => setCustomTag(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleAddTag()}
         />
-        <button
-          className="plasmo-px-3 plasmo-bg-orange-500 plasmo-text-white plasmo-rounded-r plasmo-text-xs plasmo-font-bold plasmo-border-none plasmo-transition-colors hover:plasmo-bg-orange-600"
-          onClick={handleAddTag}
-          type="button">
+        <Button size="icon" onClick={handleAddTag}>
           <Plus className="plasmo-w-4 plasmo-h-4" />
-        </button>
+        </Button>
       </div>
       <div className="plasmo-mb-6">
         {existingBookmark ? (
@@ -285,18 +283,19 @@ function IndexPopup() {
       </div>
 
       <div className="plasmo-flex plasmo-flex-col plasmo-gap-2">
-        <button
-          className="plasmo-w-full plasmo-py-2 plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-text-zinc-800 dark:plasmo-text-zinc-100 plasmo-rounded-lg plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-2 plasmo-font-medium plasmo-border-none plasmo-transition-colors hover:plasmo-bg-zinc-200 dark:hover:plasmo-bg-zinc-700"
-          onClick={() => chrome.runtime.openOptionsPage()}
-          type="button">
-          <FolderOpen className="plasmo-w-4 plasmo-h-4" /> Open bookmarks
-        </button>
-        <button
-          className="plasmo-w-full plasmo-py-2 plasmo-bg-zinc-50 dark:plasmo-bg-zinc-900 plasmo-text-zinc-700 dark:plasmo-text-zinc-200 plasmo-rounded-lg plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-2 plasmo-font-medium plasmo-border-none plasmo-transition-colors hover:plasmo-bg-zinc-100 dark:hover:plasmo-bg-zinc-800"
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => chrome.runtime.openOptionsPage()}>
+          <FolderOpen className="plasmo-size-4 plasmo-mr-2" /> Open bookmarks
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => window.open(GITHUB_URL, "_blank")}
           type="button">
-          <Github className="plasmo-w-4 plasmo-h-4" /> Open GitHub
-        </button>
+          <Github className="plasmo-size-4 plasmo-mr-2" /> Open GitHub
+        </Button>
       </div>
     </div>
   )
