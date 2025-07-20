@@ -31,7 +31,7 @@ const buttonVariants = cva(baseClassName, {
       default: "plasmo-h-10 plasmo-px-4 plasmo-py-2",
       sm: "plasmo-h-9 plasmo-rounded-md plasmo-px-3",
       lg: "plasmo-h-11 plasmo-rounded-md plasmo-px-8",
-      icon: "plasmo-h-10 plasmo-w-10"
+      icon: "plasmo-size-10"
     }
   },
   defaultVariants: {

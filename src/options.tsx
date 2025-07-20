@@ -251,6 +251,7 @@ const OptionsPage = () => {
             <Button
               onClick={() => setDark((d) => !d)}
               size="icon"
+              className="plasmo-size-9"
               variant="navbtn">
               {dark ? (
                 <Sun className="plasmo-size-5" />
@@ -263,6 +264,7 @@ const OptionsPage = () => {
               onValueChange={setSelectedLayout}
             />
             <Button
+              size="sm"
               onClick={() => setSelectEnabled((v) => !v)}
               className={cn(
                 selectEnabled &&
@@ -288,7 +290,7 @@ const OptionsPage = () => {
               {bookmarks.length}
             </div>
             <SearchBar
-              className="plasmo-w-[300px] min-[1100px]:plasmo-w-[350px] min-[1300px]:plasmo-w-[400px]"
+              className="plasmo-w-[300px] min-[1100px]:plasmo-w-[350px] min-[1300px]:plasmo-w-[400px] "
               placeholder={`Search ${bookmarks.length} bookmarks...`}
               onChange={setQuery}
             />
@@ -301,6 +303,7 @@ const OptionsPage = () => {
           {/* right action btns */}
           <div className="plasmo-flex plasmo-flex-wrap pllasmo-items-center plasmo-gap-[8px]">
             <Button
+              size="sm"
               onClick={() => fileInputRef.current?.click()}
               title="Import from JSON"
               variant="navbtn">
@@ -317,6 +320,7 @@ const OptionsPage = () => {
             {selectEnabled ? (
               <div className="plasmo-flex plasmo-items-center plasmo-gap-[8px]">
                 <Button
+                  size="sm"
                   onClick={handleExportSelected}
                   title="Export selected bookmakrs as JSON"
                   variant="navbtn"
@@ -328,6 +332,7 @@ const OptionsPage = () => {
                   <span className="max-[1250px]:plasmo-sr-only">Export</span>
                 </Button>
                 <Button
+                  size="sm"
                   onClick={handleDeleteSelected}
                   variant="destructive"
                   title="Delete bookmarks"
@@ -340,11 +345,11 @@ const OptionsPage = () => {
               </div>
             ) : (
               <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-[8px]">
-                <Button variant="navbtn">
+                <Button size="sm" variant="navbtn">
                   <Heart className="min-[1250px]:plasmo-mr-2 plasmo-size-4" />
                   <span className="max-[1250px]:plasmo-sr-only">Donate</span>
                 </Button>
-                <Button>
+                <Button size="sm">
                   <Sparkles className="plasmo-mr-2 plasmo-size-4" />
                   Insperation
                 </Button>
@@ -433,7 +438,7 @@ const OptionsPage = () => {
         <main className="">
           <div
             className={cn(
-              "bookmarks-container plasmo-pt-[5rem] plasmo-p-4 plasmo-gap-5 plasmo-px-8",
+              "bookmarks-container plasmo-pt-[4.7rem] plasmo-p-4 plasmo-gap-5 plasmo-px-8",
               selectedLayout
             )}>
             {filtered.map((b) => (

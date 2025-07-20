@@ -101,6 +101,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
         variant="navbtn"
         size="icon"
         className={cn(
+          "plasmo-size-9",
           selected.length > 0
             ? "!plasmo-bg-indigo-500/25 !plasmo-text-indigo-500 dark:!plasmo-bg-indigo-400/20 dark:!plasmo-text-indigo-400"
             : open &&
