@@ -71,7 +71,7 @@ export const EditBookmarkModal: React.FC<EditBookmarkModalProps> = ({
             }
             await onSave(updated)
           }}>
-          <Label className="plasmo-text-sm dark:plasmo-text-zinc-400 plasmo-font-semibold">
+          <Label className="plasmo-text-sm plasmo-text-zinc-600 dark:plasmo-text-zinc-400 plasmo-font-semibold">
             <h2 className="plasmo-mb-2">Title</h2>
             <Input
               value={editForm.title}
@@ -83,7 +83,7 @@ export const EditBookmarkModal: React.FC<EditBookmarkModalProps> = ({
               placeholder="Bookmark title"
             />
           </Label>
-          <Label className="plasmo-text-sm dark:plasmo-text-zinc-400 plasmo-font-semibold">
+          <Label className="plasmo-text-sm plasmo-text-zinc-600 dark:plasmo-text-zinc-400 plasmo-font-semibold">
             <h2 className="plasmo-mb-2">Description</h2>
             <Textarea
               value={editForm.description}
@@ -95,7 +95,7 @@ export const EditBookmarkModal: React.FC<EditBookmarkModalProps> = ({
               placeholder="Description (optional)"
             />
           </Label>
-          <Label className="plasmo-text-sm dark:plasmo-text-zinc-400 plasmo-font-semibold">
+          <Label className="plasmo-text-sm plasmo-text-zinc-600 dark:plasmo-text-zinc-400 plasmo-font-semibold">
             <h2 className="plasmo-mb-2">URL / Link</h2>
             <Input
               value={editForm.url}
@@ -109,7 +109,7 @@ export const EditBookmarkModal: React.FC<EditBookmarkModalProps> = ({
             />
           </Label>
 
-          <Label className="plasmo-text-sm dark:plasmo-text-zinc-400 plasmo-font-semibold">
+          <Label className="plasmo-text-sm plasmo-text-zinc-600 dark:plasmo-text-zinc-400 plasmo-font-semibold">
             <h2 className="plasmo-mb-2">Tags</h2>
             <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-1 plasmo-mb-2">
               {editForm.tags.map((tag, i) => (
