@@ -53,6 +53,7 @@ async function setupHeaderRemovalRules() {
     });
 }
 
+// does not works cause plasmo generates icons names with uniq hash on build time
 // --- ICON UPDATE LOGIC ---
 // async function updateExtensionIcon(tabId: number, url: string) {
 //     const { moodmark_bookmarks } = await chrome.storage.local.get("moodmark_bookmarks");
