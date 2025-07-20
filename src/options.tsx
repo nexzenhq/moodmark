@@ -111,6 +111,26 @@ const OptionsPage = () => {
     getTags().then(setAllTags)
   }, [bookmarks])
 
+  // Refresh bookmarks when tags change to keep in sync
+  const handleTagsChanged = async () => {
+    setAllTags(await getTags())
+    setBookmarks(await getBookmarks())
+  }
+
+  // Listen for storage changes to keep in sync
+  useEffect(() => {
+    const handleStorageChange = (changes: {
+      [key: string]: chrome.storage.StorageChange
+    }) => {
+      if (changes.moodmark_tags || changes.moodmark_bookmarks) {
+        handleTagsChanged()
+      }
+    }
+
+    chrome.storage.onChanged.addListener(handleStorageChange)
+    return () => chrome.storage.onChanged.removeListener(handleStorageChange)
+  }, [])
+
   const filtered = filterBookmarks(bookmarks, query).filter((b) => {
     const favActive = selectedTags.includes("__FAVOURITES__")
     const tags = selectedTags.filter((t) => t !== "__FAVOURITES__")
@@ -265,7 +285,7 @@ const OptionsPage = () => {
             <TagFilterDropdown
               selected={selectedTags}
               onChange={setSelectedTags}
-              onTagsChanged={async () => setAllTags(await getTags())}
+              onTagsChanged={handleTagsChanged}
             />
           </div>
           {/* right action btns */}

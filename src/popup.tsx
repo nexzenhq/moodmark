@@ -92,6 +92,44 @@ function IndexPopup() {
     })
   }, [])
 
+  // Refresh tags when popup gains focus (e.g., when switching back from options page)
+  useEffect(() => {
+    const handleFocus = () => {
+      refreshTags()
+    }
+    window.addEventListener("focus", handleFocus)
+    return () => window.removeEventListener("focus", handleFocus)
+  }, [])
+
+  // Listen for storage changes to keep in sync
+  useEffect(() => {
+    const handleStorageChange = (changes: {
+      [key: string]: chrome.storage.StorageChange
+    }) => {
+      if (changes.moodmark_tags || changes.moodmark_bookmarks) {
+        refreshTags()
+        // Also refresh bookmark data if needed
+        if (changes.moodmark_bookmarks && url) {
+          getBookmarks().then((bookmarks) => {
+            const found = bookmarks.find((b) => b.url === url)
+            if (found) {
+              setExistingBookmark(found)
+              setSelectedTags(found.tags)
+              setBookmarked(true)
+            } else {
+              setExistingBookmark(null)
+              setSelectedTags([])
+              setBookmarked(false)
+            }
+          })
+        }
+      }
+    }
+
+    chrome.storage.onChanged.addListener(handleStorageChange)
+    return () => chrome.storage.onChanged.removeListener(handleStorageChange)
+  }, [url])
+
   useEffect(() => {
     if (existingBookmark) {
       setTagsChanged(
@@ -112,6 +150,11 @@ function IndexPopup() {
     setAllTags(await getTags())
     setSelectedTags((tags) => [...tags, customTag.trim()])
     setCustomTag("")
+  }
+
+  // Refresh tags when they might have changed (e.g., from options page)
+  const refreshTags = async () => {
+    setAllTags(await getTags())
   }
 
   const handleBookmark = async () => {

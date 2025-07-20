@@ -91,6 +91,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
     if (selected.includes(tag)) {
       onChange(selected.filter((t) => t !== tag))
     }
+    // Trigger refresh of bookmarks to sync with tag removal
     onTagsChanged?.()
   }
 

@@ -88,6 +88,19 @@ export async function addTag(tag: string): Promise<void> {
 export async function removeTag(tag: string): Promise<void> {
     const tags = await getTags()
     await storage.set(TAGS_KEY, tags.filter(t => t !== tag))
+
+    // Remove tag from all bookmarks
+    const bookmarks = await getBookmarks()
+    let bookmarksChanged = false
+    for (const bookmark of bookmarks) {
+        if (bookmark.tags.includes(tag)) {
+            bookmark.tags = bookmark.tags.filter(t => t !== tag)
+            bookmarksChanged = true
+        }
+    }
+    if (bookmarksChanged) {
+        await storage.set(BOOKMARKS_KEY, bookmarks)
+    }
 }
 
 export async function clearAllData(): Promise<void> {
