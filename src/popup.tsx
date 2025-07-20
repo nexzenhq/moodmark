@@ -68,6 +68,21 @@ const TagPill = ({
   </button>
 )
 
+// Add useDarkMode hook (copy from options.tsx)
+function useDarkMode() {
+  const [dark, setDark] = React.useState(() => {
+    const stored = localStorage.getItem("plasmo-dark")
+    if (stored !== null) return stored === "true"
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+  })
+  React.useEffect(() => {
+    document.documentElement.classList.toggle("plasmo-dark", dark)
+    document.body.classList.toggle("plasmo-dark", dark)
+    localStorage.setItem("plasmo-dark", String(dark))
+  }, [dark])
+  return [dark, setDark] as const
+}
+
 function IndexPopup() {
   const [allTags, setAllTags] = useState<string[]>([])
   const [selectedTags, setSelectedTags] = useState<string[]>([])
@@ -85,6 +100,8 @@ function IndexPopup() {
   )
   const [url, setUrl] = useState("")
   const [tagsChanged, setTagsChanged] = useState(false)
+  // Add dark mode state
+  const [dark, setDark] = useDarkMode()
 
   useEffect(() => {
     getTags().then(setAllTags)
@@ -199,8 +216,10 @@ function IndexPopup() {
 
   return (
     <div
-      className="plasmo-dark plasmo-p-5  plasmo-bg-zinc-950 plasmo-w-96
-     plasmo-max-w-[320px] plasmo-border-zinc-900">
+      className={
+        (dark ? "plasmo-dark plasmo-bg-zinc-950" : "plasmo-bg-white") +
+        " plasmo-p-5 plasmo-w-96 plasmo-max-w-[320px] plasmo-border-zinc-900"
+      }>
       <div className="plasmo-flex plasmo-items-center plasmo-justify-between plasmo-gap-4 plasmo-mb-5">
         <div className="plasmo-flex plasmo-items-center">
           <img
@@ -212,11 +231,17 @@ function IndexPopup() {
             Moodmark
           </span>
         </div>
+        {/* theme button */}
         <Button
-          // onClick={() => setDark((d) => !d)}
+          onClick={() => setDark((d) => !d)}
           size="icon"
-          variant="navbtn">
-          <Sun className="plasmo-size-5" />
+          variant="navbtn"
+          title={dark ? "Switch to light mode" : "Switch to dark mode"}>
+          {dark ? (
+            <Sun className="plasmo-size-5" />
+          ) : (
+            <Moon className="plasmo-size-5" />
+          )}
         </Button>
       </div>
 
