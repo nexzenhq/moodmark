@@ -249,6 +249,7 @@ const OptionsPage = () => {
           {/* left action btns */}
           <div className="plasmo-flex plasmo-gap-2" id="left-btns">
             <Button
+              title={dark ? "Switch to light mode" : "Switch to dark mode"}
               onClick={() => setDark((d) => !d)}
               size="icon"
               className="plasmo-size-9"
@@ -270,7 +271,7 @@ const OptionsPage = () => {
                 selectEnabled &&
                   "!plasmo-bg-indigo-500/25 hover:plasmo-bg-zinc-50/80 dark:!plasmo-bg-indigo-400/20 dark:!plasmo-text-zinc-50"
               )}
-              title="Import from JSON"
+              title="Select bookmarks to delete or export"
               variant="navbtn">
               <MousePointer2
                 className={cn(
@@ -335,7 +336,7 @@ const OptionsPage = () => {
                   size="sm"
                   onClick={handleDeleteSelected}
                   variant="destructive"
-                  title="Delete bookmarks"
+                  title="Delete selected bookmarks"
                   className={cn(
                     selectedIds.length === 0 && "plasmo-opacity-50"
                   )}
@@ -344,16 +345,18 @@ const OptionsPage = () => {
                 </Button>
               </div>
             ) : (
-              <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-[8px]">
-                <Button size="sm" variant="navbtn">
-                  <Heart className="min-[1250px]:plasmo-mr-2 plasmo-size-4" />
-                  <span className="max-[1250px]:plasmo-sr-only">Donate</span>
-                </Button>
-                <Button size="sm">
-                  <Sparkles className="plasmo-mr-2 plasmo-size-4" />
-                  Insperation
-                </Button>
-              </div>
+              <>
+                <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-[8px]">
+                  <Button size="sm" variant="navbtn">
+                    <Heart className="min-[1250px]:plasmo-mr-2 plasmo-size-4" />
+                    <span className="max-[1250px]:plasmo-sr-only">Donate</span>
+                  </Button>
+                  <Button size="sm">
+                    <Sparkles className="plasmo-mr-2 plasmo-size-4" />
+                    Insperation
+                  </Button>
+                </div>
+              </>
             )}
           </div>
         </nav>

@@ -149,6 +149,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
             Favourites
           </Button>
           <Button
+            title="Delete or add tags"
             variant="navbtn"
             size="sm"
             onClick={() => setEditMode((v) => !v)}

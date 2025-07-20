@@ -267,7 +267,7 @@ function IndexPopup() {
           onChange={(e) => setCustomTag(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleAddTag()}
         />
-        <Button size="icon" onClick={handleAddTag}>
+        <Button size="icon" onClick={handleAddTag} title="add new tag">
           <Plus className="plasmo-w-4 plasmo-h-4" />
         </Button>
       </div>
