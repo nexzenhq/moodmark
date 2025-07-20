@@ -19,6 +19,30 @@ export type Bookmark = {
 const BOOKMARKS_KEY = "moodmark_bookmarks"
 const TAGS_KEY = "moodmark_tags"
 
+// Default tags that come with the extension
+const DEFAULT_TAGS = [
+    "work",
+    "personal",
+    "research",
+    "tutorial",
+    "inspiration",
+    "tools",
+    "news",
+    "entertainment",
+    "shopping",
+    "health",
+    "finance",
+    "travel",
+    "cooking",
+    "fitness",
+    "music",
+    "books",
+    "movies",
+    "games",
+    "tech",
+    "design"
+]
+
 // Get all bookmarks
 export async function getBookmarks(): Promise<Bookmark[]> {
     const raw = (await storage.get<Bookmark[]>(BOOKMARKS_KEY)) || []
@@ -74,7 +98,13 @@ export async function updateBookmark(id: string, update: Partial<Bookmark>): Pro
 
 // Get all tags
 export async function getTags(): Promise<string[]> {
-    return (await storage.get<string[]>(TAGS_KEY)) || []
+    const storedTags = await storage.get<string[]>(TAGS_KEY)
+    if (storedTags === null || storedTags === undefined) {
+        // First time - initialize with default tags
+        await storage.set(TAGS_KEY, DEFAULT_TAGS)
+        return DEFAULT_TAGS
+    }
+    return storedTags
 }
 
 // Add a tag
@@ -106,4 +136,19 @@ export async function removeTag(tag: string): Promise<void> {
 export async function clearAllData(): Promise<void> {
     await storage.set(BOOKMARKS_KEY, [])
     await storage.set(TAGS_KEY, [])
+}
+
+// Reset tags to default
+export async function resetTagsToDefault(): Promise<void> {
+    await storage.set(TAGS_KEY, DEFAULT_TAGS)
+}
+
+// Check if a tag is a default tag
+export function isDefaultTag(tag: string): boolean {
+    return DEFAULT_TAGS.includes(tag)
+}
+
+// Get default tags
+export function getDefaultTags(): string[] {
+    return [...DEFAULT_TAGS]
 } 
