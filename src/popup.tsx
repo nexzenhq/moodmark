@@ -1,7 +1,17 @@
-import { BookMarked, FolderOpen, Github, Plus } from "lucide-react"
+import moodmark_icon from "data-base64:/assets/icon.png"
+import {
+  BookMarked,
+  FolderOpen,
+  Github,
+  Grid2x2Check,
+  Moon,
+  Plus,
+  RotateCcw,
+  Sparkles,
+  Sun
+} from "lucide-react"
 import React, { useEffect, useState } from "react"
 
-import { Badge } from "~features/badge"
 import {
   addBookmark,
   addTag,
@@ -188,14 +198,27 @@ function IndexPopup() {
 
   return (
     <div
-      className="plasmo-dark plasmo-p-6  plasmo-bg-zinc-950 plasmo-w-96
-     plasmo-max-w-[320px] plasmo-border-zinc-900 ">
-      <div className="plasmo-flex plasmo-items-center plasmo-mb-4">
-        <BookMarked className="plasmo-w-5 plasmo-h-5 plasmo-mr-2 plasmo-text-orange-500" />
-        <span className="plasmo-font-bold plasmo-text-lg plasmo-text-zinc-900 dark:plasmo-text-zinc-100">
-          Moodmark
-        </span>
+      className="plasmo-dark plasmo-p-5  plasmo-bg-zinc-950 plasmo-w-96
+     plasmo-max-w-[320px] plasmo-border-zinc-900">
+      <div className="plasmo-flex plasmo-items-center plasmo-justify-between plasmo-gap-4 plasmo-mb-5">
+        <div className="plasmo-flex plasmo-items-center">
+          <img
+            src={moodmark_icon}
+            className="plasmo-size-6 plasmo-mr-2"
+            alt="mdmrk"
+          />
+          <span className="plasmo-font-semibold plasmo-text-lg plasmo-text-zinc-900 dark:plasmo-text-zinc-100">
+            Moodmark
+          </span>
+        </div>
+        <Button
+          // onClick={() => setDark((d) => !d)}
+          size="icon"
+          variant="navbtn">
+          <Sun className="plasmo-size-5" />
+        </Button>
       </div>
+
       <div className="plasmo-flex plasmo-flex-wrap plasmo-mb-2 plasmo-gap-1">
         {allTags.map((tag, idx) => (
           <TagPill
@@ -223,34 +246,48 @@ function IndexPopup() {
       </div>
       <div className="plasmo-mb-6">
         {existingBookmark ? (
-          <button
-            className="plasmo-w-full plasmo-py-2 plasmo-bg-gradient-to-b plasmo-from-orange-500 plasmo-to-orange-400 plasmo-text-white plasmo-font-bold plasmo-rounded-lg plasmo-shadow-md plasmo-transition-all hover:plasmo-from-orange-600 hover:plasmo-to-orange-500 disabled:plasmo-opacity-60"
+          <Button
+            className="plasmo-w-full"
             onClick={handleUpdate}
-            disabled={loading || !tagsChanged}
-            type="button">
-            {tagsChanged ? "Update" : "Bookmarked!"}
-          </button>
+            disabled={loading || !tagsChanged}>
+            {tagsChanged ? (
+              <>
+                <RotateCcw className="plasmo-mr-2 plasmo-size-4" />
+                Update
+              </>
+            ) : (
+              <>
+                <Grid2x2Check className="plasmo-mr-2 plasmo-size-4" />
+                Bookmarked!
+              </>
+            )}
+          </Button>
         ) : (
-          <button
-            className="plasmo-w-full plasmo-py-2 plasmo-bg-gradient-to-b plasmo-from-orange-500 plasmo-to-orange-400 plasmo-text-white plasmo-font-bold plasmo-rounded-lg plasmo-shadow-md plasmo-transition-all hover:plasmo-from-orange-600 hover:plasmo-to-orange-500 disabled:plasmo-opacity-60"
+          <Button
+            className="plasmo-w-full "
             onClick={handleBookmark}
-            disabled={loading || bookmarked}
-            type="button">
-            {bookmarked
-              ? "Bookmarked!"
-              : loading
-                ? "Saving..."
-                : "Bookmarkify it"}
-          </button>
+            disabled={loading || bookmarked}>
+            {bookmarked ? (
+              <>
+                <Grid2x2Check className="plasmo-mr-2 plasmo-size-4" />
+                Bookmarked!
+              </>
+            ) : loading ? (
+              "Saving..."
+            ) : (
+              <>
+                <Sparkles className="plasmo-mr-2 plasmo-size-4" />
+                Mookmark it
+              </>
+            )}
+          </Button>
         )}
       </div>
 
       <div className="plasmo-flex plasmo-flex-col plasmo-gap-2">
         <button
           className="plasmo-w-full plasmo-py-2 plasmo-bg-zinc-100 dark:plasmo-bg-zinc-800 plasmo-text-zinc-800 dark:plasmo-text-zinc-100 plasmo-rounded-lg plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-2 plasmo-font-medium plasmo-border-none plasmo-transition-colors hover:plasmo-bg-zinc-200 dark:hover:plasmo-bg-zinc-700"
-          onClick={() =>
-            chrome.tabs.create({ url: chrome.runtime.getURL("moodmark.html") })
-          }
+          onClick={() => chrome.runtime.openOptionsPage()}
           type="button">
           <FolderOpen className="plasmo-w-4 plasmo-h-4" /> Open bookmarks
         </button>
