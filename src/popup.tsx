@@ -26,7 +26,7 @@ import { Input } from "~features/input"
 
 import "~style.css"
 
-const GITHUB_URL = "https://github.com/ardastroid/moodmark"
+const GITHUB_URL = "https://github.com/ardzero/moodmarkit"
 
 // function getCurrentTabUrl(): Promise<string> {
 //   return new Promise((resolve) => {
@@ -60,8 +60,8 @@ const TagPill = ({
   <button
     className={`plasmo-border-transparent plasmo-inline-flex plasmo-items-center plasmo-rounded-full plasmo-border plasmo-px-2.5 plasmo-py-0.5 plasmo-text-xs plasmo-font-normal plasmo-transition-colors  ${
       selected
-        ? "plasmo-font-semibold plasmo-bg-indigo-500/70 plasmo-text-indigo-100 hover:plasmo-bg-indigo-500/85"
-        : " plasmo-bg-zinc-100 plasmo-text-zinc-900 plasmo-hover:bg-zinc-200 dark:plasmo-bg-zinc-800 dark:plasmo-text-zinc-50 dark:hover:plasmo-bg-zinc-700"
+        ? "plasmo-font-semibold plasmo-bg-indigo-600/80 plasmo-text-indigo-100 hover:plasmo-bg-indigo-600/95"
+        : " plasmo-bg-zinc-200 hover:plasmo-bg-zinc-300 plasmo-text-zinc-900 plasmo-hover:bg-zinc-200 dark:plasmo-bg-zinc-800 dark:plasmo-text-zinc-50 dark:hover:plasmo-bg-zinc-700"
     }`}
     onClick={onClick}
     type="button">
@@ -236,7 +236,8 @@ function IndexPopup() {
         <Button
           onClick={() => setDark((d) => !d)}
           size="icon"
-          variant="navbtn"
+          variant="ghost"
+          className="plasmo-text-zinc-700 dark:plasmo-text-zinc-300"
           title={dark ? "Switch to light mode" : "Switch to dark mode"}>
           {dark ? (
             <Sun className="plasmo-size-5" />
