@@ -93,6 +93,19 @@
   }
 }
 
+.to-top-anim {
+  opacity: 0;
+  transform: translateY(20px) scale(0.98);
+  animation: toTopIn 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes toTopIn {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .bookmark-iframe {
   width: 200%;
   height: 1080px;

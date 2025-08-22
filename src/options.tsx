@@ -32,6 +32,7 @@ import { Gradient } from "~features/gradient"
 import { LayoutSelector } from "~features/layout-selector"
 import { SearchBar } from "~features/search-bar"
 import { TagFilterDropdown } from "~features/tag-filter-dropdown"
+import { ToTopButton } from "~features/to-top-button"
 import { cn } from "~features/utils"
 
 import "~style.css"
@@ -561,6 +562,7 @@ const OptionsPage = () => {
             ))}
           </div>
         </main>
+        <ToTopButton />
       </div>
     </div>
   )
