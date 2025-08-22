@@ -2,7 +2,7 @@
   "name": "moodmark",
   "displayName": "Moodmark",
   "version": "0.2.4",
-  "description": "Bookmarks meets moodboard. Save your faviourite website insperations in one place. No more lost tabs and screenshots. ",
+  "description": "Bookmarks meets mood board. Save your favorite website inspirations in one place. No more lost tabs and screenshots.",
   "author": "Ard Astroid <hello@ardastroid.com>",
   "scripts": {
     "dev": "plasmo dev",

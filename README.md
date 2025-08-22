@@ -1,3 +1,10 @@
+## TO DOS:
+
+[ ] Add a settings option
+[ ] Let the user delete all data
+[ ] Let the user choose the position of the navbar
+[ ] add Inperations page
+
 This is a [Plasmo extension](https://docs.plasmo.com/) project bootstrapped with [`plasmo init`](https://www.npmjs.com/package/plasmo).
 
 ## Getting Started
