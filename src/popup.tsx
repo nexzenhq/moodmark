@@ -9,7 +9,8 @@ import {
   Plus,
   RotateCcw,
   Sparkles,
-  Sun
+  Sun,
+  Trash
 } from "lucide-react"
 import React, { useEffect, useState } from "react"
 
@@ -18,6 +19,7 @@ import {
   addTag,
   getBookmarks,
   getTags,
+  removeBookmark,
   updateBookmark
 } from "~features/bookmark-storage"
 import type { Bookmark } from "~features/bookmark-storage"
@@ -217,6 +219,16 @@ function IndexPopup() {
     setLoading(false)
   }
 
+  const handleDelete = async () => {
+    if (!existingBookmark) return
+    setLoading(true)
+    await removeBookmark(existingBookmark.id)
+    setExistingBookmark(null)
+    setSelectedTags([])
+    setBookmarked(false)
+    setLoading(false)
+  }
+
   return (
     <div
       className={
@@ -259,7 +271,7 @@ function IndexPopup() {
           />
         ))}
       </div>
-      <div className="plasmo-flex plasmo-mb-2 plasmo-gap-1">
+      <div className="plasmo-flex plasmo-mb-6 plasmo-gap-1">
         <Input
           className="plasmo-flex-1 plasmo-px-4 plasmo-py-2 plasmo-rounded-l plasmo-border plasmo-border-zinc-200 dark:plasmo-border-zinc-700 plasmo-bg-zinc-50 dark:plasmo-bg-zinc-800 plasmo-text-xs plasmo-text-zinc-800 dark:plasmo-text-zinc-100 focus:plasmo-outline-none focus-visible:plasmo-ring-0"
           placeholder="Add custom tag"
@@ -271,33 +283,43 @@ function IndexPopup() {
           <Plus className="plasmo-w-4 plasmo-h-4" />
         </Button>
       </div>
-      <div className="plasmo-mb-6">
+      <div className="plasmo-mb-6 plasmo-flex plasmo-gap-1">
         {existingBookmark ? (
-          <Button
-            className={cn(
-              "plasmo-w-full",
-              bookmarked &&
-                !tagsChanged &&
-                "plasmo-pointer-events-none !plasmo-bg-emerald-600/25 !plasmo-text-emerald-600/60 dark:!plasmo-text-emerald-500/60"
-            )}
-            onClick={handleUpdate}
-            disabled={loading || !tagsChanged}>
-            {tagsChanged ? (
-              <>
-                <RotateCcw className="plasmo-mr-2 plasmo-size-4" />
-                Update
-              </>
-            ) : (
-              <>
-                <Grid2x2Check className="plasmo-mr-2 plasmo-size-4" />
-                Moodmarked!
-              </>
-            )}
-          </Button>
+          <>
+            <Button
+              className={cn(
+                "plasmo-flex-grow",
+                bookmarked &&
+                  !tagsChanged &&
+                  "plasmo-pointer-events-none !plasmo-bg-emerald-600/25 !plasmo-text-emerald-600/60 dark:!plasmo-text-emerald-500/60"
+              )}
+              onClick={handleUpdate}
+              disabled={loading || !tagsChanged}>
+              {tagsChanged ? (
+                <>
+                  <RotateCcw className="plasmo-mr-2 plasmo-size-4" />
+                  Update
+                </>
+              ) : (
+                <>
+                  <Grid2x2Check className="plasmo-mr-2 plasmo-size-4" />
+                  Moodmarked!
+                </>
+              )}
+            </Button>
+            <Button
+              size="icon"
+              title="Delete bookmark"
+              variant="destructive"
+              onClick={handleDelete}
+              disabled={loading}>
+              <Trash className="plasmo-size-4" />
+            </Button>
+          </>
         ) : (
           <Button
             className={cn(
-              "plasmo-w-full",
+              " plasmo-flex-grow",
               bookmarked
                 ? "plasmo-pointer-events-none plasmo-bg-emerald-600/25 plasmo-text-emerald-500"
                 : loading &&
