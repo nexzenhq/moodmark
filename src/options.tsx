@@ -274,15 +274,40 @@ const OptionsPage = () => {
       ) {
         throw new Error("Invalid format")
       }
+
+      // Sanitize imported data
+      const sanitized = imported
+        .map((b) => ({
+          id: String(b.id || "").trim(),
+          url: String(b.url || "").trim(),
+          title: String(b.title || "").trim(),
+          description: String(b.description || "").trim(),
+          tags: Array.isArray(b.tags)
+            ? b.tags
+                .map((t) => String(t || "").trim())
+                .filter((t) => t.length > 0)
+            : [],
+          ogImage: String(b.ogImage || "").trim(),
+          favourite: Boolean(b.favourite),
+          createdAt: b.createdAt ? new Date(b.createdAt).getTime() : Date.now()
+        }))
+        .filter((b) => b.id && b.url && b.url.length > 0)
+
+      if (sanitized.length === 0) {
+        throw new Error("No valid bookmarks found")
+      }
+
       const existing = await getBookmarks()
       const existingIds = new Set(existing.map((b) => b.id))
-      const newOnes = imported.filter((b) => !existingIds.has(b.id))
+      const newOnes = sanitized.filter((b) => !existingIds.has(b.id))
+
       for (const b of newOnes) {
         await addBookmark(b)
       }
+
       // Sync all tags from all bookmarks after import
       const allImportedTags = Array.from(
-        new Set(imported.flatMap((b) => b.tags || []))
+        new Set(sanitized.flatMap((b) => b.tags || []))
       )
       const tags = await getTags()
       let changed = false
