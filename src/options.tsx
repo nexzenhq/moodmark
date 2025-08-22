@@ -120,6 +120,7 @@ const OptionsPage = () => {
   const [editingBookmark, setEditingBookmark] = useState<Bookmark | null>(null)
   const [allTags, setAllTags] = useState<string[]>([])
   const [selectedTags, setSelectedTags] = useState<string[]>([])
+  const [isExporting, setIsExporting] = useState(false)
 
   useEffect(() => {
     getBookmarks().then(setBookmarks)
@@ -189,12 +190,18 @@ const OptionsPage = () => {
     setShowDeleteConfirm(false)
     showToast(`Deleted selected bookmarks`, "success")
   }
-  const handleExportSelected = () => {
+  const handleExportSelected = async () => {
     if (selectedIds.length === 0) {
       showToast("Select bookmarks first!", "error")
       return
     }
-    exportAsJson(filtered.filter((b) => selectedIds.includes(b.id)))
+    setIsExporting(true)
+    try {
+      exportAsJson(filtered.filter((b) => selectedIds.includes(b.id)))
+    } finally {
+      // Small delay to show the spinner briefly
+      setTimeout(() => setIsExporting(false), 500)
+    }
   }
 
   // const handleClear = async () => {
@@ -337,9 +344,15 @@ const OptionsPage = () => {
                   className={cn(
                     selectedIds.length === 0 && "plasmo-opacity-50"
                   )}
-                  disabled={false}>
-                  <Download className="plasmo-size-5 min-[1250px]:plasmo-mr-2 plasmo-scale-y-[-1]" />{" "}
-                  <span className="max-[1250px]:plasmo-sr-only">Export</span>
+                  disabled={isExporting}>
+                  {isExporting ? (
+                    <div className="plasmo-size-4 min-[1250px]:plasmo-mr-2 plasmo-animate-spin plasmo-rounded-full plasmo-border-2 plasmo-border-current plasmo-border-t-transparent" />
+                  ) : (
+                    <Download className="plasmo-size-5 min-[1250px]:plasmo-mr-2 plasmo-scale-y-[-1]" />
+                  )}
+                  <span className="max-[1250px]:plasmo-sr-only">
+                    {isExporting ? "Exporting" : "Export"}
+                  </span>
                 </Button>
                 <Button
                   size="sm"
