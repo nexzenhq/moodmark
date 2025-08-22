@@ -39,7 +39,7 @@ export async function getBookmarks(): Promise<Bookmark[]> {
 // Add a new bookmark
 export async function addBookmark(b: Bookmark): Promise<void> {
     const bookmarks = await getBookmarks()
-    bookmarks.push({ ...b, favourite: b.favourite ?? false })
+    bookmarks.unshift({ ...b, favourite: b.favourite ?? false })
     await storage.set(BOOKMARKS_KEY, bookmarks)
     // Sync tags
     const tags = await getTags()
