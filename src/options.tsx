@@ -50,13 +50,21 @@ function filterBookmarks(bookmarks: Bookmark[], query: string) {
 }
 
 function exportAsJson(bookmarks: Bookmark[]) {
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, "0")
+  const date = String(now.getDate()).padStart(2, "0")
+  const count = bookmarks.length
+
+  const filename = `moodmark_${year}_${month}_${date}_bookmarks_count_${count}.json`
+
   const blob = new Blob([JSON.stringify(bookmarks, null, 2)], {
     type: "application/json"
   })
   const url = URL.createObjectURL(blob)
   const a = document.createElement("a")
   a.href = url
-  a.download = "moodmark-bookmarks.json"
+  a.download = filename
   a.click()
   URL.revokeObjectURL(url)
 }
