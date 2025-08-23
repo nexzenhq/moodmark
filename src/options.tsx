@@ -172,7 +172,7 @@ const OptionsPage = () => {
   const [isExporting, setIsExporting] = useState(false)
 
   // Use Lenis scroll functionality
-  const { scrollToTop, scrollToElement } = useLenisScroll()
+  const { scrollToTop } = useLenisScroll()
 
   useEffect(() => {
     getBookmarks().then(setBookmarks)

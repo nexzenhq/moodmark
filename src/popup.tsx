@@ -25,6 +25,7 @@ import {
 import type { Bookmark } from "~features/bookmark-storage"
 import { Button } from "~features/button"
 import { Input } from "~features/input"
+import { Logo } from "~features/Logo"
 
 import "~style.css"
 
@@ -237,11 +238,25 @@ function IndexPopup() {
       }>
       <div className="plasmo-flex plasmo-items-center plasmo-justify-between plasmo-gap-4 plasmo-mb-5">
         <div className="plasmo-flex plasmo-items-center">
-          <img
+          {/* <img
             src={dark ? moodmark_icon : moodmark_icon_light}
             className="plasmo-size-6 plasmo-mr-2"
             alt="mdmrk"
+          /> */}
+
+          <Logo
+            className="plasmo-size-6 plasmo-mr-2"
+            fill={
+              existingBookmark
+                ? dark
+                  ? "#0a765a"
+                  : "#59b99b"
+                : dark
+                  ? "#615FFF"
+                  : "#7b85ff"
+            }
           />
+
           <span className="plasmo-font-semibold plasmo-text-lg plasmo-text-zinc-900 dark:plasmo-text-zinc-100">
             Moodmark
           </span>
