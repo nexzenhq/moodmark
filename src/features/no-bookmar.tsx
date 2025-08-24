@@ -16,7 +16,7 @@ export function NoBookmark({ className }: TNoBookmark) {
       <div className="plasmo-fixed plasmo-top-1/2 plasmo-left-1/2 plasmo-transform plasmo-translate-x-[-50%] plasmo-translate-y-[-50%] plasmo-z-10 plasmo-text-zinc-950 dark:plasmo-text-zinc-50">
         <div className="plasmo-flex plasmo-flex-col plasmo-items-center plasmo-justify-center plasmo-gap-12">
           <Logo
-            className="plasmo-max-w-[120px] plasmo-w-full plasmo-h-fit"
+            className="plasmo-max-w-[120px] plasmo-w-full plasmo-h-fit plasmo-animate-float"
             fillClassName="plasmo-fill-indigo-500/50 dark:plasmo-fill-indigo-400/50"
           />
           <div className="">
@@ -41,9 +41,9 @@ export function NoBookmark({ className }: TNoBookmark) {
           className
         )}
         src={noBookmarkBg}></img>
-      <div className="plasmo-text-base plasmo-bg-zinc-500/75 dark:plasmo-bg-zinc-600/75 plasmo-text-center  plasmo-fixed plasmo-bottom-20 plasmo-left-1/2 plasmo-translate-x-[-50%]  plasmo-py-2  plasmo-rounded-lg plasmo-px-4 plasmo-w-fit plasmo-flex plasmo-flex-wrap plasmo-items-center plasmo-justify-center plasmo-gap-2 plasmo-font-medium z-10">
+      <div className="plasmo-text-sm plasmo-bg-zinc-500/75 dark:plasmo-bg-zinc-600/75 plasmo-text-center  plasmo-fixed plasmo-bottom-20 plasmo-left-1/2 plasmo-translate-x-[-50%]  plasmo-py-2  plasmo-rounded-lg plasmo-px-4 plasmo-w-fit plasmo-flex plasmo-flex-wrap plasmo-items-center plasmo-justify-center plasmo-gap-2 plasmo-font-medium z-10">
         <CircleAlert width={15} height={15} strokeWidth={2} />
-        Tip: Don’t resize the window while views the bookmarks in iframe to
+        Tip: Don't resize the window while viewing the bookmarks in iframe to
         prevent cpu overload
       </div>
     </>
