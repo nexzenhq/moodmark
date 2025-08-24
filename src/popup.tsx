@@ -106,6 +106,7 @@ function IndexPopup() {
   )
   const [url, setUrl] = useState("")
   const [tagsChanged, setTagsChanged] = useState(false)
+  const [totalBookmarks, setTotalBookmarks] = useState(0)
   // Add dark mode state
   const [dark, setDark] = useDarkMode()
 
@@ -118,6 +119,7 @@ function IndexPopup() {
       const currentUrl = tab.url
       setUrl(currentUrl)
       getBookmarks().then((bookmarks) => {
+        setTotalBookmarks(bookmarks.length)
         const found = bookmarks.find((b) => b.url === currentUrl)
         if (found) {
           setExistingBookmark(found)
@@ -147,6 +149,7 @@ function IndexPopup() {
         // Also refresh bookmark data if needed
         if (changes.moodmark_bookmarks && url) {
           getBookmarks().then((bookmarks) => {
+            setTotalBookmarks(bookmarks.length)
             const found = bookmarks.find((b) => b.url === url)
             if (found) {
               setExistingBookmark(found)
@@ -208,6 +211,7 @@ function IndexPopup() {
     await addBookmark(bookmark)
     setBookmarked(true)
     setExistingBookmark(bookmark)
+    setTotalBookmarks((prev) => prev + 1)
     setLoading(false)
   }
 
@@ -227,6 +231,7 @@ function IndexPopup() {
     setExistingBookmark(null)
     setSelectedTags([])
     setBookmarked(false)
+    setTotalBookmarks((prev) => prev - 1)
     setLoading(false)
   }
 
@@ -256,9 +261,11 @@ function IndexPopup() {
                   : "#7b85ff"
             }
           />
-
-          <span className="plasmo-font-semibold plasmo-text-lg plasmo-text-zinc-900 dark:plasmo-text-zinc-100">
+          <span className="plasmo-font-semibold plasmo-text-lg plasmo-text-zinc-900 dark:plasmo-text-zinc-100 plasmo-mr-1">
             Moodmark
+          </span>
+          <span className="plasmo-font-semibold plasmo-text-zinc-900 dark:plasmo-text-zinc-100 plasmo-text-xs plasmo-font-mono plasmo-mt-1 plasmo-opacity-50 plasmo-tracking-tighter">
+            (<span className="plasmo-mr-0.5">{totalBookmarks}</span>stored)
           </span>
         </div>
         {/* theme button */}
