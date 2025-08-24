@@ -556,7 +556,7 @@ const OptionsPage = () => {
               infinite: false
             }}>
             {filtered.length === 0 ? (
-              <NoBookmark />
+              <NoBookmark handleImport={handleImport} />
             ) : (
               <div
                 className={cn(
