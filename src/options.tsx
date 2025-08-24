@@ -40,6 +40,8 @@ import { cn } from "~features/utils"
 
 import "~style.css"
 
+import { NoBookmark } from "~features/no-bookmar"
+
 // Custom hook to use Lenis for scroll-related functionality
 function useLenisScroll() {
   const lenis = useLenis()
@@ -450,10 +452,14 @@ const OptionsPage = () => {
                     <Heart className="min-[1250px]:plasmo-mr-2 plasmo-size-4" />
                     <span className="max-[1250px]:plasmo-sr-only">Donate</span>
                   </Button>
-                  <Button size="sm">
-                    <Sparkles className="plasmo-mr-2 plasmo-size-4" />
-                    Insperation
-                  </Button>
+                  <a
+                    href="https://moodmark.ardastroid.com/insperations"
+                    target="_blank">
+                    <Button size="sm">
+                      <Sparkles className="plasmo-mr-2 plasmo-size-4" />
+                      Insperation
+                    </Button>
+                  </a>
                 </div>
               </>
             )}
@@ -549,127 +555,131 @@ const OptionsPage = () => {
               touchMultiplier: 2,
               infinite: false
             }}>
-            <div
-              className={cn(
-                "bookmarks-container plasmo-pt-[4.7rem] plasmo-p-4 plasmo-gap-5 plasmo-px-8",
-                selectedLayout
-              )}>
-              {filtered.map((b) => (
-                <div key={b.id} className="bookmark plasmo-h-fit">
-                  {selectEnabled && (
-                    <>
-                      <Checkbox
-                        checked={selectedIds.includes(b.id)}
-                        onCheckedChange={() => toggleSelect(b.id)}
-                        wrapperClassName="plasmo-absolute plasmo-top-0 -plasmo-left-2 plasmo-z-40"
-                      />
-                    </>
-                  )}
-                  <iframe
-                    src={b.url}
-                    className="plasmo-border-none bookmark-iframe plasmo-relative"
-                    title={b.title}
-                  />
-
-                  <div
-                    className={cn(
-                      "plasmo-flex plasmo-flex-col plasmo-gap-3 plasmo-mt-1 plasmo-px-2 moodmark-bookmark-content",
-                      selectedLayout === "moodmark-cs-fullscreen" &&
-                        "plasmo-mt-3 "
-                    )}>
-                    <div className=" plasmo-flex plasmo-flex-wrap w-full plasmo-place-items-center plasmo-gap-4 plasmo-justify-between">
-                      <div
-                        className={cn(
-                          "plasmo-flex plasmo-flex-col",
-                          selectedLayout === "moodmark-cs-mobile"
-                            ? "plasmo-max-w-[325px]"
-                            : "plasmo-max-w-[400px]"
-                        )}>
-                        <a
-                          href={b.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="plasmo-font-semibold plasmo-text-base plasmo-text-zinc-900 dark:plasmo-text-zinc-100 plasmo-truncate">
-                          {b.title || b.url}
-                        </a>
-                        <a
-                          className="plasmo-text-sm plasmo-text-zinc-500 plasmo-truncate"
-                          href={b.url}>
-                          @{b.url}
-                        </a>
-                      </div>
-                      <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-2">
-                        <Button
-                          onClick={async () => {
-                            await updateBookmark(b.id, {
-                              favourite: !b.favourite
-                            })
-                            setBookmarks((prev) =>
-                              prev.map((bm) =>
-                                bm.id === b.id
-                                  ? { ...bm, favourite: !bm.favourite }
-                                  : bm
-                              )
-                            )
-                          }}
-                          title="Add to favourites"
-                          variant="secondary"
-                          className={cn(
-                            b.favourite &&
-                              "!plasmo-bg-indigo-500/25 !plasmo-text-indigo-500 dark:!plasmo-bg-indigo-400/20 dark:!plasmo-text-indigo-400"
-                          )}
-                          size="icon">
-                          <Heart
-                            className={cn(
-                              "plasmo-size-4",
-                              b.favourite &&
-                                "plasmo-text-indigo-500 plasmo-fill-indigo-500 dark:plasmo-fill-indigo-400 dark:plasmo-text-indigo-400"
-                            )}
-                            strokeWidth={2}
-                          />
-                        </Button>
-                        <Button
-                          onClick={() => setEditingBookmark(b)}
-                          title="Edit bookmark"
-                          variant="secondary"
-                          size="icon">
-                          <PencilLine className="plasmo-size-4" />
-                        </Button>
-                        <a href={b.url} target="_blank">
-                          <Button
-                            title="Go to website"
-                            variant="secondary"
-                            size="icon">
-                            <SquareArrowOutUpRight className="plasmo-size-4" />
-                          </Button>
-                        </a>
-                      </div>
-                    </div>
-                    {/* tags */}
-                    {b.tags.length !== 0 && (
+            {filtered.length === 0 ? (
+              <NoBookmark />
+            ) : (
+              <div
+                className={cn(
+                  "bookmarks-container plasmo-pt-[4.7rem] plasmo-p-4 plasmo-gap-5 plasmo-px-8",
+                  selectedLayout
+                )}>
+                {filtered.map((b) => (
+                  <div key={b.id} className="bookmark plasmo-h-fit">
+                    {selectEnabled && (
                       <>
-                        <div className="plasmo-w-full plasmo-h-[1px] plasmo-bg-indigo-500/25"></div>
-                        <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-1 plasmo-mb-2">
-                          {b.tags.map((tag) => (
-                            <Badge
-                              key={tag}
-                              className="plasmo-px-2.8 plasmo-py-0.7 plasmo-cursor-pointer"
-                              variant="transparent"
-                              onClick={() => {
-                                setSelectedTags((prev) =>
-                                  prev.includes(tag) ? prev : [...prev, tag]
-                                )
-                              }}>
-                              {tag}
-                            </Badge>
-                          ))}
-                        </div>
+                        <Checkbox
+                          checked={selectedIds.includes(b.id)}
+                          onCheckedChange={() => toggleSelect(b.id)}
+                          wrapperClassName="plasmo-absolute plasmo-top-0 -plasmo-left-2 plasmo-z-40"
+                        />
                       </>
                     )}
+                    <iframe
+                      src={b.url}
+                      className="plasmo-border-none bookmark-iframe plasmo-relative"
+                      title={b.title}
+                    />
+
+                    <div
+                      className={cn(
+                        "plasmo-flex plasmo-flex-col plasmo-gap-3 plasmo-mt-1 plasmo-px-2 moodmark-bookmark-content",
+                        selectedLayout === "moodmark-cs-fullscreen" &&
+                          "plasmo-mt-3 "
+                      )}>
+                      <div className=" plasmo-flex plasmo-flex-wrap w-full plasmo-place-items-center plasmo-gap-4 plasmo-justify-between">
+                        <div
+                          className={cn(
+                            "plasmo-flex plasmo-flex-col",
+                            selectedLayout === "moodmark-cs-mobile"
+                              ? "plasmo-max-w-[325px]"
+                              : "plasmo-max-w-[400px]"
+                          )}>
+                          <a
+                            href={b.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="plasmo-font-semibold plasmo-text-base plasmo-text-zinc-900 dark:plasmo-text-zinc-100 plasmo-truncate">
+                            {b.title || b.url}
+                          </a>
+                          <a
+                            className="plasmo-text-sm plasmo-text-zinc-500 plasmo-truncate"
+                            href={b.url}>
+                            @{b.url}
+                          </a>
+                        </div>
+                        <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-2">
+                          <Button
+                            onClick={async () => {
+                              await updateBookmark(b.id, {
+                                favourite: !b.favourite
+                              })
+                              setBookmarks((prev) =>
+                                prev.map((bm) =>
+                                  bm.id === b.id
+                                    ? { ...bm, favourite: !bm.favourite }
+                                    : bm
+                                )
+                              )
+                            }}
+                            title="Add to favourites"
+                            variant="secondary"
+                            className={cn(
+                              b.favourite &&
+                                "!plasmo-bg-indigo-500/25 !plasmo-text-indigo-500 dark:!plasmo-bg-indigo-400/20 dark:!plasmo-text-indigo-400"
+                            )}
+                            size="icon">
+                            <Heart
+                              className={cn(
+                                "plasmo-size-4",
+                                b.favourite &&
+                                  "plasmo-text-indigo-500 plasmo-fill-indigo-500 dark:plasmo-fill-indigo-400 dark:plasmo-text-indigo-400"
+                              )}
+                              strokeWidth={2}
+                            />
+                          </Button>
+                          <Button
+                            onClick={() => setEditingBookmark(b)}
+                            title="Edit bookmark"
+                            variant="secondary"
+                            size="icon">
+                            <PencilLine className="plasmo-size-4" />
+                          </Button>
+                          <a href={b.url} target="_blank">
+                            <Button
+                              title="Go to website"
+                              variant="secondary"
+                              size="icon">
+                              <SquareArrowOutUpRight className="plasmo-size-4" />
+                            </Button>
+                          </a>
+                        </div>
+                      </div>
+                      {/* tags */}
+                      {b.tags.length !== 0 && (
+                        <>
+                          <div className="plasmo-w-full plasmo-h-[1px] plasmo-bg-indigo-500/25"></div>
+                          <div className="plasmo-flex plasmo-flex-wrap plasmo-gap-1 plasmo-mb-2">
+                            {b.tags.map((tag) => (
+                              <Badge
+                                key={tag}
+                                className="plasmo-px-2.8 plasmo-py-0.7 plasmo-cursor-pointer"
+                                variant="transparent"
+                                onClick={() => {
+                                  setSelectedTags((prev) =>
+                                    prev.includes(tag) ? prev : [...prev, tag]
+                                  )
+                                }}>
+                                {tag}
+                              </Badge>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </ReactLenis>
         </main>
         <ToTopButton scrollToTop={scrollToTop} />
