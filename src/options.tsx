@@ -172,13 +172,19 @@ const OptionsPage = () => {
   const [allTags, setAllTags] = useState<string[]>([])
   const [selectedTags, setSelectedTags] = useState<string[]>([])
   const [isExporting, setIsExporting] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
 
   // Use Lenis scroll functionality
   const { scrollToTop } = useLenisScroll()
 
   useEffect(() => {
-    getBookmarks().then(setBookmarks)
-    getTags().then(setAllTags)
+    Promise.all([getBookmarks(), getTags()]).then(
+      ([bookmarksData, tagsData]) => {
+        setBookmarks(bookmarksData)
+        setAllTags(tagsData)
+        setIsLoading(false)
+      }
+    )
   }, [])
 
   useEffect(() => {
@@ -555,7 +561,7 @@ const OptionsPage = () => {
               touchMultiplier: 2,
               infinite: false
             }}>
-            {filtered.length === 0 ? (
+            {!isLoading && filtered.length === 0 ? (
               <NoBookmark handleImport={handleImport} />
             ) : (
               <div
