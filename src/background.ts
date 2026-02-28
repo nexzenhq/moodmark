@@ -1,4 +1,5 @@
 // background.js
+import logo from "url:/assets/icon.png"
 chrome.runtime.onInstalled.addListener(() => {
     // Set up rules to remove frame-blocking headers
     setupHeaderRemovalRules();
