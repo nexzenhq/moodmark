@@ -45,6 +45,17 @@
       "declarativeNetRequest",
       "declarativeNetRequestWithHostAccess",
       "declarativeNetRequestFeedback"
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "assets/icon.png",
+          "assets/icon_marked.png"
+        ],
+        "matches": [
+          "<all_urls>"
+        ]
+      }
     ]
   }
 }
