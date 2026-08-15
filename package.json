@@ -1,9 +1,9 @@
 {
-	"name": "wxt-react-starter",
-	"description": "manifest.json description",
+	"name": "shadxt",
+	"description": "An WXT extension template using react and shadcn",
 	"author": "Ard Astroid <ardastroid@gmail.com>",
 	"private": true,
-	"version": "0.0.0",
+	"version": "0.0.1",
 	"type": "module",
 	"scripts": {
 		"dev": "wxt",
