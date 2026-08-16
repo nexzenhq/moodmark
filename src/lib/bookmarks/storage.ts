@@ -9,7 +9,6 @@ const BOOKMARKS_ITEM = `local:${BOOKMARKS_KEY}` as const;
 const TAGS_ITEM = `local:${TAGS_KEY}` as const;
 
 
-
 export const getBookmarks = async (): Promise<Bookmark[]> => {
 	const raw = (await storage.getItem<Bookmark[]>(BOOKMARKS_ITEM)) || [];
 	return raw.map((b) => ({ ...b, favourite: b.favourite ?? false }));

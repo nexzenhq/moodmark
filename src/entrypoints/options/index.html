@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Moodmark</title>
+		<meta name="manifest.open_in_tab" content="true" />
+		<script>
+			(() => {
+				const stored = localStorage.getItem("moodmark_dark");
+				const dark =
+					stored === null
+						? matchMedia("(prefers-color-scheme: dark)").matches
+						: stored === "true";
+				document.documentElement.classList.toggle("dark", dark);
+			})();
+		</script>
+	</head>
+	<body>
+		<div id="root"></div>
+		<script type="module" src="./main.tsx"></script>
+	</body>
+</html>
