@@ -1,3 +1,172 @@
+import { getBookmarks } from "@/lib/bookmarks/storage";
+
 export default defineBackground(() => {
-  console.log("Hello background!", { id: browser.runtime.id })
+	const ICON_DEFAULT_PATH = "/icon.png" as const;
+	const ICON_MARKED_PATH = "/icon_marked.png" as const;
+	const ICON_SIZES = [16, 32] as const;
+
+	type IconImageDataSet = Record<number, ImageData>;
+
+	let iconDefault: IconImageDataSet | null = null;
+	let iconMarked: IconImageDataSet | null = null;
+	let iconsLoading: Promise<void> | null = null;
+
+	const setupHeaderRemovalRules = async () => {
+		const extensionId = browser.runtime.id;
+
+		await browser.declarativeNetRequest.updateDynamicRules({
+			removeRuleIds: [1, 2],
+		});
+
+		await browser.declarativeNetRequest.updateDynamicRules({
+			addRules: [
+				{
+					id: 1,
+					priority: 1,
+					action: {
+						type: "modifyHeaders",
+						responseHeaders: [
+							{
+								header: "X-Frame-Options",
+								operation: "remove",
+							},
+						],
+					},
+					condition: {
+						resourceTypes: ["sub_frame"],
+						initiatorDomains: [extensionId],
+					},
+				},
+				{
+					id: 2,
+					priority: 1,
+					action: {
+						type: "modifyHeaders",
+						responseHeaders: [
+							{
+								header: "Content-Security-Policy",
+								operation: "remove",
+							},
+						],
+					},
+					condition: {
+						resourceTypes: ["sub_frame"],
+						initiatorDomains: [extensionId],
+					},
+				},
+			],
+		});
+	};
+
+	const loadIconImageDataSet = async (
+		path: typeof ICON_DEFAULT_PATH | typeof ICON_MARKED_PATH,
+	): Promise<IconImageDataSet> => {
+		const res = await fetch(browser.runtime.getURL(path));
+		if (!res.ok) {
+			throw new Error(`Failed to load icon ${path}: ${res.status}`);
+		}
+		const bitmap = await createImageBitmap(await res.blob());
+		const set: IconImageDataSet = {};
+
+		for (const size of ICON_SIZES) {
+			const canvas = new OffscreenCanvas(size, size);
+			const ctx = canvas.getContext("2d");
+			if (!ctx) throw new Error("OffscreenCanvas 2d unavailable");
+			ctx.imageSmoothingEnabled = true;
+			ctx.imageSmoothingQuality = "high";
+			ctx.clearRect(0, 0, size, size);
+			ctx.drawImage(bitmap, 0, 0, size, size);
+			set[size] = ctx.getImageData(0, 0, size, size);
+		}
+
+		bitmap.close();
+		return set;
+	};
+
+	const ensureIconsLoaded = async () => {
+		if (iconDefault && iconMarked) return;
+		if (!iconsLoading) {
+			iconsLoading = (async () => {
+				[iconDefault, iconMarked] = await Promise.all([
+					loadIconImageDataSet(ICON_DEFAULT_PATH),
+					loadIconImageDataSet(ICON_MARKED_PATH),
+				]);
+			})().finally(() => {
+				iconsLoading = null;
+			});
+		}
+		await iconsLoading;
+	};
+
+	const canTrackUrl = (url?: string): url is string =>
+		Boolean(url && (url.startsWith("http://") || url.startsWith("https://")));
+
+	const updateExtensionIcon = async (tabId: number, url: string) => {
+		await ensureIconsLoaded();
+		if (!iconDefault || !iconMarked) return;
+
+		const isBookmarked =
+			canTrackUrl(url) && (await getBookmarks()).some((b) => b.url === url);
+
+		await browser.action.setIcon({
+			tabId,
+			imageData: isBookmarked ? iconMarked : iconDefault,
+		});
+	};
+
+	const refreshActiveTabIcon = async () => {
+		const tabs = await browser.tabs.query({
+			active: true,
+			currentWindow: true,
+		});
+		const tab = tabs[0];
+		if (tab?.id != null && tab.url) {
+			await updateExtensionIcon(tab.id, tab.url);
+		}
+	};
+
+	const refreshAllTabIcons = async () => {
+		const tabs = await browser.tabs.query({});
+		await Promise.all(
+			tabs.map(async (tab) => {
+				if (tab.id != null && tab.url) {
+					try {
+						await updateExtensionIcon(tab.id, tab.url);
+					} catch {
+						// Tab may have closed mid-update
+					}
+				}
+			}),
+		);
+	};
+
+	browser.runtime.onInstalled.addListener(() => {
+		setupHeaderRemovalRules();
+		refreshActiveTabIcon();
+	});
+
+	browser.tabs.onActivated.addListener(async ({ tabId }) => {
+		try {
+			const tab = await browser.tabs.get(tabId);
+			if (tab.url) await updateExtensionIcon(tabId, tab.url);
+		} catch {
+			// Tab may not exist
+		}
+	});
+
+	browser.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+		if (tab.active && changeInfo.url) {
+			updateExtensionIcon(tabId, changeInfo.url);
+		} else if (tab.active && changeInfo.status === "complete" && tab.url) {
+			updateExtensionIcon(tabId, tab.url);
+		}
+	});
+
+	browser.storage.onChanged.addListener((changes, area) => {
+		if (area === "local" && changes.moodmark_bookmarks) {
+			refreshAllTabIcons();
+		}
+	});
+
+	refreshActiveTabIcon();
 });
