@@ -12,4 +12,23 @@ export default defineConfig({
   vite: () => ({
     plugins: [tailwindcss()],
   }),
+  manifest: {
+    permissions: [
+      "storage",
+      "tabs",
+      "declarativeNetRequest",
+      "declarativeNetRequestWithHostAccess",
+      "declarativeNetRequestFeedback",
+    ],
+    host_permissions: ["https://*/*", "<all_urls>"],
+    web_accessible_resources: [
+      {
+        resources: [
+          "icon.png",
+          "icon_marked.png"
+        ],
+        matches: ["<all_urls>"],
+      },
+    ],
+  },
 });
