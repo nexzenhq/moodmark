@@ -1,31 +1,343 @@
-import { FolderOpen, Moon, Sun } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+	FolderOpen,
+	Grid2x2Check,
+	Moon,
+	Plus,
+	RotateCcw,
+	Sparkles,
+	Sun,
+	Trash,
+	Bookmark as BookmarkIcon,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Logo } from "@/components/logo";
+import { Icons } from "@/components/utils/icons";
 import { useTheme } from "@/hooks/use-theme";
+import {
+	addBookmark,
+	addTag,
+	getBookmarks,
+	getTags,
+	removeBookmark,
+	updateBookmark,
+} from "@/lib/bookmarks/storage";
+import { cn } from "@/lib/utils";
+import type { Bookmark, PageMetadata } from "@/types";
+
+const GITHUB_URL = "https://github.com/ardzero/moodmarkit";
+const EMPTY_META: PageMetadata = { title: "", description: "", ogImage: "" };
+
+const getPageMetadata = async (tabId: number): Promise<PageMetadata> => {
+	try {
+		const response = await browser.tabs.sendMessage(tabId, {
+			type: "moodmark_extract_metadata",
+		});
+		return response ?? EMPTY_META;
+	} catch {
+		return EMPTY_META;
+	}
+};
+
+const sortedTagKey = (tags: string[]) => [...tags].sort().join(",");
+
+const TagPill = ({
+	tag,
+	selected,
+	onClick,
+}: {
+	tag: string;
+	selected: boolean;
+	onClick: () => void;
+}) => (
+	<Badge asChild variant={selected ? "default" : "secondary"}>
+		<button type="button" onClick={onClick}>
+			{tag}
+		</button>
+	</Badge>
+);
 
 const App = () => {
 	const { dark, toggle } = useTheme();
+	const [allTags, setAllTags] = useState<string[]>([]);
+	const [selectedTags, setSelectedTags] = useState<string[]>([]);
+	const [customTag, setCustomTag] = useState("");
+	const [loading, setLoading] = useState(false);
+	const [meta, setMeta] = useState<PageMetadata>(EMPTY_META);
+	const [bookmarked, setBookmarked] = useState(false);
+	const [existingBookmark, setExistingBookmark] = useState<Bookmark | null>(
+		null,
+	);
+	const [url, setUrl] = useState("");
+	const [totalBookmarks, setTotalBookmarks] = useState(0);
+
+	const tagsChanged = existingBookmark
+		? sortedTagKey(selectedTags) !== sortedTagKey(existingBookmark.tags)
+		: false;
+
+	const refreshTags = async () => {
+		setAllTags(await getTags());
+	};
+
+	const syncBookmarkState = async (currentUrl: string) => {
+		const bookmarks = await getBookmarks();
+		setTotalBookmarks(bookmarks.length);
+		const found = bookmarks.find((b) => b.url === currentUrl);
+		if (found) {
+			setExistingBookmark(found);
+			setSelectedTags(found.tags);
+			setBookmarked(true);
+			return;
+		}
+		setExistingBookmark(null);
+		setSelectedTags([]);
+		setBookmarked(false);
+	};
+
+	useEffect(() => {
+		const loadPopup = async () => {
+			const [tab] = await browser.tabs.query({
+				active: true,
+				currentWindow: true,
+			});
+			const currentUrl = tab?.url ?? "";
+			setUrl(currentUrl);
+
+			const [tags, bookmarks] = await Promise.all([getTags(), getBookmarks()]);
+			setAllTags(tags);
+			setTotalBookmarks(bookmarks.length);
+
+			const found = bookmarks.find((b) => b.url === currentUrl);
+			if (found) {
+				setExistingBookmark(found);
+				setSelectedTags(found.tags);
+				setBookmarked(true);
+			}
+
+			if (tab?.id != null) setMeta(await getPageMetadata(tab.id));
+		};
+
+		void loadPopup();
+	}, []);
+
+	useEffect(() => {
+		const handleFocus = () => {
+			void refreshTags();
+		};
+		window.addEventListener("focus", handleFocus);
+		return () => window.removeEventListener("focus", handleFocus);
+	}, []);
+
+	useEffect(() => {
+		const handleStorageChange = (
+			changes: { [key: string]: Browser.storage.StorageChange },
+			area: string,
+		) => {
+			if (area !== "local") return;
+			if (changes.moodmark_tags) void refreshTags();
+			if (changes.moodmark_bookmarks && url) {
+				void syncBookmarkState(url);
+			}
+		};
+
+		browser.storage.onChanged.addListener(handleStorageChange);
+		return () => browser.storage.onChanged.removeListener(handleStorageChange);
+	}, [url]);
+
+	const handleTagToggle = (tag: string) => {
+		setSelectedTags((tags) =>
+			tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag],
+		);
+	};
+
+	const handleAddTag = async () => {
+		const tag = customTag.trim();
+		if (!tag) return;
+		await addTag(tag);
+		setAllTags(await getTags());
+		setSelectedTags((tags) => (tags.includes(tag) ? tags : [...tags, tag]));
+		setCustomTag("");
+	};
+
+	const handleBookmark = async () => {
+		setLoading(true);
+		const bookmark: Bookmark = {
+			id: url,
+			url,
+			title: meta.title,
+			description: meta.description,
+			tags: selectedTags,
+			ogImage: meta.ogImage,
+			createdAt: Date.now(),
+			favourite: false,
+		};
+		await addBookmark(bookmark);
+		setBookmarked(true);
+		setExistingBookmark(bookmark);
+		setTotalBookmarks((prev) => prev + 1);
+		setLoading(false);
+	};
+
+	const handleUpdate = async () => {
+		if (!existingBookmark) return;
+		setLoading(true);
+		await updateBookmark(existingBookmark.id, { tags: selectedTags });
+		setExistingBookmark({ ...existingBookmark, tags: selectedTags });
+		setLoading(false);
+	};
+
+	const handleDelete = async () => {
+		if (!existingBookmark) return;
+		setLoading(true);
+		await removeBookmark(existingBookmark.id);
+		setExistingBookmark(null);
+		setSelectedTags([]);
+		setBookmarked(false);
+		setTotalBookmarks((prev) => prev - 1);
+		setLoading(false);
+	};
 
 	const handleOpenOptions = () => {
 		void browser.runtime.openOptionsPage();
 	};
 
+	const handleOpenGithub = () => {
+		window.open(GITHUB_URL, "_blank");
+	};
+
 	return (
-		<div className="flex w-96 max-w-[320px] flex-col gap-4 bg-background p-5 text-foreground">
-			<div className="flex items-center justify-between">
-				<h1 className="font-instrument text-lg italic">Moodmark</h1>
+		<div className="flex w-96 max-w-[320px] flex-col p-5 text-foreground">
+			<div className="mb-5 flex items-center justify-between gap-4">
+				<div className="flex items-center">
+					<Logo
+						className={cn(
+							"mr-1.5 size-6",
+							existingBookmark ? "text-[#0a765a]" : "text-primary",
+						)}
+					/>
+					<span className="font-instrument text-xl font-medium italic">
+						Moodmark
+					</span>
+					<span className="mr-1 text-xl font-extrabold text-primary">.</span>
+					<span className="mt-1.5 text-xs tracking-tighter opacity-50">
+						(<span className="mr-0.5">{totalBookmarks}</span>stored)
+					</span>
+				</div>
 				<Button
-					variant="ghost"
-					size="icon"
 					onClick={toggle}
+					size="icon"
+					variant="ghost"
 					aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
 				>
-					{dark ? <Sun /> : <Moon />}
+					{dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
 				</Button>
 			</div>
-			<Button variant="secondary" onClick={handleOpenOptions}>
-				<FolderOpen data-icon="inline-start" />
-				Open bookmarks
-			</Button>
+
+			<div className="mb-2 flex flex-wrap gap-1">
+				{allTags.map((tag) => (
+					<TagPill
+						key={tag}
+						tag={tag}
+						selected={selectedTags.includes(tag)}
+						onClick={() => handleTagToggle(tag)}
+					/>
+				))}
+			</div>
+
+			<div className="mb-6 flex gap-1">
+				<Input
+					className="flex-1"
+					placeholder="Add custom tag"
+					value={customTag}
+					onChange={(e) => setCustomTag(e.target.value)}
+					onKeyDown={(e) => e.key === "Enter" && void handleAddTag()}
+				/>
+				<Button
+					size="icon"
+					className="size-8"
+					onClick={() => void handleAddTag()}
+					aria-label="Add new tag"
+				>
+					<Plus />
+				</Button>
+			</div>
+
+			<div className="mb-6 flex gap-1">
+				{existingBookmark ? (
+					<>
+						<Button
+							className={cn(
+								"flex-1",
+								bookmarked && !tagsChanged && "pointer-events-none",
+							)}
+							variant={tagsChanged ? "default" : "secondary"}
+							onClick={() => void handleUpdate()}
+							disabled={loading || !tagsChanged}
+							size="lg"
+						>
+							{tagsChanged ? (
+								<>
+									<RotateCcw data-icon="inline-start" />
+									Update
+								</>
+							) : (
+								<>
+									<Grid2x2Check data-icon="inline-start" />
+									Moodmarked!
+								</>
+							)}
+						</Button>
+						<Button
+							size="lg"
+							variant="destructive"
+							onClick={() => void handleDelete()}
+							disabled={loading}
+							aria-label="Delete bookmark"
+						>
+							<Trash />
+						</Button>
+					</>
+				) : (
+					<Button
+						className="flex-1"
+						onClick={() => void handleBookmark()}
+						disabled={loading || bookmarked}
+						size="lg"
+					>
+						{bookmarked ? (
+							<>
+								<Grid2x2Check data-icon="inline-start" />
+								Moodmarked!
+							</>
+						) : loading ? (
+							"Saving..."
+						) : (
+							<>
+								<BookmarkIcon data-icon="inline-start" />
+								Mookmark it
+							</>
+						)}
+					</Button>
+				)}
+			</div>
+
+			<div className="flex flex-col gap-2">
+				<Button variant="secondary" size="lg" onClick={handleOpenOptions}>
+					<FolderOpen data-icon="inline-start" />
+					Open bookmarks
+				</Button>
+				<Button
+					variant="secondary"
+					size="lg"
+					onClick={handleOpenGithub}
+					type="button"
+				>
+					<Icons.gitHub data-icon="inline-start" />
+					Open GitHub
+				</Button>
+			</div>
 		</div>
 	);
 };
