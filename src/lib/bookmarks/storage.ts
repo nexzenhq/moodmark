@@ -1,7 +1,7 @@
 import { storage } from "#imports";
 
 export type Bookmark = {
-	id: string;
+	id: string; // uuid or url hash
 	url: string;
 	title: string;
 	description: string;
@@ -10,6 +10,11 @@ export type Bookmark = {
 	createdAt: number;
 	favourite: boolean;
 };
+
+const BOOKMARKS_KEY = "moodmark_bookmarks";
+const TAGS_KEY = "moodmark_tags";
+const BOOKMARKS_ITEM = `local:${BOOKMARKS_KEY}` as const;
+const TAGS_ITEM = `local:${TAGS_KEY}` as const;
 
 const DEFAULT_TAGS = [
 	"dark",
@@ -20,98 +25,106 @@ const DEFAULT_TAGS = [
 	"porfolio",
 ];
 
-const bookmarksItem = storage.defineItem<Bookmark[]>(
-	"local:moodmark_bookmarks",
-	{
-		fallback: [],
-	},
-);
-
-const tagsItem = storage.defineItem<string[]>("local:moodmark_tags", {
-	fallback: DEFAULT_TAGS,
-});
-
 export const getBookmarks = async (): Promise<Bookmark[]> => {
-	const raw = await bookmarksItem.getValue();
+	const raw = (await storage.getItem<Bookmark[]>(BOOKMARKS_ITEM)) || [];
 	return raw.map((b) => ({ ...b, favourite: b.favourite ?? false }));
 };
 
-export const addBookmark = async (bookmark: Bookmark): Promise<void> => {
+export const addBookmark = async (b: Bookmark): Promise<void> => {
 	const bookmarks = await getBookmarks();
-	await bookmarksItem.setValue([
-		{ ...bookmark, favourite: bookmark.favourite ?? false },
-		...bookmarks,
-	]);
-	await syncTags(bookmark.tags);
+	bookmarks.unshift({ ...b, favourite: b.favourite ?? false });
+	await storage.setItem(BOOKMARKS_ITEM, bookmarks);
+
+	const tags = await getTags();
+	let changed = false;
+	for (const tag of b.tags) {
+		if (!tags.includes(tag)) {
+			tags.push(tag);
+			changed = true;
+		}
+	}
+	if (changed) await storage.setItem(TAGS_ITEM, tags);
 };
 
 export const removeBookmark = async (id: string): Promise<void> => {
 	const bookmarks = await getBookmarks();
-	await bookmarksItem.setValue(bookmarks.filter((b) => b.id !== id));
+	await storage.setItem(
+		BOOKMARKS_ITEM,
+		bookmarks.filter((b) => b.id !== id),
+	);
 };
 
 export const updateBookmark = async (
 	id: string,
-	patch: Partial<Bookmark>,
+	update: Partial<Bookmark>,
 ): Promise<void> => {
 	const bookmarks = await getBookmarks();
 	const current = bookmarks.find((b) => b.id === id);
 	if (!current) return;
 
-	const updated: Bookmark = {
+	const next: Bookmark = {
 		...current,
-		...patch,
-		favourite: patch.favourite ?? current.favourite ?? false,
+		...update,
+		favourite: update.favourite ?? current.favourite ?? false,
 	};
-	await bookmarksItem.setValue(
-		bookmarks.map((b) => (b.id === id ? updated : b)),
+	await storage.setItem(
+		BOOKMARKS_ITEM,
+		bookmarks.map((b) => (b.id === id ? next : b)),
 	);
-	await syncTags(updated.tags);
+
+	const tags = await getTags();
+	let changed = false;
+	for (const tag of next.tags) {
+		if (!tags.includes(tag)) {
+			tags.push(tag);
+			changed = true;
+		}
+	}
+	if (changed) await storage.setItem(TAGS_ITEM, tags);
 };
 
-export const getTags = (): Promise<string[]> => tagsItem.getValue();
+export const getTags = async (): Promise<string[]> => {
+	const storedTags = await storage.getItem<string[]>(TAGS_ITEM);
+	if (storedTags === null || storedTags === undefined) {
+		await storage.setItem(TAGS_ITEM, DEFAULT_TAGS);
+		return DEFAULT_TAGS;
+	}
+	return storedTags;
+};
 
 export const addTag = async (tag: string): Promise<void> => {
 	const tags = await getTags();
-	if (tags.includes(tag)) return;
-	await tagsItem.setValue([...tags, tag]);
+	if (!tags.includes(tag)) tags.push(tag);
+	await storage.setItem(TAGS_ITEM, tags);
 };
 
 export const removeTag = async (tag: string): Promise<void> => {
 	const tags = await getTags();
-	await tagsItem.setValue(tags.filter((t) => t !== tag));
+	await storage.setItem(
+		TAGS_ITEM,
+		tags.filter((t) => t !== tag),
+	);
 
 	const bookmarks = await getBookmarks();
-	await bookmarksItem.setValue(
-		bookmarks.map((b) => ({
-			...b,
-			tags: b.tags.filter((t) => t !== tag),
-		})),
-	);
+	let bookmarksChanged = false;
+	for (const bookmark of bookmarks) {
+		if (bookmark.tags.includes(tag)) {
+			bookmark.tags = bookmark.tags.filter((t) => t !== tag);
+			bookmarksChanged = true;
+		}
+	}
+
+	if (bookmarksChanged) await storage.setItem(BOOKMARKS_ITEM, bookmarks);
+
 };
 
 export const clearAllData = async (): Promise<void> => {
-	await bookmarksItem.setValue([]);
-	await tagsItem.setValue([]);
+	await storage.setItem(BOOKMARKS_ITEM, []);
+	await storage.setItem(TAGS_ITEM, []);
 };
 
-export const resetTagsToDefault = (): Promise<void> =>
-	tagsItem.setValue(DEFAULT_TAGS);
+export const resetTagsToDefault = async (): Promise<void> => await storage.setItem(TAGS_ITEM, DEFAULT_TAGS);
 
-export const isDefaultTag = (tag: string): boolean =>
-	DEFAULT_TAGS.includes(tag);
+export const isDefaultTag = (tag: string): boolean => DEFAULT_TAGS.includes(tag);
 
 export const getDefaultTags = (): string[] => [...DEFAULT_TAGS];
-
-export const watchBookmarks = (callback: (bookmarks: Bookmark[]) => void) =>
-	bookmarksItem.watch((value) => callback(value ?? []));
-
-export const watchTags = (callback: (tags: string[]) => void) =>
-	tagsItem.watch((value) => callback(value ?? DEFAULT_TAGS));
-
-const syncTags = async (incoming: string[]): Promise<void> => {
-	const tags = await getTags();
-	const missing = incoming.filter((tag) => !tags.includes(tag));
-	if (missing.length === 0) return;
-	await tagsItem.setValue([...tags, ...missing]);
-};
