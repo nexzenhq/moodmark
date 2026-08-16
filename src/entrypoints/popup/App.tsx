@@ -26,6 +26,8 @@ import {
 } from "@/lib/bookmarks/storage";
 import { cn } from "@/lib/utils";
 import type { Bookmark, PageMetadata } from "@/types";
+import bgPopupDark from "~/assets/bg-popup-dark.jpg";
+import bgPopupLight from "~/assets/bg-popup-light.jpg";
 
 const GITHUB_URL = "https://github.com/ardzero/moodmarkit";
 const EMPTY_META: PageMetadata = { title: "", description: "", ogImage: "" };
@@ -52,7 +54,11 @@ const TagPill = ({
 	selected: boolean;
 	onClick: () => void;
 }) => (
-	<Badge asChild variant={selected ? "default" : "secondary"}>
+	<Badge
+		asChild
+		variant={selected ? "default" : "secondary"}
+		className="text-[11px]"
+	>
 		<button type="button" onClick={onClick}>
 			{tag}
 		</button>
@@ -208,7 +214,12 @@ const App = () => {
 	};
 
 	return (
-		<div className="flex w-96 max-w-[320px] flex-col p-5 text-foreground">
+		<div
+			className="flex w-96 max-w-[320px] flex-col bg-cover bg-position-[center_30%] bg-no-repeat p-5 text-foreground"
+			style={{
+				backgroundImage: `url(${dark ? bgPopupDark : bgPopupLight})`,
+			}}
+		>
 			<div className="mb-5 flex items-center justify-between gap-4">
 				<div className="flex items-center">
 					<Logo

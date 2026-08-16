@@ -1,11 +1,18 @@
 export const DEFAULT_TAGS = [
-    "dark",
+    "design",
+    "creative",
+    "colorful",
     "light",
+    "dark",
+    "Minimal",
+    "tools",
     "dashboard",
-    "3d",
-    "blog",
-    "porfolio",
-]
+    "eComm",
+    "icon",
+    "clients",
+    "inspirations",
+    "portfolios"
+];
 export const baseData = {
     githubUrl: "https://github.com/ardzero/moodmarkit"
 }
