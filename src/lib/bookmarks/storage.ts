@@ -1,15 +1,6 @@
 import { storage } from "#imports";
+import type { Bookmark } from "@/types";
 
-export type Bookmark = {
-	id: string; // uuid or url hash
-	url: string;
-	title: string;
-	description: string;
-	tags: string[];
-	ogImage: string;
-	createdAt: number;
-	favourite: boolean;
-};
 
 const BOOKMARKS_KEY = "moodmark_bookmarks";
 const TAGS_KEY = "moodmark_tags";
