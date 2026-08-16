@@ -18,8 +18,10 @@ const buttonVariants = cva(
 				ghost:
 					"hover:bg-foreground/15 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-foreground/15",
 				destructive:
-					"bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+					"` bg-destructive text-primary-foreground hover:bg-destructive/85 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:text-destructive dark:hover:bg-destructive/35 dark:focus-visible:ring-destructive/40",
 				link: "text-primary underline-offset-4 hover:underline",
+				popupSecondary:
+					"bg-secondary/70 text-secondary-foreground hover:bg-secondary/85 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground dark:bg-input/50 dark:hover:bg-secondary/45",
 			},
 			size: {
 				default:

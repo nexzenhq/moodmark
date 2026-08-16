@@ -8,7 +8,7 @@ const App = () => {
 	return (
 		<div className="min-h-screen bg-background p-6 text-foreground">
 			<div className="flex items-center justify-between">
-				<h1 className="font-instrument text-2xl italic">Moodmark</h1>
+				<h1 className="font-instrument text-2xl italic">Settings</h1>
 				<Button
 					variant="ghost"
 					size="icon"

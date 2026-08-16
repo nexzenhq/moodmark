@@ -205,8 +205,10 @@ const App = () => {
 		setLoading(false);
 	};
 
-	const handleOpenOptions = () => {
-		void browser.runtime.openOptionsPage();
+	const handleOpenMoodmarks = () => {
+		void browser.tabs.create({
+			url: browser.runtime.getURL("/moodmarks.html"),
+		});
 	};
 
 	const handleOpenGithub = () => {
@@ -281,7 +283,10 @@ const App = () => {
 						<Button
 							className={cn(
 								"flex-1",
-								bookmarked && !tagsChanged && "pointer-events-none",
+								bookmarked &&
+									!tagsChanged &&
+									// "pointer-events-none bg-[#007757] text-[#09cf8a] !opacity-60 dark:bg-[#0a765a]/40 dark:text-[#219c7b]",
+									"pointer-events-none",
 							)}
 							variant={tagsChanged ? "default" : "secondary"}
 							onClick={() => void handleUpdate()}
@@ -335,18 +340,22 @@ const App = () => {
 			</div>
 
 			<div className="flex flex-col gap-2">
-				<Button variant="secondary" size="lg" onClick={handleOpenOptions}>
+				<Button
+					variant="popupSecondary"
+					size="lg"
+					onClick={handleOpenMoodmarks}
+				>
 					<FolderOpen data-icon="inline-start" />
 					Open bookmarks
 				</Button>
 				<Button
-					variant="secondary"
+					variant="popupSecondary"
 					size="lg"
 					onClick={handleOpenGithub}
 					type="button"
 				>
-					<Icons.gitHub data-icon="inline-start" />
-					Open GitHub
+					<Sparkles data-icon="inline-start" />
+					Find Inspiration
 				</Button>
 			</div>
 		</div>
