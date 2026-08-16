@@ -1,5 +1,6 @@
 import { storage } from "#imports";
 import type { Bookmark } from "@/types";
+import { DEFAULT_TAGS } from "@/lib/data/baseData";
 
 
 const BOOKMARKS_KEY = "moodmark_bookmarks";
@@ -7,14 +8,7 @@ const TAGS_KEY = "moodmark_tags";
 const BOOKMARKS_ITEM = `local:${BOOKMARKS_KEY}` as const;
 const TAGS_ITEM = `local:${TAGS_KEY}` as const;
 
-const DEFAULT_TAGS = [
-	"dark",
-	"light",
-	"dashboard",
-	"3d",
-	"blog",
-	"porfolio",
-];
+
 
 export const getBookmarks = async (): Promise<Bookmark[]> => {
 	const raw = (await storage.getItem<Bookmark[]>(BOOKMARKS_ITEM)) || [];
