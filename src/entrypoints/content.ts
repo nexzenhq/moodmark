@@ -1,6 +1,12 @@
+import { extractPageMetadata } from "@/lib/bookmarks/extract-metadata"
+
 export default defineContentScript({
-  matches: ["*://*.google.com/*"],
+  matches: ["<all_urls>"],
   main() {
-    console.log("Hello content.")
+    browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+      if (message?.type === "moodmark_extract_metadata") {
+        sendResponse(extractPageMetadata())
+      }
+    })
   },
-});
+})
