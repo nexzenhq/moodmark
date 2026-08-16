@@ -6,7 +6,7 @@ function App() {
 
 	return (
 		<div className="flex w-80 flex-col items-center gap-4 p-6">
-			<h1 className="text-lg font-medium">Moodmark</h1>
+			<h1 className="font-instrument text-lg italic">Moodmark</h1>
 			<Button onClick={() => setCount((count) => count + 1)}>
 				count is {count}
 			</Button>
