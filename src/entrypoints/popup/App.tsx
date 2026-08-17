@@ -180,9 +180,7 @@ const App = () => {
 			favourite: false,
 		};
 		await addBookmark(bookmark);
-		setBookmarked(true);
-		setExistingBookmark(bookmark);
-		setTotalBookmarks((prev) => prev + 1);
+		await syncBookmarkState(url);
 		setLoading(false);
 	};
 
@@ -198,10 +196,7 @@ const App = () => {
 		if (!existingBookmark) return;
 		setLoading(true);
 		await removeBookmark(existingBookmark.id);
-		setExistingBookmark(null);
-		setSelectedTags([]);
-		setBookmarked(false);
-		setTotalBookmarks((prev) => prev - 1);
+		await syncBookmarkState(url);
 		setLoading(false);
 	};
 
