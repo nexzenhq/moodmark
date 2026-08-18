@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { LayoutGrid, Menu, Settings, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { PAGE_LABELS, PAGES, usePage, type Page } from "@/hooks/use-page";
+import { useStore } from "@nanostores/react";
+import { PAGE_LABELS, PAGES, type Page } from "@/lib/page";
+import { $page, setPage } from "@/stores/page";
+import { NavButton } from "./nav-button";
 
 const PAGE_ICONS: Record<Page, typeof LayoutGrid> = {
 	board: LayoutGrid,
@@ -11,7 +13,7 @@ const PAGE_ICONS: Record<Page, typeof LayoutGrid> = {
 };
 
 export function PageMenu() {
-	const { page, setPage } = usePage();
+	const page = useStore($page);
 	const [open, setOpen] = useState(false);
 	const rootRef = useRef<HTMLDivElement>(null);
 
@@ -36,14 +38,11 @@ export function PageMenu() {
 	}, [open]);
 
 	return (
-		<div
-			ref={rootRef}
-			className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2"
-		>
+		<div ref={rootRef} className="relative">
 			{open && (
 				<div
 					role="menu"
-					className="absolute bottom-[calc(100%+8px)] left-1/2 flex w-44 -translate-x-1/2 flex-col gap-0.5 rounded-2xl border border-border bg-card/90 p-1 shadow-lg backdrop-blur-xl"
+					className="absolute bottom-[calc(100%+10px)] left-0 z-50 flex w-44 flex-col gap-0.5 rounded-2xl border border-border bg-card/90 p-1 shadow-lg backdrop-blur-xl"
 				>
 					{PAGES.map((id) => {
 						const Icon = PAGE_ICONS[id];
@@ -72,20 +71,17 @@ export function PageMenu() {
 				</div>
 			)}
 
-			<div className="rounded-full border border-border bg-card/80 p-1 shadow-lg backdrop-blur-xl">
-				<Button
-					variant="ghost"
-					size="lg"
-					aria-haspopup="menu"
-					aria-expanded={open}
-					aria-label="Open page menu"
-					onClick={() => setOpen((value) => !value)}
-					className="rounded-full px-3"
-				>
-					<Menu data-icon="inline-start" />
-					Menu
-				</Button>
-			</div>
+			<NavButton
+				size="lg"
+				aria-haspopup="menu"
+				aria-expanded={open}
+				aria-label="Open page menu"
+				onClick={() => setOpen((value) => !value)}
+				className="w-auto gap-1 rounded-full px-3"
+			>
+				<Menu data-icon="inline-start" />
+				Menu
+			</NavButton>
 		</div>
 	);
 }

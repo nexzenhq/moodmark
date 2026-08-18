@@ -29,9 +29,7 @@ export const SettingsPage = () => {
 							variant="ghost"
 							size="icon"
 							onClick={toggle}
-							aria-label={
-								dark ? "Switch to light mode" : "Switch to dark mode"
-							}
+							aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
 						>
 							{dark ? <Sun /> : <Moon />}
 						</Button>
