@@ -9,9 +9,14 @@ type RootWrapperProps = {
 
 export function RootWrapper({ className, children, dark }: RootWrapperProps) {
 	return (
-		<div className="relative min-h-screen">
+		<div className="relative h-svh overflow-hidden">
 			<Bg dark={dark} />
-			<div className={cn("relative z-10 min-h-screen w-full p-5", className)}>
+			<div
+				className={cn(
+					"relative z-10 flex h-full min-h-0 w-full flex-col",
+					className,
+				)}
+			>
 				{children}
 			</div>
 		</div>

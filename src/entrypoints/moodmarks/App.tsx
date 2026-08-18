@@ -10,24 +10,26 @@ const App = () => {
 	const { id, pages } = usePage();
 
 	return (
-		<RootWrapper dark={dark} className="pb-28">
-			<ScrollArea className="h-full">
-				<Suspense fallback={null}>
-					{pages.map(({ id: pageId, keepMounted, View }) => {
-						const active = pageId === id;
-						if (!active && !keepMounted) return null;
+		<RootWrapper dark={dark}>
+			<ScrollArea className="min-h-0 flex-1">
+				<div className="p-5 pb-28">
+					<Suspense fallback={null}>
+						{pages.map(({ id: pageId, keepMounted, View }) => {
+							const active = pageId === id;
+							if (!active && !keepMounted) return null;
 
-						return (
-							<div
-								key={pageId}
-								hidden={!active}
-								className={!active ? "hidden" : undefined}
-							>
-								<View />
-							</div>
-						);
-					})}
-				</Suspense>
+							return (
+								<div
+									key={pageId}
+									hidden={!active}
+									className={!active ? "hidden" : undefined}
+								>
+									<View />
+								</div>
+							);
+						})}
+					</Suspense>
+				</div>
 			</ScrollArea>
 			<BottomNav />
 		</RootWrapper>
