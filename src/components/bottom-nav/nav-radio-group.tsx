@@ -4,28 +4,76 @@ import { motion } from "motion/react";
 
 import { cn } from "@/lib/utils";
 
-const NavRadioGroupContext = React.createContext<{ layoutId: string }>({
-	layoutId: "nav-radio-indicator",
-});
-
 function NavRadioGroup({
 	className,
+	value,
+	defaultValue,
+	onValueChange,
+	children,
 	...props
 }: React.ComponentProps<typeof RadioGroupPrimitive.Root>) {
-	const layoutId = React.useId();
+	const rootRef = React.useRef<HTMLDivElement>(null);
+	const [indicator, setIndicator] = React.useState({ x: 0, width: 0 });
+
+	const syncIndicator = React.useCallback(() => {
+		const root = rootRef.current;
+		if (!root) return;
+
+		const active = root.querySelector<HTMLElement>(
+			'[data-slot="nav-radio-group-item"][data-state="checked"]',
+		);
+		if (!active) return;
+
+		const rootRect = root.getBoundingClientRect();
+		const activeRect = active.getBoundingClientRect();
+		const isLast = active.nextElementSibling == null;
+		const x = activeRect.left - rootRect.left;
+		const width = isLast ? rootRect.width - x : activeRect.width;
+
+		setIndicator((prev) =>
+			prev.x === x && prev.width === width ? prev : { x, width },
+		);
+	}, []);
+
+	React.useLayoutEffect(() => {
+		syncIndicator();
+	});
+
+	React.useEffect(() => {
+		const root = rootRef.current;
+		if (!root) return;
+
+		const observer = new ResizeObserver(syncIndicator);
+		observer.observe(root);
+		return () => observer.disconnect();
+	}, [syncIndicator]);
 
 	return (
-		<NavRadioGroupContext.Provider value={{ layoutId }}>
-			<RadioGroupPrimitive.Root
-				data-slot="nav-radio-group"
-				orientation="horizontal"
-				className={cn(
-					"relative isolate flex h-full items-center rounded-md",
-					className,
-				)}
-				{...props}
+		<RadioGroupPrimitive.Root
+			ref={rootRef}
+			data-slot="nav-radio-group"
+			orientation="horizontal"
+			value={value}
+			defaultValue={defaultValue}
+			onValueChange={(next) => {
+				onValueChange?.(next);
+				requestAnimationFrame(syncIndicator);
+			}}
+			className={cn(
+				"group/nav-radio-group relative isolate flex h-full items-stretch overflow-hidden rounded-md bg-[#050505]/45",
+				className,
+			)}
+			{...props}
+		>
+			<motion.span
+				aria-hidden
+				initial={false}
+				animate={{ x: indicator.x, width: indicator.width }}
+				transition={{ type: "spring", bounce: 0.18, duration: 0.38 }}
+				className="pointer-events-none absolute inset-y-0 left-0 -z-10 bg-[#F76F53]/25 group-has-[[data-state=checked]:hover]/nav-radio-group:bg-[#F76F53]/30"
 			/>
-		</NavRadioGroupContext.Provider>
+			{children}
+		</RadioGroupPrimitive.Root>
 	);
 }
 
@@ -34,30 +82,16 @@ function NavRadioGroupItem({
 	children,
 	...props
 }: React.ComponentProps<typeof RadioGroupPrimitive.Item>) {
-	const { layoutId } = React.useContext(NavRadioGroupContext);
-
 	return (
 		<RadioGroupPrimitive.Item
 			data-slot="nav-radio-group-item"
 			className={cn(
-				"group/nav-radio-item relative inline-flex h-full shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding px-2 text-xs/relaxed font-semibold whitespace-nowrap text-[#D1CFC0] transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50 data-checked:text-[#F76F53] not-data-checked:bg-[#050505]/45 not-data-checked:hover:bg-[#050505]/60 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+				"relative z-10 inline-flex h-full min-w-0 flex-1 items-center justify-center px-2 text-xs/relaxed font-semibold whitespace-nowrap text-[#D1CFC0] transition-colors outline-none select-none not-data-checked:hover:bg-[#050505]/60 focus-visible:bg-[#050505]/60 focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 data-checked:text-[#F76F53] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
 				className,
 			)}
 			{...props}
 		>
-			<RadioGroupPrimitive.Indicator
-				data-slot="nav-radio-group-indicator"
-				className="absolute inset-0 -z-10"
-			>
-				<motion.span
-					layoutId={layoutId}
-					transition={{ type: "spring", bounce: 0.18, duration: 0.38 }}
-					className="absolute inset-0 rounded-md bg-[#F76F53]/25 group-hover/nav-radio-item:bg-[#F76F53]/30"
-				/>
-			</RadioGroupPrimitive.Indicator>
-			<span className="relative z-10 inline-flex items-center justify-center gap-1">
-				{children}
-			</span>
+			{children}
 		</RadioGroupPrimitive.Item>
 	);
 }
