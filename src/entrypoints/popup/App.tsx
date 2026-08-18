@@ -25,7 +25,7 @@ import {
 	renameTag,
 	updateBookmark,
 } from "@/lib/bookmarks/storage";
-import { openMoodmarks } from "@/lib/moodmarks-tab";
+import { openMoodmarks } from "@/lib/open-moodmarks";
 import { cn } from "@/lib/utils";
 import type { Bookmark, PageMetadata } from "@/types";
 import bgPopupDark from "~/assets/bg-popup-dark.jpg";
