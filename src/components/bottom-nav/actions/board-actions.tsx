@@ -1,25 +1,32 @@
-import { LayoutGrid, List, Star } from "lucide-react";
+import { LayoutGrid, List, MousePointer2, Star } from "lucide-react";
 import { useStore } from "@nanostores/react";
 import {
-	$boardFavouriteOnly,
 	$boardQuery,
 	$boardView,
+	$selectionMode,
 	setBoardQuery,
 	setBoardView,
-	toggleBoardFavouriteOnly,
+	setSelectionMode,
 	type BoardView,
 } from "@/stores/board";
 import { NavButton } from "../base/nav-button";
 import { NavRadioGroup, NavRadioGroupItem } from "../base/nav-radio-group";
-import { NavSearch } from "../base/nav-search";
+import { NavSearch } from "@/components/bottom-nav/base/nav-search";
 
 export function BoardActions() {
+	const selectionMode = useStore($selectionMode);
 	const query = useStore($boardQuery);
 	const view = useStore($boardView);
-	const favouriteOnly = useStore($boardFavouriteOnly);
 
 	return (
 		<>
+			<NavButton
+				active={selectionMode}
+				aria-label="Selection mode"
+				onClick={() => setSelectionMode(!selectionMode)}
+			>
+				<MousePointer2 fill={selectionMode ? "currentColor" : "none"} />
+			</NavButton>
 			<NavRadioGroup
 				value={view}
 				onValueChange={(value) => setBoardView(value as BoardView)}
@@ -36,13 +43,6 @@ export function BoardActions() {
 				onChange={setBoardQuery}
 				placeholder="Search moodmarks..."
 			/>
-			<NavButton
-				active={favouriteOnly}
-				aria-label="Favourites only"
-				onClick={toggleBoardFavouriteOnly}
-			>
-				<Star />
-			</NavButton>
 		</>
 	);
 }
