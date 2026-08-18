@@ -13,7 +13,14 @@ export function BottomNav() {
 			<motion.div
 				layout
 				layoutRoot
-				transition={{ type: "spring", bounce: 0.18, duration: 0.38 }}
+				transition={{
+					layout: {
+						type: "spring",
+						stiffness: 420,
+						damping: 26,
+						mass: 0.75,
+					},
+				}}
 				className="relative isolate flex h-12 items-center overflow-hidden rounded-[12px] border border-[#363636] bg-[#1F1F1F]/82 p-1.5 backdrop-blur-[32px] dark:bg-[#1F1F1F]/75"
 			>
 				<Noise className="-z-10" />
@@ -23,10 +30,27 @@ export function BottomNav() {
 						<motion.div
 							key={id}
 							layout
-							initial={{ opacity: 0, filter: "blur(6px)" }}
-							animate={{ opacity: 1, filter: "blur(0px)" }}
-							exit={{ opacity: 0, filter: "blur(6px)" }}
-							transition={{ duration: 0.18 }}
+							initial={{
+								x: -20,
+								scale: 0.94,
+								opacity: 0,
+							}}
+							animate={{
+								x: 0,
+								scale: 1,
+								opacity: 1,
+							}}
+							exit={{
+								x: -20,
+								scale: 0.94,
+								opacity: 0,
+							}}
+							transition={{
+								type: "spring",
+								stiffness: 500,
+								damping: 28,
+								mass: 0.65,
+							}}
 							className="flex items-center gap-1"
 						>
 							<Suspense fallback={null}>
