@@ -1,0 +1,94 @@
+.bookmark-iframe {
+	width: 200%;
+	height: 1080px;
+	transform: scale(0.5);
+	margin-top: -265px;
+	margin-bottom: -265px;
+	position: relative;
+	left: -50%;
+	border-radius: 6px;
+	border-style: none;
+	border-image: initial;
+	border: 2px solid rgba(74, 74, 74, 0.7);
+	box-shadow: -2px 2px 45px -8px rgba(74, 74, 74, 0.53);
+	-webkit-box-shadow: -2px 2px 45px -8px rgba(74, 74, 74, 0.53);
+	-moz-box-shadow: -2px 2px 45px -8px rgba(74, 74, 74, 0.53);
+}
+iframe {
+	overflow-clip-margin: content-box !important;
+	overflow: clip !important;
+	/* border-width: 2px; */
+	border-style: inset;
+	border-color: initial;
+	border-image: initial;
+}
+
+/* grid sizes */
+.bookmarks-container {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	transition: margin-top 0.3s;
+}
+.bookmark {
+	list-style-type: none;
+	width: 100%;
+	position: relative;
+}
+.moodmark-cs-fullscreen .bookmark-iframe {
+	width: 100%;
+	height: 88vh;
+	transform: none;
+	margin: 0;
+	position: static;
+	left: auto;
+}
+.moodmark-cs-mobile .bookmark-iframe {
+	width: 100%;
+	height: 70vh;
+	transform: none;
+	margin: 0;
+	position: static;
+	left: auto;
+}
+.bookmarks-container.moodmark-cs-mobile {
+	display: grid;
+	grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+}
+/* moodmark-cs-long */
+.moodmark-cs-long .bookmark-iframe {
+	width: 200%;
+	height: 1600px;
+	transform: scale(0.5);
+	margin-top: -401px;
+	margin-bottom: -389px;
+	position: relative;
+	left: -50%;
+}
+.bookmarks-container.moodmark-cs-long {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+}
+.moodmark-cs-threeColumn .bookmark-iframe {
+	width: 200%;
+	height: 900px;
+	transform: scale(0.5);
+	margin-top: -210px;
+	margin-bottom: -220px;
+	position: relative;
+	left: -50%;
+}
+.bookmarks-container.moodmark-cs-threeColumn {
+	display: grid;
+	grid-template-columns: 1fr 1fr 1fr;
+}
+@media only screen and (max-width: 1850px) {
+	.bookmarks-container.moodmark-cs-mobile {
+		grid-template-columns: 1fr 1fr 1fr 1fr;
+	}
+}
+.bookmarks-container.moodmark-cs-fullscreen {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+}

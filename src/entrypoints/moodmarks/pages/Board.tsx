@@ -5,6 +5,7 @@ import { DUMMY_MARKS } from "@/components/moodmarks/fixtures";
 import { $boardFavouriteOnly, $boardQuery } from "@/stores/board";
 import { BoardActions } from "@/components/bottom-nav/actions/board-actions";
 import type { MoodmarkPageMetadata } from "@/types/page-types";
+import "@/styles/iframe-styles.css";
 
 export const page = {
 	id: "board",
