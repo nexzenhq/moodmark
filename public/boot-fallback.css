@@ -1,0 +1,61 @@
+@keyframes reveal-boot-fallback {
+	to {
+		visibility: visible;
+	}
+}
+
+.boot-fallback {
+	box-sizing: border-box;
+	display: flex;
+	min-height: 100%;
+	visibility: hidden;
+	align-items: center;
+	justify-content: center;
+	padding: 2rem;
+	color: #363636;
+	font-family: ui-sans-serif, system-ui, sans-serif;
+	animation: reveal-boot-fallback 0s 2s forwards;
+}
+
+.boot-fallback__content {
+	max-width: 36rem;
+	padding-left: 1.5rem;
+	border-left: 2px solid #e35639;
+}
+
+.boot-fallback__label {
+	margin: 0;
+	color: #737373;
+	font-size: 0.75rem;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.boot-fallback__title {
+	margin: 0.5rem 0 0;
+	font-family: ui-serif, Georgia, serif;
+	font-size: 2.25rem;
+	font-style: italic;
+	font-weight: 400;
+	line-height: 1.15;
+}
+
+.boot-fallback__hint {
+	margin: 1rem 0 0;
+	color: #737373;
+	font-size: 0.875rem;
+}
+
+.dark .boot-fallback {
+	color: #d1cfc0;
+}
+
+.dark .boot-fallback__content {
+	border-color: #f76f53;
+}
+
+.dark .boot-fallback__label,
+.dark .boot-fallback__hint {
+	color: #919086;
+}
