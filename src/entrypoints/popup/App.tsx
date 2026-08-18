@@ -359,7 +359,7 @@ const App = () => {
 						Moodmark
 					</span>
 					<span className="mr-1 text-xl font-extrabold text-primary">.</span>
-					<span className="mt-1.5 text-xs tracking-tighter opacity-50">
+					<span className="mt-1.5 text-xs font-semibold tracking-tighter opacity-50">
 						(<span className="mr-0.5">{totalBookmarks}</span>stored)
 					</span>
 				</div>
