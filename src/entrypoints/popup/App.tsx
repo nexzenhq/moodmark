@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	FolderOpen,
 	Grid2x2Check,
 	Moon,
-	Pencil,
 	Plus,
 	RotateCcw,
 	Sparkles,
@@ -11,16 +10,9 @@ import {
 	Trash,
 	Bookmark as BookmarkIcon,
 } from "lucide-react";
-import { badgeVariants } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-	ContextMenu,
-	ContextMenuContent,
-	ContextMenuGroup,
-	ContextMenuItem,
-	ContextMenuTrigger,
-} from "@/components/ui/context-menu";
 import { Input } from "@/components/ui/input";
+import { InteractivePill } from "@/components/interactive-pill";
 import { Logo } from "@/components/logo";
 import { useTheme } from "@/hooks/use-theme";
 import {
@@ -54,129 +46,6 @@ const getPageMetadata = async (tabId: number): Promise<PageMetadata> => {
 
 const sortedTagKey = (tags: string[]) => [...tags].sort().join(",");
 
-const TagPill = ({
-	tag,
-	selected,
-	editing,
-	onClick,
-	onEdit,
-	onDelete,
-	onRename,
-	onCancelEdit,
-}: {
-	tag: string;
-	selected: boolean;
-	editing: boolean;
-	onClick: () => void;
-	onEdit: () => void;
-	onDelete: () => void;
-	onRename: (next: string) => void;
-	onCancelEdit: () => void;
-}) => {
-	const [draft, setDraft] = useState(tag);
-	const [menuOpen, setMenuOpen] = useState(false);
-	const skipCloseFocusRef = useRef(false);
-	const ignoreBlurRef = useRef(false);
-
-	useEffect(() => {
-		setDraft(tag);
-		ignoreBlurRef.current = false;
-		setMenuOpen(false);
-	}, [tag, editing]);
-
-	const commitRename = () => {
-		const next = draft.trim();
-		if (!next || next === tag) {
-			onCancelEdit();
-			return;
-		}
-		onRename(next);
-	};
-
-	if (editing) {
-		return (
-			<span
-				className={cn(
-					badgeVariants({ variant: selected ? "default" : "secondary" }),
-					"min-w-8 cursor-text text-[11px]",
-					selected && "font-bold",
-				)}
-			>
-				<span className="relative inline-block">
-					<span aria-hidden className="invisible whitespace-pre">
-						{draft || " "}
-					</span>
-					<input
-						autoFocus
-						aria-label={`Rename tag ${tag}`}
-						value={draft}
-						className="leading-inherit absolute inset-0 size-full border-0 p-0 font-[inherit] text-[length:inherit] outline-none"
-						onChange={(e) => setDraft(e.target.value)}
-						onBlur={() => {
-							if (ignoreBlurRef.current) return;
-							commitRename();
-						}}
-						onKeyDown={(e) => {
-							if (e.key === "Enter") {
-								e.preventDefault();
-								e.currentTarget.blur();
-							}
-							if (e.key === "Escape") {
-								e.preventDefault();
-								ignoreBlurRef.current = true;
-								onCancelEdit();
-							}
-						}}
-					/>
-				</span>
-			</span>
-		);
-	}
-
-	return (
-		<ContextMenu onOpenChange={setMenuOpen}>
-			<ContextMenuTrigger asChild>
-				<button
-					type="button"
-					onClick={onClick}
-					className={cn(
-						badgeVariants({ variant: selected ? "default" : "secondary" }),
-						"text-[11px]",
-						selected && "font-bold",
-						menuOpen && "opacity-40",
-					)}
-				>
-					{tag}
-				</button>
-			</ContextMenuTrigger>
-			<ContextMenuContent
-				onCloseAutoFocus={(event) => {
-					if (skipCloseFocusRef.current) {
-						event.preventDefault();
-						skipCloseFocusRef.current = false;
-					}
-				}}
-			>
-				<ContextMenuGroup>
-					<ContextMenuItem
-						onSelect={() => {
-							skipCloseFocusRef.current = true;
-							onEdit();
-						}}
-					>
-						<Pencil />
-						Edit
-					</ContextMenuItem>
-					<ContextMenuItem variant="destructive" onSelect={onDelete}>
-						<Trash />
-						Delete
-					</ContextMenuItem>
-				</ContextMenuGroup>
-			</ContextMenuContent>
-		</ContextMenu>
-	);
-};
-
 const App = () => {
 	const { dark, toggle } = useTheme();
 	const [allTags, setAllTags] = useState<string[]>([]);
@@ -184,69 +53,86 @@ const App = () => {
 	const [customTag, setCustomTag] = useState("");
 	const [editingTag, setEditingTag] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
+	const [error, setError] = useState<string | null>(null);
 	const [meta, setMeta] = useState<PageMetadata>(EMPTY_META);
-	const [bookmarked, setBookmarked] = useState(false);
 	const [existingBookmark, setExistingBookmark] = useState<Bookmark | null>(
 		null,
 	);
 	const [url, setUrl] = useState("");
 	const [totalBookmarks, setTotalBookmarks] = useState(0);
+	const syncRequestRef = useRef(0);
 
 	const tagsChanged = existingBookmark
 		? sortedTagKey(selectedTags) !== sortedTagKey(existingBookmark.tags)
 		: false;
 
-	const refreshTags = async () => {
+	const refreshTags = useCallback(async () => {
 		setAllTags(await getTags());
-	};
+	}, []);
 
-	const syncBookmarkState = async (currentUrl: string) => {
+	const syncBookmarkState = useCallback(async (currentUrl: string) => {
+		const requestId = ++syncRequestRef.current;
 		const bookmarks = await getBookmarks();
+		if (requestId !== syncRequestRef.current) return;
+
 		setTotalBookmarks(bookmarks.length);
 		const found = bookmarks.find((b) => b.url === currentUrl);
 		if (found) {
 			setExistingBookmark(found);
 			setSelectedTags(found.tags);
-			setBookmarked(true);
 			return;
 		}
 		setExistingBookmark(null);
-		setBookmarked(false);
-	};
+	}, []);
+
+	const reportError = useCallback((message: string, cause: unknown) => {
+		console.error(message, cause);
+		setError(message);
+	}, []);
 
 	useEffect(() => {
 		const loadPopup = async () => {
-			const [tab] = await browser.tabs.query({
-				active: true,
-				currentWindow: true,
-			});
-			const currentUrl = tab?.url ?? "";
-			setUrl(currentUrl);
+			try {
+				const tabPromise = browser.tabs.query({
+					active: true,
+					currentWindow: true,
+				});
+				const tagsPromise = getTags();
+				const bookmarksPromise = getBookmarks();
+				const [tab] = await tabPromise;
+				const metadataPromise =
+					tab?.id != null ? getPageMetadata(tab.id) : EMPTY_META;
+				const [tags, bookmarks, metadata] = await Promise.all([
+					tagsPromise,
+					bookmarksPromise,
+					metadataPromise,
+				]);
+				const currentUrl = tab?.url ?? "";
+				const found = bookmarks.find((bookmark) => bookmark.url === currentUrl);
 
-			const [tags, bookmarks] = await Promise.all([getTags(), getBookmarks()]);
-			setAllTags(tags);
-			setTotalBookmarks(bookmarks.length);
-
-			const found = bookmarks.find((b) => b.url === currentUrl);
-			if (found) {
-				setExistingBookmark(found);
-				setSelectedTags(found.tags);
-				setBookmarked(true);
+				setUrl(currentUrl);
+				setAllTags(tags);
+				setTotalBookmarks(bookmarks.length);
+				setExistingBookmark(found ?? null);
+				setSelectedTags(found?.tags ?? []);
+				setMeta(metadata);
+			} catch (cause) {
+				reportError("Could not load your Moodmark data.", cause);
 			}
-
-			if (tab?.id != null) setMeta(await getPageMetadata(tab.id));
 		};
 
 		void loadPopup();
-	}, []);
+	}, [reportError]);
 
 	useEffect(() => {
 		const handleFocus = () => {
-			void refreshTags();
+			void refreshTags().catch((cause) =>
+				reportError("Could not refresh tags.", cause),
+			);
 		};
 		window.addEventListener("focus", handleFocus);
 		return () => window.removeEventListener("focus", handleFocus);
-	}, []);
+	}, [refreshTags, reportError]);
 
 	useEffect(() => {
 		const handleStorageChange = (
@@ -254,15 +140,21 @@ const App = () => {
 			area: string,
 		) => {
 			if (area !== "local") return;
-			if (changes.moodmark_tags) void refreshTags();
+			if (changes.moodmark_tags) {
+				void refreshTags().catch((cause) =>
+					reportError("Could not refresh tags.", cause),
+				);
+			}
 			if (changes.moodmark_bookmarks && url) {
-				void syncBookmarkState(url);
+				void syncBookmarkState(url).catch((cause) =>
+					reportError("Could not refresh bookmarks.", cause),
+				);
 			}
 		};
 
 		browser.storage.onChanged.addListener(handleStorageChange);
 		return () => browser.storage.onChanged.removeListener(handleStorageChange);
-	}, [url]);
+	}, [refreshTags, reportError, syncBookmarkState, url]);
 
 	const handleTagToggle = (tag: string) => {
 		setSelectedTags((tags) =>
@@ -271,10 +163,14 @@ const App = () => {
 	};
 
 	const handleDeleteTag = async (tag: string) => {
-		await removeTag(tag);
-		setAllTags(await getTags());
-		setSelectedTags((tags) => tags.filter((t) => t !== tag));
-		if (editingTag === tag) setEditingTag(null);
+		try {
+			await removeTag(tag);
+			await refreshTags();
+			setSelectedTags((tags) => tags.filter((t) => t !== tag));
+			if (editingTag === tag) setEditingTag(null);
+		} catch (cause) {
+			reportError(`Could not delete the "${tag}" tag.`, cause);
+		}
 	};
 
 	const handleRenameTag = async (from: string, to: string) => {
@@ -283,58 +179,86 @@ const App = () => {
 			setEditingTag(null);
 			return;
 		}
-		await renameTag(from, next);
-		setAllTags(await getTags());
-		setSelectedTags((tags) => {
-			if (!tags.includes(from)) return tags;
-			return tags
-				.map((t) => (t === from ? next : t))
-				.filter((t, i, list) => list.indexOf(t) === i);
-		});
-		setEditingTag(null);
+		try {
+			await renameTag(from, next);
+			await refreshTags();
+			setSelectedTags((tags) => {
+				if (!tags.includes(from)) return tags;
+				return tags
+					.map((tag) => (tag === from ? next : tag))
+					.filter((tag, index, list) => list.indexOf(tag) === index);
+			});
+			setEditingTag(null);
+		} catch (cause) {
+			reportError(`Could not rename the "${from}" tag.`, cause);
+		}
 	};
 
 	const handleAddTag = async () => {
 		const tag = customTag.trim();
 		if (!tag) return;
-		await addTag(tag);
-		setAllTags(await getTags());
-		setSelectedTags((tags) => (tags.includes(tag) ? tags : [...tags, tag]));
-		setCustomTag("");
+		try {
+			await addTag(tag);
+			await refreshTags();
+			setSelectedTags((tags) => (tags.includes(tag) ? tags : [...tags, tag]));
+			setCustomTag("");
+		} catch (cause) {
+			reportError(`Could not add the "${tag}" tag.`, cause);
+		}
 	};
 
 	const handleBookmark = async () => {
 		setLoading(true);
-		const bookmark: Bookmark = {
-			id: url,
-			url,
-			title: meta.title,
-			description: meta.description,
-			tags: selectedTags,
-			ogImage: meta.ogImage,
-			createdAt: Date.now(),
-			favourite: false,
-		};
-		await addBookmark(bookmark);
-		await syncBookmarkState(url);
-		setLoading(false);
+		setError(null);
+		try {
+			const bookmark: Bookmark = {
+				id: url,
+				url,
+				title: meta.title,
+				description: meta.description,
+				tags: selectedTags,
+				ogImage: meta.ogImage,
+				createdAt: Date.now(),
+				favourite: false,
+			};
+			await addBookmark(bookmark);
+			await syncBookmarkState(url);
+		} catch (cause) {
+			reportError("Could not save this bookmark.", cause);
+		} finally {
+			setLoading(false);
+		}
 	};
 
 	const handleUpdate = async () => {
 		if (!existingBookmark) return;
 		setLoading(true);
-		await updateBookmark(existingBookmark.id, { tags: selectedTags });
-		setExistingBookmark({ ...existingBookmark, tags: selectedTags });
-		setLoading(false);
+		setError(null);
+		try {
+			await updateBookmark(existingBookmark.id, { tags: selectedTags });
+			setExistingBookmark((bookmark) =>
+				bookmark ? { ...bookmark, tags: selectedTags } : null,
+			);
+		} catch (cause) {
+			reportError("Could not update this bookmark.", cause);
+		} finally {
+			setLoading(false);
+		}
 	};
 
 	const handleDelete = async () => {
 		if (!existingBookmark) return;
 		setLoading(true);
-		await removeBookmark(existingBookmark.id);
-		await syncBookmarkState(url);
-		setSelectedTags([]);
-		setLoading(false);
+		setError(null);
+		try {
+			await removeBookmark(existingBookmark.id);
+			await syncBookmarkState(url);
+			setSelectedTags([]);
+		} catch (cause) {
+			reportError("Could not delete this bookmark.", cause);
+		} finally {
+			setLoading(false);
+		}
 	};
 
 	const handleOpenMoodmarks = () => void openMoodmarks("board");
@@ -375,7 +299,7 @@ const App = () => {
 
 			<div className="mb-2 flex flex-wrap gap-1">
 				{allTags.map((tag) => (
-					<TagPill
+					<InteractivePill
 						key={tag}
 						tag={tag}
 						selected={selectedTags.includes(tag)}
@@ -392,6 +316,7 @@ const App = () => {
 			<div className="mb-6 flex gap-1">
 				<Input
 					className="flex-1"
+					aria-label="Add custom tag"
 					placeholder="Add custom tag"
 					value={customTag}
 					onChange={(e) => setCustomTag(e.target.value)}
@@ -407,17 +332,17 @@ const App = () => {
 				</Button>
 			</div>
 
+			{error ? (
+				<p className="mb-4 text-xs text-destructive" role="alert">
+					{error}
+				</p>
+			) : null}
+
 			<div className="mb-6 flex gap-1">
 				{existingBookmark ? (
 					<>
 						<Button
-							className={cn(
-								"flex-1",
-								bookmarked &&
-									!tagsChanged &&
-									// "pointer-events-none bg-[#007757] text-[#09cf8a] !opacity-60 dark:bg-[#0a765a]/40 dark:text-[#219c7b]",
-									"pointer-events-none",
-							)}
+							className="flex-1"
 							variant={tagsChanged ? "default" : "secondary"}
 							onClick={() => void handleUpdate()}
 							disabled={loading || !tagsChanged}
@@ -449,20 +374,15 @@ const App = () => {
 					<Button
 						className="flex-1"
 						onClick={() => void handleBookmark()}
-						disabled={loading || bookmarked}
+						disabled={loading || !url}
 						size="lg"
 					>
-						{bookmarked ? (
-							<>
-								<Grid2x2Check data-icon="inline-start" />
-								Moodmarked!
-							</>
-						) : loading ? (
+						{loading ? (
 							"Saving..."
 						) : (
 							<>
 								<BookmarkIcon data-icon="inline-start" />
-								Mookmark it
+								Moodmark it
 							</>
 						)}
 					</Button>
