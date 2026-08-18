@@ -342,7 +342,11 @@ const App = () => {
 				{existingBookmark ? (
 					<>
 						<Button
-							className="flex-1"
+							className={cn(
+								"flex-1",
+								!tagsChanged &&
+									"pointer-events-none bg-emerald-800 text-emerald-500 dark:bg-emerald-600/25 dark:text-emerald-500/80",
+							)}
 							variant={tagsChanged ? "default" : "secondary"}
 							onClick={() => void handleUpdate()}
 							disabled={loading || !tagsChanged}
