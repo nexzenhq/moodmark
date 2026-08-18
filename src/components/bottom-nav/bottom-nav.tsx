@@ -16,7 +16,7 @@ export function BottomNav() {
 				layout
 				layoutRoot
 				transition={{ type: "spring", bounce: 0.18, duration: 0.38 }}
-				className="relative isolate flex h-12 items-center gap-1 overflow-hidden rounded-[12px] border border-[#363636] bg-[#1F1F1F]/82 p-1.5 backdrop-blur-[32px] backdrop-saturate-120 dark:bg-[#1F1F1F]/75"
+				className="relative isolate flex h-12 items-center gap-1 overflow-hidden rounded-[12px] border border-[#363636] bg-[#1F1F1F]/82 p-1.5 backdrop-blur-[32px] dark:bg-[#1F1F1F]/75"
 			>
 				<Noise className="-z-10" />
 				<PageMenu />
