@@ -7,8 +7,10 @@ import {
 	setBoardQuery,
 	setBoardView,
 	toggleBoardFavouriteOnly,
+	type BoardView,
 } from "@/stores/board";
 import { NavButton } from "../nav-button";
+import { NavRadioGroup, NavRadioGroupItem } from "../nav-radio-group";
 import { NavSearch } from "../nav-search";
 
 export function BoardActions() {
@@ -18,20 +20,17 @@ export function BoardActions() {
 
 	return (
 		<>
-			<NavButton
-				active={view === "grid"}
-				aria-label="Grid view"
-				onClick={() => setBoardView("grid")}
+			<NavRadioGroup
+				value={view}
+				onValueChange={(value) => setBoardView(value as BoardView)}
 			>
-				<LayoutGrid />
-			</NavButton>
-			<NavButton
-				active={view === "list"}
-				aria-label="List view"
-				onClick={() => setBoardView("list")}
-			>
-				<List />
-			</NavButton>
+				<NavRadioGroupItem value="grid" aria-label="Grid view">
+					<LayoutGrid />
+				</NavRadioGroupItem>
+				<NavRadioGroupItem value="list" aria-label="List view">
+					<List />
+				</NavRadioGroupItem>
+			</NavRadioGroup>
 			<NavSearch
 				value={query}
 				onChange={setBoardQuery}
