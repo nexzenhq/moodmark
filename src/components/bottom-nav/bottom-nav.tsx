@@ -16,7 +16,7 @@ export function BottomNav() {
 				transition={{ type: "spring", bounce: 0.18, duration: 0.38 }}
 				className="relative flex h-12 items-center gap-1 overflow-hidden rounded-[12px] border border-[#363636] bg-[#1F1F1F]/75 p-1.5 backdrop-blur-[32px]"
 			>
-				{/* <Noise /> */}
+				<Noise />
 				<PageMenu />
 				<div className="flex overflow-hidden">
 					<AnimatePresence mode="popLayout" initial={false}>

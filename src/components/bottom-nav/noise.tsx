@@ -1,52 +1,84 @@
+import { useId } from "react";
 import { cn } from "@/lib/utils";
+
+const NOISE = {
+	// Grain scale: higher is finer, lower is coarser.
+	size: 1.45,
+	// Layered detail. Keep between 1 and 4.
+	detail: 2,
+	// Changes the random pattern without changing its character.
+	seed: 2,
+	// Contrast of the grain, from 0 to 1.
+	density: 0.83,
+	// Strength of the complete effect, from 0 to 1.
+	opacity: 0.25,
+	// "multi" produces RGB grain; "mono" produces grayscale grain.
+	colorMode: "multi" as "multi" | "mono",
+};
 
 type NoiseProps = {
 	className?: string;
 };
 
 export function Noise({ className }: NoiseProps) {
+	const filterId = useId();
+	const densityOffset = (1 - NOISE.density) / 2;
+
 	return (
 		<svg
 			aria-hidden
 			className={cn(
-				"pointer-events-none absolute inset-0 h-full w-full rounded-[inherit]",
+				"pointer-events-none absolute inset-0 h-full w-full",
 				className,
 			)}
+			preserveAspectRatio="none"
+			style={{ opacity: NOISE.opacity }}
 		>
 			<filter
-				id="nav-noise"
+				id={filterId}
 				x="0"
 				y="0"
 				width="100%"
 				height="100%"
 				colorInterpolationFilters="sRGB"
 			>
-				{/* size 0.5 → high baseFrequency = fine grain */}
 				<feTurbulence
 					type="fractalNoise"
-					baseFrequency="0.9"
-					numOctaves="4"
+					baseFrequency={`${NOISE.size} ${NOISE.size}`}
+					numOctaves={NOISE.detail}
+					seed={NOISE.seed}
 					stitchTiles="stitch"
-					result="n"
+					result="noise"
 				/>
-				{/* Mono */}
-				<feColorMatrix type="saturate" values="0" in="n" result="mono" />
-				{/* density 83% ≈ 5/6 of samples kept */}
-				<feComponentTransfer in="mono" result="density">
-					<feFuncA type="discrete" tableValues="0 1 1 1 1 1" />
+				{NOISE.colorMode === "mono" && (
+					<feColorMatrix
+						in="noise"
+						type="saturate"
+						values="0"
+						result="coloredNoise"
+					/>
+				)}
+				<feComponentTransfer
+					in={NOISE.colorMode === "mono" ? "coloredNoise" : "noise"}
+				>
+					<feFuncR
+						type="linear"
+						slope={NOISE.density}
+						intercept={densityOffset}
+					/>
+					<feFuncG
+						type="linear"
+						slope={NOISE.density}
+						intercept={densityOffset}
+					/>
+					<feFuncB
+						type="linear"
+						slope={NOISE.density}
+						intercept={densityOffset}
+					/>
 				</feComponentTransfer>
-				{/* black @ 70% */}
-				<feColorMatrix
-					in="density"
-					type="matrix"
-					values="
-            0 0 0 0 0
-            0 0 0 0 0
-            0 0 0 0 0
-            0 0 0 0.7 0"
-				/>
 			</filter>
-			<rect width="100%" height="100%" filter="url(#nav-noise)" />
+			<rect width="100%" height="100%" filter={`url(#${filterId})`} />
 		</svg>
 	);
 }
