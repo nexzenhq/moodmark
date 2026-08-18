@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { usePage } from "@/hooks/use-pages";
 import { PageMenu } from "./page-menu";
+import { Noise } from "./noise";
 
 export function BottomNav() {
 	const { id, page } = usePage();
@@ -13,8 +14,9 @@ export function BottomNav() {
 				layout
 				layoutRoot
 				transition={{ type: "spring", bounce: 0.18, duration: 0.38 }}
-				className="flex items-center gap-1 rounded-full border border-border bg-card/80 p-1 shadow-lg backdrop-blur-xl"
+				className="relative flex h-12 items-center gap-1 overflow-hidden rounded-[12px] border border-[#363636] bg-[#1F1F1F]/75 p-1.5 backdrop-blur-[32px]"
 			>
+				{/* <Noise /> */}
 				<PageMenu />
 				<div className="flex overflow-hidden">
 					<AnimatePresence mode="popLayout" initial={false}>
