@@ -261,9 +261,6 @@ const App = () => {
 		}
 	};
 
-	const handleOpenMoodmarks = () => void openMoodmarks("board");
-	const handleOpenExplore = () => void openMoodmarks("explore");
-
 	return (
 		<div
 			className="flex w-96 max-w-[320px] flex-col bg-cover bg-position-[center_30%] bg-no-repeat p-5 text-foreground"
@@ -397,7 +394,7 @@ const App = () => {
 				<Button
 					variant="popupSecondary"
 					size="lg"
-					onClick={handleOpenMoodmarks}
+					onClick={() => void openMoodmarks("board")}
 				>
 					<FolderOpen data-icon="inline-start" />
 					Open bookmarks
@@ -405,7 +402,7 @@ const App = () => {
 				<Button
 					variant="popupSecondary"
 					size="lg"
-					onClick={handleOpenExplore}
+					onClick={() => void openMoodmarks("explore")}
 					type="button"
 				>
 					<Sparkles data-icon="inline-start" />

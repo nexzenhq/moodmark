@@ -3,6 +3,14 @@ import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/hooks/use-theme";
 import { cn } from "@/lib/utils";
+import type { PageMetadata } from "@/types/page-types";
+
+export const page = {
+	id: "settings",
+	label: "Settings",
+	icon: "settings",
+	order: 30,
+} satisfies PageMetadata;
 
 const SettingsPage = () => {
 	const { dark, toggle } = useTheme();

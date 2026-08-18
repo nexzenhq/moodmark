@@ -2,8 +2,24 @@ import { Sparkles } from "lucide-react";
 import { useStore } from "@nanostores/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DUMMY_FINDS, matchesExploreQuery } from "@/components/explore/fixtures";
+import {
+	DUMMY_FINDS,
+	matchesExploreQuery,
+} from "@/components/explore/fixtures";
 import { $exploreQuery } from "@/stores/explore";
+import { ExploreActions } from "@/components/bottom-nav/actions/explore-actions";
+import type { PageMetadata } from "@/types/page-types";
+
+export const page = {
+	id: "explore",
+	label: "Inspirations",
+	icon: "sparkles",
+	order: 20,
+} satisfies PageMetadata;
+
+// Lets the auto-discovered registry load this page's nav controls
+// without maintaining a separate page-to-actions map.
+export const PageActions = ExploreActions;
 
 const ExplorePage = () => {
 	const query = useStore($exploreQuery);

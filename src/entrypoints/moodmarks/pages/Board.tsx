@@ -3,8 +3,22 @@ import { BoardGrid } from "@/components/moodmarks/grid";
 import { matchesBoardFilters } from "@/components/moodmarks/filters";
 import { DUMMY_MARKS } from "@/components/moodmarks/fixtures";
 import { $boardFavouriteOnly, $boardQuery } from "@/stores/board";
+import { BoardActions } from "@/components/bottom-nav/actions/board-actions";
+import type { PageMetadata } from "@/types/page-types";
 
-const MoodmarksPage = () => {
+export const page = {
+	id: "board",
+	label: "Moodmarks",
+	icon: "layout-grid",
+	order: 10,
+	default: true,
+	keepMounted: true,
+} satisfies PageMetadata;
+
+// Lets the auto-discovered registry load this page's nav controls
+// without maintaining a separate page-to-actions map.
+export const PageActions = BoardActions;
+const BoardPage = () => {
 	return (
 		<div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
 			<div>
@@ -38,4 +52,4 @@ const BoardStatus = () => {
 	);
 };
 
-export default MoodmarksPage;
+export default BoardPage;

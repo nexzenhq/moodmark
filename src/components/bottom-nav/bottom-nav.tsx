@@ -1,12 +1,11 @@
+import { Suspense } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { useStore } from "@nanostores/react";
-import { $page } from "@/stores/page";
-import { PAGE_ACTIONS } from "./actions";
+import { usePage } from "@/hooks/use-pages";
 import { PageMenu } from "./page-menu";
 
 export function BottomNav() {
-	const page = useStore($page);
-	const Actions = PAGE_ACTIONS[page];
+	const { id, page } = usePage();
+	const { Actions } = page;
 
 	return (
 		<nav className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
@@ -20,7 +19,7 @@ export function BottomNav() {
 				<div className="flex overflow-hidden">
 					<AnimatePresence mode="popLayout" initial={false}>
 						<motion.div
-							key={page}
+							key={id}
 							layout
 							initial={{ opacity: 0, filter: "blur(6px)" }}
 							animate={{ opacity: 1, filter: "blur(0px)" }}
@@ -28,7 +27,9 @@ export function BottomNav() {
 							transition={{ duration: 0.18 }}
 							className="flex items-center gap-1"
 						>
-							<Actions />
+							<Suspense fallback={null}>
+								<Actions />
+							</Suspense>
 						</motion.div>
 					</AnimatePresence>
 				</div>

@@ -1,24 +1,41 @@
 import { atom } from "nanostores";
-import {
-	isPage,
-	pageItem,
-	persistPage,
-	readCachedPage,
-	type Page,
-} from "@/lib/page";
+import { PAGE_KEY, pageItem, persistPage } from "@/lib/page";
+import { DEFAULT_PAGE, isPage, type Page } from "@/entrypoints/moodmarks/pages";
 
 export type { Page };
+
+const pageFromHash = (): Page | undefined => {
+	try {
+		const value = decodeURIComponent(window.location.hash.replace(/^#\/?/, ""));
+		return isPage(value) ? value : undefined;
+	} catch {
+		return undefined;
+	}
+};
+
+const cachedPage = (): Page | undefined => {
+	const value = localStorage.getItem(PAGE_KEY);
+	return isPage(value) ? value : undefined;
+};
+
+const initialPage = pageFromHash() ?? cachedPage() ?? DEFAULT_PAGE.id;
 
 /**
  * Active moodmarks view. In-memory for the tab; WXT storage is the bus
  * that the popup uses to force board/explore when opening this page.
  */
-export const $page = atom<Page>(readCachedPage());
+export const $page = atom<Page>(initialPage);
 
 export const setPage = (page: Page) => {
-	if (page === $page.get()) return;
+	if (!isPage(page)) {
+		console.warn(`Ignoring unknown page "${page}".`);
+		return;
+	}
+
 	persistPage(page);
-	$page.set(page);
+	if (page !== $page.get()) $page.set(page);
+	if (pageFromHash() !== page)
+		window.location.hash = `/${encodeURIComponent(page)}`;
 	void pageItem.setValue(page);
 };
 
@@ -26,6 +43,11 @@ const applyFromStorage = (value: unknown) => {
 	if (!isPage(value) || value === $page.get()) return;
 	persistPage(value);
 	$page.set(value);
+	window.history.replaceState(
+		null,
+		"",
+		`${window.location.pathname}${window.location.search}#/${encodeURIComponent(value)}`,
+	);
 };
 
 let stopSync: (() => void) | undefined;
@@ -34,19 +56,45 @@ let stopSync: (() => void) | undefined;
 export const startPageSync = () => {
 	if (stopSync) return;
 
-	void pageItem.getValue().then(applyFromStorage);
-	const unwatch = pageItem.watch(applyFromStorage);
-
-	const resync = () => {
-		void pageItem.getValue().then(applyFromStorage);
+	const startedFromHash = pageFromHash();
+	const applyFromHash = () => {
+		const page = pageFromHash();
+		if (!page) {
+			window.history.replaceState(
+				null,
+				"",
+				`${window.location.pathname}${window.location.search}#/${encodeURIComponent(
+					$page.get(),
+				)}`,
+			);
+			return;
+		}
+		if (page === $page.get()) return;
+		persistPage(page);
+		$page.set(page);
+		void pageItem.setValue(page);
 	};
 
+	applyFromHash();
+	if (startedFromHash) {
+		persistPage(startedFromHash);
+		void pageItem.setValue(startedFromHash);
+	} else {
+		void pageItem.getValue().then(applyFromStorage);
+	}
+	const unwatch = pageItem.watch(applyFromStorage);
+
+	const resync = () => void pageItem.getValue().then(applyFromStorage);
+
+
 	window.addEventListener("focus", resync);
+	window.addEventListener("hashchange", applyFromHash);
 	document.addEventListener("visibilitychange", resync);
 
 	stopSync = () => {
 		unwatch();
 		window.removeEventListener("focus", resync);
+		window.removeEventListener("hashchange", applyFromHash);
 		document.removeEventListener("visibilitychange", resync);
 		stopSync = undefined;
 	};

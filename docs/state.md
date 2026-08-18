@@ -24,12 +24,13 @@ Do not use `$store.get()` to read reactive state during rendering. It does not s
 
 ## Pages and the nav
 
-- `PAGE_VIEWS` in `src/entrypoints/moodmarks/pages/` is the page body.
-- `PAGE_ACTIONS` in `src/components/bottom-nav/actions/` is that page's slot in the island nav.
+- Capitalized `src/entrypoints/moodmarks/pages/**/*.tsx` files are discovered automatically.
+- Each page default-exports its body and exports `page` metadata. It may also export `PageActions` for its island-nav slot.
+- `usePage()` exposes the active definition and switcher. `usePages()` exposes the sorted registry.
 - For a control shared by both, add an atom and setter in `src/stores/`, write it from the action component, and subscribe from the page.
 - Do not lift shared action state through `App` or wrap Nanostores in React context.
 
-The board page stays mounted and gets `hidden` when you leave it. Explore and settings unmount. That is on purpose.
+Pages marked `keepMounted` stay mounted and get `hidden` when inactive. Other pages unmount. Page switching also updates `#/<page-id>` so reload and browser history work.
 
 ## Non-obvious behavior and gotchas
 
