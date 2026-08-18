@@ -2,9 +2,7 @@ import { Suspense } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { usePage } from "@/hooks/use-pages";
 import { PageMenu } from "./page-menu";
-import { Noise } from "./noise";
-import { NavButton } from "./base/nav-button";
-import { Menu } from "lucide-react";
+import { Noise } from "./base/noise";
 
 export function BottomNav() {
 	const { id, page } = usePage();
