@@ -1,43 +1,54 @@
-import { LayoutGrid, List, MousePointer2, Star } from "lucide-react";
+import {
+	Grid2x2,
+	Grid3x2,
+	Maximize,
+	Smartphone,
+	StretchVertical,
+} from "lucide-react";
 import { useStore } from "@nanostores/react";
 import {
+	$boardLayout,
 	$boardQuery,
-	$boardView,
-	$selectionMode,
+	setBoardLayout,
 	setBoardQuery,
-	setBoardView,
-	setSelectionMode,
-	type BoardView,
+	type BoardLayout,
 } from "@/stores/board";
-import { NavButton } from "../base/nav-button";
 import { NavRadioGroup, NavRadioGroupItem } from "../base/nav-radio-group";
 import { NavSearch } from "@/components/bottom-nav/base/nav-search";
 
+const layouts = [
+	{ value: "2grid", label: "Two-column grid", icon: Grid2x2 },
+	{
+		value: "moodmark-cs-threeColumn",
+		label: "Three-column grid",
+		icon: Grid3x2,
+	},
+	{ value: "moodmark-cs-long", label: "Long preview", icon: StretchVertical },
+	{ value: "moodmark-cs-fullscreen", label: "Fullscreen", icon: Maximize },
+	{ value: "moodmark-cs-mobile", label: "Mobile", icon: Smartphone },
+] satisfies {
+	value: BoardLayout;
+	label: string;
+	icon: typeof Grid2x2;
+}[];
+
 export function BoardActions() {
-	const selectionMode = useStore($selectionMode);
 	const query = useStore($boardQuery);
-	const view = useStore($boardView);
+	const layout = useStore($boardLayout);
 
 	return (
 		<>
-			<NavButton
-				active={selectionMode}
-				aria-label="Selection mode"
-				onClick={() => setSelectionMode(!selectionMode)}
-			>
-				<MousePointer2 fill={selectionMode ? "currentColor" : "none"} />
-			</NavButton>
 			<NavRadioGroup
-				value={view}
-				onValueChange={(value) => setBoardView(value as BoardView)}
+				value={layout}
+				onValueChange={(value) => setBoardLayout(value as BoardLayout)}
 			>
-				<NavRadioGroupItem value="grid" aria-label="Grid view">
-					<LayoutGrid />
-				</NavRadioGroupItem>
-				<NavRadioGroupItem value="list" aria-label="List view">
-					<List />
-				</NavRadioGroupItem>
+				{layouts.map(({ value, label, icon: Icon }) => (
+					<NavRadioGroupItem key={value} value={value} aria-label={label}>
+						<Icon className="size-4.25" />
+					</NavRadioGroupItem>
+				))}
 			</NavRadioGroup>
+
 			<NavSearch
 				value={query}
 				onChange={setBoardQuery}
