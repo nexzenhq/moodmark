@@ -1,10 +1,10 @@
 import { useStore } from "@nanostores/react";
+import { BoardGrid } from "@/components/moodmarks/grid";
+import { matchesBoardFilters } from "@/components/moodmarks/filters";
+import { DUMMY_MARKS } from "@/components/moodmarks/fixtures";
 import { $boardFavouriteOnly, $boardQuery } from "@/stores/board";
-import { matchesBoardFilters } from "./filters";
-import { DUMMY_MARKS } from "./fixtures";
-import { BoardGrid } from "./grid";
 
-export const BoardPage = () => {
+const MoodmarksPage = () => {
 	return (
 		<div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
 			<div>
@@ -37,3 +37,5 @@ const BoardStatus = () => {
 		</p>
 	);
 };
+
+export default MoodmarksPage;

@@ -2,10 +2,10 @@ import { Sparkles } from "lucide-react";
 import { useStore } from "@nanostores/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DUMMY_FINDS, matchesExploreQuery } from "@/components/explore/fixtures";
 import { $exploreQuery } from "@/stores/explore";
-import { DUMMY_FINDS, matchesExploreQuery } from "./fixtures";
 
-export const ExplorePage = () => {
+const ExplorePage = () => {
 	const query = useStore($exploreQuery);
 	const finds = DUMMY_FINDS.filter((find) => matchesExploreQuery(find, query));
 
@@ -49,3 +49,5 @@ export const ExplorePage = () => {
 		</div>
 	);
 };
+
+export default ExplorePage;

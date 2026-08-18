@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useTheme } from "@/hooks/use-theme";
 import { cn } from "@/lib/utils";
 
-export const SettingsPage = () => {
+const SettingsPage = () => {
 	const { dark, toggle } = useTheme();
 	const [newTab, setNewTab] = useState(true);
 	const [iframeWarn, setIframeWarn] = useState(true);
@@ -60,6 +60,8 @@ export const SettingsPage = () => {
 		</div>
 	);
 };
+
+export default SettingsPage;
 
 const SettingsRow = ({
 	label,
