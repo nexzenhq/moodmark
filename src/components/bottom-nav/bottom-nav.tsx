@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { usePage } from "@/hooks/use-pages";
 import { PageMenu } from "./page-menu";
 import { Noise } from "./noise";
-import { NavButton } from "./nav-button";
+import { NavButton } from "./base/nav-button";
 import { Menu } from "lucide-react";
 
 export function BottomNav() {

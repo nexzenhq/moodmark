@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { usePage } from "@/hooks/use-pages";
 import type { PageIconName } from "@/entrypoints/moodmarks/pages";
-import { NavButton } from "./nav-button";
+import { NavButton } from "./base/nav-button";
 
 const PAGE_ICONS: Record<PageIconName, typeof LayoutGrid> = {
 	"layout-grid": LayoutGrid,

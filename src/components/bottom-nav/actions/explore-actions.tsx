@@ -1,6 +1,6 @@
 import { useStore } from "@nanostores/react";
 import { $exploreQuery, setExploreQuery } from "@/stores/explore";
-import { NavSearch } from "../nav-search";
+import { NavSearch } from "../base/nav-search";
 
 export function ExploreActions() {
 	const query = useStore($exploreQuery);

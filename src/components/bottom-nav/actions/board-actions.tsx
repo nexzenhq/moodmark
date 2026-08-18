@@ -9,9 +9,9 @@ import {
 	toggleBoardFavouriteOnly,
 	type BoardView,
 } from "@/stores/board";
-import { NavButton } from "../nav-button";
-import { NavRadioGroup, NavRadioGroupItem } from "../nav-radio-group";
-import { NavSearch } from "../nav-search";
+import { NavButton } from "../base/nav-button";
+import { NavRadioGroup, NavRadioGroupItem } from "../base/nav-radio-group";
+import { NavSearch } from "../base/nav-search";
 
 export function BoardActions() {
 	const query = useStore($boardQuery);
