@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
 	FolderOpen,
 	Grid2x2Check,
 	Moon,
+	Pencil,
 	Plus,
 	RotateCcw,
 	Sparkles,
@@ -10,8 +11,15 @@ import {
 	Trash,
 	Bookmark as BookmarkIcon,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { badgeVariants } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+	ContextMenu,
+	ContextMenuContent,
+	ContextMenuGroup,
+	ContextMenuItem,
+	ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import { Input } from "@/components/ui/input";
 import { Logo } from "@/components/logo";
 import { useTheme } from "@/hooks/use-theme";
@@ -21,6 +29,8 @@ import {
 	getBookmarks,
 	getTags,
 	removeBookmark,
+	removeTag,
+	renameTag,
 	updateBookmark,
 } from "@/lib/bookmarks/storage";
 import { openMoodmarks } from "@/lib/moodmarks-tab";
@@ -47,28 +57,130 @@ const sortedTagKey = (tags: string[]) => [...tags].sort().join(",");
 const TagPill = ({
 	tag,
 	selected,
+	editing,
 	onClick,
+	onEdit,
+	onDelete,
+	onRename,
+	onCancelEdit,
 }: {
 	tag: string;
 	selected: boolean;
+	editing: boolean;
 	onClick: () => void;
-}) => (
-	<Badge
-		asChild
-		variant={selected ? "default" : "secondary"}
-		className="text-[11px]"
-	>
-		<button type="button" onClick={onClick}>
-			{tag}
-		</button>
-	</Badge>
-);
+	onEdit: () => void;
+	onDelete: () => void;
+	onRename: (next: string) => void;
+	onCancelEdit: () => void;
+}) => {
+	const [draft, setDraft] = useState(tag);
+	const [menuOpen, setMenuOpen] = useState(false);
+	const skipCloseFocusRef = useRef(false);
+	const ignoreBlurRef = useRef(false);
+
+	useEffect(() => {
+		setDraft(tag);
+		ignoreBlurRef.current = false;
+		setMenuOpen(false);
+	}, [tag, editing]);
+
+	const commitRename = () => {
+		const next = draft.trim();
+		if (!next || next === tag) {
+			onCancelEdit();
+			return;
+		}
+		onRename(next);
+	};
+
+	if (editing) {
+		return (
+			<span
+				className={cn(
+					badgeVariants({ variant: selected ? "default" : "secondary" }),
+					"min-w-8 cursor-text text-[11px]",
+				)}
+			>
+				<span className="relative inline-block">
+					<span aria-hidden className="invisible whitespace-pre">
+						{draft || " "}
+					</span>
+					<input
+						autoFocus
+						aria-label={`Rename tag ${tag}`}
+						value={draft}
+						className="absolute inset-0 size-full border-0 p-0 font-[inherit] text-[length:inherit] leading-inherit outline-none"
+						onChange={(e) => setDraft(e.target.value)}
+						onBlur={() => {
+							if (ignoreBlurRef.current) return;
+							commitRename();
+						}}
+						onKeyDown={(e) => {
+							if (e.key === "Enter") {
+								e.preventDefault();
+								e.currentTarget.blur();
+							}
+							if (e.key === "Escape") {
+								e.preventDefault();
+								ignoreBlurRef.current = true;
+								onCancelEdit();
+							}
+						}}
+					/>
+				</span>
+			</span>
+		);
+	}
+
+	return (
+		<ContextMenu onOpenChange={setMenuOpen}>
+			<ContextMenuTrigger asChild>
+				<button
+					type="button"
+					onClick={onClick}
+					className={cn(
+						badgeVariants({ variant: selected ? "default" : "secondary" }),
+						"text-[11px]",
+						menuOpen && "opacity-40",
+					)}
+				>
+					{tag}
+				</button>
+			</ContextMenuTrigger>
+			<ContextMenuContent
+				onCloseAutoFocus={(event) => {
+					if (skipCloseFocusRef.current) {
+						event.preventDefault();
+						skipCloseFocusRef.current = false;
+					}
+				}}
+			>
+				<ContextMenuGroup>
+					<ContextMenuItem
+						onSelect={() => {
+							skipCloseFocusRef.current = true;
+							onEdit();
+						}}
+					>
+						<Pencil />
+						Edit
+					</ContextMenuItem>
+					<ContextMenuItem variant="destructive" onSelect={onDelete}>
+						<Trash />
+						Delete
+					</ContextMenuItem>
+				</ContextMenuGroup>
+			</ContextMenuContent>
+		</ContextMenu>
+	);
+};
 
 const App = () => {
 	const { dark, toggle } = useTheme();
 	const [allTags, setAllTags] = useState<string[]>([]);
 	const [selectedTags, setSelectedTags] = useState<string[]>([]);
 	const [customTag, setCustomTag] = useState("");
+	const [editingTag, setEditingTag] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
 	const [meta, setMeta] = useState<PageMetadata>(EMPTY_META);
 	const [bookmarked, setBookmarked] = useState(false);
@@ -97,7 +209,6 @@ const App = () => {
 			return;
 		}
 		setExistingBookmark(null);
-		setSelectedTags([]);
 		setBookmarked(false);
 	};
 
@@ -157,6 +268,30 @@ const App = () => {
 		);
 	};
 
+	const handleDeleteTag = async (tag: string) => {
+		await removeTag(tag);
+		setAllTags(await getTags());
+		setSelectedTags((tags) => tags.filter((t) => t !== tag));
+		if (editingTag === tag) setEditingTag(null);
+	};
+
+	const handleRenameTag = async (from: string, to: string) => {
+		const next = to.trim();
+		if (!next || next === from) {
+			setEditingTag(null);
+			return;
+		}
+		await renameTag(from, next);
+		setAllTags(await getTags());
+		setSelectedTags((tags) => {
+			if (!tags.includes(from)) return tags;
+			return tags
+				.map((t) => (t === from ? next : t))
+				.filter((t, i, list) => list.indexOf(t) === i);
+		});
+		setEditingTag(null);
+	};
+
 	const handleAddTag = async () => {
 		const tag = customTag.trim();
 		if (!tag) return;
@@ -196,16 +331,12 @@ const App = () => {
 		setLoading(true);
 		await removeBookmark(existingBookmark.id);
 		await syncBookmarkState(url);
+		setSelectedTags([]);
 		setLoading(false);
 	};
 
-	const handleOpenMoodmarks = () => {
-		void openMoodmarks("board");
-	};
-
-	const handleOpenExplore = () => {
-		void openMoodmarks("explore");
-	};
+	const handleOpenMoodmarks = () => void openMoodmarks("board");
+	const handleOpenExplore = () => void openMoodmarks("explore");
 
 	return (
 		<div
@@ -246,7 +377,12 @@ const App = () => {
 						key={tag}
 						tag={tag}
 						selected={selectedTags.includes(tag)}
+						editing={editingTag === tag}
 						onClick={() => handleTagToggle(tag)}
+						onEdit={() => setEditingTag(tag)}
+						onDelete={() => void handleDeleteTag(tag)}
+						onRename={(next) => void handleRenameTag(tag, next)}
+						onCancelEdit={() => setEditingTag(null)}
 					/>
 				))}
 			</div>

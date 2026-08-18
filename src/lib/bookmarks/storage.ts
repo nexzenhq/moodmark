@@ -2,12 +2,10 @@ import { storage } from "#imports";
 import type { Bookmark } from "@/types";
 import { DEFAULT_TAGS } from "@/lib/data/baseData";
 
-
 const BOOKMARKS_KEY = "moodmark_bookmarks";
 const TAGS_KEY = "moodmark_tags";
 const BOOKMARKS_ITEM = `local:${BOOKMARKS_KEY}` as const;
 const TAGS_ITEM = `local:${TAGS_KEY}` as const;
-
 
 export const getBookmarks = async (): Promise<Bookmark[]> => {
 	const raw = (await storage.getItem<Bookmark[]>(BOOKMARKS_ITEM)) || [];
@@ -99,7 +97,35 @@ export const removeTag = async (tag: string): Promise<void> => {
 	}
 
 	if (bookmarksChanged) await storage.setItem(BOOKMARKS_ITEM, bookmarks);
+};
 
+const replaceTagName = (list: string[], from: string, to: string) => {
+	const next: string[] = [];
+	for (const tag of list) {
+		const value = tag === from ? to : tag;
+		if (!next.includes(value)) next.push(value);
+	}
+	return next;
+};
+
+export const renameTag = async (from: string, to: string): Promise<void> => {
+	const next = to.trim();
+	if (!from || !next || from === next) return;
+
+	const tags = await getTags();
+	if (!tags.includes(from)) return;
+
+	await storage.setItem(TAGS_ITEM, replaceTagName(tags, from, next));
+
+	const bookmarks = await getBookmarks();
+	let bookmarksChanged = false;
+	for (const bookmark of bookmarks) {
+		if (!bookmark.tags.includes(from)) continue;
+		bookmark.tags = replaceTagName(bookmark.tags, from, next);
+		bookmarksChanged = true;
+	}
+
+	if (bookmarksChanged) await storage.setItem(BOOKMARKS_ITEM, bookmarks);
 };
 
 export const clearAllData = async (): Promise<void> => {
@@ -107,8 +133,10 @@ export const clearAllData = async (): Promise<void> => {
 	await storage.setItem(TAGS_ITEM, []);
 };
 
-export const resetTagsToDefault = async (): Promise<void> => await storage.setItem(TAGS_ITEM, DEFAULT_TAGS);
+export const resetTagsToDefault = async (): Promise<void> =>
+	await storage.setItem(TAGS_ITEM, DEFAULT_TAGS);
 
-export const isDefaultTag = (tag: string): boolean => DEFAULT_TAGS.includes(tag);
+export const isDefaultTag = (tag: string): boolean =>
+	DEFAULT_TAGS.includes(tag);
 
 export const getDefaultTags = (): string[] => [...DEFAULT_TAGS];
