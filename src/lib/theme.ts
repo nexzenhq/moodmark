@@ -14,6 +14,6 @@ export const readCachedDark = () => {
 
 export const applyDarkClass = (dark: boolean) => {
 	document.documentElement.classList.toggle("dark", dark);
-	document.documentElement.style.colorScheme = dark ? "dark" : "light";
+	document.documentElement.style.colorScheme = !dark ? "light" : "dark";
 	localStorage.setItem(THEME_KEY, String(dark));
 };
