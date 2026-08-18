@@ -30,7 +30,9 @@ Do not use `$store.get()` to read reactive state during rendering. It does not s
 - For a control shared by both, add an atom and setter in `src/stores/`, write it from the action component, and subscribe from the page.
 - Do not lift shared action state through `App` or wrap Nanostores in React context.
 
-Pages marked `keepMounted` stay mounted and get `hidden` after their first visit. They do not mount in the background before that first visit. Other pages unmount when inactive. Page switching also updates `#/<page-id>` so reload and browser history work.
+Pages marked `keepMounted` stay mounted and get `hidden` after their first visit. it does not mount in the background before that first visit. Other pages unmount when inactive. Page switching also updates `#/<page-id>` so reload and browser history work.
+
+How to add a page or page actions: [pages.md](./pages.md)
 
 ## Non-obvious behavior and gotchas
 
