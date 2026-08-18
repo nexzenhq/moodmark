@@ -12,7 +12,7 @@ export function Bg({ className, dark }: BgProps) {
 	return (
 		<div
 			className={cn(
-				"pointer-events-none fixed inset-0 -z-100 bg-cover bg-center bg-no-repeat select-none",
+				"pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat select-none",
 				className,
 			)}
 			style={{

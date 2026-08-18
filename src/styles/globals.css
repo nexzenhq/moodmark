@@ -248,6 +248,7 @@
 
 /* colors */
 :root {
+	color-scheme: light;
 	--radius: 0.625rem;
 	--background: #d1cfc0;
 	--foreground: #363636;
@@ -288,6 +289,7 @@
 }
 
 .dark {
+	color-scheme: dark;
 	--background: #191919;
 	--foreground: #d1cfc0;
 	--card: #1f1f1f;

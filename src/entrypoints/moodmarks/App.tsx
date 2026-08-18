@@ -1,28 +1,18 @@
-import { Moon, Sun } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { usePage } from "@/hooks/use-page";
 import { useTheme } from "@/hooks/use-theme";
 import { RootWrapper } from "@/components/root-wrapper";
+import { PageMenu } from "@/components/bottom-nav/page-menu";
+import { PAGE_VIEWS } from "./pages";
 
 const App = () => {
-	const { dark, toggle } = useTheme();
+	const { dark } = useTheme();
+	const { page } = usePage();
+	const PageView = PAGE_VIEWS[page];
 
 	return (
-		<RootWrapper dark={dark}>
-			<div className="flex items-center justify-between">
-				<h1 className="font-instrument text-2xl italic">Moodmarks</h1>
-				<Button
-					variant="ghost"
-					size="icon"
-					onClick={toggle}
-					aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-				>
-					{dark ? <Sun /> : <Moon />}
-				</Button>
-			</div>
-			<p className="mt-2 text-sm text-muted-foreground">
-				Theme test page. Toggle here or in the popup, both should update
-				instantly.
-			</p>
+		<RootWrapper dark={dark} className="pb-28">
+			<PageView />
+			<PageMenu />
 		</RootWrapper>
 	);
 };

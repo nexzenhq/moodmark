@@ -1,10 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Moodmark</title>
-		<meta name="manifest.open_in_tab" content="true" />
+		<title>options</title>
+		<style>
+			html {
+				color-scheme: dark;
+			}
+			html,
+			body {
+				background-color: #191919;
+			}
+			html:not(.dark) {
+				color-scheme: light;
+			}
+			html:not(.dark),
+			html:not(.dark) body {
+				background-color: #d1cfc0;
+			}
+		</style>
 		<script>
 			(() => {
 				const stored = localStorage.getItem("moodmark_dark");
@@ -13,6 +28,7 @@
 						? matchMedia("(prefers-color-scheme: dark)").matches
 						: stored === "true";
 				document.documentElement.classList.toggle("dark", dark);
+				document.documentElement.style.colorScheme = dark ? "dark" : "light";
 			})();
 		</script>
 	</head>

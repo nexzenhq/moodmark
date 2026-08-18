@@ -14,7 +14,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Logo } from "@/components/logo";
-import { Icons } from "@/components/utils/icons";
 import { useTheme } from "@/hooks/use-theme";
 import {
 	addBookmark,
@@ -24,12 +23,12 @@ import {
 	removeBookmark,
 	updateBookmark,
 } from "@/lib/bookmarks/storage";
+import { openMoodmarks } from "@/lib/moodmarks-tab";
 import { cn } from "@/lib/utils";
 import type { Bookmark, PageMetadata } from "@/types";
 import bgPopupDark from "~/assets/bg-popup-dark.jpg";
 import bgPopupLight from "~/assets/bg-popup-light.jpg";
 
-const GITHUB_URL = "https://github.com/ardzero/moodmarkit";
 const EMPTY_META: PageMetadata = { title: "", description: "", ogImage: "" };
 
 const getPageMetadata = async (tabId: number): Promise<PageMetadata> => {
@@ -201,13 +200,11 @@ const App = () => {
 	};
 
 	const handleOpenMoodmarks = () => {
-		void browser.tabs.create({
-			url: browser.runtime.getURL("/moodmarks.html"),
-		});
+		void openMoodmarks("board");
 	};
 
-	const handleOpenGithub = () => {
-		window.open(GITHUB_URL, "_blank");
+	const handleOpenExplore = () => {
+		void openMoodmarks("explore");
 	};
 
 	return (
@@ -346,7 +343,7 @@ const App = () => {
 				<Button
 					variant="popupSecondary"
 					size="lg"
-					onClick={handleOpenGithub}
+					onClick={handleOpenExplore}
 					type="button"
 				>
 					<Sparkles data-icon="inline-start" />

@@ -5,6 +5,16 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Moodmark</title>
 		<meta name="manifest.type" content="browser_action" />
+		<style>
+			html,
+			body {
+				background-color: #d1cfc0;
+			}
+			html.dark,
+			html.dark body {
+				background-color: #191919;
+			}
+		</style>
 		<script>
 			(() => {
 				const stored = localStorage.getItem("moodmark_dark");
@@ -13,6 +23,7 @@
 						? matchMedia("(prefers-color-scheme: dark)").matches
 						: stored === "true";
 				document.documentElement.classList.toggle("dark", dark);
+				document.documentElement.style.colorScheme = dark ? "dark" : "light";
 			})();
 		</script>
 	</head>
