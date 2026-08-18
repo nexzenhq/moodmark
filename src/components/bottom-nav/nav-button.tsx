@@ -9,14 +9,12 @@ type NavButtonProps = ComponentProps<typeof Button> & {
 export function NavButton({ active, className, ...props }: NavButtonProps) {
 	return (
 		<Button
-			variant="ghost"
+			variant="nav"
 			// size="icon"
 			data-active={active || undefined}
 			aria-pressed={active}
 			className={cn(
-				"h-full rounded-[8px] text-foreground/55 hover:bg-foreground/8 hover:text-foreground",
-				active &&
-					"bg-primary/20 text-primary hover:bg-primary/25 hover:text-primary",
+				"h-full data-active:bg-[#F76F53]/25 data-active:text-[#F76F53] data-active:hover:bg-[#F76F53]/30",
 				className,
 			)}
 			{...props}

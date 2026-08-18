@@ -23,7 +23,7 @@ export function PageMenu() {
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<NavButton size="lg" aria-label="Open page menu" className="w-auto">
+				<NavButton aria-label="Open page menu" className="w-auto">
 					<Menu data-icon="inline-start" />
 					Menu
 				</NavButton>
