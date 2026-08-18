@@ -1,17 +1,17 @@
 import type { ComponentType } from "react";
-import type { PageMetadata, PageModule } from "@/types/page-types";
+import type { MoodmarkPageMetadata, MoodmarkPageModule } from "@/types/page-types";
 
-export type { PageIconName, PageMetadata } from "@/types/page-types";
+export type { MoodmarkPageIconName, MoodmarkPageMetadata } from "@/types/page-types";
 
 export type PageDefinition = Readonly<
-	PageMetadata & {
+	MoodmarkPageMetadata & {
 		path: string;
 		View: ComponentType;
 		Actions: ComponentType;
 	}
 >;
 
-const modules = import.meta.glob<PageModule>("./**/[A-Z]*.{tsx,jsx}", {
+const modules = import.meta.glob<MoodmarkPageModule>("./**/[A-Z]*.{tsx,jsx}", {
 	eager: true,
 });
 
@@ -19,7 +19,7 @@ const EmptyActions = () => null;
 
 const createPageDefinition = (
 	path: string,
-	module: PageModule,
+	module: MoodmarkPageModule,
 ): PageDefinition => {
 	if (!module.default)
 		throw new Error(`Page "${path}" must have a default export.`);

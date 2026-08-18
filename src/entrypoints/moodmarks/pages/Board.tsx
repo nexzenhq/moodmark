@@ -4,7 +4,7 @@ import { matchesBoardFilters } from "@/components/moodmarks/filters";
 import { DUMMY_MARKS } from "@/components/moodmarks/fixtures";
 import { $boardFavouriteOnly, $boardQuery } from "@/stores/board";
 import { BoardActions } from "@/components/bottom-nav/actions/board-actions";
-import type { PageMetadata } from "@/types/page-types";
+import type { MoodmarkPageMetadata } from "@/types/page-types";
 
 export const page = {
 	id: "board",
@@ -13,7 +13,7 @@ export const page = {
 	order: 10,
 	default: true,
 	keepMounted: true,
-} satisfies PageMetadata;
+} satisfies MoodmarkPageMetadata;
 
 // Lets the auto-discovered registry load this page's nav controls
 // without maintaining a separate page-to-actions map.

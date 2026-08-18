@@ -2,20 +2,20 @@ import type { ComponentType } from "react";
 
 export const PAGE_ICON_NAMES = ["layout-grid", "settings", "sparkles"] as const;
 
-export type PageIconName = (typeof PAGE_ICON_NAMES)[number];
+export type MoodmarkPageIconName = (typeof PAGE_ICON_NAMES)[number];
 
-export type PageMetadata = {
+export type MoodmarkPageMetadata = {
 	id: string;
 	label: string;
-	icon: PageIconName;
+	icon: MoodmarkPageIconName;
 	order?: number;
 	showInMenu?: boolean;
 	default?: boolean;
 	keepMounted?: boolean;
 };
 
-export type PageModule = {
+export type MoodmarkPageModule = {
 	default: ComponentType;
 	PageActions?: ComponentType;
-	page: PageMetadata;
+	page: MoodmarkPageMetadata;
 };

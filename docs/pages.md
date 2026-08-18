@@ -16,14 +16,14 @@ Optional: export `PageActions` for the island-nav slot.
 2. Export `page` and default-export the component.
 
 ```ts
-import type { PageMetadata } from "@/types/page-types";
+import type { MoodmarkPageMetadata } from "@/types/page-types";
 
 export const page = {
 	id: "ideas",
 	label: "Ideas",
 	icon: "sparkles",
 	order: 40,
-} satisfies PageMetadata;
+} satisfies MoodmarkPageMetadata;
 
 const IdeasPage = () => <div>...</div>;
 

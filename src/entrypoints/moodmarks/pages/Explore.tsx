@@ -8,14 +8,14 @@ import {
 } from "@/components/explore/fixtures";
 import { $exploreQuery } from "@/stores/explore";
 import { ExploreActions } from "@/components/bottom-nav/actions/explore-actions";
-import type { PageMetadata } from "@/types/page-types";
+import type { MoodmarkPageMetadata } from "@/types/page-types";
 
 export const page = {
 	id: "explore",
 	label: "Inspirations",
 	icon: "sparkles",
 	order: 20,
-} satisfies PageMetadata;
+} satisfies MoodmarkPageMetadata;
 
 // Lets the auto-discovered registry load this page's nav controls
 // without maintaining a separate page-to-actions map.
