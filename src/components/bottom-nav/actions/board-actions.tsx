@@ -35,7 +35,6 @@ export function BoardActions() {
 				value={query}
 				onChange={setBoardQuery}
 				placeholder="Search moodmarks..."
-				className="w-52 flex-none"
 			/>
 			<NavButton
 				active={favouriteOnly}

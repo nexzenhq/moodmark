@@ -70,7 +70,7 @@ function NavRadioGroup({
 				initial={false}
 				animate={{ x: indicator.x, width: indicator.width }}
 				transition={{ type: "spring", bounce: 0.18, duration: 0.38 }}
-				className="pointer-events-none absolute inset-y-0 left-0 -z-10 bg-[#F76F53]/25 group-has-[[data-state=checked]:hover]/nav-radio-group:bg-[#F76F53]/30"
+				className="pointer-events-none absolute inset-y-0 left-0 -z-10 rounded-[6px] bg-[#F76F53]/25 group-has-[[data-state=checked]:hover]/nav-radio-group:bg-[#F76F53]/30"
 			/>
 			{children}
 		</RadioGroupPrimitive.Root>
@@ -86,7 +86,7 @@ function NavRadioGroupItem({
 		<RadioGroupPrimitive.Item
 			data-slot="nav-radio-group-item"
 			className={cn(
-				"relative z-10 inline-flex h-full min-w-0 flex-1 items-center justify-center px-2 text-xs/relaxed font-semibold whitespace-nowrap text-[#D1CFC0] transition-colors outline-none select-none not-data-checked:hover:bg-[#050505]/60 focus-visible:bg-[#050505]/60 focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 data-checked:text-[#F76F53] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+				"relative z-10 inline-flex h-full min-w-0 flex-1 items-center justify-center rounded-[6px] px-2.25 text-xs/relaxed font-semibold whitespace-nowrap text-[#D1CFC0] transition-colors outline-none select-none not-data-checked:hover:bg-[#050505]/60 focus-visible:bg-[#050505]/60 focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 data-checked:text-[#F76F53] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
 				className,
 			)}
 			{...props}

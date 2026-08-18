@@ -18,18 +18,18 @@ export function NavSearch({
 	return (
 		<label
 			className={cn(
-				"flex h-8 min-w-40 flex-1 items-center gap-1.5 rounded-full bg-foreground/6 px-2.5",
+				"flex w-full max-w-66.25 min-w-40 flex-1 items-center gap-2.5 self-stretch rounded-[8px] bg-[#050505]/50 px-2.5",
 				className,
 			)}
 		>
-			<Search className="size-3.5 shrink-0 text-muted-foreground" />
+			<Search className="size-4 shrink-0 text-[#D1CFC0]" />
 			<Input
 				type="search"
 				autoComplete="off"
 				value={value}
 				onChange={(event) => onChange(event.target.value)}
 				placeholder={placeholder}
-				className="h-8 border-0 bg-transparent px-0 shadow-none focus-visible:bg-transparent dark:bg-transparent dark:focus-visible:bg-transparent"
+				className="border-0 bg-transparent px-0 text-sm! leading-4.5 text-secondary-foreground shadow-none placeholder:text-[#D1CFC0]/55 focus-visible:bg-transparent dark:bg-transparent dark:focus-visible:bg-transparent"
 			/>
 		</label>
 	);
