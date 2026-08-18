@@ -60,7 +60,7 @@ function NavRadioGroup({
 				requestAnimationFrame(syncIndicator);
 			}}
 			className={cn(
-				"group/nav-radio-group relative isolate flex h-full items-stretch overflow-hidden rounded-md bg-[#050505]/45",
+				"group/nav-radio-group relative isolate flex h-full items-stretch overflow-hidden rounded-[8px] bg-[#050505]/45",
 				className,
 			)}
 			{...props}

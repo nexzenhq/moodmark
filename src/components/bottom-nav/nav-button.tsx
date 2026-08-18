@@ -14,7 +14,7 @@ export function NavButton({ active, className, ...props }: NavButtonProps) {
 			data-active={active || undefined}
 			aria-pressed={active}
 			className={cn(
-				"h-full data-active:bg-[#F76F53]/25 data-active:text-[#F76F53] data-active:hover:bg-[#F76F53]/30",
+				"h-full rounded-[8px] data-active:bg-[#F76F53]/25 data-active:text-[#F76F53] data-active:hover:bg-[#F76F53]/30",
 				className,
 			)}
 			{...props}
