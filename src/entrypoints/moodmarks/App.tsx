@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useTheme } from "@/hooks/use-theme";
 import { usePage } from "@/hooks/use-pages";
 import { RootWrapper } from "@/components/root-wrapper";
@@ -7,6 +8,14 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 const App = () => {
 	const { dark } = useTheme();
 	const { id, pages } = usePage();
+	const [visitedPages, setVisitedPages] = useState(() => new Set([id]));
+
+	useEffect(() => {
+		setVisitedPages((visited) => {
+			if (visited.has(id)) return visited;
+			return new Set(visited).add(id);
+		});
+	}, [id]);
 
 	return (
 		<RootWrapper dark={dark}>
@@ -14,7 +23,9 @@ const App = () => {
 				<div className="p-5 pb-28">
 					{pages.map(({ id: pageId, keepMounted, View }) => {
 						const active = pageId === id;
-						if (!active && !keepMounted) return null;
+						const shouldKeepMounted =
+							keepMounted && visitedPages.has(pageId);
+						if (!active && !shouldKeepMounted) return null;
 
 						return (
 							<div
