@@ -99,6 +99,7 @@ const TagPill = ({
 				className={cn(
 					badgeVariants({ variant: selected ? "default" : "secondary" }),
 					"min-w-8 cursor-text text-[11px]",
+					selected && "font-bold",
 				)}
 			>
 				<span className="relative inline-block">
@@ -109,7 +110,7 @@ const TagPill = ({
 						autoFocus
 						aria-label={`Rename tag ${tag}`}
 						value={draft}
-						className="absolute inset-0 size-full border-0 p-0 font-[inherit] text-[length:inherit] leading-inherit outline-none"
+						className="leading-inherit absolute inset-0 size-full border-0 p-0 font-[inherit] text-[length:inherit] outline-none"
 						onChange={(e) => setDraft(e.target.value)}
 						onBlur={() => {
 							if (ignoreBlurRef.current) return;
@@ -141,6 +142,7 @@ const TagPill = ({
 					className={cn(
 						badgeVariants({ variant: selected ? "default" : "secondary" }),
 						"text-[11px]",
+						selected && "font-bold",
 						menuOpen && "opacity-40",
 					)}
 				>
