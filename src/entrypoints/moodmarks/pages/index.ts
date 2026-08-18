@@ -1,4 +1,4 @@
-import { lazy, type ComponentType, type LazyExoticComponent } from "react";
+import type { ComponentType } from "react";
 import type { PageMetadata, PageModule } from "@/types/page-types";
 
 export type { PageIconName, PageMetadata } from "@/types/page-types";
@@ -6,53 +6,40 @@ export type { PageIconName, PageMetadata } from "@/types/page-types";
 export type PageDefinition = Readonly<
 	PageMetadata & {
 		path: string;
-		View: LazyExoticComponent<ComponentType>;
-		Actions: LazyExoticComponent<ComponentType>;
+		View: ComponentType;
+		Actions: ComponentType;
 	}
 >;
 
-const metadataModules = import.meta.glob<PageMetadata>(
-	"./**/[A-Z]*.{tsx,jsx}",
-	{
-		eager: true,
-		import: "page",
-		query: "?page-meta",
-	},
-);
-
-const moduleLoaders = import.meta.glob<PageModule>("./**/[A-Z]*.{tsx,jsx}");
+const modules = import.meta.glob<PageModule>("./**/[A-Z]*.{tsx,jsx}", {
+	eager: true,
+});
 
 const EmptyActions = () => null;
 
 const createPageDefinition = (
 	path: string,
-	metadata: PageMetadata,
+	module: PageModule,
 ): PageDefinition => {
-	const load = moduleLoaders[path];
-	if (!load) throw new Error(`No page loader was generated for "${path}".`);
-	if (!metadata) throw new Error(`Page "${path}" must export page metadata.`);
-	if (!metadata.id || !metadata.label) throw new Error(`Page "${path}" has invalid page metadata.`);
-
+	if (!module.default)
+		throw new Error(`Page "${path}" must have a default export.`);
+	if (!module.page)
+		throw new Error(`Page "${path}" must export page metadata.`);
+	if (!module.page.id || !module.page.label)
+		throw new Error(`Page "${path}" has invalid page metadata.`);
 
 	return Object.freeze({
 		order: 0,
 		showInMenu: true,
-		...metadata,
+		...module.page,
 		path,
-		View: lazy(async () => {
-			const module = await load();
-			if (!module.default) throw new Error(`Page "${path}" must have a default export.`);
-			return { default: module.default };
-		}),
-		Actions: lazy(async () => {
-			const module = await load();
-			return { default: module.PageActions ?? EmptyActions };
-		}),
+		View: module.default,
+		Actions: module.PageActions ?? EmptyActions,
 	});
 };
 
-export const PAGES = Object.entries(metadataModules)
-	.map(([path, metadata]) => createPageDefinition(path, metadata))
+export const PAGES = Object.entries(modules)
+	.map(([path, module]) => createPageDefinition(path, module))
 	.sort(
 		(a, b) => (a.order ?? 0) - (b.order ?? 0) || a.label.localeCompare(b.label),
 	);
@@ -62,17 +49,14 @@ if (PAGES.length === 0)
 		"No pages found. Add a capitalized .tsx file with a default export and page metadata.",
 	);
 
-
 const duplicateIds = PAGES.filter(
 	(page, index) => PAGES.findIndex(({ id }) => id === page.id) !== index,
 ).map(({ id }) => id);
-
 
 if (duplicateIds.length > 0)
 	throw new Error(
 		`Duplicate page ids: ${[...new Set(duplicateIds)].join(", ")}`,
 	);
-
 
 const explicitDefaults = PAGES.filter((page) => page.default);
 
@@ -82,7 +66,6 @@ if (explicitDefaults.length > 1)
 			.map(({ id }) => id)
 			.join(", ")}`,
 	);
-
 
 export const DEFAULT_PAGE = explicitDefaults[0] ?? PAGES[0]!;
 export const PAGE_IDS = PAGES.map(({ id }) => id);

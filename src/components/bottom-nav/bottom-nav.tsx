@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { usePage } from "@/hooks/use-pages";
 import { PageMenu } from "./page-menu";
@@ -53,9 +52,7 @@ export function BottomNav() {
 							}}
 							className="flex items-center gap-1"
 						>
-							<Suspense fallback={null}>
-								<Actions />
-							</Suspense>
+							<Actions />
 						</motion.div>
 					</AnimatePresence>
 				</div>

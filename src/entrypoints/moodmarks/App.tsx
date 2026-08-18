@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { useTheme } from "@/hooks/use-theme";
 import { usePage } from "@/hooks/use-pages";
 import { RootWrapper } from "@/components/root-wrapper";
@@ -13,22 +12,20 @@ const App = () => {
 		<RootWrapper dark={dark}>
 			<ScrollArea className="min-h-0 flex-1">
 				<div className="p-5 pb-28">
-					<Suspense fallback={null}>
-						{pages.map(({ id: pageId, keepMounted, View }) => {
-							const active = pageId === id;
-							if (!active && !keepMounted) return null;
+					{pages.map(({ id: pageId, keepMounted, View }) => {
+						const active = pageId === id;
+						if (!active && !keepMounted) return null;
 
-							return (
-								<div
-									key={pageId}
-									hidden={!active}
-									className={!active ? "hidden" : undefined}
-								>
-									<View />
-								</div>
-							);
-						})}
-					</Suspense>
+						return (
+							<div
+								key={pageId}
+								hidden={!active}
+								className={!active ? "hidden" : undefined}
+							>
+								<View />
+							</div>
+						);
+					})}
 				</div>
 			</ScrollArea>
 			<BottomNav />

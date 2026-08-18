@@ -24,7 +24,7 @@ Do not use `$store.get()` to read reactive state during rendering. It does not s
 
 ## Pages and the nav
 
-- Capitalized `src/entrypoints/moodmarks/pages/**/*.tsx` files are discovered automatically.
+- Capitalized `src/entrypoints/moodmarks/pages/**/*.tsx` files are discovered.
 - Each page default-exports its body and exports `page` metadata. It may also export `PageActions` for its island-nav slot.
 - `usePage()` exposes the active definition and switcher. `usePages()` exposes the sorted registry.
 - For a control shared by both, add an atom and setter in `src/stores/`, write it from the action component, and subscribe from the page.
