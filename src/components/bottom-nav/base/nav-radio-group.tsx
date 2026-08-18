@@ -24,11 +24,10 @@ function NavRadioGroup({
 		);
 		if (!active) return;
 
-		const rootRect = root.getBoundingClientRect();
-		const activeRect = active.getBoundingClientRect();
+		// Layout offsets ignore ancestor transforms (e.g. bottom-nav enter animation).
 		const isLast = active.nextElementSibling == null;
-		const x = activeRect.left - rootRect.left;
-		const width = isLast ? rootRect.width - x : activeRect.width;
+		const x = active.offsetLeft;
+		const width = isLast ? root.clientWidth - x : active.offsetWidth;
 
 		setIndicator((prev) =>
 			prev.x === x && prev.width === width ? prev : { x, width },
@@ -43,9 +42,30 @@ function NavRadioGroup({
 		const root = rootRef.current;
 		if (!root) return;
 
-		const observer = new ResizeObserver(syncIndicator);
-		observer.observe(root);
-		return () => observer.disconnect();
+		const resizeObserver = new ResizeObserver(syncIndicator);
+		resizeObserver.observe(root);
+		for (const item of root.querySelectorAll<HTMLElement>(
+			'[data-slot="nav-radio-group-item"]',
+		)) {
+			resizeObserver.observe(item);
+		}
+
+		const mutationObserver = new MutationObserver(syncIndicator);
+		mutationObserver.observe(root, {
+			attributes: true,
+			subtree: true,
+			attributeFilter: ["data-state"],
+		});
+
+		const frame = requestAnimationFrame(() => {
+			requestAnimationFrame(syncIndicator);
+		});
+
+		return () => {
+			resizeObserver.disconnect();
+			mutationObserver.disconnect();
+			cancelAnimationFrame(frame);
+		};
 	}, [syncIndicator]);
 
 	return (
