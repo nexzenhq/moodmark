@@ -11,9 +11,10 @@ import { matchesBoardFilters } from "./filters";
 
 type BoardCardProps = {
 	bookmark: Bookmark;
+	onEdit: (bookmark: Bookmark) => void;
 };
 
-export const BoardCard = ({ bookmark }: BoardCardProps) => {
+export const BoardCard = ({ bookmark, onEdit }: BoardCardProps) => {
 	const query = useStore($boardQuery);
 	const layout = useStore($boardLayout);
 	const visible = matchesBoardFilters(bookmark, query);
@@ -60,6 +61,7 @@ export const BoardCard = ({ bookmark }: BoardCardProps) => {
 							title="Edit bookmark"
 							variant="secondary"
 							className="size-8"
+							onClick={() => onEdit(bookmark)}
 						>
 							<PencilLine />
 						</Button>
@@ -118,7 +120,7 @@ export const BoardCard = ({ bookmark }: BoardCardProps) => {
  * the embedded page.
  */
 const BoardCardPreview = memo(
-	function BoardCardPreview({ bookmark }: BoardCardProps) {
+	function BoardCardPreview({ bookmark }: { bookmark: Bookmark }) {
 		return (
 			<iframe
 				src={bookmark.url}

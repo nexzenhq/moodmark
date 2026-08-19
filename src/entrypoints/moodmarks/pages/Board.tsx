@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useStore } from "@nanostores/react";
 import { BoardActions } from "@/components/bottom-nav/actions/board-actions";
+import { EditBookmarkDrawer } from "@/components/moodmarks/edit-bookmark";
 import { EmptyBoard } from "@/components/moodmarks/empty-board";
 import { BoardGrid } from "@/components/moodmarks/grid";
 import { matchesBoardFilters } from "@/components/moodmarks/filters";
-import { getBookmarks } from "@/lib/bookmarks/storage";
+import { getBookmarks, getTags } from "@/lib/bookmarks/storage";
 import { $boardQuery } from "@/stores/board";
+import { $page } from "@/stores/page";
 import type { Bookmark } from "@/types";
 import type { MoodmarkPageMetadata } from "@/types/page-types";
 
@@ -24,7 +26,10 @@ export const PageActions = BoardActions;
 
 const BoardPage = () => {
 	const query = useStore($boardQuery);
+	const activePage = useStore($page);
 	const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
+	const [tags, setTags] = useState<string[]>([]);
+	const [editing, setEditing] = useState<Bookmark | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
 
 	const matchCount = useMemo(
@@ -35,8 +40,24 @@ const BoardPage = () => {
 	);
 
 	useEffect(() => {
+		if (activePage !== "board") setEditing(null);
+	}, [activePage]);
+
+	useEffect(() => {
+		if (!editing) return;
+		if (!bookmarks.some((bookmark) => bookmark.id === editing.id)) {
+			setEditing(null);
+		}
+	}, [bookmarks, editing]);
+
+	useEffect(() => {
 		const refresh = async () => {
-			setBookmarks(await getBookmarks());
+			const [nextBookmarks, nextTags] = await Promise.all([
+				getBookmarks(),
+				getTags(),
+			]);
+			setBookmarks(nextBookmarks);
+			setTags(nextTags);
 			setIsLoading(false);
 		};
 
@@ -47,7 +68,7 @@ const BoardPage = () => {
 			area: string,
 		) => {
 			if (area !== "local") return;
-			if (changes.moodmark_bookmarks) void refresh();
+			if (changes.moodmark_bookmarks || changes.moodmark_tags) void refresh();
 		};
 
 		browser.storage.onChanged.addListener(handleStorageChange);
@@ -64,7 +85,12 @@ const BoardPage = () => {
 					No moodmarks match.
 				</p>
 			)}
-			<BoardGrid bookmarks={bookmarks} />
+			<BoardGrid bookmarks={bookmarks} onEdit={setEditing} />
+			<EditBookmarkDrawer
+				bookmark={editing}
+				allTags={tags}
+				onClose={() => setEditing(null)}
+			/>
 		</main>
 	);
 };
