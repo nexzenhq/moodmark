@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Download, Sparkles } from "lucide-react";
-import { Logo } from "@/components/logo";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { getBookmarks, importBookmarks } from "@/lib/bookmarks/storage";
 import { setPage } from "@/stores/page";
@@ -12,7 +12,6 @@ type EmptyBoardProps = {
 
 export const EmptyBoard = ({ onImported }: EmptyBoardProps) => {
 	const inputRef = useRef<HTMLInputElement>(null);
-	const [message, setMessage] = useState<string>();
 
 	const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
 		const file = event.target.files?.[0];
@@ -22,13 +21,15 @@ export const EmptyBoard = ({ onImported }: EmptyBoardProps) => {
 			const json: unknown = JSON.parse(await file.text());
 			const result = await importBookmarks(json);
 			onImported(await getBookmarks());
-			setMessage(
-				result.imported > 0
-					? `${result.imported} moodmark${result.imported === 1 ? "" : "s"} imported.`
-					: "No new moodmarks imported.",
-			);
+			if (result.imported > 0) {
+				toast.success(
+					`${result.imported} moodmark${result.imported === 1 ? "" : "s"} imported.`,
+				);
+			} else {
+				toast("No new moodmarks imported.");
+			}
 		} catch {
-			setMessage("Invalid Moodmark JSON file.");
+			toast.error("Invalid Moodmark JSON file.");
 		} finally {
 			event.target.value = "";
 		}
@@ -36,38 +37,32 @@ export const EmptyBoard = ({ onImported }: EmptyBoardProps) => {
 
 	return (
 		<div className="absolute inset-0 flex items-center justify-center">
-			<div className="flex flex-col items-center gap-10 text-center">
-				<Logo
-					className="size-auto h-fit w-full max-w-30 text-primary"
-					fill="currentColor"
-				/>
+			<div className="flex flex-col items-center gap-8 text-center">
+				<img src="/icon.png" alt="moody" className="size-[130px]" />
 
-				<div>
-					<h1 className="font-instrument text-4xl italic">
-						Add some moodmarks first.
+				<div className="flex flex-col items-center gap-2">
+					<h1 className="font-instrument text-6xl italic">
+						No moodmarks here
+						<span className="font-extrabold text-primary">.</span>
 					</h1>
-					{message && (
-						<p className="mt-2 text-sm text-muted-foreground">{message}</p>
-					)}
-				</div>
+					<div className="flex w-full max-w-118.75 gap-2">
+						<Button
+							variant="secondary"
+							onClick={() => inputRef.current?.click()}
+							className="h-11 w-full flex-1"
+						>
+							<Download />
+							Import Moodmarks
+						</Button>
+						<Button
+							className="h-11 w-full flex-1"
 
-				<div className="flex w-full max-w-118.75 gap-2">
-					<Button
-						variant="secondary"
-						onClick={() => inputRef.current?.click()}
-						className="h-11 w-full flex-1"
-					>
-						<Download />
-						Import Moodmarks
-					</Button>
-					<Button
-						className="h-11 w-full flex-1"
-
-						onClick={() => setPage("explore")}
-					>
-						<Sparkles />
-						Find Inspirations
-					</Button>
+							onClick={() => setPage("explore")}
+						>
+							<Sparkles />
+							Find Inspirations
+						</Button>
+					</div>
 				</div>
 
 				<input

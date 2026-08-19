@@ -4,6 +4,7 @@ import { usePage } from "@/hooks/use-pages";
 import { RootWrapper } from "@/components/root-wrapper";
 import { BottomNav } from "@/components/bottom-nav/bottom-nav";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Toaster } from "@/components/ui/sonner";
 
 const App = () => {
 	const { dark } = useTheme();
@@ -18,28 +19,31 @@ const App = () => {
 	}, [id]);
 
 	return (
-		<RootWrapper dark={dark}>
-			<ScrollArea className="min-h-0 flex-1">
-				<div className="p-5 pb-28">
-					{pages.map(({ id: pageId, keepMounted, View }) => {
-						const active = pageId === id;
-						const shouldKeepMounted = keepMounted && visitedPages.has(pageId);
-						if (!active && !shouldKeepMounted) return null;
+		<>
+			<RootWrapper dark={dark}>
+				<ScrollArea className="min-h-0 flex-1">
+					<div className="p-5 pb-28">
+						{pages.map(({ id: pageId, keepMounted, View }) => {
+							const active = pageId === id;
+							const shouldKeepMounted = keepMounted && visitedPages.has(pageId);
+							if (!active && !shouldKeepMounted) return null;
 
-						return (
-							<div
-								key={pageId}
-								hidden={!active}
-								className={!active ? "hidden" : undefined}
-							>
-								<View />
-							</div>
-						);
-					})}
-				</div>
-			</ScrollArea>
-			<BottomNav />
-		</RootWrapper>
+							return (
+								<div
+									key={pageId}
+									hidden={!active}
+									className={!active ? "hidden" : undefined}
+								>
+									<View />
+								</div>
+							);
+						})}
+					</div>
+				</ScrollArea>
+				<BottomNav />
+			</RootWrapper>
+			<Toaster position="bottom-right" />
+		</>
 	);
 };
 
