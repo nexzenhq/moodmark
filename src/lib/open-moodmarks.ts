@@ -1,5 +1,8 @@
 import { pageItem, persistPage, type Page } from "@/lib/page";
 
+const moodmarksUrl = (page: Page) =>
+	`${browser.runtime.getURL("/moodmarks.html")}#/${encodeURIComponent(page)}`;
+
 const isMoodmarksTab = (tab: { url?: string }) => {
 	if (!tab.url) return false;
 	try {
@@ -13,7 +16,14 @@ const isMoodmarksTab = (tab: { url?: string }) => {
 	}
 };
 
-export const openMoodmarks = async (page: Page) => {
+type OpenMoodmarksOptions = {
+	replaceTabId?: number;
+};
+
+export const openMoodmarks = async (
+	page: Page,
+	options?: OpenMoodmarksOptions,
+) => {
 	persistPage(page);
 	await pageItem.setValue(page);
 
@@ -28,10 +38,21 @@ export const openMoodmarks = async (page: Page) => {
 		if (existing.windowId != null) {
 			await browser.windows.update(existing.windowId, { focused: true });
 		}
+		if (options?.replaceTabId != null && options.replaceTabId !== existing.id) {
+			await browser.tabs.remove(options.replaceTabId);
+		}
+		return;
+	}
+
+	if (options?.replaceTabId != null) {
+		await browser.tabs.update(options.replaceTabId, {
+			url: moodmarksUrl(page),
+			active: true,
+		});
 		return;
 	}
 
 	await browser.tabs.create({
-		url: browser.runtime.getURL("/moodmarks.html"),
+		url: moodmarksUrl(page),
 	});
 };
