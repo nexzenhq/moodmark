@@ -1,6 +1,9 @@
 import { memo } from "react";
 import { useStore } from "@nanostores/react";
+import { Heart, PencilLine, SquareArrowOutUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { updateBookmark } from "@/lib/bookmarks/storage";
 import { cn } from "@/lib/utils";
 import { $boardLayout, $boardQuery } from "@/stores/board";
 import type { Bookmark } from "@/types";
@@ -47,10 +50,49 @@ export const BoardCard = ({ bookmark }: BoardCardProps) => {
 							href={bookmark.url}
 							target="_blank"
 							rel="noopener noreferrer"
-							className="truncate text-sm text-muted-foreground"
+							className="truncate text-sm text-foreground/65"
 						>
 							@{bookmark.url}
 						</a>
+					</div>
+					<div className="flex flex-wrap gap-0.5">
+						<Button
+							title="Edit bookmark"
+							variant="secondary"
+							className="size-8"
+						>
+							<PencilLine />
+						</Button>
+						<Button asChild variant="secondary" className="size-8">
+							<a
+								href={bookmark.url}
+								target="_blank"
+								rel="noopener noreferrer"
+								title="Go to website"
+							>
+								<SquareArrowOutUpRight />
+							</a>
+						</Button>
+						<Button
+							title="Add to favourites"
+							variant="secondary"
+
+							className={cn(
+								"size-8",
+								bookmark.favourite &&
+									"bg-primary text-primary-foreground hover:bg-primary/85 dark:bg-primary/25 dark:text-primary dark:hover:bg-primary/35",
+							)}
+							onClick={() =>
+								void updateBookmark(bookmark.id, {
+									favourite: !bookmark.favourite,
+								})
+							}
+						>
+							<Heart
+								className={cn(bookmark.favourite && "fill-current")}
+								strokeWidth={2}
+							/>
+						</Button>
 					</div>
 				</div>
 
