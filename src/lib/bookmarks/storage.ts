@@ -133,8 +133,42 @@ export const clearAllData = async (): Promise<void> => {
 	await storage.setItem(TAGS_ITEM, []);
 };
 
-export const resetTagsToDefault = async (): Promise<void> =>
-	await storage.setItem(TAGS_ITEM, DEFAULT_TAGS);
+export const resetBookmarks = async (): Promise<void> => {
+	await storage.setItem(BOOKMARKS_ITEM, []);
+};
+
+export const resetTagsToDefault = async (): Promise<void> => {
+	await storage.setItem(TAGS_ITEM, getDefaultTags());
+
+	const bookmarks = await getBookmarks();
+	let bookmarksChanged = false;
+	const next = bookmarks.map((bookmark) => {
+		const tags = bookmark.tags.filter(isDefaultTag);
+		if (tags.length === bookmark.tags.length) return bookmark;
+		bookmarksChanged = true;
+		return { ...bookmark, tags };
+	});
+
+	if (bookmarksChanged) await storage.setItem(BOOKMARKS_ITEM, next);
+};
+
+export const downloadBookmarksJson = (bookmarks: Bookmark[]): void => {
+	const now = new Date();
+	const year = now.getFullYear();
+	const month = String(now.getMonth() + 1).padStart(2, "0");
+	const date = String(now.getDate()).padStart(2, "0");
+	const filename = `moodmark_${year}_${month}_${date}_bookmarks_count_${bookmarks.length}.json`;
+
+	const blob = new Blob([JSON.stringify(bookmarks, null, 2)], {
+		type: "application/json",
+	});
+	const url = URL.createObjectURL(blob);
+	const anchor = document.createElement("a");
+	anchor.href = url;
+	anchor.download = filename;
+	anchor.click();
+	URL.revokeObjectURL(url);
+};
 
 export const isDefaultTag = (tag: string): boolean =>
 	DEFAULT_TAGS.includes(tag);
