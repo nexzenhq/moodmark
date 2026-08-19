@@ -1,11 +1,13 @@
+import { useEffect, useMemo, useState } from "react";
 import { useStore } from "@nanostores/react";
+import { BoardActions } from "@/components/bottom-nav/actions/board-actions";
+import { EmptyBoard } from "@/components/moodmarks/empty-board";
 import { BoardGrid } from "@/components/moodmarks/grid";
 import { matchesBoardFilters } from "@/components/moodmarks/filters";
-import { DUMMY_MARKS } from "@/components/moodmarks/fixtures";
-import { $boardFavouriteOnly, $boardQuery } from "@/stores/board";
-import { BoardActions } from "@/components/bottom-nav/actions/board-actions";
+import { getBookmarks } from "@/lib/bookmarks/storage";
+import { $boardQuery } from "@/stores/board";
+import type { Bookmark } from "@/types";
 import type { MoodmarkPageMetadata } from "@/types/page-types";
-import "@/styles/iframe-styles.css";
 
 export const page = {
 	id: "board",
@@ -19,37 +21,51 @@ export const page = {
 // Lets the auto-discovered registry load this page's nav controls
 // without maintaining a separate page-to-actions map.
 export const PageActions = BoardActions;
+
 const BoardPage = () => {
-	return (
-		<div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-			<div>
-				<p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-					Board
-				</p>
-				<h1 className="font-instrument text-4xl italic">Moodmarks</h1>
-				<p className="mt-1 text-sm text-muted-foreground">
-					Search and filters live in the nav. Cards stay mounted.
-				</p>
-			</div>
-			<BoardStatus />
-			<BoardGrid />
-		</div>
-	);
-};
-
-const BoardStatus = () => {
 	const query = useStore($boardQuery);
-	const favouriteOnly = useStore($boardFavouriteOnly);
-	const matchCount = DUMMY_MARKS.filter((mark) =>
-		matchesBoardFilters(mark, query, favouriteOnly),
-	).length;
+	const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
+	const [isLoading, setIsLoading] = useState(true);
 
-	if (matchCount > 0) return null;
+	const matchCount = useMemo(
+		() =>
+			bookmarks.filter((bookmark) => matchesBoardFilters(bookmark, query))
+				.length,
+		[bookmarks, query],
+	);
+
+	useEffect(() => {
+		const refresh = async () => {
+			setBookmarks(await getBookmarks());
+			setIsLoading(false);
+		};
+
+		void refresh();
+
+		const handleStorageChange = (
+			changes: { [key: string]: Browser.storage.StorageChange },
+			area: string,
+		) => {
+			if (area !== "local") return;
+			if (changes.moodmark_bookmarks) void refresh();
+		};
+
+		browser.storage.onChanged.addListener(handleStorageChange);
+		return () => browser.storage.onChanged.removeListener(handleStorageChange);
+	}, []);
+
+	if (isLoading) return null;
+	if (bookmarks.length === 0) return <EmptyBoard onImported={setBookmarks} />;
 
 	return (
-		<p className="font-instrument text-xl text-muted-foreground italic">
-			No moodmarks match.
-		</p>
+		<main className="">
+			{matchCount === 0 && (
+				<p className="pb-6 text-center font-instrument text-xl text-muted-foreground italic">
+					No moodmarks match.
+				</p>
+			)}
+			<BoardGrid bookmarks={bookmarks} />
+		</main>
 	);
 };
 

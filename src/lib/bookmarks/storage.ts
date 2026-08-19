@@ -140,3 +140,42 @@ export const isDefaultTag = (tag: string): boolean =>
 	DEFAULT_TAGS.includes(tag);
 
 export const getDefaultTags = (): string[] => [...DEFAULT_TAGS];
+
+export const importBookmarks = async (
+	value: unknown,
+): Promise<{ imported: number }> => {
+	if (!Array.isArray(value)) throw new Error("Invalid bookmark file");
+
+	const sanitized: Bookmark[] = value
+		.filter(
+			(item): item is Record<string, unknown> =>
+				item !== null && typeof item === "object",
+		)
+		.map((item) => ({
+			id: String(item.id ?? "").trim(),
+			url: String(item.url ?? "").trim(),
+			title: String(item.title ?? "").trim(),
+			description: String(item.description ?? "").trim(),
+			ogImage: String(item.ogImage ?? "").trim(),
+			tags: Array.isArray(item.tags)
+				? item.tags.map((tag) => String(tag ?? "").trim()).filter(Boolean)
+				: [],
+			favourite: Boolean(item.favourite),
+			createdAt: item.createdAt
+				? new Date(item.createdAt as string | number).getTime()
+				: Date.now(),
+		}))
+		.filter((bookmark) => bookmark.id && bookmark.url);
+
+	if (sanitized.length === 0) throw new Error("No valid bookmarks found");
+
+	const existing = await getBookmarks();
+	const existingIds = new Set(existing.map(({ id }) => id));
+	const newBookmarks = sanitized.filter(({ id }) => !existingIds.has(id));
+
+	for (const bookmark of newBookmarks) {
+		await addBookmark(bookmark);
+	}
+
+	return { imported: newBookmarks.length };
+};

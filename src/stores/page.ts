@@ -18,13 +18,18 @@ const cachedPage = (): Page | undefined => {
 	return isPage(value) ? value : undefined;
 };
 
-const initialPage = pageFromHash() ?? cachedPage() ?? DEFAULT_PAGE.id;
+const resolveInitialPage = (): Page =>
+	pageFromHash() ?? cachedPage() ?? DEFAULT_PAGE.id;
 
 /**
  * Active moodmarks view. In-memory for the tab; WXT storage is the bus
  * that the popup uses to force board/explore when opening this page.
+ *
+ * Start empty. `isPage` / `DEFAULT_PAGE` live in the page registry, and page
+ * modules import this store, so those bindings are still in the TDZ if we
+ * read them at module init. `startPageSync()` fills this in before React mounts.
  */
-export const $page = atom<Page>(initialPage);
+export const $page = atom<Page>("");
 
 export const setPage = (page: Page) => {
 	if (!isPage(page)) {
@@ -56,6 +61,7 @@ let stopSync: (() => void) | undefined;
 export const startPageSync = () => {
 	if (stopSync) return;
 
+	$page.set(resolveInitialPage());
 	const startedFromHash = pageFromHash();
 	const applyFromHash = () => {
 		const page = pageFromHash();

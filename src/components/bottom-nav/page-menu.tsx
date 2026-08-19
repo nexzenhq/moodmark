@@ -8,10 +8,10 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { usePage } from "@/hooks/use-pages";
-import type { PageIconName } from "@/entrypoints/moodmarks/pages";
+import type { MoodmarkPageIconName } from "@/entrypoints/moodmarks/pages";
 import { NavButton } from "./base/nav-button";
 
-const PAGE_ICONS: Record<PageIconName, typeof LayoutGrid> = {
+const PAGE_ICONS: Record<MoodmarkPageIconName, typeof LayoutGrid> = {
 	"layout-grid": LayoutGrid,
 	sparkles: Sparkles,
 	settings: Settings,

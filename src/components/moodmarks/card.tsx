@@ -1,38 +1,91 @@
 import { memo } from "react";
+import { useStore } from "@nanostores/react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import type { DummyMark } from "./fixtures";
+import { $boardLayout, $boardQuery } from "@/stores/board";
+import type { Bookmark } from "@/types";
+import { matchesBoardFilters } from "./filters";
 
-type BoardCardPreviewProps = {
-	mark: DummyMark;
+type BoardCardProps = {
+	bookmark: Bookmark;
+};
+
+export const BoardCard = ({ bookmark }: BoardCardProps) => {
+	const query = useStore($boardQuery);
+	const layout = useStore($boardLayout);
+	const visible = matchesBoardFilters(bookmark, query);
+
+	return (
+		<div
+			className={cn("bookmark h-fit", !visible && "hidden")}
+			hidden={!visible}
+		>
+			<BoardCardPreview bookmark={bookmark} />
+
+			<div
+				className={cn(
+					"moodmark-bookmark-content mt-1 flex flex-col gap-3 px-3",
+					layout === "moodmark-cs-fullscreen" && "mt-3",
+				)}
+			>
+				<div className="flex w-full flex-wrap items-center justify-between gap-4">
+					<div
+						className={cn(
+							"flex min-w-0 flex-col",
+							layout === "moodmark-cs-mobile" ? "max-w-81.25" : "max-w-100",
+						)}
+					>
+						<a
+							href={bookmark.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="truncate text-base font-semibold text-foreground"
+						>
+							{bookmark.title || bookmark.url}
+						</a>
+						<a
+							href={bookmark.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="truncate text-sm text-muted-foreground"
+						>
+							@{bookmark.url}
+						</a>
+					</div>
+				</div>
+
+				{bookmark.tags.length > 0 && (
+					<>
+						<div className="h-px w-full bg-primary/25" />
+						<div className="mb-2 flex flex-wrap gap-1">
+							{bookmark.tags.map((tag) => (
+								<Badge key={tag} variant="secondary">
+									{tag}
+								</Badge>
+							))}
+						</div>
+					</>
+				)}
+			</div>
+		</div>
+	);
 };
 
 /**
- * Stand-in for the future iframe. Keep this memoized on `mark.id` only so
- * search/view/filter re-renders never reload the embedded page.
+ * Iframe only. Memoized on id+url so search/layout re-renders never reload
+ * the embedded page.
  */
-export const BoardCardPreview = memo(
-	function BoardCardPreview({ mark }: BoardCardPreviewProps) {
+const BoardCardPreview = memo(
+	function BoardCardPreview({ bookmark }: BoardCardProps) {
 		return (
-			<>
-				<div
-					data-preview
-					className={cn("h-28 w-full", mark.swatch)}
-					aria-hidden
-				/>
-				<div className="flex flex-col gap-2 p-3">
-					<h2 className="text-sm font-semibold">{mark.title}</h2>
-					<p className="text-xs text-muted-foreground">{mark.url}</p>
-					<div className="flex flex-wrap gap-1">
-						{mark.tags.map((tag) => (
-							<Badge key={tag} variant="secondary">
-								{tag}
-							</Badge>
-						))}
-					</div>
-				</div>
-			</>
+			<iframe
+				src={bookmark.url}
+				className="bookmark-iframe relative border-none"
+				title={bookmark.title || bookmark.url}
+			/>
 		);
 	},
-	(prev, next) => prev.mark.id === next.mark.id,
+	(prev, next) =>
+		prev.bookmark.id === next.bookmark.id &&
+		prev.bookmark.url === next.bookmark.url,
 );

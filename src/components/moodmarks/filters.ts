@@ -1,18 +1,13 @@
-import type { DummyMark } from "./fixtures";
+import type { Bookmark } from "@/types";
 
-export const matchesBoardFilters = (
-	mark: DummyMark,
-	query: string,
-	favouriteOnly: boolean,
-) => {
-	if (favouriteOnly && !mark.favourite) return false;
-
+export const matchesBoardFilters = (bookmark: Bookmark, query: string) => {
 	const needle = query.trim().toLowerCase();
 	if (!needle) return true;
 
 	return (
-		mark.title.toLowerCase().includes(needle) ||
-		mark.url.toLowerCase().includes(needle) ||
-		mark.tags.some((tag) => tag.toLowerCase().includes(needle))
+		bookmark.title.toLowerCase().includes(needle) ||
+		bookmark.url.toLowerCase().includes(needle) ||
+		bookmark.description.toLowerCase().includes(needle) ||
+		bookmark.tags.some((tag) => tag.toLowerCase().includes(needle))
 	);
 };

@@ -13,14 +13,8 @@
 	box-shadow: -2px 2px 45px -8px rgba(74, 74, 74, 0.53);
 	-webkit-box-shadow: -2px 2px 45px -8px rgba(74, 74, 74, 0.53);
 	-moz-box-shadow: -2px 2px 45px -8px rgba(74, 74, 74, 0.53);
-}
-iframe {
 	overflow-clip-margin: content-box !important;
 	overflow: clip !important;
-	/* border-width: 2px; */
-	border-style: inset;
-	border-color: initial;
-	border-image: initial;
 }
 
 /* grid sizes */

@@ -23,8 +23,7 @@ const App = () => {
 				<div className="p-5 pb-28">
 					{pages.map(({ id: pageId, keepMounted, View }) => {
 						const active = pageId === id;
-						const shouldKeepMounted =
-							keepMounted && visitedPages.has(pageId);
+						const shouldKeepMounted = keepMounted && visitedPages.has(pageId);
 						if (!active && !shouldKeepMounted) return null;
 
 						return (
