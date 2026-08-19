@@ -58,7 +58,7 @@ export const EditBookmarkDrawer = ({
 				if (!open) onClose();
 			}}
 		>
-			<DrawerContent className="data-[vaul-drawer-direction=right]:h-full data-[vaul-drawer-direction=right]:sm:max-w-md">
+			<DrawerContent className="text-foreground before:bg-background data-[vaul-drawer-direction=right]:h-full data-[vaul-drawer-direction=right]:sm:max-w-md dark:text-popover-foreground dark:before:bg-popover">
 				{visibleBookmark ? (
 					<EditBookmarkForm
 						key={visibleBookmark.id}
@@ -224,8 +224,9 @@ const EditBookmarkForm = ({
 								))}
 							</div>
 						)}
-						<InputGroup className="h-8">
+						<InputGroup className="h-8 border-transparent bg-secondary/70 has-[[data-slot=input-group-control]:focus-visible]:border-transparent has-[[data-slot=input-group-control]:focus-visible]:bg-secondary/85 has-[[data-slot=input-group-control]:focus-visible]:ring-0 dark:bg-input/50 dark:has-[[data-slot=input-group-control]:focus-visible]:bg-secondary/70">
 							<InputGroupInput
+								className="focus-visible:bg-transparent dark:focus-visible:bg-transparent"
 								value={tagInput}
 								onChange={(event) => setTagInput(event.target.value)}
 								onKeyDown={handleTagKeyDown}
@@ -233,7 +234,13 @@ const EditBookmarkForm = ({
 								aria-label="Add custom tag"
 							/>
 							<InputGroupAddon align="inline-end">
-								<InputGroupButton onClick={handleAddTag}>Add</InputGroupButton>
+								<InputGroupButton
+									variant="default"
+									onClick={handleAddTag}
+									disabled={!tagInput.trim()}
+								>
+									Add
+								</InputGroupButton>
 							</InputGroupAddon>
 						</InputGroup>
 						{availableTags.length > 0 && (
