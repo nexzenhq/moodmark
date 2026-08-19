@@ -56,10 +56,10 @@ export const BoardCard = ({ bookmark }: BoardCardProps) => {
 
 				{bookmark.tags.length > 0 && (
 					<>
-						<div className="h-px w-full bg-primary/25" />
+						<div className="h-px w-full bg-primary dark:bg-primary/25" />
 						<div className="mb-2 flex flex-wrap gap-1">
 							{bookmark.tags.map((tag) => (
-								<Badge key={tag} variant="secondary">
+								<Badge key={tag} className="text-[11px]">
 									{tag}
 								</Badge>
 							))}
