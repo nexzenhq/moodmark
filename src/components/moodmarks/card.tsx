@@ -153,7 +153,7 @@ const BoardCardPreview = memo(
 		return (
 			<iframe
 				src={bookmark.url}
-				className="bookmark-iframe relative border-none"
+				className="bookmark-iframe relative border-none select-none"
 				title={bookmark.title || bookmark.url}
 			/>
 		);
