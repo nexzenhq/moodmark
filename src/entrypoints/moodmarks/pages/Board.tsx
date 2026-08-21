@@ -6,7 +6,12 @@ import { EmptyBoard } from "@/components/moodmarks/empty-board";
 import { BoardGrid } from "@/components/moodmarks/grid";
 import { matchesBoardFilters } from "@/components/moodmarks/filters";
 import { getBookmarks, getTags } from "@/lib/bookmarks/storage";
-import { $boardQuery } from "@/stores/board";
+import {
+	$boardFavouriteOnly,
+	$boardQuery,
+	$boardSelectedTags,
+	pruneBoardSelectedTags,
+} from "@/stores/board";
 import { $page } from "@/stores/page";
 import type { Bookmark } from "@/types";
 import type { MoodmarkPageMetadata } from "@/types/page-types";
@@ -26,6 +31,8 @@ export const PageActions = BoardActions;
 
 const BoardPage = () => {
 	const query = useStore($boardQuery);
+	const selectedTags = useStore($boardSelectedTags);
+	const favouriteOnly = useStore($boardFavouriteOnly);
 	const activePage = useStore($page);
 	const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
 	const [tags, setTags] = useState<string[]>([]);
@@ -34,9 +41,10 @@ const BoardPage = () => {
 
 	const matchCount = useMemo(
 		() =>
-			bookmarks.filter((bookmark) => matchesBoardFilters(bookmark, query))
-				.length,
-		[bookmarks, query],
+			bookmarks.filter((bookmark) =>
+				matchesBoardFilters(bookmark, query, selectedTags, favouriteOnly),
+			).length,
+		[bookmarks, query, selectedTags, favouriteOnly],
 	);
 
 	useEffect(() => {
@@ -58,6 +66,7 @@ const BoardPage = () => {
 			]);
 			setBookmarks(nextBookmarks);
 			setTags(nextTags);
+			pruneBoardSelectedTags(nextTags);
 			setIsLoading(false);
 		};
 

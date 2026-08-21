@@ -28,6 +28,7 @@ export function NavSearch({
 				autoComplete="off"
 				value={value}
 				onChange={(event) => onChange(event.target.value)}
+				onKeyDown={(event) => event.stopPropagation()}
 				placeholder={placeholder}
 				className="border-0 bg-transparent px-0 text-sm! leading-4.5 text-secondary-foreground shadow-none placeholder:text-[#D1CFC0]/55 focus-visible:bg-transparent dark:bg-transparent dark:focus-visible:bg-transparent"
 			/>

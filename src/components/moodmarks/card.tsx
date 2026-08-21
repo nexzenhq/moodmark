@@ -5,7 +5,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { updateBookmark } from "@/lib/bookmarks/storage";
 import { cn } from "@/lib/utils";
-import { $boardLayout, $boardQuery } from "@/stores/board";
+import {
+	$boardFavouriteOnly,
+	$boardLayout,
+	$boardQuery,
+	$boardSelectedTags,
+} from "@/stores/board";
 import type { Bookmark } from "@/types";
 import { matchesBoardFilters } from "./filters";
 
@@ -16,8 +21,15 @@ type BoardCardProps = {
 
 export const BoardCard = ({ bookmark, onEdit }: BoardCardProps) => {
 	const query = useStore($boardQuery);
+	const selectedTags = useStore($boardSelectedTags);
+	const favouriteOnly = useStore($boardFavouriteOnly);
 	const layout = useStore($boardLayout);
-	const visible = matchesBoardFilters(bookmark, query);
+	const visible = matchesBoardFilters(
+		bookmark,
+		query,
+		selectedTags,
+		favouriteOnly,
+	);
 
 	return (
 		<div

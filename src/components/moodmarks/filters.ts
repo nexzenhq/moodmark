@@ -1,6 +1,19 @@
 import type { Bookmark } from "@/types";
 
-export const matchesBoardFilters = (bookmark: Bookmark, query: string) => {
+export const matchesBoardFilters = (
+	bookmark: Bookmark,
+	query: string,
+	selectedTags: string[] = [],
+	favouriteOnly = false,
+) => {
+	if (favouriteOnly && !bookmark.favourite) return false;
+	if (
+		selectedTags.length > 0 &&
+		!selectedTags.every((tag) => bookmark.tags.includes(tag))
+	) {
+		return false;
+	}
+
 	const needle = query.trim().toLowerCase();
 	if (!needle) return true;
 
