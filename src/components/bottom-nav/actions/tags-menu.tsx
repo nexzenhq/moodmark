@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Tags } from "lucide-react";
+import { Heart, Tags, BrushCleaning } from "lucide-react";
 import {
 	NavDropdown,
 	NavDropdownContent,
@@ -9,7 +9,8 @@ import {
 import { NavButton } from "@/components/bottom-nav/base/nav-button";
 import { badgeVariants } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-
+import { NavSearch } from "@/components/bottom-nav/base/nav-search";
+import { ScrollArea } from "@/components/ui/scroll-area";
 const MOCK_TAGS = [
 	"design",
 	"creative",
@@ -63,31 +64,50 @@ export function TagsMenu() {
 				side="top"
 				align="end"
 				sideOffset={15}
-				className="-mr-1.5 w-[320px]"
+				className="relative -mr-1.5 w-[320px]"
 			>
 				<NavDropdownGroup>
-					<div className="flex flex-wrap gap-1">
-						{MOCK_TAGS.map((tag) => {
-							const selected = selectedTags.includes(tag);
+					<NavSearch
+						value=""
+						onChange={() => {}}
+						placeholder="Search 23 tags..."
+						className="mb-3 max-w-full bg-[#050505]/40 focus-within:bg-[#050505]/50"
+					/>
+					<ScrollArea className="h-[180px]">
+						<div className="mb-13 flex flex-1 flex-wrap gap-1">
+							{MOCK_TAGS.map((tag) => {
+								const selected = selectedTags.includes(tag);
 
-							return (
-								<button
-									key={tag}
-									type="button"
-									aria-pressed={selected}
-									onClick={() => handleToggleTag(tag)}
-									className={cn(
-										badgeVariants({
-											variant: selected ? "default" : "secondary",
-										}),
-										"text-[11px]",
-										selected && "font-bold",
-									)}
-								>
-									{tag}
-								</button>
-							);
-						})}
+								return (
+									<button
+										key={tag}
+										type="button"
+										aria-pressed={selected}
+										onClick={() => handleToggleTag(tag)}
+										className={cn(
+											badgeVariants({
+												variant: selected ? "default" : "secondary",
+											}),
+											"text-[11px]",
+											selected && "font-bold",
+										)}
+									>
+										{tag}
+									</button>
+								);
+							})}
+						</div>
+					</ScrollArea>
+					<div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[80px] bg-linear-to-t from-[#363636] from-55% to-transparent select-none" />
+					<div className="absolute inset-x-0 bottom-0 z-20 flex gap-2 px-2.5 pb-2.5">
+						<NavButton className="h-8 grow">
+							<Heart />
+							Favorites
+						</NavButton>
+						<NavButton className="h-8 grow">
+							<BrushCleaning />
+							Clear All
+						</NavButton>
 					</div>
 				</NavDropdownGroup>
 			</NavDropdownContent>
