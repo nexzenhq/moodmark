@@ -137,12 +137,12 @@ export function SelectMenu({ className }: SelectMenuProps) {
 					className="-mr-1.5 w-fit py-1.5 pr-2"
 				>
 					<div className="flex items-center justify-center gap-2">
-						<div className="">
+						<div>
 							<p className="text-xs font-medium opacity-75">Selected</p>
-							<h3 className="-mt-[1px] text-sm font-semibold">
-								<span className="font-bold text-primary">
+							<h3 className="-mt-[1px] flex w-[105px] gap-1 text-sm font-semibold">
+								<div className="w-[22px] text-center font-bold text-primary">
 									{padCount(selectedCount)}
-								</span>{" "}
+								</div>{" "}
 								Moodmark{selectedCount === 1 ? "" : "s"}
 							</h3>
 						</div>
@@ -150,7 +150,7 @@ export function SelectMenu({ className }: SelectMenuProps) {
 							<Field>
 								<NavButton
 									asChild
-									className="h-9 cursor-pointer gap-1.5 px-2.5"
+									className="h-9 w-[115px]! cursor-pointer gap-1.5 px-2.5"
 									active={allSelected}
 									disabled={visibleCount === 0}
 								>
