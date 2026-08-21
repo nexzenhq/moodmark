@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { useStore } from "@nanostores/react";
 import { BoardActions } from "@/components/bottom-nav/actions/board-actions";
 import { EditBookmarkDrawer } from "@/components/moodmarks/edit-bookmark";
@@ -70,6 +70,34 @@ const BoardPage = () => {
 			setEditing(null);
 		}
 	}, [bookmarks, editing]);
+
+	useLayoutEffect(() => {
+		if (activePage !== "board" || isLoading || bookmarks.length === 0) return;
+
+		const viewport = document.querySelector<HTMLElement>(
+			"[data-slot='scroll-area-viewport']",
+		);
+		if (!viewport) return;
+
+		const y = viewport.scrollTop;
+
+		const pin = () => {
+			viewport.scrollTop = y;
+		};
+		const unlock = () => {
+			viewport.removeEventListener("scroll", pin);
+			document.removeEventListener("wheel", unlock);
+			document.removeEventListener("pointerdown", unlock);
+			document.removeEventListener("keydown", unlock);
+		};
+
+		viewport.addEventListener("scroll", pin);
+		document.addEventListener("wheel", unlock, { passive: true });
+		document.addEventListener("pointerdown", unlock);
+		document.addEventListener("keydown", unlock);
+
+		return unlock;
+	}, [activePage, isLoading, bookmarks.length]);
 
 	useEffect(() => {
 		const refresh = async () => {

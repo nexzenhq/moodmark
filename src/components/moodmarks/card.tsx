@@ -151,11 +151,15 @@ export const BoardCard = ({ bookmark, onEdit }: BoardCardProps) => {
 const BoardCardPreview = memo(
 	function BoardCardPreview({ bookmark }: { bookmark: Bookmark }) {
 		return (
-			<iframe
-				src={bookmark.url}
-				className="bookmark-iframe relative border-none select-none"
-				title={bookmark.title || bookmark.url}
-			/>
+			<div className="bookmark-iframe-frame">
+				<iframe
+					src={bookmark.url}
+					className="bookmark-iframe relative border-none select-none"
+					title={bookmark.title || bookmark.url}
+					tabIndex={-1}
+					loading="lazy"
+				/>
+			</div>
 		);
 	},
 	(prev, next) =>

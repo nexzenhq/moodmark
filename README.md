@@ -13,3 +13,4 @@ This template should help get you started developing with React in WXT.
 [ ] Design Analysis
 [ ] Arrow down to hide the bottom nav
 [ ] Free syncing across devices using GDrive
+[ ] live preview performance mode (showing tag selectors first before loading any iframes)
