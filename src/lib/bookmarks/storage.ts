@@ -28,12 +28,18 @@ export const addBookmark = async (b: Bookmark): Promise<void> => {
 	if (changed) await storage.setItem(TAGS_ITEM, tags);
 };
 
-export const removeBookmark = async (id: string): Promise<void> => {
+export const removeBookmarks = async (ids: string[]): Promise<void> => {
+	if (ids.length === 0) return;
+	const idSet = new Set(ids);
 	const bookmarks = await getBookmarks();
 	await storage.setItem(
 		BOOKMARKS_ITEM,
-		bookmarks.filter((b) => b.id !== id),
+		bookmarks.filter((bookmark) => !idSet.has(bookmark.id)),
 	);
+};
+
+export const removeBookmark = async (id: string): Promise<void> => {
+	await removeBookmarks([id]);
 };
 
 export const updateBookmark = async (

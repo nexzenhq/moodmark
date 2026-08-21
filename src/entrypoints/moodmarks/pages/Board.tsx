@@ -10,7 +10,9 @@ import {
 	$boardFavouriteOnly,
 	$boardQuery,
 	$boardSelectedTags,
+	pruneBoardSelectedIds,
 	pruneBoardSelectedTags,
+	setBoardVisibleIds,
 } from "@/stores/board";
 import { $page } from "@/stores/page";
 import type { Bookmark } from "@/types";
@@ -39,13 +41,24 @@ const BoardPage = () => {
 	const [editing, setEditing] = useState<Bookmark | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
 
-	const matchCount = useMemo(
+	const visibleIds = useMemo(
 		() =>
-			bookmarks.filter((bookmark) =>
-				matchesBoardFilters(bookmark, query, selectedTags, favouriteOnly),
-			).length,
+			bookmarks
+				.filter((bookmark) =>
+					matchesBoardFilters(bookmark, query, selectedTags, favouriteOnly),
+				)
+				.map((bookmark) => bookmark.id),
 		[bookmarks, query, selectedTags, favouriteOnly],
 	);
+	const matchCount = visibleIds.length;
+
+	useEffect(() => {
+		setBoardVisibleIds(visibleIds);
+	}, [visibleIds]);
+
+	useEffect(() => {
+		pruneBoardSelectedIds(bookmarks.map((bookmark) => bookmark.id));
+	}, [bookmarks]);
 
 	useEffect(() => {
 		if (activePage !== "board") setEditing(null);

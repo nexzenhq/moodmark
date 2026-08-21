@@ -45,6 +45,8 @@
 	--color-primary: var(--primary);
 	--color-popover-foreground: var(--popover-foreground);
 	--color-popover: var(--popover);
+	--color-dialog-foreground: var(--dialog-foreground);
+	--color-dialog: var(--dialog);
 	--color-card-foreground: var(--card-foreground);
 	--color-card: var(--card);
 	--color-foreground: var(--foreground);
@@ -255,6 +257,8 @@
 	--card-foreground: ;
 	--popover: #545452;
 	--popover-foreground: #d1cfc0;
+	--dialog: #e3e1d4;
+	--dialog-foreground: #363636;
 	--primary: #e35639;
 	--primary-foreground: #faf5f5;
 	--secondary: #363636;
@@ -294,6 +298,8 @@
 	--card-foreground: #d1cfc0;
 	--popover: #1f1f1f;
 	--popover-foreground: #d1cfc0;
+	--dialog: #1f1f1f;
+	--dialog-foreground: #d1cfc0;
 	--primary: #f76f53;
 	--primary-foreground: #faf5f5;
 	--secondary: #363636;

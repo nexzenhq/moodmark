@@ -1,5 +1,6 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useStore } from "@nanostores/react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
 	NavPopover,
@@ -8,70 +9,226 @@ import {
 } from "@/components/bottom-nav/base/nav-popover";
 import { MousePointer2, Download, Trash2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Field, FieldLabel, FieldGroup } from "@/components/ui/field";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { NavButton } from "@/components/bottom-nav/base/nav-button";
+import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
+import { Spinner } from "@/components/ui/spinner";
+import {
+	downloadBookmarksJson,
+	getBookmarks,
+	removeBookmarks,
+} from "@/lib/bookmarks/storage";
+import {
+	$boardSelectedIds,
+	$boardVisibleIds,
+	setBoardSelectedIds,
+	toggleBoardSelectAll,
+} from "@/stores/board";
 import { $selectMenuOpen, setSelectMenuOpen } from "@/stores/nav";
 
 type SelectMenuProps = {
 	className?: string;
 };
 
+type BusyAction = "export" | "delete";
+
+const padCount = (count: number) => String(count).padStart(2, "0");
+
 export function SelectMenu({ className }: SelectMenuProps) {
 	const open = useStore($selectMenuOpen);
+	const selectedIds = useStore($boardSelectedIds);
+	const visibleIds = useStore($boardVisibleIds);
 	const triggerRef = useRef<HTMLButtonElement>(null);
+	const [deleteOpen, setDeleteOpen] = useState(false);
+	const [busy, setBusy] = useState<BusyAction | null>(null);
+
+	const selectedCount = selectedIds.length;
+	const visibleCount = visibleIds.length;
+	const allSelected =
+		visibleCount > 0 &&
+		selectedCount === visibleCount &&
+		visibleIds.every((id) => selectedIds.includes(id));
+
+	const handleExport = async () => {
+		if (selectedCount === 0 || busy) {
+			if (selectedCount === 0) toast.error("Select moodmarks first.");
+			return;
+		}
+
+		setBusy("export");
+		try {
+			const selected = new Set(selectedIds);
+			const bookmarks = (await getBookmarks()).filter((bookmark) =>
+				selected.has(bookmark.id),
+			);
+			if (bookmarks.length === 0) {
+				toast.error("Select moodmarks first.");
+				return;
+			}
+			downloadBookmarksJson(bookmarks);
+		} catch (cause) {
+			console.error("Could not export selected moodmarks.", cause);
+			toast.error("Could not export selected moodmarks.");
+		} finally {
+			setTimeout(() => setBusy(null), 400);
+		}
+	};
+
+	const handleDelete = async () => {
+		if (selectedCount === 0 || busy) return;
+
+		setBusy("delete");
+		try {
+			const count = selectedCount;
+			await removeBookmarks(selectedIds);
+			setBoardSelectedIds([]);
+			setDeleteOpen(false);
+			toast.success(`Deleted ${count} moodmark${count === 1 ? "" : "s"}.`);
+		} catch (cause) {
+			console.error("Could not delete selected moodmarks.", cause);
+			toast.error("Could not delete selected moodmarks.");
+		} finally {
+			setBusy(null);
+		}
+	};
 
 	return (
-		<NavPopover open={open} onOpenChange={setSelectMenuOpen}>
-			<NavPopoverTrigger asChild>
-				<NavButton
-					ref={triggerRef}
-					active={open}
-					aria-label={"Select moodmarks"}
-					className={cn("size-8", className)}
-				>
-					<MousePointer2 className={cn("size-4", open && "fill-current")} />
-					<span className="sr-only">Select moodmarks</span>
-				</NavButton>
-			</NavPopoverTrigger>
-			<NavPopoverContent
-				onInteractOutside={(event) => {
-					const target = event.target as Node;
-					if (triggerRef.current?.contains(target)) return;
-					event.preventDefault();
+		<>
+			<NavPopover
+				modal={false}
+				open={open}
+				onOpenChange={(next) => {
+					if (!next && deleteOpen) return;
+					setSelectMenuOpen(next);
 				}}
-				side="top"
-				align="start"
-				sideOffset={15}
-				className="-mr-1.5 w-fit py-1.5 pr-2"
 			>
-				<div className="flex items-center justify-center gap-2">
-					<div className="">
-						<p className="text-xs font-medium opacity-75">Selected</p>
-						<h3 className="-mt-[1px] text-sm font-semibold">
-							<span className="font-bold text-primary">00</span> Moodmarks
-						</h3>
-					</div>
-					<div className="flex gap-1">
-						<Field>
-							<NavButton asChild className="h-9 cursor-pointer gap-1.5 px-2.5">
-								<FieldLabel className="">
-									<Checkbox className="border-none dark:bg-foreground/20" />
-									Select All
-								</FieldLabel>
-							</NavButton>
-						</Field>
+				<NavPopoverTrigger asChild>
+					<NavButton
+						ref={triggerRef}
+						active={open}
+						aria-label={"Select moodmarks"}
+						className={cn("size-8", className)}
+					>
+						<MousePointer2 className={cn("size-4", open && "fill-current")} />
+						<span className="sr-only">Select moodmarks</span>
+					</NavButton>
+				</NavPopoverTrigger>
+				<NavPopoverContent
+					onInteractOutside={(event) => {
+						const target = event.target as Node;
+						if (triggerRef.current?.contains(target)) return;
+						event.preventDefault();
+					}}
+					onFocusOutside={(event) => event.preventDefault()}
+					onEscapeKeyDown={(event) => {
+						if (deleteOpen) event.preventDefault();
+					}}
+					side="top"
+					align="start"
+					sideOffset={15}
+					className="-mr-1.5 w-fit py-1.5 pr-2"
+				>
+					<div className="flex items-center justify-center gap-2">
+						<div className="">
+							<p className="text-xs font-medium opacity-75">Selected</p>
+							<h3 className="-mt-[1px] text-sm font-semibold">
+								<span className="font-bold text-primary">
+									{padCount(selectedCount)}
+								</span>{" "}
+								Moodmark{selectedCount === 1 ? "" : "s"}
+							</h3>
+						</div>
+						<div className="flex gap-1">
+							<Field>
+								<NavButton
+									asChild
+									className="h-9 cursor-pointer gap-1.5 px-2.5"
+									active={allSelected}
+									disabled={visibleCount === 0}
+								>
+									<FieldLabel
+										onClick={(event) => {
+											event.preventDefault();
+											if (visibleCount === 0) return;
+											toggleBoardSelectAll();
+										}}
+									>
+										<Checkbox
+											checked={allSelected}
+											className="pointer-events-none border-none dark:bg-foreground/20"
+											tabIndex={-1}
+											aria-hidden
+										/>
+										{allSelected ? "Unselect All" : "Select All"}
+									</FieldLabel>
+								</NavButton>
+							</Field>
 
-						<NavButton className="h-9 gap-1.5 px-2.5">
-							<Download className="size-4.5 rotate-180" />
-							Export
-						</NavButton>
-						<NavButton className="h-9 gap-1.5 px-2.5 shadow dark:bg-[#6c2227]/80 dark:text-destructive">
-							<Trash2 className="size-4.5" />
-							Delete
-						</NavButton>
+							<NavButton
+								className="h-9 gap-1.5 px-2.5"
+								disabled={selectedCount === 0 || busy !== null}
+								onClick={() => void handleExport()}
+							>
+								{busy === "export" ? (
+									<Spinner className="size-4.5" />
+								) : (
+									<Download className="size-4.5 rotate-180" />
+								)}
+								Export
+							</NavButton>
+							<NavButton
+								className="h-9 gap-1.5 px-2.5 shadow dark:bg-[#6c2227]/80 dark:text-destructive"
+								disabled={selectedCount === 0 || busy !== null}
+								onClick={() => setDeleteOpen(true)}
+							>
+								<Trash2 className="size-4.5" />
+								Delete
+							</NavButton>
+						</div>
 					</div>
-				</div>
-			</NavPopoverContent>
-		</NavPopover>
+				</NavPopoverContent>
+			</NavPopover>
+
+			<Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+				<DialogContent showCloseButton={false}>
+					<DialogHeader>
+						<DialogTitle className="flex items-center gap-2 text-primary">
+							<Trash2 className="size-4.5" />
+							Delete {selectedCount} moodmark{selectedCount === 1 ? "" : "s"}?
+						</DialogTitle>
+						<DialogDescription>
+							This cannot be undone. Export first if you want a backup.
+						</DialogDescription>
+					</DialogHeader>
+					<DialogFooter>
+						<Button
+							type="button"
+							variant="secondary"
+							disabled={busy !== null}
+							onClick={() => setDeleteOpen(false)}
+						>
+							Cancel
+						</Button>
+						<Button
+							type="button"
+							variant="destructive"
+							disabled={busy !== null || selectedCount === 0}
+							onClick={() => void handleDelete()}
+						>
+							{busy === "delete" && <Spinner data-icon="inline-start" />}
+							Yes, delete
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
+		</>
 	);
 }

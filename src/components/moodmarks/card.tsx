@@ -9,10 +9,14 @@ import {
 	$boardFavouriteOnly,
 	$boardLayout,
 	$boardQuery,
+	$boardSelectedIds,
 	$boardSelectedTags,
+	setBoardSelectedId,
 } from "@/stores/board";
+import { $selectMenuOpen } from "@/stores/nav";
 import type { Bookmark } from "@/types";
 import { matchesBoardFilters } from "./filters";
+import { Checkbox as MoodmarkCheckbox } from "./moodmark-checkbox";
 
 type BoardCardProps = {
 	bookmark: Bookmark;
@@ -24,18 +28,31 @@ export const BoardCard = ({ bookmark, onEdit }: BoardCardProps) => {
 	const selectedTags = useStore($boardSelectedTags);
 	const favouriteOnly = useStore($boardFavouriteOnly);
 	const layout = useStore($boardLayout);
+	const selectOpen = useStore($selectMenuOpen);
+	const selectedIds = useStore($boardSelectedIds);
 	const visible = matchesBoardFilters(
 		bookmark,
 		query,
 		selectedTags,
 		favouriteOnly,
 	);
+	const selected = selectedIds.includes(bookmark.id);
 
 	return (
 		<div
 			className={cn("bookmark h-fit", !visible && "hidden")}
 			hidden={!visible}
 		>
+			{selectOpen && (
+				<MoodmarkCheckbox
+					checked={selected}
+					onCheckedChange={(checked) =>
+						setBoardSelectedId(bookmark.id, checked)
+					}
+					wrapperClassName="absolute top-0 -left-2 z-40"
+					aria-label={`Select ${bookmark.title || bookmark.url}`}
+				/>
+			)}
 			<BoardCardPreview bookmark={bookmark} />
 
 			<div

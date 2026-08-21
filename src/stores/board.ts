@@ -1,4 +1,5 @@
 import { atom } from "nanostores";
+import { $selectMenuOpen } from "@/stores/nav";
 
 export const BOARD_LAYOUTS = [
 	"2grid",
@@ -13,6 +14,8 @@ export const $boardQuery = atom("");
 export const $boardLayout = atom<BoardLayout>("2grid");
 export const $boardSelectedTags = atom<string[]>([]);
 export const $boardFavouriteOnly = atom(false);
+export const $boardSelectedIds = atom<string[]>([]);
+export const $boardVisibleIds = atom<string[]>([]);
 
 /** Set false to leave Favourites on when Clear All runs. */
 export const CLEAR_ALL_INCLUDES_FAVOURITES = true;
@@ -47,3 +50,46 @@ export const pruneBoardSelectedTags = (available: string[]) => {
 	const next = current.filter((tag) => allowed.has(tag));
 	if (next.length !== current.length) $boardSelectedTags.set(next);
 };
+
+const sameIds = (left: string[], right: string[]) =>
+	left.length === right.length &&
+	left.every((id, index) => id === right[index]);
+
+export const setBoardVisibleIds = (ids: string[]) => {
+	if (sameIds($boardVisibleIds.get(), ids)) return;
+	$boardVisibleIds.set(ids);
+};
+
+export const setBoardSelectedIds = (ids: string[]) => {
+	$boardSelectedIds.set(ids);
+};
+
+export const setBoardSelectedId = (id: string, selected: boolean) => {
+	const current = $boardSelectedIds.get();
+	const isSelected = current.includes(id);
+	if (selected === isSelected) return;
+	$boardSelectedIds.set(
+		selected ? [...current, id] : current.filter((item) => item !== id),
+	);
+};
+
+export const pruneBoardSelectedIds = (available: string[]) => {
+	const current = $boardSelectedIds.get();
+	const allowed = new Set(available);
+	const next = current.filter((id) => allowed.has(id));
+	if (next.length !== current.length) $boardSelectedIds.set(next);
+};
+
+export const toggleBoardSelectAll = () => {
+	const visible = $boardVisibleIds.get();
+	const selected = $boardSelectedIds.get();
+	const allSelected =
+		visible.length > 0 &&
+		selected.length === visible.length &&
+		visible.every((id) => selected.includes(id));
+	$boardSelectedIds.set(allSelected ? [] : [...visible]);
+};
+
+$selectMenuOpen.listen((open) => {
+	if (!open) $boardSelectedIds.set([]);
+});
