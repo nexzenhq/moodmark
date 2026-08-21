@@ -4,6 +4,7 @@ This template should help get you started developing with React in WXT.
 
 ## FEATURE ROADMAP:
 
+[ ] add favicons infront of the site names
 [ ] favourite tag on the popup
 [ ] add custom backgrounds
 [ ] edit / delete tags in settings
