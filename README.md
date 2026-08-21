@@ -5,6 +5,7 @@ This template should help get you started developing with React in WXT.
 ## FEATURE ROADMAP:
 
 [ ] favourite tag on the popup
+[ ] add custom backgrounds
 [ ] edit / delete tags in settings
 [ ] default open tags (what tags should be shown whenever they open moodmark, defualt would be all)
 [ ] add dialog to import so user can choose to either import all or select sepecifc sites to import.
