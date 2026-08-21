@@ -24,17 +24,7 @@
 				background-color: #d1cfc0;
 			}
 		</style>
-		<script>
-			(() => {
-				const stored = localStorage.getItem("moodmark_dark");
-				const dark =
-					stored === null
-						? matchMedia("(prefers-color-scheme: dark)").matches
-						: stored === "true";
-				document.documentElement.classList.toggle("dark", dark);
-				document.documentElement.style.colorScheme = dark ? "dark" : "light";
-			})();
-		</script>
+		<script src="/theme-boot.js" wxt-ignore></script>
 	</head>
 	<body>
 		<!-- Shown only when the app fails before React can mount. -->
