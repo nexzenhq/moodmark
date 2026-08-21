@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 const NOISE = {
 	// Grain scale: higher is finer, lower is coarser.
-	size: 1.45,
+	size: 1.1,
 	// Layered detail. Keep between 1 and 4.
 	detail: 2,
 	// Changes the random pattern without changing its character.

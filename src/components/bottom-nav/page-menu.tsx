@@ -1,14 +1,28 @@
-import { LayoutGrid, Menu, Settings, Sparkles } from "lucide-react";
 import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuGroup,
-	DropdownMenuRadioGroup,
-	DropdownMenuRadioItem,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+	Bot,
+	Heart,
+	LayoutGrid,
+	Menu,
+	Moon,
+	Settings,
+	Sparkles,
+	SquareArrowOutUpRight,
+	Sun,
+} from "lucide-react";
+import {
+	NavDropdown,
+	NavDropdownContent,
+	NavDropdownGroup,
+	NavDropdownItem,
+	NavDropdownRadioGroup,
+	NavDropdownRadioItem,
+	NavDropdownSeparator,
+	NavDropdownTrigger,
+} from "./base/nav-dropdown";
 import { usePage } from "@/hooks/use-pages";
+import { useTheme } from "@/hooks/use-theme";
 import type { MoodmarkPageIconName } from "@/entrypoints/moodmarks/pages";
+import { baseData } from "@/lib/data/baseData";
 import { NavButton } from "./base/nav-button";
 
 const PAGE_ICONS: Record<MoodmarkPageIconName, typeof LayoutGrid> = {
@@ -19,32 +33,58 @@ const PAGE_ICONS: Record<MoodmarkPageIconName, typeof LayoutGrid> = {
 
 export function PageMenu() {
 	const { id: activePage, pages, setPage } = usePage();
+	const { dark, toggle } = useTheme();
 
 	return (
-		<DropdownMenu>
-			<DropdownMenuTrigger asChild>
+		<NavDropdown>
+			<NavDropdownTrigger asChild>
 				<NavButton aria-label="Open page menu" className="w-auto">
 					<Menu data-icon="inline-start" />
 					Menu
 				</NavButton>
-			</DropdownMenuTrigger>
-			<DropdownMenuContent side="top" align="start" sideOffset={10}>
-				<DropdownMenuGroup>
-					<DropdownMenuRadioGroup value={activePage} onValueChange={setPage}>
+			</NavDropdownTrigger>
+			<NavDropdownContent
+				side="top"
+				align="start"
+				sideOffset={15}
+				className="-ml-1 w-55"
+			>
+				<NavDropdownGroup>
+					<NavDropdownRadioGroup value={activePage} onValueChange={setPage}>
 						{pages
 							.filter(({ showInMenu }) => showInMenu)
 							.map((page) => {
 								const Icon = PAGE_ICONS[page.icon];
 								return (
-									<DropdownMenuRadioItem key={page.id} value={page.id}>
+									<NavDropdownRadioItem key={page.id} value={page.id}>
 										<Icon />
 										{page.label}
-									</DropdownMenuRadioItem>
+									</NavDropdownRadioItem>
 								);
 							})}
-					</DropdownMenuRadioGroup>
-				</DropdownMenuGroup>
-			</DropdownMenuContent>
-		</DropdownMenu>
+					</NavDropdownRadioGroup>
+				</NavDropdownGroup>
+				<NavDropdownSeparator />
+				<NavDropdownGroup>
+					<NavDropdownItem onSelect={(event) => event.preventDefault()}>
+						<Heart />
+						Donate
+						<SquareArrowOutUpRight className="ml-auto size-4 opacity-55" />
+					</NavDropdownItem>
+					<NavDropdownItem asChild>
+						<a href={baseData.githubUrl} target="_blank" rel="noreferrer">
+							<Bot />
+							Github
+							<SquareArrowOutUpRight className="ml-auto size-4 opacity-55" />
+						</a>
+					</NavDropdownItem>
+				</NavDropdownGroup>
+				<NavDropdownSeparator />
+				<NavDropdownItem onSelect={toggle}>
+					{dark ? <Sun /> : <Moon />}
+					{dark ? "Light Mode" : "Dark Mode"}
+				</NavDropdownItem>
+			</NavDropdownContent>
+		</NavDropdown>
 	);
 }
