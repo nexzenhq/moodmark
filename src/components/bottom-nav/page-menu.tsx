@@ -53,13 +53,18 @@ export function PageMenu() {
 					<NavDropdownAnimatedRadioGroup
 						value={activePage}
 						onValueChange={setPage}
+						ckas
 					>
 						{pages
 							.filter(({ showInMenu }) => showInMenu)
 							.map((page) => {
 								const Icon = PAGE_ICONS[page.icon];
 								return (
-									<NavDropdownRadioItem key={page.id} value={page.id}>
+									<NavDropdownRadioItem
+										key={page.id}
+										value={page.id}
+										className="mb-1"
+									>
 										<Icon />
 										{page.label}
 									</NavDropdownRadioItem>
