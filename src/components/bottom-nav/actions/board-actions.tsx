@@ -13,6 +13,7 @@ import {
 	setBoardQuery,
 	type BoardLayout,
 } from "@/stores/board";
+import { SelectMenu } from "@/components/bottom-nav/actions/select-menu";
 import { NavRadioGroup, NavRadioGroupItem } from "../base/nav-radio-group";
 import { NavSearch } from "@/components/bottom-nav/base/nav-search";
 import { TagsMenu } from "@/components/bottom-nav/actions/tags-menu";
@@ -39,6 +40,7 @@ export function BoardActions() {
 
 	return (
 		<>
+			<SelectMenu />
 			<NavRadioGroup
 				value={layout}
 				onValueChange={(value) => setBoardLayout(value as BoardLayout)}

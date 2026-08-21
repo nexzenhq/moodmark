@@ -67,7 +67,7 @@ export function TagsMenu() {
 					}
 					className="size-8"
 				>
-					<Tags data-icon="inline-start" />
+					<Tags className="size-4" />
 					<span className="sr-only">Tags</span>
 				</NavButton>
 			</NavPopoverTrigger>
