@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
 	NavPopover,
+	NavPopoverAnchor,
 	NavPopoverContent,
 	NavPopoverTrigger,
 } from "@/components/bottom-nav/base/nav-popover";
@@ -47,6 +48,12 @@ export function SelectMenu({ className }: SelectMenuProps) {
 	const selectedIds = useStore($boardSelectedIds);
 	const visibleIds = useStore($boardVisibleIds);
 	const triggerRef = useRef<HTMLButtonElement>(null);
+	const navAnchorRef = useRef({
+		getBoundingClientRect: () =>
+			document.querySelector<HTMLElement>("[data-bottom-nav]")?.getBoundingClientRect() ??
+			triggerRef.current?.getBoundingClientRect() ??
+			new DOMRect(),
+	});
 	const [deleteOpen, setDeleteOpen] = useState(false);
 	const [busy, setBusy] = useState<BusyAction | null>(null);
 
@@ -110,6 +117,7 @@ export function SelectMenu({ className }: SelectMenuProps) {
 					setSelectMenuOpen(next);
 				}}
 			>
+				<NavPopoverAnchor virtualRef={navAnchorRef} />
 				<NavPopoverTrigger asChild>
 					<NavButton
 						ref={triggerRef}
@@ -132,9 +140,9 @@ export function SelectMenu({ className }: SelectMenuProps) {
 						if (deleteOpen) event.preventDefault();
 					}}
 					side="top"
-					align="start"
+					align="center"
 					sideOffset={15}
-					className="-mr-1.5 w-fit py-1.5 pr-2"
+					className="w-fit py-1.5 pr-2"
 				>
 					<div className="flex items-center justify-center gap-2">
 						<div>

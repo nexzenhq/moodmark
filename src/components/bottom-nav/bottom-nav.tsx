@@ -8,7 +8,10 @@ export function BottomNav() {
 	const { Actions } = page;
 
 	return (
-		<nav className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
+		<nav
+			data-bottom-nav
+			className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2"
+		>
 			<motion.div
 				layout
 				layoutRoot
