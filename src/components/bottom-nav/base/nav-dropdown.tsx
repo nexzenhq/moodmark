@@ -24,7 +24,7 @@ const navDropdownContentClassName =
 	"dark w-fit rounded-[12px] border bg-[#1F1F1F]/80 p-2.5 text-[#D1CFC0] shadow-[0_16px_40px_rgba(0,0,0,0.22)] ring-0 backdrop-blur-[32px] before:hidden dark:bg-[#1F1F1F]/75 **:data-[slot$=-item]:focus:bg-[#D1CFC0]/12 **:data-[slot$=-item]:data-highlighted:bg-[#D1CFC0]/12 **:data-[slot$=-separator]:bg-[#D1CFC0]/18 **:data-[slot$=-trigger]:focus:bg-[#D1CFC0]/12 **:data-[slot$=-trigger]:aria-expanded:bg-[#D1CFC0]/12! border-[#363636]";
 
 const navDropdownItemClassName =
-	"h-8 rounded-[7px] px-2.5 py-0 text-[15px] font-medium text-[#D1CFC0] focus:bg-[#D1CFC0]/12 focus:text-[#D1CFC0] focus:**:text-[#D1CFC0] not-data-[variant=destructive]:focus:**:text-[#D1CFC0] data-open:bg-[#D1CFC0]/12 data-open:text-[#D1CFC0] [&_svg:not([class*='size-'])]:size-5";
+	"h-8 rounded-[7px] px-2.5 py-0 text-[15px] font-medium text-[#D1CFC0] focus:bg-[#D1CFC0]/12 focus:text-[#D1CFC0] focus:**:text-[#D1CFC0] not-data-[variant=destructive]:focus:**:text-[#D1CFC0] data-open:bg-[#D1CFC0]/12 data-open:text-[#D1CFC0] [&_svg:not([class*='size-'])]:size-4.5";
 
 const navDropdownCheckedItemClassName = cn(
 	navDropdownItemClassName,
