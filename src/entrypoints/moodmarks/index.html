@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" class="dark">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Moodmarks</title>
+		<link rel="stylesheet" href="/boot-fallback.css" wxt-ignore />
+		<style>
+			html {
+				color-scheme: dark;
+			}
+			html,
+			body,
+			#root {
+				height: 100%;
+				overflow: hidden;
+				background-color: #191919;
+			}
+			html:not(.dark) {
+				color-scheme: light;
+			}
+			html:not(.dark),
+			html:not(.dark) body {
+				background-color: #d1cfc0;
+			}
+		</style>
+		<script>
+			(() => {
+				const stored = localStorage.getItem("moodmark_dark");
+				const dark =
+					stored === null
+						? matchMedia("(prefers-color-scheme: dark)").matches
+						: stored === "true";
+				document.documentElement.classList.toggle("dark", dark);
+				document.documentElement.style.colorScheme = dark ? "dark" : "light";
+			})();
+		</script>
+	</head>
+	<body>
+		<!-- Shown only when the app fails before React can mount. -->
+		<div id="root">
+			<div class="boot-fallback" role="alert">
+				<div class="boot-fallback__content">
+					<p class="boot-fallback__label">Failed to mount</p>
+					<h1 class="boot-fallback__title">Moodmarks didn't start</h1>
+					<p class="boot-fallback__hint">
+						Reload the extension. If the problem continues, open the console for
+						the error.
+					</p>
+				</div>
+			</div>
+		</div>
+		<script type="module" src="./main.tsx"></script>
+	</body>
+</html>
