@@ -11,10 +11,10 @@ import {
 } from "lucide-react";
 import {
 	NavDropdown,
+	NavDropdownAnimatedRadioGroup,
 	NavDropdownContent,
 	NavDropdownGroup,
 	NavDropdownItem,
-	NavDropdownRadioGroup,
 	NavDropdownRadioItem,
 	NavDropdownSeparator,
 	NavDropdownTrigger,
@@ -50,7 +50,10 @@ export function PageMenu() {
 				className="-ml-1 w-55"
 			>
 				<NavDropdownGroup>
-					<NavDropdownRadioGroup value={activePage} onValueChange={setPage}>
+					<NavDropdownAnimatedRadioGroup
+						value={activePage}
+						onValueChange={setPage}
+					>
 						{pages
 							.filter(({ showInMenu }) => showInMenu)
 							.map((page) => {
@@ -62,7 +65,7 @@ export function PageMenu() {
 									</NavDropdownRadioItem>
 								);
 							})}
-					</NavDropdownRadioGroup>
+					</NavDropdownAnimatedRadioGroup>
 				</NavDropdownGroup>
 				<NavDropdownSeparator />
 				<NavDropdownGroup>

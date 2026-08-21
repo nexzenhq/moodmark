@@ -1,4 +1,5 @@
 import * as React from "react";
+import { motion } from "motion/react";
 import {
 	DropdownMenu,
 	DropdownMenuPortal,
@@ -98,6 +99,88 @@ function NavDropdownRadioGroup({
 	return <DropdownMenuRadioGroup {...props} />;
 }
 
+function NavDropdownAnimatedRadioGroup({
+	className,
+	value,
+	defaultValue,
+	onValueChange,
+	children,
+	...props
+}: React.ComponentProps<typeof DropdownMenuRadioGroup>) {
+	const rootRef = React.useRef<HTMLDivElement>(null);
+	const [indicator, setIndicator] = React.useState({ y: 0, height: 0 });
+
+	const syncIndicator = React.useCallback(() => {
+		const root = rootRef.current;
+		if (!root) return;
+
+		const active = root.querySelector<HTMLElement>(
+			'[data-slot="dropdown-menu-radio-item"][data-state="checked"]',
+		);
+		if (!active) return;
+
+		const next = { y: active.offsetTop, height: active.offsetHeight };
+		setIndicator((previous) =>
+			previous.y === next.y && previous.height === next.height ? previous : next,
+		);
+	}, []);
+
+	React.useLayoutEffect(() => {
+		syncIndicator();
+	});
+
+	React.useEffect(() => {
+		const root = rootRef.current;
+		if (!root) return;
+
+		const resizeObserver = new ResizeObserver(syncIndicator);
+		resizeObserver.observe(root);
+		for (const item of root.querySelectorAll<HTMLElement>(
+			'[data-slot="dropdown-menu-radio-item"]',
+		)) {
+			resizeObserver.observe(item);
+		}
+
+		const mutationObserver = new MutationObserver(syncIndicator);
+		mutationObserver.observe(root, {
+			attributes: true,
+			subtree: true,
+			attributeFilter: ["data-state"],
+		});
+
+		return () => {
+			resizeObserver.disconnect();
+			mutationObserver.disconnect();
+		};
+	}, [syncIndicator]);
+
+	return (
+		<DropdownMenuRadioGroup
+			ref={rootRef}
+			value={value}
+			defaultValue={defaultValue}
+			onValueChange={(next) => {
+				onValueChange?.(next);
+				requestAnimationFrame(syncIndicator);
+			}}
+			className={cn(
+				"relative isolate **:data-[slot=dropdown-menu-radio-item]:z-10 **:data-[slot=dropdown-menu-radio-item]:data-checked:bg-transparent",
+				className,
+			)}
+			{...props}
+		>
+			<motion.span
+				aria-hidden
+				initial={false}
+				animate={{ y: indicator.y, height: indicator.height }}
+				transition={{ type: "spring", bounce: 0.18, duration: 0.38 }}
+				className="pointer-events-none absolute inset-x-0 top-0 -z-10 rounded-[7px] bg-[#D1CFC0]/14"
+			/>
+			{children}
+		</DropdownMenuRadioGroup>
+	);
+}
+
 function NavDropdownRadioItem({
 	className,
 	...props
@@ -193,6 +276,7 @@ export {
 	NavDropdownItem,
 	NavDropdownCheckboxItem,
 	NavDropdownRadioGroup,
+	NavDropdownAnimatedRadioGroup,
 	NavDropdownRadioItem,
 	NavDropdownSeparator,
 	NavDropdownShortcut,
