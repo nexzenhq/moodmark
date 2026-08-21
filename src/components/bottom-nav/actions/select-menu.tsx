@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useStore } from "@nanostores/react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -48,12 +48,23 @@ export function SelectMenu({ className }: SelectMenuProps) {
 	const selectedIds = useStore($boardSelectedIds);
 	const visibleIds = useStore($boardVisibleIds);
 	const triggerRef = useRef<HTMLButtonElement>(null);
-	const navAnchorRef = useRef({
-		getBoundingClientRect: () =>
-			document.querySelector<HTMLElement>("[data-bottom-nav]")?.getBoundingClientRect() ??
-			triggerRef.current?.getBoundingClientRect() ??
-			new DOMRect(),
-	});
+	const [navElement, setNavElement] = useState<HTMLElement | null>(null);
+	const setTriggerRef = useCallback((element: HTMLButtonElement | null) => {
+		triggerRef.current = element;
+		setNavElement(element?.closest("nav") ?? null);
+	}, []);
+	const navAnchorRef = useMemo(
+		() => ({
+			current: {
+				getBoundingClientRect: () => {
+					const rect = navElement?.getBoundingClientRect() ?? new DOMRect();
+
+					return new DOMRect(rect.left + rect.width / 2, rect.top, 0, 0);
+				},
+			},
+		}),
+		[navElement],
+	);
 	const [deleteOpen, setDeleteOpen] = useState(false);
 	const [busy, setBusy] = useState<BusyAction | null>(null);
 
@@ -117,10 +128,10 @@ export function SelectMenu({ className }: SelectMenuProps) {
 					setSelectMenuOpen(next);
 				}}
 			>
-				<NavPopoverAnchor virtualRef={navAnchorRef} />
+				{navElement && <NavPopoverAnchor virtualRef={navAnchorRef} />}
 				<NavPopoverTrigger asChild>
 					<NavButton
-						ref={triggerRef}
+						ref={setTriggerRef}
 						active={open}
 						aria-label={"Select moodmarks"}
 						className={cn("size-8", className)}
