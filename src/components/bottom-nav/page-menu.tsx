@@ -47,13 +47,12 @@ export function PageMenu() {
 				side="top"
 				align="start"
 				sideOffset={15}
-				className="-ml-1 w-55"
+				className="-ml-1.5 w-55"
 			>
 				<NavDropdownGroup>
 					<NavDropdownAnimatedRadioGroup
 						value={activePage}
 						onValueChange={setPage}
-						ckas
 					>
 						{pages
 							.filter(({ showInMenu }) => showInMenu)

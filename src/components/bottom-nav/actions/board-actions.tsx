@@ -15,6 +15,7 @@ import {
 } from "@/stores/board";
 import { NavRadioGroup, NavRadioGroupItem } from "../base/nav-radio-group";
 import { NavSearch } from "@/components/bottom-nav/base/nav-search";
+import { TagsMenu } from "@/components/bottom-nav/actions/tags-menu";
 
 const layouts = [
 	{ value: "2grid", label: "Two-column grid", icon: Grid2x2 },
@@ -54,6 +55,7 @@ export function BoardActions() {
 				onChange={setBoardQuery}
 				placeholder="Search moodmarks..."
 			/>
+			<TagsMenu />
 		</>
 	);
 }
