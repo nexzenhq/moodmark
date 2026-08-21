@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
+import { useStore } from "@nanostores/react";
 import { cn } from "@/lib/utils";
 import {
 	NavPopover,
@@ -7,17 +8,18 @@ import {
 } from "@/components/bottom-nav/base/nav-popover";
 import { MousePointer2 } from "lucide-react";
 import { NavButton } from "@/components/bottom-nav/base/nav-button";
+import { $selectMenuOpen, setSelectMenuOpen } from "@/stores/nav";
 
 type SelectMenuProps = {
 	className?: string;
 };
 
 export function SelectMenu({ className }: SelectMenuProps) {
-	const [open, setOpen] = useState(false);
+	const open = useStore($selectMenuOpen);
 	const triggerRef = useRef<HTMLButtonElement>(null);
 
 	return (
-		<NavPopover open={open} onOpenChange={setOpen}>
+		<NavPopover open={open} onOpenChange={setSelectMenuOpen}>
 			<NavPopoverTrigger asChild>
 				<NavButton
 					ref={triggerRef}

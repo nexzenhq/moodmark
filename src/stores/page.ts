@@ -1,6 +1,7 @@
 import { atom } from "nanostores";
 import { PAGE_KEY, pageItem, persistPage } from "@/lib/page";
 import { DEFAULT_PAGE, isPage, type Page } from "@/entrypoints/moodmarks/pages";
+import { afterSelectMenuClose } from "@/stores/nav";
 
 export type { Page };
 
@@ -37,22 +38,26 @@ export const setPage = (page: Page) => {
 		return;
 	}
 
-	persistPage(page);
-	if (page !== $page.get()) $page.set(page);
-	if (pageFromHash() !== page)
-		window.location.hash = `/${encodeURIComponent(page)}`;
-	void pageItem.setValue(page);
+	afterSelectMenuClose(() => {
+		persistPage(page);
+		if (page !== $page.get()) $page.set(page);
+		if (pageFromHash() !== page)
+			window.location.hash = `/${encodeURIComponent(page)}`;
+		void pageItem.setValue(page);
+	});
 };
 
 const applyFromStorage = (value: unknown) => {
 	if (!isPage(value) || value === $page.get()) return;
-	persistPage(value);
-	$page.set(value);
-	window.history.replaceState(
-		null,
-		"",
-		`${window.location.pathname}${window.location.search}#/${encodeURIComponent(value)}`,
-	);
+	afterSelectMenuClose(() => {
+		persistPage(value);
+		$page.set(value);
+		window.history.replaceState(
+			null,
+			"",
+			`${window.location.pathname}${window.location.search}#/${encodeURIComponent(value)}`,
+		);
+	});
 };
 
 let stopSync: (() => void) | undefined;
@@ -76,9 +81,11 @@ export const startPageSync = () => {
 			return;
 		}
 		if (page === $page.get()) return;
-		persistPage(page);
-		$page.set(page);
-		void pageItem.setValue(page);
+		afterSelectMenuClose(() => {
+			persistPage(page);
+			$page.set(page);
+			void pageItem.setValue(page);
+		});
 	};
 
 	applyFromHash();
@@ -91,7 +98,6 @@ export const startPageSync = () => {
 	const unwatch = pageItem.watch(applyFromStorage);
 
 	const resync = () => void pageItem.getValue().then(applyFromStorage);
-
 
 	window.addEventListener("focus", resync);
 	window.addEventListener("hashchange", applyFromHash);
