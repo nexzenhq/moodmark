@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	FolderOpen,
 	Grid2x2Check,
+	Heart,
 	Moon,
 	Plus,
 	RotateCcw,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { badgeVariants } from "@/components/ui/badge";
 import { InteractivePill } from "@/components/interactive-pill";
 import { Logo } from "@/components/logo";
 import { useTheme } from "@/hooks/use-theme";
@@ -50,6 +52,7 @@ const App = () => {
 	const { dark, toggle } = useTheme();
 	const [allTags, setAllTags] = useState<string[]>([]);
 	const [selectedTags, setSelectedTags] = useState<string[]>([]);
+	const [favourite, setFavourite] = useState(false);
 	const [customTag, setCustomTag] = useState("");
 	const [editingTag, setEditingTag] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
@@ -63,7 +66,8 @@ const App = () => {
 	const syncRequestRef = useRef(0);
 
 	const tagsChanged = existingBookmark
-		? sortedTagKey(selectedTags) !== sortedTagKey(existingBookmark.tags)
+		? sortedTagKey(selectedTags) !== sortedTagKey(existingBookmark.tags) ||
+			favourite !== existingBookmark.favourite
 		: false;
 
 	const refreshTags = useCallback(async () => {
@@ -80,9 +84,11 @@ const App = () => {
 		if (found) {
 			setExistingBookmark(found);
 			setSelectedTags(found.tags);
+			setFavourite(found.favourite);
 			return;
 		}
 		setExistingBookmark(null);
+		setFavourite(false);
 	}, []);
 
 	const reportError = useCallback((message: string, cause: unknown) => {
@@ -115,6 +121,7 @@ const App = () => {
 				setTotalBookmarks(bookmarks.length);
 				setExistingBookmark(found ?? null);
 				setSelectedTags(found?.tags ?? []);
+				setFavourite(found?.favourite ?? false);
 				setMeta(metadata);
 			} catch (cause) {
 				reportError("Could not load your Moodmark data.", cause);
@@ -219,7 +226,7 @@ const App = () => {
 				tags: selectedTags,
 				ogImage: meta.ogImage,
 				createdAt: Date.now(),
-				favourite: false,
+				favourite,
 			};
 			await addBookmark(bookmark);
 			await syncBookmarkState(url);
@@ -235,9 +242,12 @@ const App = () => {
 		setLoading(true);
 		setError(null);
 		try {
-			await updateBookmark(existingBookmark.id, { tags: selectedTags });
+			await updateBookmark(existingBookmark.id, {
+				tags: selectedTags,
+				favourite,
+			});
 			setExistingBookmark((bookmark) =>
-				bookmark ? { ...bookmark, tags: selectedTags } : null,
+				bookmark ? { ...bookmark, tags: selectedTags, favourite } : null,
 			);
 		} catch (cause) {
 			reportError("Could not update this bookmark.", cause);
@@ -254,6 +264,7 @@ const App = () => {
 			await removeBookmark(existingBookmark.id);
 			await syncBookmarkState(url);
 			setSelectedTags([]);
+			setFavourite(false);
 		} catch (cause) {
 			reportError("Could not delete this bookmark.", cause);
 		} finally {
@@ -295,6 +306,19 @@ const App = () => {
 			</div>
 
 			<div className="mb-2 flex flex-wrap gap-1">
+				<button
+					type="button"
+					onClick={() => setFavourite((value) => !value)}
+					aria-pressed={favourite}
+					className={cn(
+						badgeVariants({ variant: favourite ? "default" : "secondary" }),
+						"px-3 [&>svg]:size-3!",
+						favourite && "px-[13px] font-bold",
+					)}
+				>
+					<Heart className={cn(favourite && "fill-current")} />
+					<span className="sr-only">Favourite</span>
+				</button>
 				{allTags.map((tag) => (
 					<InteractivePill
 						key={tag}
