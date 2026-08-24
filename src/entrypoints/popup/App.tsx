@@ -56,6 +56,7 @@ const App = () => {
 	const [customTag, setCustomTag] = useState("");
 	const [editingTag, setEditingTag] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
+	const [ready, setReady] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [meta, setMeta] = useState<PageMetadata>(EMPTY_META);
 	const [existingBookmark, setExistingBookmark] = useState<Bookmark | null>(
@@ -125,6 +126,8 @@ const App = () => {
 				setMeta(metadata);
 			} catch (cause) {
 				reportError("Could not load your Moodmark data.", cause);
+			} finally {
+				setReady(true);
 			}
 		};
 
@@ -306,19 +309,21 @@ const App = () => {
 			</div>
 
 			<div className="mb-2 flex flex-wrap gap-1">
-				<button
-					type="button"
-					onClick={() => setFavourite((value) => !value)}
-					aria-pressed={favourite}
-					className={cn(
-						badgeVariants({ variant: favourite ? "default" : "secondary" }),
-						"px-3 [&>svg]:size-3!",
-						favourite && "px-[13px] font-bold",
-					)}
-				>
-					<Heart className={cn(favourite && "fill-current")} />
-					<span className="sr-only">Favourite</span>
-				</button>
+				{ready ? (
+					<button
+						type="button"
+						onClick={() => setFavourite((value) => !value)}
+						aria-pressed={favourite}
+						className={cn(
+							badgeVariants({ variant: favourite ? "default" : "secondary" }),
+							"px-3 [&>svg]:size-3!",
+							favourite && "px-[13px] font-bold",
+						)}
+					>
+						<Heart className={cn(favourite && "fill-current")} />
+						<span className="sr-only">Favourite</span>
+					</button>
+				) : null}
 				{allTags.map((tag) => (
 					<InteractivePill
 						key={tag}
