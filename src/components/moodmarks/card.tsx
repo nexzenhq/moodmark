@@ -17,6 +17,7 @@ import { $selectMenuOpen } from "@/stores/nav";
 import type { Bookmark } from "@/types";
 import { matchesBoardFilters } from "./filters";
 import { Checkbox as MoodmarkCheckbox } from "./moodmark-checkbox";
+import { SiteFavicon } from "./site-favicon";
 
 type BoardCardProps = {
 	bookmark: Bookmark;
@@ -68,21 +69,17 @@ export const BoardCard = ({ bookmark, onEdit }: BoardCardProps) => {
 							layout === "moodmark-cs-mobile" ? "max-w-81.25" : "max-w-100",
 						)}
 					>
+						<p className="flex min-w-0 items-center gap-1.5 text-base font-semibold text-foreground">
+							<SiteFavicon url={bookmark.url} favicon={bookmark.favicon} />
+							<span className="truncate">{bookmark.title || bookmark.url}</span>
+						</p>
 						<a
 							href={bookmark.url}
 							target="_blank"
 							rel="noopener noreferrer"
-							className="truncate text-base font-semibold text-foreground"
+							className="truncate text-sm text-foreground/65 hover:underline"
 						>
-							{bookmark.title || bookmark.url}
-						</a>
-						<a
-							href={bookmark.url}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="truncate text-sm text-foreground/65"
-						>
-							@{bookmark.url}
+							{bookmark.url}
 						</a>
 					</div>
 					<div className="flex flex-wrap gap-0.5">

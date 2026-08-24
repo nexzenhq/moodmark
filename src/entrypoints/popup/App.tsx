@@ -17,6 +17,7 @@ import { badgeVariants } from "@/components/ui/badge";
 import { InteractivePill } from "@/components/interactive-pill";
 import { Logo } from "@/components/logo";
 import { useTheme } from "@/hooks/use-theme";
+import { isUsableFaviconUrl } from "@/lib/bookmarks/favicon";
 import {
 	addBookmark,
 	addTag,
@@ -33,7 +34,12 @@ import type { Bookmark, PageMetadata } from "@/types";
 import bgPopupDark from "~/assets/bg-popup-dark.jpg";
 import bgPopupLight from "~/assets/bg-popup-light.jpg";
 
-const EMPTY_META: PageMetadata = { title: "", description: "", ogImage: "" };
+const EMPTY_META: PageMetadata = {
+	title: "",
+	description: "",
+	ogImage: "",
+	favicon: "",
+};
 
 const getPageMetadata = async (tabId: number): Promise<PageMetadata> => {
 	try {
@@ -109,12 +115,20 @@ const App = () => {
 				const [tab] = await tabPromise;
 				const metadataPromise =
 					tab?.id != null ? getPageMetadata(tab.id) : EMPTY_META;
-				const [tags, bookmarks, metadata] = await Promise.all([
+				const [tags, bookmarks, pageMeta] = await Promise.all([
 					tagsPromise,
 					bookmarksPromise,
 					metadataPromise,
 				]);
 				const currentUrl = tab?.url ?? "";
+				const metadata: PageMetadata = {
+					...pageMeta,
+					favicon: isUsableFaviconUrl(pageMeta.favicon)
+						? pageMeta.favicon
+						: isUsableFaviconUrl(tab?.favIconUrl)
+							? tab.favIconUrl
+							: "",
+				};
 				const found = bookmarks.find((bookmark) => bookmark.url === currentUrl);
 
 				setUrl(currentUrl);
@@ -228,6 +242,7 @@ const App = () => {
 				description: meta.description,
 				tags: selectedTags,
 				ogImage: meta.ogImage,
+				favicon: meta.favicon,
 				createdAt: Date.now(),
 				favourite,
 			};

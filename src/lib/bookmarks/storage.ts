@@ -9,7 +9,11 @@ const TAGS_ITEM = `local:${TAGS_KEY}` as const;
 
 export const getBookmarks = async (): Promise<Bookmark[]> => {
 	const raw = (await storage.getItem<Bookmark[]>(BOOKMARKS_ITEM)) || [];
-	return raw.map((b) => ({ ...b, favourite: b.favourite ?? false }));
+	return raw.map((b) => ({
+		...b,
+		favourite: b.favourite ?? false,
+		favicon: b.favicon ?? "",
+	}));
 };
 
 export const addBookmark = async (b: Bookmark): Promise<void> => {
@@ -197,6 +201,7 @@ export const importBookmarks = async (
 			title: String(item.title ?? "").trim(),
 			description: String(item.description ?? "").trim(),
 			ogImage: String(item.ogImage ?? "").trim(),
+			favicon: String(item.favicon ?? "").trim(),
 			tags: Array.isArray(item.tags)
 				? item.tags.map((tag) => String(tag ?? "").trim()).filter(Boolean)
 				: [],

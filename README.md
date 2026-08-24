@@ -4,8 +4,8 @@ This template should help get you started developing with React in WXT.
 
 ## Feature Roadmap
 
-- [ ] Favourite tag on the popup
-- [ ] Add favicons in front of the site names
+- [x] Favourite tag on the popup
+- [x] Add favicons in front of the site names
 - [ ] Add custom backgrounds
 - [ ] Edit / delete tags in settings
 - [ ] Default open tags (what tags should be shown whenever they open Moodmark, default would be all)
