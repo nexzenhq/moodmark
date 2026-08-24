@@ -2,16 +2,16 @@
 
 This template should help get you started developing with React in WXT.
 
-## FEATURE ROADMAP:
+## Feature Roadmap
 
-[ ] add favicons infront of the site names
-[ ] favourite tag on the popup
-[ ] add custom backgrounds
-[ ] edit / delete tags in settings
-[ ] default open tags (what tags should be shown whenever they open moodmark, defualt would be all)
-[ ] add dialog to import so user can choose to either import all or select sepecifc sites to import.
-[ ] static img previews using https://api.microlink.io/
-[ ] Design Analysis
-[ ] Arrow down to hide the bottom nav
-[ ] Free syncing across devices using GDrive
-[ ] live preview performance mode (showing tag selectors first before loading any iframes)
+- [ ] Favourite tag on the popup
+- [ ] Add favicons in front of the site names
+- [ ] Add custom backgrounds
+- [ ] Edit / delete tags in settings
+- [ ] Default open tags (what tags should be shown whenever they open Moodmark, default would be all)
+- [ ] Add dialog to import so user can choose to either import all or select specific sites to import
+- [ ] Static image previews using [Microlink API](https://api.microlink.io/)
+- [ ] Design analysis
+- [ ] Arrow down to hide the bottom nav
+- [ ] Free syncing across devices using GDrive
+- [ ] Live preview performance mode (showing tag selectors first before loading any iframes)
