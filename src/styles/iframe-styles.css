@@ -1,7 +1,7 @@
 /* Clips the pre-scale iframe box so scrollIntoView can't yank the page.
    Clip-margin keeps the scaled box-shadow visible. Scale/margins stay on the iframe. */
 .bookmark-iframe-frame {
-	overflow: clip;
+	overflow: hidden;
 	overflow-clip-margin: 45px;
 	width: 100%;
 }
