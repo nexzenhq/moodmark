@@ -28,7 +28,6 @@ import {
 } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import { DeleteUndoShortcutHint } from "@/components/moodmarks/delete-undo-hint";
 import { offerDeleteUndo } from "@/lib/bookmarks/delete-undo";
 import {
 	getBookmarks,
@@ -150,7 +149,6 @@ const EditBookmarkForm = ({
 				previousOrder,
 				selectedIds: [],
 				message: "Bookmark deleted.",
-				description: <DeleteUndoShortcutHint />,
 			});
 			onClose();
 		} catch (cause) {

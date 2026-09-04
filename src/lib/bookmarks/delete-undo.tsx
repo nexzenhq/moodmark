@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
 import { toast } from "sonner";
+import { DeleteUndoShortcutHint } from "@/components/moodmarks/delete-undo-hint";
 import { restoreBookmarks } from "@/lib/bookmarks/storage";
 import { $selectMenuOpen } from "@/stores/nav";
 import { setBoardSelectedIds } from "@/stores/board";
@@ -45,7 +45,6 @@ export const offerDeleteUndo = (options: {
 	previousOrder: string[];
 	selectedIds?: string[];
 	message: string;
-	description: ReactNode;
 }) => {
 	if (options.bookmarks.length === 0) return;
 
@@ -59,8 +58,8 @@ export const offerDeleteUndo = (options: {
 
 	toast.success(options.message, {
 		id: DELETE_UNDO_TOAST_ID,
-		description: options.description,
 		duration: DELETE_UNDO_TOAST_DURATION_MS,
+		cancel: <DeleteUndoShortcutHint />,
 		action: {
 			label: "Undo",
 			onClick: () => {

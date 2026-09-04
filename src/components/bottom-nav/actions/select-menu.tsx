@@ -22,7 +22,6 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
-import { DeleteUndoShortcutHint } from "@/components/moodmarks/delete-undo-hint";
 import { offerDeleteUndo } from "@/lib/bookmarks/delete-undo";
 import {
 	downloadBookmarksJson,
@@ -120,7 +119,6 @@ export function SelectMenu({ className }: SelectMenuProps) {
 				previousOrder: all.map((bookmark) => bookmark.id),
 				selectedIds: ids,
 				message: `Deleted ${count} moodmark${count === 1 ? "" : "s"}.`,
-				description: <DeleteUndoShortcutHint />,
 			});
 		} catch (cause) {
 			console.error("Could not delete selected moodmarks.", cause);
