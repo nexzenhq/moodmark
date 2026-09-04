@@ -6,12 +6,14 @@ import { EmptyBoard } from "@/components/moodmarks/empty-board";
 import { BoardGrid } from "@/components/moodmarks/grid";
 import { matchesBoardFilters } from "@/components/moodmarks/filters";
 import { getBookmarks, getTags } from "@/lib/bookmarks/storage";
+import { getDefaultOpenTags } from "@/lib/preferences";
 import {
 	$boardFavouriteOnly,
 	$boardQuery,
 	$boardSelectedTags,
 	pruneBoardSelectedIds,
 	pruneBoardSelectedTags,
+	setBoardSelectedTags,
 	setBoardVisibleIds,
 } from "@/stores/board";
 import { $page } from "@/stores/page";
@@ -101,12 +103,14 @@ const BoardPage = () => {
 
 	useEffect(() => {
 		const refresh = async () => {
-			const [nextBookmarks, nextTags] = await Promise.all([
+			const [nextBookmarks, nextTags, defaultTags] = await Promise.all([
 				getBookmarks(),
 				getTags(),
+				getDefaultOpenTags(),
 			]);
 			setBookmarks(nextBookmarks);
 			setTags(nextTags);
+			setBoardSelectedTags(defaultTags.filter((tag) => nextTags.includes(tag)));
 			pruneBoardSelectedTags(nextTags);
 			setIsLoading(false);
 		};
@@ -118,7 +122,15 @@ const BoardPage = () => {
 			area: string,
 		) => {
 			if (area !== "local") return;
-			if (changes.moodmark_bookmarks || changes.moodmark_tags) void refresh();
+			if (changes.moodmark_bookmarks || changes.moodmark_tags) {
+				void Promise.all([getBookmarks(), getTags()]).then(
+					([nextBookmarks, nextTags]) => {
+						setBookmarks(nextBookmarks);
+						setTags(nextTags);
+						pruneBoardSelectedTags(nextTags);
+					},
+				);
+			}
 		};
 
 		browser.storage.onChanged.addListener(handleStorageChange);

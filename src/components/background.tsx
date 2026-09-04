@@ -1,4 +1,10 @@
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import {
+	DEFAULT_BACKGROUND,
+	getBackgroundPreferences,
+	type BackgroundPreferences,
+} from "@/lib/preferences";
 
 import bgMainDark from "~/assets/bg-main-dark.jpg";
 import bgMainLight from "~/assets/bg-main-light.jpg";
@@ -9,15 +15,48 @@ type BgProps = {
 };
 
 export function Bg({ className, dark }: BgProps) {
+	const [preferences, setPreferences] =
+		useState<BackgroundPreferences>(DEFAULT_BACKGROUND);
+
+	useEffect(() => {
+		void getBackgroundPreferences().then(setPreferences);
+
+		const handleStorageChange = (
+			changes: { [key: string]: Browser.storage.StorageChange },
+			area: string,
+		) => {
+			if (area !== "local" || !changes.moodmark_background) return;
+			void getBackgroundPreferences().then(setPreferences);
+		};
+
+		browser.storage.onChanged.addListener(handleStorageChange);
+		return () => browser.storage.onChanged.removeListener(handleStorageChange);
+	}, []);
+
+	const customImage = dark ? preferences.darkImage : preferences.lightImage;
+
 	return (
 		<div
 			className={cn(
-				"pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat select-none",
+				"pointer-events-none fixed inset-0 z-0 overflow-hidden select-none",
 				className,
 			)}
-			style={{
-				backgroundImage: `url(${dark ? bgMainDark : bgMainLight})`,
-			}}
-		/>
+		>
+			<div
+				className="absolute -inset-8 bg-cover bg-no-repeat"
+				style={{
+					backgroundImage: `url(${customImage || (dark ? bgMainDark : bgMainLight)})`,
+					backgroundPosition: preferences.position,
+					filter: `blur(${preferences.blur}px)`,
+					transform: preferences.blur > 0 ? "scale(1.04)" : undefined,
+				}}
+			/>
+			{preferences.dim > 0 && (
+				<div
+					className="absolute inset-0 bg-black"
+					style={{ opacity: preferences.dim / 100 }}
+				/>
+			)}
+		</div>
 	);
 }

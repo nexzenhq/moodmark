@@ -34,6 +34,9 @@ export const toggleBoardTag = (tag: string) => {
 			: [...current, tag],
 	);
 };
+export const setBoardSelectedTags = (tags: string[]) => {
+	$boardSelectedTags.set([...new Set(tags)]);
+};
 export const setBoardFavouriteOnly = (favouriteOnly: boolean) => {
 	$boardFavouriteOnly.set(favouriteOnly);
 };

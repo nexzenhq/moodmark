@@ -226,9 +226,7 @@ export const isDefaultTag = (tag: string): boolean =>
 
 export const getDefaultTags = (): string[] => [...DEFAULT_TAGS];
 
-export const importBookmarks = async (
-	value: unknown,
-): Promise<{ imported: number }> => {
+export const parseBookmarks = (value: unknown): Bookmark[] => {
 	if (!Array.isArray(value)) throw new Error("Invalid bookmark file");
 
 	const sanitized: Bookmark[] = value
@@ -254,10 +252,20 @@ export const importBookmarks = async (
 		.filter((bookmark) => bookmark.id && bookmark.url);
 
 	if (sanitized.length === 0) throw new Error("No valid bookmarks found");
+	return sanitized;
+};
+
+export const importBookmarks = async (
+	value: unknown,
+	selectedIds?: ReadonlySet<string>,
+): Promise<{ imported: number }> => {
+	const sanitized = parseBookmarks(value);
 
 	const existing = await getBookmarks();
 	const existingIds = new Set(existing.map(({ id }) => id));
-	const newBookmarks = sanitized.filter(({ id }) => !existingIds.has(id));
+	const newBookmarks = sanitized.filter(
+		({ id }) => !existingIds.has(id) && (!selectedIds || selectedIds.has(id)),
+	);
 
 	for (const bookmark of newBookmarks) {
 		await addBookmark(bookmark);

@@ -15,6 +15,7 @@ export default defineConfig({
 	manifest: {
 		permissions: [
 			"storage",
+			"unlimitedStorage",
 			"tabs",
 			"declarativeNetRequest",
 			"declarativeNetRequestWithHostAccess",
