@@ -16,7 +16,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
+import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider";
 import { useTheme } from "@/hooks/use-theme";
 import {
 	DEFAULT_BACKGROUND,
@@ -135,7 +135,7 @@ export const BackdropSettings = () => {
 				className="hidden"
 				onChange={handleBackgroundFile}
 			/>
-			<div className="grid gap-5 rounded-xl bg-secondary/45 p-4 text-secondary-foreground sm:grid-cols-3">
+			<div className="grid items-end gap-5 rounded-xl bg-secondary/45 p-4 text-secondary-foreground sm:grid-cols-3">
 				<label className="flex flex-col gap-2 text-xs font-medium">
 					Position
 					<Select
@@ -246,26 +246,19 @@ const RangeControl = ({
 	suffix: string;
 	onChange: (value: number) => void;
 }) => (
-	<div className="flex flex-col gap-2 text-xs font-medium">
-		<span className="flex justify-between">
-			{label}
-			<span className="text-secondary-foreground/70">
-				{value}
-				{suffix}
-			</span>
-		</span>
-		<Slider
-			value={[value]}
-			min={0}
-			max={max}
-			step={1}
-			aria-label={label}
-			className="h-8"
-			onValueChange={([next]) => {
-				if (next !== undefined) onChange(next);
-			}}
-		/>
-	</div>
+	<Slider
+		value={[value]}
+		min={0}
+		max={max}
+		step={1}
+		aria-label={label}
+		onValueChange={([next]) => {
+			if (next !== undefined) onChange(next);
+		}}
+	>
+		<SliderLabel>{label}</SliderLabel>
+		<SliderValue suffix={suffix} />
+	</Slider>
 );
 
 const resizeImage = (file: File): Promise<string> =>
