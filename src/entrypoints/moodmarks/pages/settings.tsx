@@ -5,6 +5,7 @@ import { DefaultTagsSettings } from "@/components/settings/default-tags-settings
 import { LibrarySettings } from "@/components/settings/library-settings";
 import { SettingsHeader } from "@/components/settings/settings-header";
 import { TagListSettings } from "@/components/settings/tag-list-settings";
+import { keepKnownTagFilters } from "@/components/moodmarks/filters";
 import { getTags } from "@/lib/bookmarks/storage";
 import { getDefaultOpenTags } from "@/lib/preferences";
 import type { MoodmarkPageMetadata } from "@/types/page-types";
@@ -24,7 +25,7 @@ const SettingsPage = () => {
 		void Promise.all([getTags(), getDefaultOpenTags()]).then(
 			([nextTags, nextDefaultTags]) => {
 				setTags(nextTags);
-				setDefaultTags(nextDefaultTags.filter((tag) => nextTags.includes(tag)));
+				setDefaultTags(keepKnownTagFilters(nextDefaultTags, nextTags));
 			},
 		);
 	}, []);

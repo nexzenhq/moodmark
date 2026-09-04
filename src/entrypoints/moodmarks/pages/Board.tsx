@@ -4,7 +4,7 @@ import { BoardActions } from "@/components/bottom-nav/actions/board-actions";
 import { EditBookmarkDrawer } from "@/components/moodmarks/edit-bookmark";
 import { EmptyBoard } from "@/components/moodmarks/empty-board";
 import { BoardGrid } from "@/components/moodmarks/grid";
-import { matchesBoardFilters } from "@/components/moodmarks/filters";
+import { keepKnownTagFilters, matchesBoardFilters } from "@/components/moodmarks/filters";
 import { getBookmarks, getTags } from "@/lib/bookmarks/storage";
 import { getDefaultOpenTags } from "@/lib/preferences";
 import {
@@ -110,7 +110,7 @@ const BoardPage = () => {
 			]);
 			setBookmarks(nextBookmarks);
 			setTags(nextTags);
-			setBoardSelectedTags(defaultTags.filter((tag) => nextTags.includes(tag)));
+			setBoardSelectedTags(keepKnownTagFilters(defaultTags, nextTags));
 			pruneBoardSelectedTags(nextTags);
 			setIsLoading(false);
 		};

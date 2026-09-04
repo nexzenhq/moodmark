@@ -1,4 +1,5 @@
 import { atom } from "nanostores";
+import { keepKnownTagFilters } from "@/components/moodmarks/filters";
 import { $selectMenuOpen } from "@/stores/nav";
 
 export const BOARD_LAYOUTS = [
@@ -49,8 +50,7 @@ export const clearBoardFilters = () => {
 };
 export const pruneBoardSelectedTags = (available: string[]) => {
 	const current = $boardSelectedTags.get();
-	const allowed = new Set(available);
-	const next = current.filter((tag) => allowed.has(tag));
+	const next = keepKnownTagFilters(current, available);
 	if (next.length !== current.length) $boardSelectedTags.set(next);
 };
 

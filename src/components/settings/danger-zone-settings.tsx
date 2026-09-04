@@ -6,6 +6,7 @@ import {
 	resetBookmarks,
 	resetTagsToDefault,
 } from "@/lib/bookmarks/storage";
+import { keepKnownTagFilters } from "@/components/moodmarks/filters";
 import { setDefaultOpenTags } from "@/lib/preferences";
 import { SettingsSection } from "./settings-section";
 
@@ -61,8 +62,9 @@ export const DangerZoneSettings = ({
 							async () => {
 								await resetTagsToDefault();
 								const nextTags = await getTags();
-								const nextDefaults = defaultTags.filter((tag) =>
-									nextTags.includes(tag),
+								const nextDefaults = keepKnownTagFilters(
+									defaultTags,
+									nextTags,
 								);
 								await setDefaultOpenTags(nextDefaults);
 								onTagsReset(nextTags, nextDefaults);

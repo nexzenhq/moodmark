@@ -1,5 +1,34 @@
 import type { Bookmark } from "@/types";
 
+export const UNTAGGED_FILTER = "__moodmark_untagged__";
+export const UNTAGGED_LABEL = "No tags";
+
+export const isUntaggedFilter = (tag: string) => tag === UNTAGGED_FILTER;
+
+export const keepKnownTagFilters = (selected: string[], availableTags: string[]) => {
+	const allowed = new Set(availableTags);
+	return selected.filter((tag) => isUntaggedFilter(tag) || allowed.has(tag));
+};
+
+export const matchesUntaggedSearch = (query: string) => {
+	const needle = query.trim().toLowerCase();
+	if (!needle) return true;
+	return (
+		UNTAGGED_LABEL.toLowerCase().includes(needle) || "untagged".includes(needle)
+	);
+};
+
+const matchesSelectedTags = (bookmark: Bookmark, selectedTags: string[]) => {
+	if (selectedTags.length === 0) return true;
+
+	const includeUntagged = selectedTags.some(isUntaggedFilter);
+	if (includeUntagged && bookmark.tags.length === 0) return true;
+
+	return selectedTags.some(
+		(tag) => !isUntaggedFilter(tag) && bookmark.tags.includes(tag),
+	);
+};
+
 export const matchesBoardFilters = (
 	bookmark: Bookmark,
 	query: string,
@@ -7,12 +36,7 @@ export const matchesBoardFilters = (
 	favouriteOnly = false,
 ) => {
 	if (favouriteOnly && !bookmark.favourite) return false;
-	if (
-		selectedTags.length > 0 &&
-		!selectedTags.some((tag) => bookmark.tags.includes(tag))
-	) {
-		return false;
-	}
+	if (!matchesSelectedTags(bookmark, selectedTags)) return false;
 
 	const needle = query.trim().toLowerCase();
 	if (!needle) return true;

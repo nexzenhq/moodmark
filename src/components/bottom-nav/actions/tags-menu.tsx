@@ -20,6 +20,11 @@ import {
 	toggleBoardFavouriteOnly,
 	toggleBoardTag,
 } from "@/stores/board";
+import {
+	matchesUntaggedSearch,
+	UNTAGGED_FILTER,
+	UNTAGGED_LABEL,
+} from "@/components/moodmarks/filters";
 
 export function TagsMenu() {
 	const selectedTags = useStore($boardSelectedTags);
@@ -50,10 +55,13 @@ export function TagsMenu() {
 	const visibleTags = needle
 		? tags.filter((tag) => tag.toLowerCase().includes(needle))
 		: tags;
+	const showUntagged = matchesUntaggedSearch(tagQuery);
+	const hasVisibleFilters = showUntagged || visibleTags.length > 0;
 	const selectedCount = selectedTags.length;
 	const filterActive = selectedCount > 0 || favouriteOnly;
 	const canClear =
 		selectedCount > 0 || (CLEAR_ALL_INCLUDES_FAVOURITES && favouriteOnly);
+	const untaggedSelected = selectedTags.includes(UNTAGGED_FILTER);
 
 	return (
 		<NavPopover>
@@ -85,32 +93,50 @@ export function TagsMenu() {
 				/>
 				<ScrollArea className="h-[180px]">
 					<div className="mt-0.5 mb-16 flex flex-1 flex-wrap gap-1">
-						{visibleTags.length === 0 ? (
+						{!hasVisibleFilters ? (
 							<p className="w-full py-6 text-center text-xs text-[#D1CFC0]/55">
 								{tags.length === 0 ? "No tags yet." : "No tags found."}
 							</p>
 						) : (
-							visibleTags.map((tag) => {
-								const selected = selectedTags.includes(tag);
-
-								return (
+							<>
+								{showUntagged && (
 									<button
-										key={tag}
 										type="button"
-										aria-pressed={selected}
-										onClick={() => toggleBoardTag(tag)}
+										aria-pressed={untaggedSelected}
+										onClick={() => toggleBoardTag(UNTAGGED_FILTER)}
 										className={cn(
 											badgeVariants({
-												variant: selected ? "default" : "secondary",
+												variant: untaggedSelected ? "default" : "outline",
 											}),
-											"text-[11px]",
-											selected && "font-bold",
+											"text-[11px] italic",
+											untaggedSelected && "font-bold not-italic",
 										)}
 									>
-										{tag}
+										{UNTAGGED_LABEL}
 									</button>
-								);
-							})
+								)}
+								{visibleTags.map((tag) => {
+									const selected = selectedTags.includes(tag);
+
+									return (
+										<button
+											key={tag}
+											type="button"
+											aria-pressed={selected}
+											onClick={() => toggleBoardTag(tag)}
+											className={cn(
+												badgeVariants({
+													variant: selected ? "default" : "secondary",
+												}),
+												"text-[11px]",
+												selected && "font-bold",
+											)}
+										>
+											{tag}
+										</button>
+									);
+								})}
+							</>
 						)}
 					</div>
 				</ScrollArea>

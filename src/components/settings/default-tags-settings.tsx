@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { matchesBoardFilters } from "@/components/moodmarks/filters";
+import {
+	isUntaggedFilter,
+	matchesBoardFilters,
+	UNTAGGED_FILTER,
+	UNTAGGED_LABEL,
+} from "@/components/moodmarks/filters";
 import { getBookmarks } from "@/lib/bookmarks/storage";
 import { setDefaultOpenTags } from "@/lib/preferences";
 import type { Bookmark } from "@/types";
@@ -50,6 +55,14 @@ export const DefaultTagsSettings = ({
 		[bookmarks, tags],
 	);
 
+	const untaggedCount = useMemo(
+		() =>
+			bookmarks
+				? bookmarks.filter((bookmark) => bookmark.tags.length === 0).length
+				: null,
+		[bookmarks],
+	);
+
 	const shownCount = useMemo(() => {
 		if (!bookmarks) return null;
 		if (defaultTags.length === 0) return bookmarks.length;
@@ -66,16 +79,32 @@ export const DefaultTagsSettings = ({
 		await setDefaultOpenTags(next);
 	};
 
+	const selectedTagCount = defaultTags.filter(
+		(tag) => !isUntaggedFilter(tag),
+	).length;
+	const untaggedSelected = defaultTags.includes(UNTAGGED_FILTER);
 	const shownLabel =
-		shownCount == null ? null : `${pluralize(shownCount, "moodmark")} will be shown.`;
-	const summary =
-		defaultTags.length === 0
-			? shownLabel
-				? `All ${shownLabel}`
-				: "All moodmarks will be shown."
-			: shownLabel
-				? `${pluralize(defaultTags.length, "tag")} will be applied. ${shownLabel}`
-				: `${pluralize(defaultTags.length, "tag")} will be applied.`;
+		shownCount == null
+			? null
+			: `${pluralize(shownCount, "moodmark")} will be shown.`;
+
+	let summary = "All moodmarks will be shown.";
+	if (selectedTagCount === 0 && !untaggedSelected) {
+		summary = shownLabel ? `All ${shownLabel}` : "All moodmarks will be shown.";
+	} else if (selectedTagCount === 0 && untaggedSelected) {
+		summary =
+			shownCount == null
+				? "Untagged moodmarks will be shown."
+				: `${pluralize(shownCount, "untagged moodmark")} will be shown.`;
+	} else if (untaggedSelected) {
+		summary = shownLabel
+			? `${pluralize(selectedTagCount, "tag")} and untagged will be applied. ${shownLabel}`
+			: `${pluralize(selectedTagCount, "tag")} and untagged will be applied.`;
+	} else {
+		summary = shownLabel
+			? `${pluralize(selectedTagCount, "tag")} will be applied. ${shownLabel}`
+			: `${pluralize(selectedTagCount, "tag")} will be applied.`;
+	}
 
 	return (
 		<SettingsSection
@@ -84,6 +113,18 @@ export const DefaultTagsSettings = ({
 			description="Selected tags filter the board on a fresh Moodmark load. Leave all unselected to show everything."
 		>
 			<div className="flex flex-wrap gap-2">
+				<label className="flex cursor-pointer items-center gap-2 rounded-full border border-dashed border-border bg-background/50 px-3 py-2 text-xs font-medium italic">
+					<Checkbox
+						checked={untaggedSelected}
+						onCheckedChange={() => void toggleDefaultTag(UNTAGGED_FILTER)}
+					/>
+					<span>{UNTAGGED_LABEL}</span>
+					{untaggedCount != null && (
+						<span className="text-[10px] font-normal not-italic tabular-nums text-muted-foreground">
+							{untaggedCount}
+						</span>
+					)}
+				</label>
 				{tags.map((tag) => {
 					const count = counts[tag];
 
