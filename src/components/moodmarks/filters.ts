@@ -9,7 +9,7 @@ export const matchesBoardFilters = (
 	if (favouriteOnly && !bookmark.favourite) return false;
 	if (
 		selectedTags.length > 0 &&
-		!selectedTags.every((tag) => bookmark.tags.includes(tag))
+		!selectedTags.some((tag) => bookmark.tags.includes(tag))
 	) {
 		return false;
 	}
