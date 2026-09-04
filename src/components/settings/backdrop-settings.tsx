@@ -8,6 +8,7 @@ import {
 import { ImagePlus, Moon, RotateCcw, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import { useTheme } from "@/hooks/use-theme";
 import {
 	DEFAULT_BACKGROUND,
@@ -126,7 +127,7 @@ export const BackdropSettings = () => {
 				className="hidden"
 				onChange={handleBackgroundFile}
 			/>
-			<div className="grid gap-5 rounded-xl bg-secondary/45 p-4 sm:grid-cols-3">
+			<div className="grid gap-5 rounded-xl bg-secondary/45 p-4 text-secondary-foreground sm:grid-cols-3">
 				<label className="flex flex-col gap-2 text-xs font-medium">
 					Position
 					<select
@@ -137,7 +138,7 @@ export const BackdropSettings = () => {
 								position: event.target.value as BackgroundPosition,
 							})
 						}
-						className="h-8 rounded-md bg-secondary px-2 outline-none"
+						className="h-8 rounded-md border border-secondary-foreground/15 bg-secondary px-2 text-secondary-foreground outline-none"
 					>
 						<option value="top">Top</option>
 						<option value="center">Center</option>
@@ -231,23 +232,26 @@ const RangeControl = ({
 	suffix: string;
 	onChange: (value: number) => void;
 }) => (
-	<label className="flex flex-col gap-2 text-xs font-medium">
+	<div className="flex flex-col gap-2 text-xs font-medium">
 		<span className="flex justify-between">
 			{label}
-			<span className="text-muted-foreground">
+			<span className="text-secondary-foreground/70">
 				{value}
 				{suffix}
 			</span>
 		</span>
-		<input
-			type="range"
+		<Slider
+			value={[value]}
 			min={0}
 			max={max}
-			value={value}
-			onChange={(event) => onChange(Number(event.target.value))}
-			className="h-8 accent-primary"
+			step={1}
+			aria-label={label}
+			className="h-8"
+			onValueChange={([next]) => {
+				if (next !== undefined) onChange(next);
+			}}
 		/>
-	</label>
+	</div>
 );
 
 const resizeImage = (file: File): Promise<string> =>
