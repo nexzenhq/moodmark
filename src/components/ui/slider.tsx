@@ -101,7 +101,10 @@ function SmoothThumb({
 	orientation: "horizontal" | "vertical";
 }) {
 	const smoothPosition = useSpring(position, sliderSpring);
-	const offset = useTransform(smoothPosition, (value) => `${value}%`);
+	const offset = useTransform(
+		smoothPosition,
+		(value) => `max(2px, calc(${value}% - 12px))`,
+	);
 
 	React.useEffect(() => {
 		smoothPosition.set(position);
@@ -113,8 +116,8 @@ function SmoothThumb({
 			className={cn(
 				"pointer-events-none absolute z-10 block rounded-full bg-[var(--slider-thumb)]",
 				orientation === "vertical"
-					? "h-[3px] w-4 -translate-y-1/2"
-					: "h-4 w-[3px] -translate-x-1/2",
+					? "h-1 w-4 translate-y-1/2"
+					: "h-4 w-1 -translate-x-1/2",
 			)}
 			style={orientation === "vertical" ? { bottom: offset } : { left: offset }}
 		/>
@@ -231,7 +234,7 @@ function Slider({
 					<SliderPrimitive.Thumb
 						data-slot="slider-thumb"
 						key={index}
-						className="relative block shrink-0 opacity-0 select-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:outline-hidden disabled:pointer-events-none data-horizontal:h-4 data-horizontal:w-[3px] data-vertical:h-[3px] data-vertical:w-4"
+						className="relative block shrink-0 opacity-0 select-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:outline-hidden disabled:pointer-events-none data-horizontal:h-4 data-horizontal:w-1 data-vertical:h-1 data-vertical:w-4"
 					/>
 				))}
 			</SliderPrimitive.Root>
