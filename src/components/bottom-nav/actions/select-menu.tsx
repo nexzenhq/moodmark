@@ -22,6 +22,8 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
+import { DeleteUndoShortcutHint } from "@/components/moodmarks/delete-undo-hint";
+import { offerDeleteUndo } from "@/lib/bookmarks/delete-undo";
 import {
 	downloadBookmarksJson,
 	getBookmarks,
@@ -106,10 +108,20 @@ export function SelectMenu({ className }: SelectMenuProps) {
 		setBusy("delete");
 		try {
 			const count = selectedCount;
-			await removeBookmarks(selectedIds);
+			const ids = [...selectedIds];
+			const all = await getBookmarks();
+			const idSet = new Set(ids);
+			const deleted = all.filter((bookmark) => idSet.has(bookmark.id));
+			await removeBookmarks(ids);
 			setBoardSelectedIds([]);
 			setDeleteOpen(false);
-			toast.success(`Deleted ${count} moodmark${count === 1 ? "" : "s"}.`);
+			offerDeleteUndo({
+				bookmarks: deleted,
+				previousOrder: all.map((bookmark) => bookmark.id),
+				selectedIds: ids,
+				message: `Deleted ${count} moodmark${count === 1 ? "" : "s"}.`,
+				description: <DeleteUndoShortcutHint />,
+			});
 		} catch (cause) {
 			console.error("Could not delete selected moodmarks.", cause);
 			toast.error("Could not delete selected moodmarks.");
@@ -224,7 +236,8 @@ export function SelectMenu({ className }: SelectMenuProps) {
 							Delete {selectedCount} moodmark{selectedCount === 1 ? "" : "s"}?
 						</DialogTitle>
 						<DialogDescription>
-							This cannot be undone. Export first if you want a backup.
+							You can undo from the toast for a few seconds. Export first if you
+							want a backup.
 						</DialogDescription>
 					</DialogHeader>
 					<DialogFooter>

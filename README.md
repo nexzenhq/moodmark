@@ -6,8 +6,8 @@ This template should help get you started developing with React in WXT.
 
 - [x] Favourite tag on the popup
 - [x] Add favicons in front of the site names
-- [ ] add undo button on the toast when someone deletes a bookmark or bookmarks
-- [ ] cntrl/cmd + z should undo delete (unless a text input is selected)
+- [x] add undo button on the toast when someone deletes a bookmark or bookmarks
+- [x] cntrl/cmd + z should undo delete (unless a text input is selected)
 - [ ] Add custom backgrounds
 - [ ] Edit / delete tags in settings
 - [ ] Default open tags (what tags should be shown whenever they open Moodmark, default would be all)

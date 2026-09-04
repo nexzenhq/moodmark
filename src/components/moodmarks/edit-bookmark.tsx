@@ -28,7 +28,13 @@ import {
 } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import { removeBookmark, updateBookmark } from "@/lib/bookmarks/storage";
+import { DeleteUndoShortcutHint } from "@/components/moodmarks/delete-undo-hint";
+import { offerDeleteUndo } from "@/lib/bookmarks/delete-undo";
+import {
+	getBookmarks,
+	removeBookmark,
+	updateBookmark,
+} from "@/lib/bookmarks/storage";
 import type { Bookmark } from "@/types";
 
 type EditBookmarkDrawerProps = {
@@ -137,8 +143,15 @@ const EditBookmarkForm = ({
 
 		setBusy("delete");
 		try {
+			const previousOrder = (await getBookmarks()).map((item) => item.id);
 			await removeBookmark(bookmark.id);
-			toast.success("Bookmark deleted.");
+			offerDeleteUndo({
+				bookmarks: [bookmark],
+				previousOrder,
+				selectedIds: [],
+				message: "Bookmark deleted.",
+				description: <DeleteUndoShortcutHint />,
+			});
 			onClose();
 		} catch (cause) {
 			console.error("Could not delete this bookmark.", cause);

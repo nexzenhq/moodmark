@@ -46,6 +46,47 @@ export const removeBookmark = async (id: string): Promise<void> => {
 	await removeBookmarks([id]);
 };
 
+export const restoreBookmarks = async (
+	deleted: Bookmark[],
+	previousOrder?: string[],
+): Promise<void> => {
+	if (deleted.length === 0) return;
+
+	const current = await getBookmarks();
+	const byId = new Map(current.map((bookmark) => [bookmark.id, bookmark]));
+	for (const bookmark of deleted) {
+		if (!byId.has(bookmark.id)) byId.set(bookmark.id, bookmark);
+	}
+
+	const next: Bookmark[] = [];
+	const seen = new Set<string>();
+	const order = previousOrder ?? deleted.map((bookmark) => bookmark.id);
+	for (const id of order) {
+		const bookmark = byId.get(id);
+		if (!bookmark || seen.has(id)) continue;
+		next.push(bookmark);
+		seen.add(id);
+	}
+	for (const bookmark of byId.values()) {
+		if (seen.has(bookmark.id)) continue;
+		next.push(bookmark);
+	}
+
+	await storage.setItem(BOOKMARKS_ITEM, next);
+
+	const tags = await getTags();
+	let tagsChanged = false;
+	for (const bookmark of deleted) {
+		for (const tag of bookmark.tags) {
+			if (!tags.includes(tag)) {
+				tags.push(tag);
+				tagsChanged = true;
+			}
+		}
+	}
+	if (tagsChanged) await storage.setItem(TAGS_ITEM, tags);
+};
+
 export const updateBookmark = async (
 	id: string,
 	update: Partial<Bookmark>,

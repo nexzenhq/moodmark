@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "@/hooks/use-theme";
 import { usePage } from "@/hooks/use-pages";
+import { useDeleteUndoShortcut } from "@/hooks/use-delete-undo-shortcut";
 import { RootWrapper } from "@/components/root-wrapper";
 import { BottomNav } from "@/components/bottom-nav/bottom-nav";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -9,6 +10,7 @@ import { Toaster } from "@/components/ui/sonner";
 const App = () => {
 	const { dark } = useTheme();
 	const { id, pages } = usePage();
+	useDeleteUndoShortcut();
 	const [visitedPages, setVisitedPages] = useState(() => new Set([id]));
 
 	useEffect(() => {
