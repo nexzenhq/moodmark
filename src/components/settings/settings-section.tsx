@@ -17,10 +17,7 @@ export const SettingsSection = ({
 	className,
 }: SettingsSectionProps) => (
 	<section
-		className={cn(
-			"grid gap-6 border-b border-border p-5 sm:p-7 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-10",
-			className,
-		)}
+		className={cn("grid gap-6 border-b border-border p-5 sm:p-7", className)}
 	>
 		<div className="lg:pt-1">
 			<p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">

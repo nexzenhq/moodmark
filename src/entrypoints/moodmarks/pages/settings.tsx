@@ -30,10 +30,8 @@ const SettingsPage = () => {
 	}, []);
 
 	return (
-		<main className="grid w-full items-start gap-8 xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-12">
-			<SettingsHeader />
-
-			<div className="overflow-hidden rounded-[1.75rem] border border-border bg-background/35 shadow-2xl shadow-black/5 backdrop-blur-xl">
+		<main className="mx-auto grid w-full max-w-[1600px] items-start gap-8">
+			<div className="">
 				<BackdropSettings />
 				<TagListSettings
 					tags={tags}
@@ -58,5 +56,5 @@ const SettingsPage = () => {
 		</main>
 	);
 };
-
+// "overflow-hidden rounded-[1.75rem] border border-border bg-background/35 shadow-2xl shadow-black/5 backdrop-blur-xl";
 export default SettingsPage;

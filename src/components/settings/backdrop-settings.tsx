@@ -67,7 +67,6 @@ export const BackdropSettings = () => {
 			eyebrow="Appearance"
 			title="Your backdrop"
 			description="Use a different image for each theme and tune how it sits behind the board."
-			className="bg-card/20"
 		>
 			<div className="relative overflow-hidden rounded-2xl border border-foreground/10 bg-secondary shadow-inner">
 				<button
