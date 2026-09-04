@@ -8,6 +8,14 @@ import {
 import { ImagePlus, Moon, RotateCcw, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import {
+	Select,
+	SelectContent,
+	SelectGroup,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { useTheme } from "@/hooks/use-theme";
 import {
@@ -130,20 +138,26 @@ export const BackdropSettings = () => {
 			<div className="grid gap-5 rounded-xl bg-secondary/45 p-4 text-secondary-foreground sm:grid-cols-3">
 				<label className="flex flex-col gap-2 text-xs font-medium">
 					Position
-					<select
+					<Select
 						value={background.position}
-						onChange={(event) =>
+						onValueChange={(position) =>
 							void saveBackground({
 								...background,
-								position: event.target.value as BackgroundPosition,
+								position: position as BackgroundPosition,
 							})
 						}
-						className="h-8 rounded-md border border-secondary-foreground/15 bg-secondary px-2 text-secondary-foreground outline-none"
 					>
-						<option value="top">Top</option>
-						<option value="center">Center</option>
-						<option value="bottom">Bottom</option>
-					</select>
+						<SelectTrigger className="w-full">
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent position="popper">
+							<SelectGroup>
+								<SelectItem value="top">Top</SelectItem>
+								<SelectItem value="center">Center</SelectItem>
+								<SelectItem value="bottom">Bottom</SelectItem>
+							</SelectGroup>
+						</SelectContent>
+					</Select>
 				</label>
 				<RangeControl
 					label="Blur"
