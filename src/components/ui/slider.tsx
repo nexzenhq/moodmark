@@ -72,7 +72,10 @@ function SmoothRange({
 	return (
 		<motion.div
 			aria-hidden
-			className="pointer-events-none absolute bg-[var(--slider-fill)]"
+			className={cn(
+				"pointer-events-none absolute bg-[var(--slider-fill)]",
+				orientation === "vertical" ? "rounded-t-[12px]" : "rounded-r-[12px]",
+			)}
 			style={
 				orientation === "vertical"
 					? {
