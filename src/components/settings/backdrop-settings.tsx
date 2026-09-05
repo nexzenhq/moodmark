@@ -1,21 +1,30 @@
 import {
+	useCallback,
 	useEffect,
+	useLayoutEffect,
 	useRef,
 	useState,
 	type ChangeEvent,
+	type ComponentType,
+	type ComponentProps,
 	type ReactNode,
 } from "react";
-import { ImagePlus, Moon, RotateCcw, Sun } from "lucide-react";
+import {
+	AlignHorizontalJustifyCenter,
+	AlignHorizontalJustifyEnd,
+	AlignHorizontalJustifyStart,
+	AlignVerticalJustifyCenter,
+	AlignVerticalJustifyEnd,
+	AlignVerticalJustifyStart,
+	ImagePlus,
+	Moon,
+	RotateCcw,
+	Sun,
+} from "lucide-react";
+import { motion } from "motion/react";
+import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-	Select,
-	SelectContent,
-	SelectGroup,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider";
 import { useTheme } from "@/hooks/use-theme";
 import {
@@ -23,8 +32,9 @@ import {
 	getBackgroundPreferences,
 	resetBackgroundPreferences,
 	setBackgroundPreferences,
-	type BackgroundPosition,
+	type BackgroundHorizontalPosition,
 	type BackgroundPreferences,
+	type BackgroundVerticalPosition,
 } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 import { SettingsSection } from "./settings-section";
@@ -135,44 +145,82 @@ export const BackdropSettings = () => {
 				className="hidden"
 				onChange={handleBackgroundFile}
 			/>
-			<div className="grid items-end gap-5 rounded-xl bg-secondary/45 p-4 text-secondary-foreground sm:grid-cols-3">
-				<label className="flex flex-col gap-2 text-xs font-medium">
-					Position
-					<Select
-						value={background.position}
-						onValueChange={(position) =>
+			<div className="flex flex-col gap-5 rounded-xl p-4 text-secondary-foreground">
+				<fieldset className="flex flex-col gap-2">
+					<legend className="mb-2 text-xs font-medium">Position</legend>
+					<PositionRadioGroup
+						aria-label="Horizontal background position"
+						value={background.horizontalPosition}
+						onValueChange={(horizontalPosition) =>
 							void saveBackground({
 								...background,
-								position: position as BackgroundPosition,
+								horizontalPosition:
+									horizontalPosition as BackgroundHorizontalPosition,
 							})
 						}
-					>
-						<SelectTrigger className="w-full">
-							<SelectValue />
-						</SelectTrigger>
-						<SelectContent position="popper">
-							<SelectGroup>
-								<SelectItem value="top">Top</SelectItem>
-								<SelectItem value="center">Center</SelectItem>
-								<SelectItem value="bottom">Bottom</SelectItem>
-							</SelectGroup>
-						</SelectContent>
-					</Select>
-				</label>
-				<RangeControl
-					label="Blur"
-					value={background.blur}
-					max={24}
-					suffix="px"
-					onChange={(blur) => void saveBackground({ ...background, blur })}
-				/>
-				<RangeControl
-					label="Dim"
-					value={background.dim}
-					max={70}
-					suffix="%"
-					onChange={(dim) => void saveBackground({ ...background, dim })}
-				/>
+						items={[
+							{
+								value: "left",
+								label: "Left",
+								icon: AlignHorizontalJustifyStart,
+							},
+							{
+								value: "center",
+								label: "Center",
+								icon: AlignHorizontalJustifyCenter,
+							},
+							{
+								value: "right",
+								label: "Right",
+								icon: AlignHorizontalJustifyEnd,
+							},
+						]}
+					/>
+					<PositionRadioGroup
+						aria-label="Vertical background position"
+						value={background.verticalPosition}
+						onValueChange={(verticalPosition) =>
+							void saveBackground({
+								...background,
+								verticalPosition:
+									verticalPosition as BackgroundVerticalPosition,
+							})
+						}
+						items={[
+							{
+								value: "top",
+								label: "Top",
+								icon: AlignVerticalJustifyStart,
+							},
+							{
+								value: "center",
+								label: "Center",
+								icon: AlignVerticalJustifyCenter,
+							},
+							{
+								value: "bottom",
+								label: "Bottom",
+								icon: AlignVerticalJustifyEnd,
+							},
+						]}
+					/>
+				</fieldset>
+				<div className="grid gap-5 sm:grid-cols-2">
+					<RangeControl
+						label="Blur"
+						value={background.blur}
+						max={24}
+						suffix="px"
+						onChange={(blur) => void saveBackground({ ...background, blur })}
+					/>
+					<RangeControl
+						label="Dim"
+						value={background.dim}
+						max={70}
+						suffix="%"
+						onChange={(dim) => void saveBackground({ ...background, dim })}
+					/>
+				</div>
 			</div>
 			<div className="flex items-center justify-between border-t border-border pt-5">
 				<div>
@@ -232,6 +280,95 @@ const PreviewModeButton = ({
 		<span className="sr-only">{label}</span>
 	</button>
 );
+
+const PositionRadioGroup = ({
+	value,
+	onValueChange,
+	items,
+	...props
+}: {
+	value: string;
+	onValueChange: (value: string) => void;
+	items: {
+		value: string;
+		label: string;
+		icon: ComponentType<{ className?: string }>;
+	}[];
+} & Omit<
+	ComponentProps<typeof RadioGroupPrimitive.Root>,
+	"value" | "onValueChange" | "children"
+>) => {
+	const rootRef = useRef<HTMLDivElement>(null);
+	const [indicator, setIndicator] = useState({ x: 0, width: 0 });
+
+	const syncIndicator = useCallback(() => {
+		const root = rootRef.current;
+		const active = root?.querySelector<HTMLElement>(
+			'[data-slot="position-radio-item"][data-state="checked"]',
+		);
+		if (!root || !active) return;
+
+		const x = active.offsetLeft;
+		const width =
+			active.nextElementSibling == null
+				? root.clientWidth - x
+				: active.offsetWidth;
+
+		setIndicator((previous) =>
+			previous.x === x && previous.width === width ? previous : { x, width },
+		);
+	}, []);
+
+	useLayoutEffect(syncIndicator);
+
+	useEffect(() => {
+		const root = rootRef.current;
+		if (!root) return;
+
+		const resizeObserver = new ResizeObserver(syncIndicator);
+		resizeObserver.observe(root);
+		for (const item of root.querySelectorAll<HTMLElement>(
+			'[data-slot="position-radio-item"]',
+		)) {
+			resizeObserver.observe(item);
+		}
+
+		return () => resizeObserver.disconnect();
+	}, [syncIndicator]);
+
+	return (
+		<RadioGroupPrimitive.Root
+			ref={rootRef}
+			orientation="horizontal"
+			value={value}
+			onValueChange={(next) => {
+				onValueChange(next);
+				requestAnimationFrame(syncIndicator);
+			}}
+			className="group/position-radio relative isolate flex h-[42px] w-full items-stretch overflow-hidden rounded-xl bg-[rgb(5_5_5/75%)] dark:bg-[rgb(5_5_5/50%)]"
+			{...props}
+		>
+			<motion.span
+				aria-hidden
+				initial={false}
+				animate={{ x: indicator.x, width: indicator.width }}
+				transition={{ type: "spring", bounce: 0.18, duration: 0.38 }}
+				className="pointer-events-none absolute inset-y-0 left-0 -z-10 rounded-xl bg-[rgb(247_111_83/25%)] group-has-[[data-state=checked]:hover]/position-radio:bg-[rgb(247_111_83/30%)]"
+			/>
+			{items.map(({ value: itemValue, label, icon: Icon }) => (
+				<RadioGroupPrimitive.Item
+					key={itemValue}
+					value={itemValue}
+					data-slot="position-radio-item"
+					className="relative z-10 inline-flex h-full min-w-0 flex-1 items-center justify-center gap-2 px-3 text-base leading-none font-normal whitespace-nowrap text-[#d1cfc0] transition-colors outline-none select-none not-data-checked:hover:bg-black/15 focus-visible:ring-2 focus-visible:ring-[#d1cfc0]/35 focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 data-checked:text-[#f76f53] [&_svg]:size-5 [&_svg]:shrink-0"
+				>
+					<Icon />
+					<span>{label}</span>
+				</RadioGroupPrimitive.Item>
+			))}
+		</RadioGroupPrimitive.Root>
+	);
+};
 
 const RangeControl = ({
 	label,

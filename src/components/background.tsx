@@ -46,7 +46,7 @@ export function Bg({ className, dark }: BgProps) {
 				className="absolute -inset-8 bg-cover bg-no-repeat"
 				style={{
 					backgroundImage: `url(${customImage || (dark ? bgMainDark : bgMainLight)})`,
-					backgroundPosition: preferences.position,
+					backgroundPosition: `${preferences.horizontalPosition} ${preferences.verticalPosition}`,
 					filter: `blur(${preferences.blur}px)`,
 					transform: preferences.blur > 0 ? "scale(1.04)" : undefined,
 				}}
