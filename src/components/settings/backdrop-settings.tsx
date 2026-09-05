@@ -147,6 +147,7 @@ export const BackdropSettings = () => {
 				<fieldset className="flex flex-col gap-2">
 					<legend className="mb-2 text-xs font-medium">Position</legend>
 					<SettingsRadioGroup
+						inset
 						aria-label="Horizontal background position"
 						value={background.horizontalPosition}
 						onValueChange={(horizontalPosition) =>
@@ -171,6 +172,7 @@ export const BackdropSettings = () => {
 						</SettingsRadioGroupItem>
 					</SettingsRadioGroup>
 					<SettingsRadioGroup
+						inset
 						aria-label="Vertical background position"
 						value={background.verticalPosition}
 						onValueChange={(verticalPosition) =>

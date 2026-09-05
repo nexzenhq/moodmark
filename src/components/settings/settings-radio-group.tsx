@@ -10,8 +10,11 @@ function SettingsRadioGroup({
 	defaultValue,
 	onValueChange,
 	children,
+	inset = false,
 	...props
-}: React.ComponentProps<typeof RadioGroupPrimitive.Root>) {
+}: React.ComponentProps<typeof RadioGroupPrimitive.Root> & {
+	inset?: boolean;
+}) {
 	const rootRef = React.useRef<HTMLDivElement>(null);
 	const [indicator, setIndicator] = React.useState({ x: 0, width: 0 });
 
@@ -84,7 +87,8 @@ function SettingsRadioGroup({
 				requestAnimationFrame(syncIndicator);
 			}}
 			className={cn(
-				"group/settings-radio-group relative isolate flex h-[42px] w-full items-stretch overflow-hidden rounded-xl bg-[rgb(5_5_5/75%)] p-1 dark:bg-[rgb(5_5_5/50%)]",
+				"group/settings-radio-group relative isolate flex h-[42px] w-full items-stretch overflow-hidden rounded-xl bg-[rgb(5_5_5/75%)] dark:bg-[rgb(5_5_5/50%)]",
+				inset && "p-1",
 				className,
 			)}
 			{...props}
@@ -94,7 +98,12 @@ function SettingsRadioGroup({
 				initial={false}
 				animate={{ x: indicator.x, width: indicator.width }}
 				transition={{ type: "spring", bounce: 0.18, duration: 0.38 }}
-				className="pointer-events-none absolute top-1 bottom-1 left-0 -z-10 rounded-lg bg-[rgb(247_111_83/25%)] group-has-[[data-state=checked]:hover]/settings-radio-group:bg-[rgb(247_111_83/30%)]"
+				className={cn(
+					"pointer-events-none absolute left-0 -z-10 bg-[rgb(247_111_83/25%)] group-has-[[data-state=checked]:hover]/settings-radio-group:bg-[rgb(247_111_83/30%)]",
+					inset
+						? "top-1 bottom-1 rounded-lg"
+						: "inset-y-0 rounded-xl",
+				)}
 			/>
 			{children}
 		</RadioGroupPrimitive.Root>
