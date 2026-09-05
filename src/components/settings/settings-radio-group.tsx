@@ -24,9 +24,14 @@ function SettingsRadioGroup({
 		);
 		if (!active) return;
 
+		const paddingRight = Number.parseFloat(
+			getComputedStyle(root).paddingRight,
+		);
 		const isLast = active.nextElementSibling == null;
 		const x = active.offsetLeft;
-		const width = isLast ? root.clientWidth - x : active.offsetWidth;
+		const width = isLast
+			? root.clientWidth - paddingRight - x
+			: active.offsetWidth;
 
 		setIndicator((prev) =>
 			prev.x === x && prev.width === width ? prev : { x, width },
@@ -79,7 +84,7 @@ function SettingsRadioGroup({
 				requestAnimationFrame(syncIndicator);
 			}}
 			className={cn(
-				"group/settings-radio-group relative isolate flex h-[42px] w-full items-stretch overflow-hidden rounded-xl bg-[rgb(5_5_5/75%)] dark:bg-[rgb(5_5_5/50%)]",
+				"group/settings-radio-group relative isolate flex h-[42px] w-full items-stretch overflow-hidden rounded-xl bg-[rgb(5_5_5/75%)] p-1 dark:bg-[rgb(5_5_5/50%)]",
 				className,
 			)}
 			{...props}
@@ -89,7 +94,7 @@ function SettingsRadioGroup({
 				initial={false}
 				animate={{ x: indicator.x, width: indicator.width }}
 				transition={{ type: "spring", bounce: 0.18, duration: 0.38 }}
-				className="pointer-events-none absolute inset-y-0 left-0 -z-10 rounded-xl bg-[rgb(247_111_83/25%)] group-has-[[data-state=checked]:hover]/settings-radio-group:bg-[rgb(247_111_83/30%)]"
+				className="pointer-events-none absolute top-1 bottom-1 left-0 -z-10 rounded-lg bg-[rgb(247_111_83/25%)] group-has-[[data-state=checked]:hover]/settings-radio-group:bg-[rgb(247_111_83/30%)]"
 			/>
 			{children}
 		</RadioGroupPrimitive.Root>
