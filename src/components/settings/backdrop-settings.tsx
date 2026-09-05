@@ -1,10 +1,4 @@
-import {
-	useEffect,
-	useRef,
-	useState,
-	type ChangeEvent,
-	type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import {
 	AlignHorizontalJustifyCenter,
 	AlignHorizontalJustifyEnd,
@@ -34,7 +28,6 @@ import {
 	type BackgroundPreferences,
 	type BackgroundVerticalPosition,
 } from "@/lib/preferences";
-import { cn } from "@/lib/utils";
 import { SettingsSection } from "./settings-section";
 
 type BackgroundMode = "light" | "dark";
@@ -119,22 +112,19 @@ export const BackdropSettings = () => {
 						</span>
 					</span>
 				</button>
-				<div className="absolute top-3 left-3 flex rounded-full border border-white/15 bg-black/30 p-1 text-white backdrop-blur-md">
-					<PreviewModeButton
-						active={backgroundMode === "light"}
-						label="Light background"
-						onClick={() => setBackgroundMode("light")}
-					>
+				<SettingsRadioGroup
+					aria-label="Preview background mode"
+					value={backgroundMode}
+					onValueChange={(mode) => setBackgroundMode(mode as BackgroundMode)}
+					className="absolute top-3 left-3 z-10 h-10 w-auto rounded-[10px] border backdrop-blur-md"
+				>
+					<SettingsRadioGroupItem value="light" aria-label="Light background">
 						<Sun />
-					</PreviewModeButton>
-					<PreviewModeButton
-						active={backgroundMode === "dark"}
-						label="Dark background"
-						onClick={() => setBackgroundMode("dark")}
-					>
+					</SettingsRadioGroupItem>
+					<SettingsRadioGroupItem value="dark" aria-label="Dark background">
 						<Moon />
-					</PreviewModeButton>
-				</div>
+					</SettingsRadioGroupItem>
+				</SettingsRadioGroup>
 			</div>
 			<input
 				ref={backgroundInputRef}
@@ -247,31 +237,6 @@ export const BackdropSettings = () => {
 		</SettingsSection>
 	);
 };
-
-const PreviewModeButton = ({
-	active,
-	label,
-	onClick,
-	children,
-}: {
-	active: boolean;
-	label: string;
-	onClick: () => void;
-	children: ReactNode;
-}) => (
-	<button
-		type="button"
-		aria-pressed={active}
-		onClick={onClick}
-		className={cn(
-			"flex size-8 items-center justify-center rounded-full transition-colors [&>svg]:size-4",
-			active && "bg-white text-black",
-		)}
-	>
-		{children}
-		<span className="sr-only">{label}</span>
-	</button>
-);
 
 const RangeControl = ({
 	label,

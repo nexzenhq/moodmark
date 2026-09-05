@@ -27,9 +27,7 @@ function SettingsRadioGroup({
 		);
 		if (!active) return;
 
-		const paddingRight = Number.parseFloat(
-			getComputedStyle(root).paddingRight,
-		);
+		const paddingRight = Number.parseFloat(getComputedStyle(root).paddingRight);
 		const isLast = active.nextElementSibling == null;
 		const x = active.offsetLeft;
 		const width = isLast
@@ -100,9 +98,7 @@ function SettingsRadioGroup({
 				transition={{ type: "spring", bounce: 0.18, duration: 0.38 }}
 				className={cn(
 					"pointer-events-none absolute left-0 -z-10 bg-[rgb(247_111_83/25%)] group-has-[[data-state=checked]:hover]/settings-radio-group:bg-[rgb(247_111_83/30%)]",
-					inset
-						? "top-1 bottom-1 rounded-lg"
-						: "inset-y-0 rounded-xl",
+					inset ? "top-1 bottom-1 rounded-lg" : "inset-y-0 rounded-[inherit]",
 				)}
 			/>
 			{children}
