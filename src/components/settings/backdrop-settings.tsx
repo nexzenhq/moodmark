@@ -1,12 +1,8 @@
 import {
-	useCallback,
 	useEffect,
-	useLayoutEffect,
 	useRef,
 	useState,
 	type ChangeEvent,
-	type ComponentType,
-	type ComponentProps,
 	type ReactNode,
 } from "react";
 import {
@@ -21,11 +17,13 @@ import {
 	RotateCcw,
 	Sun,
 } from "lucide-react";
-import { motion } from "motion/react";
-import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider";
+import {
+	SettingsRadioGroup,
+	SettingsRadioGroupItem,
+} from "./settings-radio-group";
 import { useTheme } from "@/hooks/use-theme";
 import {
 	DEFAULT_BACKGROUND,
@@ -148,7 +146,7 @@ export const BackdropSettings = () => {
 			<div className="flex flex-col gap-5 rounded-xl p-4 text-secondary-foreground">
 				<fieldset className="flex flex-col gap-2">
 					<legend className="mb-2 text-xs font-medium">Position</legend>
-					<PositionRadioGroup
+					<SettingsRadioGroup
 						aria-label="Horizontal background position"
 						value={background.horizontalPosition}
 						onValueChange={(horizontalPosition) =>
@@ -158,25 +156,21 @@ export const BackdropSettings = () => {
 									horizontalPosition as BackgroundHorizontalPosition,
 							})
 						}
-						items={[
-							{
-								value: "left",
-								label: "Left",
-								icon: AlignHorizontalJustifyStart,
-							},
-							{
-								value: "center",
-								label: "Center",
-								icon: AlignHorizontalJustifyCenter,
-							},
-							{
-								value: "right",
-								label: "Right",
-								icon: AlignHorizontalJustifyEnd,
-							},
-						]}
-					/>
-					<PositionRadioGroup
+					>
+						<SettingsRadioGroupItem value="left">
+							<AlignHorizontalJustifyStart />
+							Left
+						</SettingsRadioGroupItem>
+						<SettingsRadioGroupItem value="center">
+							<AlignHorizontalJustifyCenter />
+							Center
+						</SettingsRadioGroupItem>
+						<SettingsRadioGroupItem value="right">
+							<AlignHorizontalJustifyEnd />
+							Right
+						</SettingsRadioGroupItem>
+					</SettingsRadioGroup>
+					<SettingsRadioGroup
 						aria-label="Vertical background position"
 						value={background.verticalPosition}
 						onValueChange={(verticalPosition) =>
@@ -186,24 +180,20 @@ export const BackdropSettings = () => {
 									verticalPosition as BackgroundVerticalPosition,
 							})
 						}
-						items={[
-							{
-								value: "top",
-								label: "Top",
-								icon: AlignVerticalJustifyStart,
-							},
-							{
-								value: "center",
-								label: "Center",
-								icon: AlignVerticalJustifyCenter,
-							},
-							{
-								value: "bottom",
-								label: "Bottom",
-								icon: AlignVerticalJustifyEnd,
-							},
-						]}
-					/>
+					>
+						<SettingsRadioGroupItem value="top">
+							<AlignVerticalJustifyStart />
+							Top
+						</SettingsRadioGroupItem>
+						<SettingsRadioGroupItem value="center">
+							<AlignVerticalJustifyCenter />
+							Center
+						</SettingsRadioGroupItem>
+						<SettingsRadioGroupItem value="bottom">
+							<AlignVerticalJustifyEnd />
+							Bottom
+						</SettingsRadioGroupItem>
+					</SettingsRadioGroup>
 				</fieldset>
 				<div className="grid gap-5 sm:grid-cols-2">
 					<RangeControl
@@ -280,95 +270,6 @@ const PreviewModeButton = ({
 		<span className="sr-only">{label}</span>
 	</button>
 );
-
-const PositionRadioGroup = ({
-	value,
-	onValueChange,
-	items,
-	...props
-}: {
-	value: string;
-	onValueChange: (value: string) => void;
-	items: {
-		value: string;
-		label: string;
-		icon: ComponentType<{ className?: string }>;
-	}[];
-} & Omit<
-	ComponentProps<typeof RadioGroupPrimitive.Root>,
-	"value" | "onValueChange" | "children"
->) => {
-	const rootRef = useRef<HTMLDivElement>(null);
-	const [indicator, setIndicator] = useState({ x: 0, width: 0 });
-
-	const syncIndicator = useCallback(() => {
-		const root = rootRef.current;
-		const active = root?.querySelector<HTMLElement>(
-			'[data-slot="position-radio-item"][data-state="checked"]',
-		);
-		if (!root || !active) return;
-
-		const x = active.offsetLeft;
-		const width =
-			active.nextElementSibling == null
-				? root.clientWidth - x
-				: active.offsetWidth;
-
-		setIndicator((previous) =>
-			previous.x === x && previous.width === width ? previous : { x, width },
-		);
-	}, []);
-
-	useLayoutEffect(syncIndicator);
-
-	useEffect(() => {
-		const root = rootRef.current;
-		if (!root) return;
-
-		const resizeObserver = new ResizeObserver(syncIndicator);
-		resizeObserver.observe(root);
-		for (const item of root.querySelectorAll<HTMLElement>(
-			'[data-slot="position-radio-item"]',
-		)) {
-			resizeObserver.observe(item);
-		}
-
-		return () => resizeObserver.disconnect();
-	}, [syncIndicator]);
-
-	return (
-		<RadioGroupPrimitive.Root
-			ref={rootRef}
-			orientation="horizontal"
-			value={value}
-			onValueChange={(next) => {
-				onValueChange(next);
-				requestAnimationFrame(syncIndicator);
-			}}
-			className="group/position-radio relative isolate flex h-[42px] w-full items-stretch overflow-hidden rounded-xl bg-[rgb(5_5_5/75%)] dark:bg-[rgb(5_5_5/50%)]"
-			{...props}
-		>
-			<motion.span
-				aria-hidden
-				initial={false}
-				animate={{ x: indicator.x, width: indicator.width }}
-				transition={{ type: "spring", bounce: 0.18, duration: 0.38 }}
-				className="pointer-events-none absolute inset-y-0 left-0 -z-10 rounded-xl bg-[rgb(247_111_83/25%)] group-has-[[data-state=checked]:hover]/position-radio:bg-[rgb(247_111_83/30%)]"
-			/>
-			{items.map(({ value: itemValue, label, icon: Icon }) => (
-				<RadioGroupPrimitive.Item
-					key={itemValue}
-					value={itemValue}
-					data-slot="position-radio-item"
-					className="relative z-10 inline-flex h-full min-w-0 flex-1 items-center justify-center gap-2 px-3 text-base leading-none font-normal whitespace-nowrap text-[#d1cfc0] transition-colors outline-none select-none not-data-checked:hover:bg-black/15 focus-visible:ring-2 focus-visible:ring-[#d1cfc0]/35 focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 data-checked:text-[#f76f53] [&_svg]:size-5 [&_svg]:shrink-0"
-				>
-					<Icon />
-					<span>{label}</span>
-				</RadioGroupPrimitive.Item>
-			))}
-		</RadioGroupPrimitive.Root>
-	);
-};
 
 const RangeControl = ({
 	label,
