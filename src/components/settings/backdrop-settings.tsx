@@ -231,7 +231,7 @@ export const BackdropSettings = () => {
 					<RangeControl
 						label="Dim"
 						value={currentOptions.dim}
-						max={70}
+						max={90}
 						suffix="%"
 						onChange={(dim) => handleDraftOptions({ ...currentOptions, dim })}
 					/>
