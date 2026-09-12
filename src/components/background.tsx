@@ -34,6 +34,7 @@ export function Bg({ className, dark }: BgProps) {
 	}, []);
 
 	const customImage = dark ? preferences.darkImage : preferences.lightImage;
+	const options = dark ? preferences.darkOptions : preferences.lightOptions;
 
 	return (
 		<div
@@ -46,15 +47,15 @@ export function Bg({ className, dark }: BgProps) {
 				className="absolute -inset-8 bg-cover bg-no-repeat"
 				style={{
 					backgroundImage: `url(${customImage || (dark ? bgMainDark : bgMainLight)})`,
-					backgroundPosition: `${preferences.horizontalPosition} ${preferences.verticalPosition}`,
-					filter: `blur(${preferences.blur}px)`,
-					transform: preferences.blur > 0 ? "scale(1.04)" : undefined,
+					backgroundPosition: `${options.horizontalPosition} ${options.verticalPosition}`,
+					filter: `blur(${options.blur}px)`,
+					transform: options.blur > 0 ? "scale(1.04)" : undefined,
 				}}
 			/>
-			{preferences.dim > 0 && (
+			{options.dim > 0 && (
 				<div
 					className="absolute inset-0 bg-black"
-					style={{ opacity: preferences.dim / 100 }}
+					style={{ opacity: options.dim / 100 }}
 				/>
 			)}
 		</div>

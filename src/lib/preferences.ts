@@ -3,13 +3,18 @@ import { storage } from "#imports";
 export type BackgroundHorizontalPosition = "left" | "center" | "right";
 export type BackgroundVerticalPosition = "top" | "center" | "bottom";
 
-export type BackgroundPreferences = {
-	lightImage: string;
-	darkImage: string;
+export type BackgroundOptions = {
 	horizontalPosition: BackgroundHorizontalPosition;
 	verticalPosition: BackgroundVerticalPosition;
 	blur: number;
 	dim: number;
+};
+
+export type BackgroundPreferences = {
+	lightImage: string;
+	darkImage: string;
+	lightOptions: BackgroundOptions;
+	darkOptions: BackgroundOptions;
 };
 
 const BACKGROUND_ITEM = "local:moodmark_background" as const;
@@ -18,28 +23,53 @@ const DEFAULT_TAGS_ITEM = "local:moodmark_default_open_tags" as const;
 export const DEFAULT_BACKGROUND: BackgroundPreferences = {
 	lightImage: "",
 	darkImage: "",
-	horizontalPosition: "center",
-	verticalPosition: "center",
-	blur: 0,
-	dim: 0,
+	lightOptions: {
+		horizontalPosition: "center",
+		verticalPosition: "center",
+		blur: 0,
+		dim: 0,
+	},
+	darkOptions: {
+		horizontalPosition: "center",
+		verticalPosition: "center",
+		blur: 0,
+		dim: 0,
+	},
 };
 
 export const getBackgroundPreferences =
 	async (): Promise<BackgroundPreferences> => {
 		const stored =
 			(await storage.getItem<
-				Partial<BackgroundPreferences> & {
-					position?: BackgroundVerticalPosition;
-				}
+				Partial<BackgroundPreferences> &
+					Partial<BackgroundOptions> & {
+						position?: BackgroundVerticalPosition;
+					}
 			>(BACKGROUND_ITEM)) ?? {};
 
-		return {
-			...DEFAULT_BACKGROUND,
-			...stored,
+		const legacyOptions: BackgroundOptions = {
+			horizontalPosition:
+				stored.horizontalPosition ??
+				DEFAULT_BACKGROUND.lightOptions.horizontalPosition,
 			verticalPosition:
 				stored.verticalPosition ??
 				stored.position ??
-				DEFAULT_BACKGROUND.verticalPosition,
+				DEFAULT_BACKGROUND.lightOptions.verticalPosition,
+			blur: stored.blur ?? DEFAULT_BACKGROUND.lightOptions.blur,
+			dim: stored.dim ?? DEFAULT_BACKGROUND.lightOptions.dim,
+		};
+
+		return {
+			lightImage: stored.lightImage ?? DEFAULT_BACKGROUND.lightImage,
+			darkImage: stored.darkImage ?? DEFAULT_BACKGROUND.darkImage,
+			lightOptions: {
+				...legacyOptions,
+				...stored.lightOptions,
+			},
+			darkOptions: {
+				...legacyOptions,
+				...stored.darkOptions,
+			},
 		};
 	};
 

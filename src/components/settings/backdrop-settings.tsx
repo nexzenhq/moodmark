@@ -6,7 +6,6 @@ import {
 	AlignVerticalJustifyCenter,
 	AlignVerticalJustifyEnd,
 	AlignVerticalJustifyStart,
-	ImagePlus,
 	Moon,
 	Pencil,
 	RotateCcw,
@@ -28,9 +27,13 @@ import {
 	getBackgroundPreferences,
 	setBackgroundPreferences,
 	type BackgroundHorizontalPosition,
+	type BackgroundOptions,
 	type BackgroundPreferences,
 	type BackgroundVerticalPosition,
 } from "@/lib/preferences";
+import defaultDarkBackground from "~/assets/bg-main-dark.jpg";
+import defaultLightBackground from "~/assets/bg-main-light.jpg";
+
 type BackgroundMode = "light" | "dark";
 
 export const BackdropSettings = () => {
@@ -70,18 +73,27 @@ export const BackdropSettings = () => {
 		}
 	};
 
-	const previewImage =
+	const customPreviewImage =
 		backgroundMode === "dark" ? background.darkImage : background.lightImage;
-	const previewPosition = `${background.horizontalPosition} ${background.verticalPosition}`;
+	const previewImage =
+		customPreviewImage ||
+		(backgroundMode === "dark"
+			? defaultDarkBackground
+			: defaultLightBackground);
+	const optionsKey = backgroundMode === "dark" ? "darkOptions" : "lightOptions";
+	const currentOptions = background[optionsKey];
+	const previewPosition = `${currentOptions.horizontalPosition} ${currentOptions.verticalPosition}`;
+
+	const saveCurrentOptions = (nextOptions: BackgroundOptions) =>
+		saveBackground({ ...background, [optionsKey]: nextOptions });
 
 	const handleRestoreOptions = () => {
 		void saveBackground({
 			...background,
-			horizontalPosition: DEFAULT_BACKGROUND.horizontalPosition,
-			verticalPosition: DEFAULT_BACKGROUND.verticalPosition,
-			blur: DEFAULT_BACKGROUND.blur,
-			dim: DEFAULT_BACKGROUND.dim,
-		}).then(() => toast.success("Backdrop options restored."));
+			[optionsKey]: DEFAULT_BACKGROUND[optionsKey],
+		}).then(() =>
+			toast.success(`${capitalize(backgroundMode)} options restored.`),
+		);
 	};
 
 	const handleRestoreImages = () => {
@@ -122,10 +134,10 @@ export const BackdropSettings = () => {
 					</legend>
 					<SettingsRadioGroup
 						aria-label="Horizontal background position"
-						value={background.horizontalPosition}
+						value={currentOptions.horizontalPosition}
 						onValueChange={(horizontalPosition) =>
-							void saveBackground({
-								...background,
+							void saveCurrentOptions({
+								...currentOptions,
 								horizontalPosition:
 									horizontalPosition as BackgroundHorizontalPosition,
 							})
@@ -148,10 +160,10 @@ export const BackdropSettings = () => {
 					</SettingsRadioGroup>
 					<SettingsRadioGroup
 						aria-label="Vertical background position"
-						value={background.verticalPosition}
+						value={currentOptions.verticalPosition}
 						onValueChange={(verticalPosition) =>
-							void saveBackground({
-								...background,
+							void saveCurrentOptions({
+								...currentOptions,
 								verticalPosition:
 									verticalPosition as BackgroundVerticalPosition,
 							})
@@ -178,46 +190,42 @@ export const BackdropSettings = () => {
 					<p className="text-sm text-muted-foreground">Image customisations</p>
 					<RangeControl
 						label="Blur"
-						value={background.blur}
+						value={currentOptions.blur}
 						max={48}
 						suffix="px"
-						onChange={(blur) => void saveBackground({ ...background, blur })}
+						onChange={(blur) =>
+							void saveCurrentOptions({ ...currentOptions, blur })
+						}
 					/>
 					<RangeControl
 						label="Dim"
-						value={background.dim}
+						value={currentOptions.dim}
 						max={70}
 						suffix="%"
-						onChange={(dim) => void saveBackground({ ...background, dim })}
+						onChange={(dim) =>
+							void saveCurrentOptions({ ...currentOptions, dim })
+						}
 					/>
 				</div>
 			</div>
 
 			<div className="relative min-h-[310px] overflow-hidden rounded-2xl border border-foreground/10 bg-secondary shadow-2xl shadow-black/20 lg:min-h-[560px]">
-				{previewImage ? (
-					<img
-						src={previewImage}
-						alt=""
-						className="absolute inset-[-48px] size-[calc(100%+96px)] object-cover"
-						style={{
-							objectPosition: previewPosition,
-							filter: `blur(${background.blur}px)`,
-						}}
-					/>
-				) : (
-					<div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground">
-						<ImagePlus className="size-8" />
-						<span className="text-sm">
-							Choose a {backgroundMode} background
-						</span>
-					</div>
-				)}
+				<img
+					src={previewImage}
+					alt=""
+					className="absolute -inset-12 h-[calc(100%+6rem)] w-[calc(100%+6rem)] max-w-none object-cover"
+					style={{
+						objectPosition: previewPosition,
+						filter: `blur(${currentOptions.blur}px)`,
+					}}
+				/>
 				<div
 					className="pointer-events-none absolute inset-0 bg-black"
-					style={{ opacity: background.dim / 100 }}
+					style={{ opacity: currentOptions.dim / 100 }}
 				/>
 
-				<div className="flex justify-between gap-4 bg-linear-to-b from-black/75 to-transparent p-4">
+				<div className="absolute inset-x-0 z-10 flex justify-between gap-4 p-4">
+					<div className="absolute inset-x-0 top-0 -z-10 h-[110px] bg-linear-to-b from-black/70 via-black/40 via-40% to-transparent" />
 					<div className="flex items-center gap-3">
 						<SettingsRadioGroup
 							aria-label="Preview background mode"
@@ -225,7 +233,7 @@ export const BackdropSettings = () => {
 							onValueChange={(mode) =>
 								setBackgroundMode(mode as BackgroundMode)
 							}
-							className="h-9 w-auto rounded-lg border border-white/10 bg-black/55 backdrop-blur-md"
+							className="h-9 w-auto rounded-lg border-none !bg-black/55 backdrop-blur-md"
 						>
 							<SettingsRadioGroupItem
 								value="dark"
@@ -246,11 +254,11 @@ export const BackdropSettings = () => {
 							<p className="-mb-1 text-base font-medium">
 								{capitalize(backgroundMode)} board
 							</p>
-							<p className="text-[10px] opacity-55">Live backdrop preview</p>
+							<p className="text-[10px] opacity-75">Live backdrop preview</p>
 						</div>
 					</div>
 					<SettingsButton
-						className="w-[80px] gap-2 rounded-lg px-4 backdrop-blur-md"
+						className="w-[80px] gap-2 rounded-lg bg-black/55 px-4 backdrop-blur-md"
 						onClick={() => backgroundInputRef.current?.click()}
 					>
 						<Pencil className="size-3.5" />
