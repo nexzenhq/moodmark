@@ -9,12 +9,12 @@ type SettingsButtonProps = ComponentProps<typeof Button> & {
 export function SettingsButton({
 	className,
 	active,
+	variant = "nav",
 	...props
 }: SettingsButtonProps) {
 	return (
 		<Button
-			variant="nav"
-			// size="icon"
+			variant={variant}
 			data-active={active || undefined}
 			aria-pressed={active}
 			className={cn(

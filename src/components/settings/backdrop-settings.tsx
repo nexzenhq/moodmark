@@ -6,11 +6,12 @@ import {
 	AlignVerticalJustifyCenter,
 	AlignVerticalJustifyEnd,
 	AlignVerticalJustifyStart,
+	ImageOff,
 	Moon,
 	Pencil,
 	RotateCcw,
+	Save,
 	Sun,
-	ImageOff,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider";
@@ -40,14 +41,30 @@ export const BackdropSettings = () => {
 	const { dark } = useTheme();
 	const [background, setBackground] =
 		useState<BackgroundPreferences>(DEFAULT_BACKGROUND);
+	const [draftOptions, setDraftOptions] = useState({
+		lightOptions: DEFAULT_BACKGROUND.lightOptions,
+		darkOptions: DEFAULT_BACKGROUND.darkOptions,
+	});
 	const [backgroundMode, setBackgroundMode] = useState<BackgroundMode>(
 		dark ? "dark" : "light",
 	);
 	const backgroundInputRef = useRef<HTMLInputElement>(null);
 	const imageKey = backgroundMode === "dark" ? "darkImage" : "lightImage";
+	const optionsKey = backgroundMode === "dark" ? "darkOptions" : "lightOptions";
+	const currentOptions = draftOptions[optionsKey];
+	const hasUnsavedOptions = !areOptionsEqual(
+		currentOptions,
+		background[optionsKey],
+	);
 
 	useEffect(() => {
-		void getBackgroundPreferences().then(setBackground);
+		void getBackgroundPreferences().then((preferences) => {
+			setBackground(preferences);
+			setDraftOptions({
+				lightOptions: preferences.lightOptions,
+				darkOptions: preferences.darkOptions,
+			});
+		});
 	}, []);
 
 	const saveBackground = async (next: BackgroundPreferences) => {
@@ -79,19 +96,25 @@ export const BackdropSettings = () => {
 		(backgroundMode === "dark"
 			? defaultDarkBackground
 			: defaultLightBackground);
-	const optionsKey = backgroundMode === "dark" ? "darkOptions" : "lightOptions";
-	const currentOptions = background[optionsKey];
 	const previewPosition = `${currentOptions.horizontalPosition} ${currentOptions.verticalPosition}`;
 
-	const saveCurrentOptions = (nextOptions: BackgroundOptions) =>
-		saveBackground({ ...background, [optionsKey]: nextOptions });
+	const handleDraftOptions = (nextOptions: BackgroundOptions) => {
+		setDraftOptions((current) => ({
+			...current,
+			[optionsKey]: nextOptions,
+		}));
+	};
 
 	const handleRestoreOptions = () => {
+		handleDraftOptions(DEFAULT_BACKGROUND[optionsKey]);
+	};
+
+	const handleSaveOptions = () => {
 		void saveBackground({
 			...background,
-			[optionsKey]: DEFAULT_BACKGROUND[optionsKey],
+			[optionsKey]: currentOptions,
 		}).then(() =>
-			toast.success(`${capitalize(backgroundMode)} options restored.`),
+			toast.success(`${capitalize(backgroundMode)} options saved.`),
 		);
 	};
 
@@ -122,6 +145,15 @@ export const BackdropSettings = () => {
 						<RotateCcw data-icon="inline-start" />
 						Restore Options
 					</SettingsButton>
+					<SettingsButton
+						onClick={handleSaveOptions}
+						className="h-9"
+						variant={hasUnsavedOptions ? "default" : "nav"}
+						disabled={!hasUnsavedOptions}
+					>
+						<Save data-icon="inline-start" />
+						Save Options
+					</SettingsButton>
 				</div>
 
 				<fieldset className="mt-8 flex flex-col gap-3">
@@ -132,7 +164,7 @@ export const BackdropSettings = () => {
 						aria-label="Horizontal background position"
 						value={currentOptions.horizontalPosition}
 						onValueChange={(horizontalPosition) =>
-							void saveCurrentOptions({
+							handleDraftOptions({
 								...currentOptions,
 								horizontalPosition:
 									horizontalPosition as BackgroundHorizontalPosition,
@@ -158,7 +190,7 @@ export const BackdropSettings = () => {
 						aria-label="Vertical background position"
 						value={currentOptions.verticalPosition}
 						onValueChange={(verticalPosition) =>
-							void saveCurrentOptions({
+							handleDraftOptions({
 								...currentOptions,
 								verticalPosition:
 									verticalPosition as BackgroundVerticalPosition,
@@ -189,23 +221,23 @@ export const BackdropSettings = () => {
 						value={currentOptions.blur}
 						max={48}
 						suffix="px"
-						onChange={(blur) =>
-							void saveCurrentOptions({ ...currentOptions, blur })
-						}
+						onChange={(blur) => handleDraftOptions({ ...currentOptions, blur })}
 					/>
 					<RangeControl
 						label="Dim"
 						value={currentOptions.dim}
 						max={70}
 						suffix="%"
-						onChange={(dim) =>
-							void saveCurrentOptions({ ...currentOptions, dim })
-						}
+						onChange={(dim) => handleDraftOptions({ ...currentOptions, dim })}
 					/>
 				</div>
 			</div>
 
-			<div className="relative min-h-[310px] overflow-hidden rounded-2xl border border-foreground/10 bg-secondary shadow-2xl shadow-black/20 lg:min-h-[560px]">
+			<div
+				className={
+					"relative min-h-[310px] overflow-hidden rounded-2xl border border-foreground/10 bg-secondary shadow-2xl shadow-black/20 lg:min-h-[560px]"
+				}
+			>
 				<img
 					src={previewImage}
 					alt=""
@@ -339,6 +371,12 @@ const resizeImage = (file: File): Promise<string> =>
 		};
 		image.src = url;
 	});
+
+const areOptionsEqual = (a: BackgroundOptions, b: BackgroundOptions) =>
+	a.horizontalPosition === b.horizontalPosition &&
+	a.verticalPosition === b.verticalPosition &&
+	a.blur === b.blur &&
+	a.dim === b.dim;
 
 const capitalize = (value: string) =>
 	value.charAt(0).toUpperCase() + value.slice(1);
