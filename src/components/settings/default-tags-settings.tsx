@@ -23,7 +23,8 @@ const countByTag = (tags: string[], bookmarks: Bookmark[]) => {
 	);
 	for (const bookmark of bookmarks) {
 		for (const tag of new Set(bookmark.tags)) {
-			if (tag in counts) counts[tag] += 1;
+			const current = counts[tag];
+			if (current !== undefined) counts[tag] = current + 1;
 		}
 	}
 	return counts;
@@ -120,7 +121,7 @@ export const DefaultTagsSettings = ({
 					/>
 					<span>{UNTAGGED_LABEL}</span>
 					{untaggedCount != null && (
-						<span className="text-[10px] font-normal not-italic tabular-nums text-muted-foreground">
+						<span className="text-[10px] font-normal text-muted-foreground not-italic tabular-nums">
 							{untaggedCount}
 						</span>
 					)}
@@ -139,7 +140,7 @@ export const DefaultTagsSettings = ({
 							/>
 							<span>{tag}</span>
 							{count != null && (
-								<span className="text-[10px] font-normal tabular-nums text-muted-foreground">
+								<span className="text-[10px] font-normal text-muted-foreground tabular-nums">
 									{count}
 								</span>
 							)}

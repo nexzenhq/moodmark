@@ -32,6 +32,7 @@ import {
 	type BackgroundPreferences,
 	type BackgroundVerticalPosition,
 } from "@/lib/preferences";
+import { cn } from "@/lib/utils";
 import defaultDarkBackground from "~/assets/bg-main-dark.jpg";
 import defaultLightBackground from "~/assets/bg-main-light.jpg";
 
@@ -234,9 +235,10 @@ export const BackdropSettings = () => {
 			</div>
 
 			<div
-				className={
-					"relative min-h-[310px] overflow-hidden rounded-2xl border border-foreground/10 bg-secondary shadow-2xl shadow-black/20 lg:min-h-[560px]"
-				}
+				className={cn(
+					"relative min-h-[310px] overflow-hidden rounded-2xl border border-foreground/10 bg-secondary text-foreground shadow-2xl shadow-black/20 lg:min-h-[560px]",
+					backgroundMode === "dark" ? "dark" : "light",
+				)}
 			>
 				<img
 					src={previewImage}
@@ -253,7 +255,7 @@ export const BackdropSettings = () => {
 				/>
 
 				<div className="absolute inset-x-0 z-10 flex justify-between gap-4 p-4">
-					<div className="absolute inset-x-0 top-0 -z-10 h-[110px] bg-linear-to-b from-black/70 via-black/40 via-40% to-transparent" />
+					<div className="absolute inset-x-0 top-0 -z-10 h-[110px] bg-linear-to-b from-black/50 to-transparent" />
 					<div className="flex min-w-0 items-center gap-3">
 						<SettingsRadioGroup
 							aria-label="Preview background mode"
@@ -279,10 +281,10 @@ export const BackdropSettings = () => {
 							</SettingsRadioGroupItem>
 						</SettingsRadioGroup>
 						<div className="-mt-1 min-w-0">
-							<p className="-mb-1 truncate text-base font-medium">
+							<p className="-mb-1 truncate text-base font-medium text-black/90 dark:text-foreground">
 								{capitalize(backgroundMode)} board
 							</p>
-							<p className="truncate text-[10px] opacity-75">
+							<p className="truncate text-[10px] text-black opacity-75 dark:text-foreground">
 								Live backdrop preview
 							</p>
 						</div>

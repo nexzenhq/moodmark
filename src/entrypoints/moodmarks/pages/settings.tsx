@@ -3,7 +3,6 @@ import { BackdropSettings } from "@/components/settings/backdrop-settings";
 import { DangerZoneSettings } from "@/components/settings/danger-zone-settings";
 import { DefaultTagsSettings } from "@/components/settings/default-tags-settings";
 import { LibrarySettings } from "@/components/settings/library-settings";
-import { SettingsHeader } from "@/components/settings/settings-header";
 import { TagListSettings } from "@/components/settings/tag-list-settings";
 import { keepKnownTagFilters } from "@/components/moodmarks/filters";
 import { getTags } from "@/lib/bookmarks/storage";
