@@ -142,7 +142,10 @@ export const BackdropSettings = () => {
 				</div>
 
 				<div className="mt-6 grid grid-cols-2 gap-2">
-					<SettingsButton onClick={handleRestoreOptions} className="h-9">
+					<SettingsButton
+						onClick={handleRestoreOptions}
+						className="bg-[rgb(5_5_5/75%)] dark:bg-[rgb(5_5_5/50%)]"
+					>
 						<RotateCcw data-icon="inline-start" />
 						Restore Options
 					</SettingsButton>
