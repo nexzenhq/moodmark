@@ -44,6 +44,7 @@ export const BackdropSettings = () => {
 		dark ? "dark" : "light",
 	);
 	const backgroundInputRef = useRef<HTMLInputElement>(null);
+	const imageKey = backgroundMode === "dark" ? "darkImage" : "lightImage";
 
 	useEffect(() => {
 		void getBackgroundPreferences().then(setBackground);
@@ -65,16 +66,14 @@ export const BackdropSettings = () => {
 
 		try {
 			const image = await resizeImage(file);
-			const key = backgroundMode === "dark" ? "darkImage" : "lightImage";
-			await saveBackground({ ...background, [key]: image });
+			await saveBackground({ ...background, [imageKey]: image });
 			toast.success(`${capitalize(backgroundMode)} background updated.`);
 		} catch {
 			toast.error("That image could not be processed.");
 		}
 	};
 
-	const customPreviewImage =
-		backgroundMode === "dark" ? background.darkImage : background.lightImage;
+	const customPreviewImage = background[imageKey];
 	const previewImage =
 		customPreviewImage ||
 		(backgroundMode === "dark"
@@ -96,12 +95,13 @@ export const BackdropSettings = () => {
 		);
 	};
 
-	const handleRestoreImages = () => {
+	const handleRestoreImage = () => {
 		void saveBackground({
 			...background,
-			lightImage: DEFAULT_BACKGROUND.lightImage,
-			darkImage: DEFAULT_BACKGROUND.darkImage,
-		}).then(() => toast.success("Default images restored."));
+			[imageKey]: DEFAULT_BACKGROUND[imageKey],
+		}).then(() =>
+			toast.success(`${capitalize(backgroundMode)} image restored.`),
+		);
 	};
 
 	return (
@@ -121,10 +121,6 @@ export const BackdropSettings = () => {
 					<SettingsButton onClick={handleRestoreOptions} className="h-9">
 						<RotateCcw data-icon="inline-start" />
 						Restore Options
-					</SettingsButton>
-					<SettingsButton onClick={handleRestoreImages} className="h-9">
-						<ImageOff data-icon="inline-start" />
-						Restore Images
 					</SettingsButton>
 				</div>
 
@@ -226,7 +222,7 @@ export const BackdropSettings = () => {
 
 				<div className="absolute inset-x-0 z-10 flex justify-between gap-4 p-4">
 					<div className="absolute inset-x-0 top-0 -z-10 h-[110px] bg-linear-to-b from-black/70 via-black/40 via-40% to-transparent" />
-					<div className="flex items-center gap-3">
+					<div className="flex min-w-0 items-center gap-3">
 						<SettingsRadioGroup
 							aria-label="Preview background mode"
 							value={backgroundMode}
@@ -250,20 +246,33 @@ export const BackdropSettings = () => {
 								<Sun />
 							</SettingsRadioGroupItem>
 						</SettingsRadioGroup>
-						<div className="-mt-1">
-							<p className="-mb-1 text-base font-medium">
+						<div className="-mt-1 min-w-0">
+							<p className="-mb-1 truncate text-base font-medium">
 								{capitalize(backgroundMode)} board
 							</p>
-							<p className="text-[10px] opacity-75">Live backdrop preview</p>
+							<p className="truncate text-[10px] opacity-75">
+								Live backdrop preview
+							</p>
 						</div>
 					</div>
-					<SettingsButton
-						className="w-[80px] gap-2 rounded-lg bg-black/55 px-4 backdrop-blur-md"
-						onClick={() => backgroundInputRef.current?.click()}
-					>
-						<Pencil className="size-3.5" />
-						Edit
-					</SettingsButton>
+					<div className="flex shrink-0 items-center gap-2">
+						<SettingsButton
+							aria-label={`Restore ${backgroundMode} image`}
+							className="gap-2 rounded-lg bg-black/55 px-3 backdrop-blur-md"
+							disabled={!customPreviewImage}
+							onClick={handleRestoreImage}
+						>
+							<ImageOff className="size-3.5" />
+							Restore
+						</SettingsButton>
+						<SettingsButton
+							className="w-[80px] gap-2 rounded-lg bg-black/55 px-4 backdrop-blur-md"
+							onClick={() => backgroundInputRef.current?.click()}
+						>
+							<Pencil className="size-3.5" />
+							Edit
+						</SettingsButton>
+					</div>
 				</div>
 			</div>
 			<input
