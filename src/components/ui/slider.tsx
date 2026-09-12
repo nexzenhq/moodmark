@@ -209,7 +209,7 @@ function Slider({
 			>
 				<SliderPrimitive.Track
 					data-slot="slider-track"
-					className="relative h-full w-full grow overflow-hidden rounded-xl bg-[var(--slider-track)] data-vertical:h-full data-vertical:w-full"
+					className="relative h-full w-full grow overflow-hidden rounded-xl bg-[var(--slider-track)] backdrop-blur-sm data-vertical:h-full data-vertical:w-full"
 				>
 					<SliderPrimitive.Range
 						data-slot="slider-range"
