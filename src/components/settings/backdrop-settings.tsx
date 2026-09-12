@@ -11,14 +11,17 @@ import {
 	Pencil,
 	RotateCcw,
 	Sun,
+	ImageOff,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { Slider, SliderLabel, SliderValue } from "@/components/ui/slider";
+
 import {
 	SettingsRadioGroup,
 	SettingsRadioGroupItem,
-} from "./settings-radio-group";
+} from "@/components/settings/base/settings-radio-group";
+import { SettingsButton } from "@/components/settings/base/settings-button";
+
 import { useTheme } from "@/hooks/use-theme";
 import {
 	DEFAULT_BACKGROUND,
@@ -94,7 +97,7 @@ export const BackdropSettings = () => {
 			<div className="flex min-w-0 flex-col">
 				<div>
 					<h2 className="font-instrument text-4xl leading-none italic">
-						Your backdrop.
+						Your backdrop<span className="font-extrabold text-primary">.</span>
 					</h2>
 					<p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
 						Customize your Moodmark background to make it truly yours. You can
@@ -103,24 +106,14 @@ export const BackdropSettings = () => {
 				</div>
 
 				<div className="mt-6 grid grid-cols-2 gap-2">
-					<Button
-						variant="outline"
-						size="sm"
-						className="min-w-0 px-2 text-xs"
-						onClick={handleRestoreOptions}
-					>
+					<SettingsButton onClick={handleRestoreOptions} className="h-9">
 						<RotateCcw data-icon="inline-start" />
 						Restore Options
-					</Button>
-					<Button
-						variant="outline"
-						size="sm"
-						className="min-w-0 px-2 text-xs"
-						onClick={handleRestoreImages}
-					>
-						<ImagePlus data-icon="inline-start" />
+					</SettingsButton>
+					<SettingsButton onClick={handleRestoreImages} className="h-9">
+						<ImageOff data-icon="inline-start" />
 						Restore Images
-					</Button>
+					</SettingsButton>
 				</div>
 
 				<fieldset className="mt-8 flex flex-col gap-3">
@@ -224,44 +217,46 @@ export const BackdropSettings = () => {
 					style={{ opacity: background.dim / 100 }}
 				/>
 
-				<div className="absolute top-5 left-5 flex items-center gap-3 text-white">
-					<SettingsRadioGroup
-						aria-label="Preview background mode"
-						value={backgroundMode}
-						onValueChange={(mode) => setBackgroundMode(mode as BackgroundMode)}
-						className="h-9 w-auto rounded-lg border border-white/10 bg-black/55 backdrop-blur-md"
-					>
-						<SettingsRadioGroupItem
-							value="dark"
-							aria-label="Dark background"
-							className="aspect-square"
+				<div className="flex justify-between gap-4 bg-linear-to-b from-black/75 to-transparent p-4">
+					<div className="flex items-center gap-3">
+						<SettingsRadioGroup
+							aria-label="Preview background mode"
+							value={backgroundMode}
+							onValueChange={(mode) =>
+								setBackgroundMode(mode as BackgroundMode)
+							}
+							className="h-9 w-auto rounded-lg border border-white/10 bg-black/55 backdrop-blur-md"
 						>
-							<Moon />
-						</SettingsRadioGroupItem>
-						<SettingsRadioGroupItem
-							value="light"
-							aria-label="Light background"
-							className="aspect-square"
-						>
-							<Sun />
-						</SettingsRadioGroupItem>
-					</SettingsRadioGroup>
-					<div>
-						<p className="text-sm font-medium">
-							{capitalize(backgroundMode)} board
-						</p>
-						<p className="text-[10px] text-white/55">Live backdrop preview</p>
+							<SettingsRadioGroupItem
+								value="dark"
+								aria-label="Dark background"
+								className="aspect-square"
+							>
+								<Moon />
+							</SettingsRadioGroupItem>
+							<SettingsRadioGroupItem
+								value="light"
+								aria-label="Light background"
+								className="aspect-square"
+							>
+								<Sun />
+							</SettingsRadioGroupItem>
+						</SettingsRadioGroup>
+						<div className="-mt-1">
+							<p className="-mb-1 text-base font-medium">
+								{capitalize(backgroundMode)} board
+							</p>
+							<p className="text-[10px] opacity-55">Live backdrop preview</p>
+						</div>
 					</div>
+					<SettingsButton
+						className="w-[80px] gap-2 rounded-lg px-4 backdrop-blur-md"
+						onClick={() => backgroundInputRef.current?.click()}
+					>
+						<Pencil className="size-3.5" />
+						Edit
+					</SettingsButton>
 				</div>
-
-				<button
-					type="button"
-					className="absolute top-5 right-5 inline-flex h-9 items-center gap-2 rounded-lg bg-black/55 px-3 text-xs text-white backdrop-blur-md transition-colors hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
-					onClick={() => backgroundInputRef.current?.click()}
-				>
-					<Pencil className="size-3.5" />
-					Edit
-				</button>
 			</div>
 			<input
 				ref={backgroundInputRef}

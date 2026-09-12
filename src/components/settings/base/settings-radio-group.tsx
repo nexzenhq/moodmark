@@ -115,7 +115,7 @@ function SettingsRadioGroupItem({
 		<RadioGroupPrimitive.Item
 			data-slot="settings-radio-group-item"
 			className={cn(
-				"relative z-10 inline-flex h-full min-w-0 flex-1 items-center justify-center gap-2 px-3 text-base leading-none font-normal whitespace-nowrap text-[#d1cfc0] transition-colors outline-none select-none not-data-checked:hover:bg-black/15 focus-visible:ring-2 focus-visible:ring-[#d1cfc0]/35 focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 data-checked:text-[#f76f53] [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
+				"relative z-10 inline-flex h-full min-w-0 flex-1 items-center justify-center gap-2 rounded-lg px-3 text-base leading-none font-normal whitespace-nowrap text-[#d1cfc0] transition-colors outline-none select-none not-data-checked:hover:bg-black/15 focus-visible:ring-2 focus-visible:ring-[#d1cfc0]/35 focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 data-checked:text-[#f76f53] [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
 				className,
 			)}
 			{...props}
