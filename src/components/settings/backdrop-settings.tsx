@@ -27,6 +27,7 @@ import {
 	DEFAULT_BACKGROUND,
 	getBackgroundPreferences,
 	setBackgroundPreferences,
+	toBackgroundImageFilter,
 	type BackgroundHorizontalPosition,
 	type BackgroundOptions,
 	type BackgroundPreferences,
@@ -234,6 +235,15 @@ export const BackdropSettings = () => {
 						suffix="%"
 						onChange={(dim) => handleDraftOptions({ ...currentOptions, dim })}
 					/>
+					<RangeControl
+						label="Saturation"
+						value={currentOptions.saturation}
+						max={100}
+						suffix="%"
+						onChange={(saturation) =>
+							handleDraftOptions({ ...currentOptions, saturation })
+						}
+					/>
 				</div>
 			</div>
 
@@ -249,7 +259,7 @@ export const BackdropSettings = () => {
 					className="absolute -inset-12 h-[calc(100%+6rem)] w-[calc(100%+6rem)] max-w-none object-cover"
 					style={{
 						objectPosition: previewPosition,
-						filter: `blur(${currentOptions.blur}px)`,
+						filter: toBackgroundImageFilter(currentOptions),
 					}}
 				/>
 				<div
@@ -381,7 +391,8 @@ const areOptionsEqual = (a: BackgroundOptions, b: BackgroundOptions) =>
 	a.horizontalPosition === b.horizontalPosition &&
 	a.verticalPosition === b.verticalPosition &&
 	a.blur === b.blur &&
-	a.dim === b.dim;
+	a.dim === b.dim &&
+	a.saturation === b.saturation;
 
 const capitalize = (value: string) =>
 	value.charAt(0).toUpperCase() + value.slice(1);

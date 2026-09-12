@@ -8,6 +8,7 @@ export type BackgroundOptions = {
 	verticalPosition: BackgroundVerticalPosition;
 	blur: number;
 	dim: number;
+	saturation: number;
 };
 
 export type BackgroundPreferences = {
@@ -28,13 +29,26 @@ export const DEFAULT_BACKGROUND: BackgroundPreferences = {
 		verticalPosition: "center",
 		blur: 0,
 		dim: 0,
+		saturation: 50,
 	},
 	darkOptions: {
 		horizontalPosition: "center",
 		verticalPosition: "center",
 		blur: 0,
 		dim: 0,
+		saturation: 50,
 	},
+};
+
+export const toBackgroundImageFilter = ({
+	blur,
+	saturation,
+}: Pick<BackgroundOptions, "blur" | "saturation">) => {
+	if (saturation === DEFAULT_BACKGROUND.lightOptions.saturation) {
+		return `blur(${blur}px)`;
+	}
+
+	return `blur(${blur}px) saturate(${saturation / 50})`;
 };
 
 export const getBackgroundPreferences =
@@ -57,6 +71,8 @@ export const getBackgroundPreferences =
 				DEFAULT_BACKGROUND.lightOptions.verticalPosition,
 			blur: stored.blur ?? DEFAULT_BACKGROUND.lightOptions.blur,
 			dim: stored.dim ?? DEFAULT_BACKGROUND.lightOptions.dim,
+			saturation:
+				stored.saturation ?? DEFAULT_BACKGROUND.lightOptions.saturation,
 		};
 
 		return {
@@ -65,10 +81,12 @@ export const getBackgroundPreferences =
 			lightOptions: {
 				...legacyOptions,
 				...stored.lightOptions,
+				saturation: stored.lightOptions?.saturation ?? legacyOptions.saturation,
 			},
 			darkOptions: {
 				...legacyOptions,
 				...stored.darkOptions,
+				saturation: stored.darkOptions?.saturation ?? legacyOptions.saturation,
 			},
 		};
 	};

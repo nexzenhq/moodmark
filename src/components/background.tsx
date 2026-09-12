@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import {
 	DEFAULT_BACKGROUND,
 	getBackgroundPreferences,
+	toBackgroundImageFilter,
 	type BackgroundPreferences,
 } from "@/lib/preferences";
 
@@ -48,7 +49,7 @@ export function Bg({ className, dark }: BgProps) {
 				style={{
 					backgroundImage: `url(${customImage || (dark ? bgMainDark : bgMainLight)})`,
 					backgroundPosition: `${options.horizontalPosition} ${options.verticalPosition}`,
-					filter: `blur(${options.blur}px)`,
+					filter: toBackgroundImageFilter(options),
 					transform: options.blur > 0 ? "scale(1.04)" : undefined,
 				}}
 			/>
