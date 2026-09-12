@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
 	isUntaggedFilter,
 	matchesBoardFilters,
 	UNTAGGED_FILTER,
 	UNTAGGED_LABEL,
 } from "@/components/moodmarks/filters";
+import { badgeVariants } from "@/components/ui/badge";
 import { getBookmarks } from "@/lib/bookmarks/storage";
 import { setDefaultOpenTags } from "@/lib/preferences";
+import { cn } from "@/lib/utils";
 import type { Bookmark } from "@/types";
 import { SettingsSection } from "./settings-section";
 
@@ -113,38 +114,65 @@ export const DefaultTagsSettings = ({
 			title="Default tag filter"
 			description="Selected tags filter the board on a fresh Moodmark load. Leave all unselected to show everything."
 		>
-			<div className="flex flex-wrap gap-2">
-				<label className="flex cursor-pointer items-center gap-2 rounded-full border border-dashed border-border bg-background/50 px-3 py-2 text-xs font-medium italic">
-					<Checkbox
-						checked={untaggedSelected}
-						onCheckedChange={() => void toggleDefaultTag(UNTAGGED_FILTER)}
-					/>
-					<span>{UNTAGGED_LABEL}</span>
+			<div className="flex flex-wrap gap-1">
+				<button
+					type="button"
+					aria-pressed={untaggedSelected}
+					onClick={() => void toggleDefaultTag(UNTAGGED_FILTER)}
+					className={cn(
+						badgeVariants({
+							variant: untaggedSelected ? "default" : "outline",
+						}),
+						"text-xs",
+						untaggedSelected && "font-bold not-italic",
+					)}
+				>
+					{UNTAGGED_LABEL}
 					{untaggedCount != null && (
-						<span className="text-[10px] font-normal text-muted-foreground not-italic tabular-nums">
+						<span
+							className={cn(
+								"tabular-nums",
+								untaggedSelected
+									? "opacity-70"
+									: "font-normal text-muted-foreground not-italic",
+							)}
+						>
 							{untaggedCount}
 						</span>
 					)}
-				</label>
+				</button>
 				{tags.map((tag) => {
 					const count = counts[tag];
+					const selected = defaultTags.includes(tag);
 
 					return (
-						<label
+						<button
 							key={tag}
-							className="flex cursor-pointer items-center gap-2 rounded-full border border-border bg-background/50 px-3 py-2 text-xs font-medium"
+							type="button"
+							aria-pressed={selected}
+							onClick={() => void toggleDefaultTag(tag)}
+							className={cn(
+								badgeVariants({
+									variant: selected ? "default" : "secondary",
+								}),
+								"text-xs",
+								selected && "font-bold",
+							)}
 						>
-							<Checkbox
-								checked={defaultTags.includes(tag)}
-								onCheckedChange={() => void toggleDefaultTag(tag)}
-							/>
-							<span>{tag}</span>
+							{tag}
 							{count != null && (
-								<span className="text-[10px] font-normal text-muted-foreground tabular-nums">
+								<span
+									className={cn(
+										"tabular-nums",
+										selected
+											? "opacity-70"
+											: "font-normal text-muted-foreground",
+									)}
+								>
 									{count}
 								</span>
 							)}
-						</label>
+						</button>
 					);
 				})}
 			</div>
