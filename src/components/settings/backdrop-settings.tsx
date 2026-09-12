@@ -8,6 +8,7 @@ import {
 	AlignVerticalJustifyStart,
 	ImagePlus,
 	Moon,
+	Pencil,
 	RotateCcw,
 	Sun,
 } from "lucide-react";
@@ -22,18 +23,15 @@ import { useTheme } from "@/hooks/use-theme";
 import {
 	DEFAULT_BACKGROUND,
 	getBackgroundPreferences,
-	resetBackgroundPreferences,
 	setBackgroundPreferences,
 	type BackgroundHorizontalPosition,
 	type BackgroundPreferences,
 	type BackgroundVerticalPosition,
 } from "@/lib/preferences";
-import { SettingsSection } from "./settings-section";
-
 type BackgroundMode = "light" | "dark";
 
 export const BackdropSettings = () => {
-	const { dark, toggle } = useTheme();
+	const { dark } = useTheme();
 	const [background, setBackground] =
 		useState<BackgroundPreferences>(DEFAULT_BACKGROUND);
 	const [backgroundMode, setBackgroundMode] = useState<BackgroundMode>(
@@ -71,73 +69,65 @@ export const BackdropSettings = () => {
 
 	const previewImage =
 		backgroundMode === "dark" ? background.darkImage : background.lightImage;
+	const previewPosition = `${background.horizontalPosition} ${background.verticalPosition}`;
+
+	const handleRestoreOptions = () => {
+		void saveBackground({
+			...background,
+			horizontalPosition: DEFAULT_BACKGROUND.horizontalPosition,
+			verticalPosition: DEFAULT_BACKGROUND.verticalPosition,
+			blur: DEFAULT_BACKGROUND.blur,
+			dim: DEFAULT_BACKGROUND.dim,
+		}).then(() => toast.success("Backdrop options restored."));
+	};
+
+	const handleRestoreImages = () => {
+		void saveBackground({
+			...background,
+			lightImage: DEFAULT_BACKGROUND.lightImage,
+			darkImage: DEFAULT_BACKGROUND.darkImage,
+		}).then(() => toast.success("Default images restored."));
+	};
 
 	return (
-		<SettingsSection
-			eyebrow="Appearance"
-			title="Your backdrop"
-			description="Use a different image for each theme and tune how it sits behind the board."
-		>
-			<div className="relative overflow-hidden rounded-2xl border border-foreground/10 bg-secondary shadow-inner">
-				<button
-					type="button"
-					className="group relative aspect-[16/8] w-full overflow-hidden text-left sm:aspect-[16/7]"
-					onClick={() => backgroundInputRef.current?.click()}
-				>
-					{previewImage ? (
-						<img
-							src={previewImage}
-							alt=""
-							className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.025] motion-reduce:transition-none"
-						/>
-					) : (
-						<span className="flex size-full flex-col items-center justify-center gap-2 text-muted-foreground">
-							<ImagePlus className="size-7" />
-							<span className="text-xs font-medium">
-								Choose a {backgroundMode} background
-							</span>
-						</span>
-					)}
-					<span className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-linear-to-t from-black/65 to-transparent p-4 pt-14 text-white">
-						<span>
-							<span className="block font-instrument text-2xl italic">
-								{capitalize(backgroundMode)} board
-							</span>
-							<span className="block text-[11px] text-white/65">
-								Live backdrop preview
-							</span>
-						</span>
-						<span className="rounded-full border border-white/20 bg-black/25 px-3 py-1.5 text-[11px] font-medium backdrop-blur-md">
-							Replace image
-						</span>
-					</span>
-				</button>
-				<SettingsRadioGroup
-					aria-label="Preview background mode"
-					value={backgroundMode}
-					onValueChange={(mode) => setBackgroundMode(mode as BackgroundMode)}
-					className="absolute top-3 left-3 z-10 h-10 w-auto rounded-[10px] border backdrop-blur-md"
-				>
-					<SettingsRadioGroupItem value="light" aria-label="Light background">
-						<Sun />
-					</SettingsRadioGroupItem>
-					<SettingsRadioGroupItem value="dark" aria-label="Dark background">
-						<Moon />
-					</SettingsRadioGroupItem>
-				</SettingsRadioGroup>
-			</div>
-			<input
-				ref={backgroundInputRef}
-				type="file"
-				accept="image/*"
-				className="hidden"
-				onChange={handleBackgroundFile}
-			/>
-			<div className="flex flex-col gap-5 rounded-xl p-4 text-secondary-foreground">
-				<fieldset className="flex flex-col gap-2">
-					<legend className="mb-2 text-xs font-medium">Position</legend>
+		<section className="grid gap-8 border-b border-border px-5 py-10 sm:px-7 lg:grid-cols-[minmax(240px,0.75fr)_minmax(0,2fr)] lg:gap-8 lg:px-10 lg:py-16">
+			<div className="flex min-w-0 flex-col">
+				<div>
+					<h2 className="font-instrument text-4xl leading-none italic">
+						Your backdrop.
+					</h2>
+					<p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+						Customize your Moodmark background to make it truly yours. You can
+						pick one for light and dark theme each.
+					</p>
+				</div>
+
+				<div className="mt-6 grid grid-cols-2 gap-2">
+					<Button
+						variant="outline"
+						size="sm"
+						className="min-w-0 px-2 text-xs"
+						onClick={handleRestoreOptions}
+					>
+						<RotateCcw data-icon="inline-start" />
+						Restore Options
+					</Button>
+					<Button
+						variant="outline"
+						size="sm"
+						className="min-w-0 px-2 text-xs"
+						onClick={handleRestoreImages}
+					>
+						<ImagePlus data-icon="inline-start" />
+						Restore Images
+					</Button>
+				</div>
+
+				<fieldset className="mt-8 flex flex-col gap-3">
+					<legend className="mb-3 text-sm text-muted-foreground">
+						Image crop position
+					</legend>
 					<SettingsRadioGroup
-						inset
 						aria-label="Horizontal background position"
 						value={background.horizontalPosition}
 						onValueChange={(horizontalPosition) =>
@@ -147,22 +137,23 @@ export const BackdropSettings = () => {
 									horizontalPosition as BackgroundHorizontalPosition,
 							})
 						}
+						className="h-10 rounded-lg"
+						inset
 					>
-						<SettingsRadioGroupItem value="left">
+						<SettingsRadioGroupItem value="left" className="gap-1.5 text-xs">
 							<AlignHorizontalJustifyStart />
 							Left
 						</SettingsRadioGroupItem>
-						<SettingsRadioGroupItem value="center">
+						<SettingsRadioGroupItem value="center" className="gap-1.5 text-xs">
 							<AlignHorizontalJustifyCenter />
 							Center
 						</SettingsRadioGroupItem>
-						<SettingsRadioGroupItem value="right">
+						<SettingsRadioGroupItem value="right" className="gap-1.5 text-xs">
 							<AlignHorizontalJustifyEnd />
 							Right
 						</SettingsRadioGroupItem>
 					</SettingsRadioGroup>
 					<SettingsRadioGroup
-						inset
 						aria-label="Vertical background position"
 						value={background.verticalPosition}
 						onValueChange={(verticalPosition) =>
@@ -172,26 +163,30 @@ export const BackdropSettings = () => {
 									verticalPosition as BackgroundVerticalPosition,
 							})
 						}
+						className="h-10 rounded-lg"
+						inset
 					>
-						<SettingsRadioGroupItem value="top">
+						<SettingsRadioGroupItem value="top" className="gap-1.5 text-xs">
 							<AlignVerticalJustifyStart />
 							Top
 						</SettingsRadioGroupItem>
-						<SettingsRadioGroupItem value="center">
+						<SettingsRadioGroupItem value="center" className="gap-1.5 text-xs">
 							<AlignVerticalJustifyCenter />
 							Center
 						</SettingsRadioGroupItem>
-						<SettingsRadioGroupItem value="bottom">
+						<SettingsRadioGroupItem value="bottom" className="gap-1.5 text-xs">
 							<AlignVerticalJustifyEnd />
 							Bottom
 						</SettingsRadioGroupItem>
 					</SettingsRadioGroup>
 				</fieldset>
-				<div className="grid gap-5 sm:grid-cols-2">
+
+				<div className="mt-8 grid gap-3">
+					<p className="text-sm text-muted-foreground">Image customisations</p>
 					<RangeControl
 						label="Blur"
 						value={background.blur}
-						max={24}
+						max={48}
 						suffix="px"
 						onChange={(blur) => void saveBackground({ ...background, blur })}
 					/>
@@ -204,37 +199,78 @@ export const BackdropSettings = () => {
 					/>
 				</div>
 			</div>
-			<div className="flex items-center justify-between border-t border-border pt-5">
-				<div>
-					<p className="text-sm font-medium">Color theme</p>
-					<p className="text-xs text-muted-foreground">
-						Currently {dark ? "dark" : "light"}
-					</p>
+
+			<div className="relative min-h-[310px] overflow-hidden rounded-2xl border border-foreground/10 bg-secondary shadow-2xl shadow-black/20 lg:min-h-[560px]">
+				{previewImage ? (
+					<img
+						src={previewImage}
+						alt=""
+						className="absolute inset-[-48px] size-[calc(100%+96px)] object-cover"
+						style={{
+							objectPosition: previewPosition,
+							filter: `blur(${background.blur}px)`,
+						}}
+					/>
+				) : (
+					<div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground">
+						<ImagePlus className="size-8" />
+						<span className="text-sm">
+							Choose a {backgroundMode} background
+						</span>
+					</div>
+				)}
+				<div
+					className="pointer-events-none absolute inset-0 bg-black"
+					style={{ opacity: background.dim / 100 }}
+				/>
+
+				<div className="absolute top-5 left-5 flex items-center gap-3 text-white">
+					<SettingsRadioGroup
+						aria-label="Preview background mode"
+						value={backgroundMode}
+						onValueChange={(mode) => setBackgroundMode(mode as BackgroundMode)}
+						className="h-9 w-auto rounded-lg border border-white/10 bg-black/55 backdrop-blur-md"
+					>
+						<SettingsRadioGroupItem
+							value="dark"
+							aria-label="Dark background"
+							className="aspect-square"
+						>
+							<Moon />
+						</SettingsRadioGroupItem>
+						<SettingsRadioGroupItem
+							value="light"
+							aria-label="Light background"
+							className="aspect-square"
+						>
+							<Sun />
+						</SettingsRadioGroupItem>
+					</SettingsRadioGroup>
+					<div>
+						<p className="text-sm font-medium">
+							{capitalize(backgroundMode)} board
+						</p>
+						<p className="text-[10px] text-white/55">Live backdrop preview</p>
+					</div>
 				</div>
-				<Button variant="outline" size="sm" onClick={toggle}>
-					{dark ? (
-						<Sun data-icon="inline-start" />
-					) : (
-						<Moon data-icon="inline-start" />
-					)}
-					Use {dark ? "light" : "dark"}
-				</Button>
+
+				<button
+					type="button"
+					className="absolute top-5 right-5 inline-flex h-9 items-center gap-2 rounded-lg bg-black/55 px-3 text-xs text-white backdrop-blur-md transition-colors hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
+					onClick={() => backgroundInputRef.current?.click()}
+				>
+					<Pencil className="size-3.5" />
+					Edit
+				</button>
 			</div>
-			<Button
-				variant="ghost"
-				size="sm"
-				className="self-start"
-				onClick={() =>
-					void resetBackgroundPreferences().then(() => {
-						setBackground(DEFAULT_BACKGROUND);
-						toast.success("Default backgrounds restored.");
-					})
-				}
-			>
-				<RotateCcw data-icon="inline-start" />
-				Restore default backgrounds
-			</Button>
-		</SettingsSection>
+			<input
+				ref={backgroundInputRef}
+				type="file"
+				accept="image/*"
+				className="hidden"
+				onChange={handleBackgroundFile}
+			/>
+		</section>
 	);
 };
 
