@@ -189,7 +189,7 @@ export const BackdropSettings = () => {
 						className="bg-[rgb(5_5_5/75%)] dark:bg-[rgb(5_5_5/50%)]"
 					>
 						<RotateCcw data-icon="inline-start" />
-						Restore Options
+						Restore Defaults
 					</SettingsButton>
 					<SettingsButton
 						onClick={handleSaveOptions}
