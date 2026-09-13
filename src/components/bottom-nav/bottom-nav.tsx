@@ -24,7 +24,7 @@ export function BottomNav() {
 			>
 				<Noise className="-z-10" />
 				<PageMenu />
-				<div className="ml-1 flex overflow-hidden not-has-[button]:not-has-[input]:hidden">
+				<div className="ml-1 flex h-full overflow-hidden not-has-[button]:not-has-[input]:hidden">
 					<AnimatePresence mode="popLayout" initial={false}>
 						<motion.div
 							key={id}
@@ -50,7 +50,7 @@ export function BottomNav() {
 								damping: 28,
 								mass: 0.65,
 							}}
-							className="flex items-center gap-1"
+							className="flex h-full items-center gap-1"
 						>
 							<Actions />
 						</motion.div>

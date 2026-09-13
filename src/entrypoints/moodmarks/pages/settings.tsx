@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SettingsActions } from "@/components/bottom-nav/actions/settibgs-action";
 import { BackdropSettings } from "@/components/settings/backdrop-settings";
 import { DangerZoneSettings } from "@/components/settings/danger-zone-settings";
 import { DefaultTagsSettings } from "@/components/settings/default-tags-settings";
@@ -15,6 +16,8 @@ export const page = {
 	icon: "settings",
 	order: 30,
 } satisfies MoodmarkPageMetadata;
+
+export const PageActions = SettingsActions;
 
 const SettingsPage = () => {
 	const [tags, setTags] = useState<string[]>([]);
