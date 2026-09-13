@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import {
+	useEffect,
+	useRef,
+	useState,
+	type ChangeEvent,
+	type DragEvent,
+} from "react";
 import {
 	AlignHorizontalJustifyCenter,
 	AlignHorizontalJustifyEnd,
@@ -51,6 +57,8 @@ export const BackdropSettings = () => {
 		dark ? "dark" : "light",
 	);
 	const backgroundInputRef = useRef<HTMLInputElement>(null);
+	const dragDepthRef = useRef(0);
+	const [isDragging, setIsDragging] = useState(false);
 	const imageKey = backgroundMode === "dark" ? "darkImage" : "lightImage";
 	const optionsKey = backgroundMode === "dark" ? "darkOptions" : "lightOptions";
 	const currentOptions = draftOptions[optionsKey];
@@ -74,11 +82,8 @@ export const BackdropSettings = () => {
 		await setBackgroundPreferences(next);
 	};
 
-	const handleBackgroundFile = async (event: ChangeEvent<HTMLInputElement>) => {
-		const file = event.target.files?.[0];
-		event.target.value = "";
-		if (!file) return;
-		if (!file.type.startsWith("image/")) {
+	const applyBackgroundFile = async (file: File) => {
+		if (!isImageFile(file)) {
 			toast.error("Choose an image file.");
 			return;
 		}
@@ -90,6 +95,42 @@ export const BackdropSettings = () => {
 		} catch {
 			toast.error("That image could not be processed.");
 		}
+	};
+
+	const handleBackgroundFile = async (event: ChangeEvent<HTMLInputElement>) => {
+		const file = event.target.files?.[0];
+		event.target.value = "";
+		if (!file) return;
+		await applyBackgroundFile(file);
+	};
+
+	const handleDragEnter = (event: DragEvent<HTMLDivElement>) => {
+		event.preventDefault();
+		if (!hasFiles(event)) return;
+		dragDepthRef.current += 1;
+		setIsDragging(true);
+	};
+
+	const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+		event.preventDefault();
+		if (!hasFiles(event)) return;
+		event.dataTransfer.dropEffect = "copy";
+	};
+
+	const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
+		event.preventDefault();
+		dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+		if (dragDepthRef.current === 0) setIsDragging(false);
+	};
+
+	const handleDrop = async (event: DragEvent<HTMLDivElement>) => {
+		event.preventDefault();
+		dragDepthRef.current = 0;
+		setIsDragging(false);
+
+		const file = event.dataTransfer.files[0];
+		if (!file) return;
+		await applyBackgroundFile(file);
 	};
 
 	const customPreviewImage = background[imageKey];
@@ -251,11 +292,18 @@ export const BackdropSettings = () => {
 				className={cn(
 					"relative min-h-[310px] overflow-hidden rounded-2xl border border-foreground/10 bg-secondary text-foreground shadow-2xl shadow-black/20 lg:min-h-[560px]",
 					backgroundMode === "dark" ? "dark" : "light",
+					isDragging && "border-primary ring-2 ring-primary ring-inset",
 				)}
+				aria-label={`${capitalize(backgroundMode)} backdrop preview. Drop an image to replace.`}
+				onDragEnter={handleDragEnter}
+				onDragOver={handleDragOver}
+				onDragLeave={handleDragLeave}
+				onDrop={handleDrop}
 			>
 				<img
 					src={previewImage}
 					alt=""
+					draggable={false}
 					className="absolute -inset-12 h-[calc(100%+6rem)] w-[calc(100%+6rem)] max-w-none object-cover"
 					style={{
 						objectPosition: previewPosition,
@@ -266,8 +314,24 @@ export const BackdropSettings = () => {
 					className="pointer-events-none absolute inset-0 bg-black"
 					style={{ opacity: currentOptions.dim / 100 }}
 				/>
+				<div
+					className={cn(
+						"pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-primary/25 opacity-0 transition-opacity dark:bg-primary/10",
+						isDragging && "opacity-100",
+					)}
+				>
+					<p className="font-instrument text-5xl text-foreground italic">
+						Drop it here
+						<span className="font-extrabold text-primary">.</span>
+					</p>
+				</div>
 
-				<div className="absolute inset-x-0 z-10 flex justify-between gap-4 p-4">
+				<div
+					className={cn(
+						"absolute inset-x-0 z-10 flex justify-between gap-4 p-4 transition-opacity",
+						isDragging && "opacity-0",
+					)}
+				>
 					<div className="absolute inset-x-0 top-0 -z-10 h-[110px] bg-linear-to-b from-black/50 to-transparent" />
 					<div className="flex min-w-0 items-center gap-3">
 						<SettingsRadioGroup
@@ -298,7 +362,7 @@ export const BackdropSettings = () => {
 								{capitalize(backgroundMode)} board
 							</p>
 							<p className="truncate text-[10px] text-black opacity-75 dark:text-foreground">
-								Live backdrop preview
+								Drop an image to replace
 							</p>
 						</div>
 					</div>
@@ -313,11 +377,11 @@ export const BackdropSettings = () => {
 							Restore
 						</SettingsButton>
 						<SettingsButton
-							className="w-[80px] gap-2 rounded-lg bg-black/55 px-4 backdrop-blur-md"
+							className="gap-2 rounded-lg bg-black/55 px-4 backdrop-blur-md"
 							onClick={() => backgroundInputRef.current?.click()}
 						>
 							<Pencil className="size-3.5" />
-							Edit
+							Change
 						</SettingsButton>
 					</div>
 				</div>
@@ -386,6 +450,13 @@ const resizeImage = (file: File): Promise<string> =>
 		};
 		image.src = url;
 	});
+
+const hasFiles = (event: DragEvent) =>
+	Array.from(event.dataTransfer.types).includes("Files");
+
+const isImageFile = (file: File) =>
+	file.type.startsWith("image/") ||
+	/\.(avif|bmp|gif|jpe?g|png|svg|webp)$/i.test(file.name);
 
 const areOptionsEqual = (a: BackgroundOptions, b: BackgroundOptions) =>
 	a.horizontalPosition === b.horizontalPosition &&
