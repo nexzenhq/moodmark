@@ -177,7 +177,7 @@ export const BackdropSettings = () => {
 					<h2 className="font-instrument text-4xl leading-none italic">
 						Your backdrop<span className="font-extrabold text-primary">.</span>
 					</h2>
-					<p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+					<p className="mt-3 max-w-sm text-sm leading-relaxed">
 						Customize your Moodmark background to make it truly yours. You can
 						pick one for light and dark theme each.
 					</p>
@@ -203,9 +203,7 @@ export const BackdropSettings = () => {
 				</div>
 
 				<fieldset className="mt-8 flex flex-col gap-3">
-					<legend className="mb-3 text-sm text-muted-foreground">
-						Image crop position
-					</legend>
+					<legend className="mb-3">Image crop position</legend>
 					<SettingsRadioGroup
 						aria-label="Horizontal background position"
 						value={currentOptions.horizontalPosition}
@@ -261,7 +259,7 @@ export const BackdropSettings = () => {
 				</fieldset>
 
 				<div className="mt-8 grid gap-3">
-					<p className="text-sm text-muted-foreground">Image customisations</p>
+					<p className="">Image customisations</p>
 					<RangeControl
 						label="Blur"
 						value={currentOptions.blur}
