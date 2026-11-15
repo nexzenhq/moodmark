@@ -26,11 +26,8 @@ export const ImportDialog = () => {
 	const draft = useStore($importDraft);
 	if (!draft) return null;
 	// Keyed so the selection resets for every newly opened file.
-	return <ImportDialogContent key={draftKey(draft)} draft={draft} />;
+	return <ImportDialogContent key={draft.id} draft={draft} />;
 };
-
-const draftKey = ({ bookmarks }: ImportDraft) =>
-	`${bookmarks.length}:${bookmarks[0]?.id}:${bookmarks.at(-1)?.id}`;
 
 const ImportDialogContent = ({ draft }: { draft: ImportDraft }) => {
 	const open = useStore($importOpen);

@@ -16,8 +16,22 @@ const TAGS_KEY = "moodmark_tags";
 const BOOKMARKS_ITEM = `local:${BOOKMARKS_KEY}` as const;
 const TAGS_ITEM = `local:${TAGS_KEY}` as const;
 
+/**
+ * Every mutation reads, changes, then writes the whole list. Running them one
+ * at a time stops overlapping calls in this document (e.g. two quick favourite
+ * clicks) from overwriting each other's result.
+ */
+let pendingWrite: Promise<unknown> = Promise.resolve();
+
+const withWriteLock = <T>(task: () => Promise<T>): Promise<T> => {
+	const result = pendingWrite.then(task, task);
+	pendingWrite = result.catch(() => undefined);
+	return result;
+};
+
 export const getBookmarks = async (): Promise<Bookmark[]> => {
-	const raw = (await storage.getItem<Bookmark[]>(BOOKMARKS_ITEM)) || [];
+	const stored = await storage.getItem<Bookmark[]>(BOOKMARKS_ITEM);
+	const raw = Array.isArray(stored) ? stored : [];
 	return raw.map((b) => ({
 		...b,
 		favourite: b.favourite ?? false,
@@ -35,32 +49,40 @@ const registerTags = async (incoming: readonly string[]) => {
 	return next;
 };
 
-export const addBookmark = async (b: Bookmark): Promise<void> => {
-	const tags = await registerTags(b.tags);
-	const bookmarks = await getBookmarks();
-	bookmarks.unshift({
-		...b,
-		tags: canonicalizeTags(b.tags, tags),
-		favourite: b.favourite ?? false,
+export const addBookmark = (b: Bookmark): Promise<void> =>
+	withWriteLock(async () => {
+		const tags = await registerTags(b.tags);
+		const bookmarks = await getBookmarks();
+		bookmarks.unshift({
+			...b,
+			tags: canonicalizeTags(b.tags, tags),
+			favourite: b.favourite ?? false,
+		});
+		await storage.setItem(BOOKMARKS_ITEM, bookmarks);
 	});
-	await storage.setItem(BOOKMARKS_ITEM, bookmarks);
-};
 
-export const removeBookmarks = async (ids: string[]): Promise<void> => {
-	if (ids.length === 0) return;
-	const idSet = new Set(ids);
-	const bookmarks = await getBookmarks();
-	await storage.setItem(
-		BOOKMARKS_ITEM,
-		bookmarks.filter((bookmark) => !idSet.has(bookmark.id)),
-	);
-};
+export const removeBookmarks = (ids: string[]): Promise<void> =>
+	withWriteLock(async () => {
+		if (ids.length === 0) return;
+		const idSet = new Set(ids);
+		const bookmarks = await getBookmarks();
+		await storage.setItem(
+			BOOKMARKS_ITEM,
+			bookmarks.filter((bookmark) => !idSet.has(bookmark.id)),
+		);
+	});
 
 export const removeBookmark = async (id: string): Promise<void> => {
 	await removeBookmarks([id]);
 };
 
-export const restoreBookmarks = async (
+export const restoreBookmarks = (
+	deleted: Bookmark[],
+	previousOrder?: string[],
+): Promise<void> =>
+	withWriteLock(() => restoreBookmarksUnlocked(deleted, previousOrder));
+
+const restoreBookmarksUnlocked = async (
 	deleted: Bookmark[],
 	previousOrder?: string[],
 ): Promise<void> => {
@@ -90,7 +112,12 @@ export const restoreBookmarks = async (
 	await registerTags(deleted.flatMap((bookmark) => bookmark.tags));
 };
 
-export const updateBookmark = async (
+export const updateBookmark = (
+	id: string,
+	update: Partial<Bookmark>,
+): Promise<void> => withWriteLock(() => updateBookmarkUnlocked(id, update));
+
+const updateBookmarkUnlocked = async (
 	id: string,
 	update: Partial<Bookmark>,
 ): Promise<void> => {
@@ -112,14 +139,15 @@ export const updateBookmark = async (
 };
 
 /** Saves a new tag order; tags missing from `order` keep their place at the end. */
-export const reorderTags = async (order: readonly string[]): Promise<void> => {
-	const tags = await getTags();
-	const next = dedupeTags([
-		...order.filter((tag) => hasTag(tags, tag)),
-		...tags,
-	]);
-	if (!sameTagList(tags, next)) await saveTags(next);
-};
+export const reorderTags = (order: readonly string[]): Promise<void> =>
+	withWriteLock(async () => {
+		const tags = await getTags();
+		const next = dedupeTags([
+			...order.filter((tag) => hasTag(tags, tag)),
+			...tags,
+		]);
+		if (!sameTagList(tags, next)) await saveTags(next);
+	});
 
 export const getTags = async (): Promise<string[]> => {
 	const storedTags = await storage.getItem<string[]>(TAGS_ITEM);
@@ -134,11 +162,15 @@ export const getTags = async (): Promise<string[]> => {
 	return tags;
 };
 
-export const addTag = async (tag: string): Promise<void> => {
-	await registerTags([tag]);
-};
+export const addTag = (tag: string): Promise<void> =>
+	withWriteLock(async () => {
+		await registerTags([tag]);
+	});
 
-export const removeTag = async (tag: string): Promise<void> => {
+export const removeTag = (tag: string): Promise<void> =>
+	withWriteLock(() => removeTagUnlocked(tag));
+
+const removeTagUnlocked = async (tag: string): Promise<void> => {
 	const tags = await getTags();
 	await saveTags(tags.filter((t) => !tagsMatch(t, tag)));
 
@@ -154,7 +186,10 @@ export const removeTag = async (tag: string): Promise<void> => {
 	if (bookmarksChanged) await storage.setItem(BOOKMARKS_ITEM, bookmarks);
 };
 
-export const renameTag = async (from: string, to: string): Promise<void> => {
+export const renameTag = (from: string, to: string): Promise<void> =>
+	withWriteLock(() => renameTagUnlocked(from, to));
+
+const renameTagUnlocked = async (from: string, to: string): Promise<void> => {
 	const next = to.trim();
 	// Exact compare so case-only renames ("design" -> "Design") still apply.
 	if (!from.trim() || !next || from === next) return;
@@ -179,16 +214,21 @@ export const renameTag = async (from: string, to: string): Promise<void> => {
 	if (bookmarksChanged) await storage.setItem(BOOKMARKS_ITEM, bookmarks);
 };
 
-export const clearAllData = async (): Promise<void> => {
-	await storage.setItem(BOOKMARKS_ITEM, []);
-	await storage.setItem(TAGS_ITEM, []);
-};
+export const clearAllData = (): Promise<void> =>
+	withWriteLock(async () => {
+		await storage.setItem(BOOKMARKS_ITEM, []);
+		await storage.setItem(TAGS_ITEM, []);
+	});
 
-export const resetBookmarks = async (): Promise<void> => {
-	await storage.setItem(BOOKMARKS_ITEM, []);
-};
+export const resetBookmarks = (): Promise<void> =>
+	withWriteLock(async () => {
+		await storage.setItem(BOOKMARKS_ITEM, []);
+	});
 
-export const resetTagsToDefault = async (): Promise<void> => {
+export const resetTagsToDefault = (): Promise<void> =>
+	withWriteLock(resetTagsToDefaultUnlocked);
+
+const resetTagsToDefaultUnlocked = async (): Promise<void> => {
 	await storage.setItem(TAGS_ITEM, getDefaultTags());
 
 	const bookmarks = await getBookmarks();
@@ -253,8 +293,16 @@ export const parseBookmarks = (value: unknown): Bookmark[] => {
 		}))
 		.filter((bookmark) => bookmark.id && bookmark.url);
 
-	if (sanitized.length === 0) throw new Error("No valid bookmarks found");
-	return sanitized;
+	// A file can list the same bookmark twice; ids must stay unique.
+	const seenIds = new Set<string>();
+	const unique = sanitized.filter(({ id }) => {
+		if (seenIds.has(id)) return false;
+		seenIds.add(id);
+		return true;
+	});
+
+	if (unique.length === 0) throw new Error("No valid bookmarks found");
+	return unique;
 };
 
 export const importBookmarks = async (
@@ -263,15 +311,29 @@ export const importBookmarks = async (
 ): Promise<{ imported: number }> => {
 	const sanitized = parseBookmarks(value);
 
-	const existing = await getBookmarks();
-	const existingIds = new Set(existing.map(({ id }) => id));
-	const newBookmarks = sanitized.filter(
-		({ id }) => !existingIds.has(id) && (!selectedIds || selectedIds.has(id)),
-	);
+	return withWriteLock(async () => {
+		const existing = await getBookmarks();
+		const existingIds = new Set(existing.map(({ id }) => id));
+		const newBookmarks = sanitized.filter(
+			({ id }) => !existingIds.has(id) && (!selectedIds || selectedIds.has(id)),
+		);
+		if (newBookmarks.length === 0) return { imported: 0 };
 
-	for (const bookmark of newBookmarks) {
-		await addBookmark(bookmark);
-	}
+		// One tag write and one bookmark write for the whole file, instead of a
+		// read-and-write of the full library per imported bookmark.
+		const tags = await registerTags(
+			newBookmarks.flatMap((bookmark) => bookmark.tags),
+		);
+		// Imports go on top and keep the file's order, so a re-imported export
+		// restores the board as it was.
+		await storage.setItem(BOOKMARKS_ITEM, [
+			...newBookmarks.map((bookmark) => ({
+				...bookmark,
+				tags: canonicalizeTags(bookmark.tags, tags),
+			})),
+			...existing,
+		]);
 
-	return { imported: newBookmarks.length };
+		return { imported: newBookmarks.length };
+	});
 };

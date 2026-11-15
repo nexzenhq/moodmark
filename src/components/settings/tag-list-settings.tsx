@@ -17,6 +17,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { useStorageRevision } from "@/hooks/use-storage-change";
 import {
 	addTag,
 	getBookmarks,
@@ -29,6 +30,8 @@ import { hasTag, replaceTagName, tagsMatch } from "@/lib/bookmarks/tags";
 import { setDefaultOpenTags } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 import { SettingsCard, SettingsSection } from "./settings-section";
+
+const BOOKMARK_STORAGE_KEYS = ["moodmark_bookmarks"];
 
 const moveTag = (list: string[], tag: string, toIndex: number) => {
 	const fromIndex = list.indexOf(tag);
@@ -59,6 +62,8 @@ export const TagListSettings = ({
 	const [busy, setBusy] = useState(false);
 
 	const [counts, setCounts] = useState<Record<string, number>>({});
+	// Counts must follow imports, resets, and saves made from the popup.
+	const bookmarksRevision = useStorageRevision(BOOKMARK_STORAGE_KEYS);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -69,7 +74,7 @@ export const TagListSettings = ({
 		return () => {
 			cancelled = true;
 		};
-	}, [tags]);
+	}, [tags, bookmarksRevision]);
 
 	const [draggingTag, setDraggingTag] = useState<string | null>(null);
 	const [dragOrder, setDragOrder] = useState<string[] | null>(null);

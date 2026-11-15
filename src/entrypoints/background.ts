@@ -14,11 +14,9 @@ export default defineBackground(() => {
 	const setupHeaderRemovalRules = async () => {
 		const extensionId = browser.runtime.id;
 
+		// One call, so the rules are swapped atomically and never briefly absent.
 		await browser.declarativeNetRequest.updateDynamicRules({
 			removeRuleIds: [1, 2],
-		});
-
-		await browser.declarativeNetRequest.updateDynamicRules({
 			addRules: [
 				{
 					id: 1,
@@ -101,12 +99,30 @@ export default defineBackground(() => {
 	const canTrackUrl = (url?: string): url is string =>
 		Boolean(url && (url.startsWith("http://") || url.startsWith("https://")));
 
+	// Icon updates run on every tab switch and navigation, and once per open
+	// tab after a library change, so the saved URLs are read from storage once
+	// and reused until the bookmarks change.
+	let bookmarkedUrls: Promise<Set<string>> | null = null;
+
+	const getBookmarkedUrls = () => {
+		if (bookmarkedUrls) return bookmarkedUrls;
+
+		const pending = getBookmarks().then(
+			(bookmarks) => new Set(bookmarks.map((bookmark) => bookmark.url)),
+		);
+		bookmarkedUrls = pending;
+		pending.catch(() => {
+			if (bookmarkedUrls === pending) bookmarkedUrls = null;
+		});
+		return pending;
+	};
+
 	const updateExtensionIcon = async (tabId: number, url: string) => {
 		await ensureIconsLoaded();
 		if (!iconDefault || !iconMarked) return;
 
 		const isBookmarked =
-			canTrackUrl(url) && (await getBookmarks()).some((b) => b.url === url);
+			canTrackUrl(url) && (await getBookmarkedUrls()).has(url);
 
 		await browser.action.setIcon({
 			tabId,
@@ -114,14 +130,27 @@ export default defineBackground(() => {
 		});
 	};
 
+	/** Tabs can close mid-update; that must not surface as an unhandled rejection. */
+	const tryUpdateExtensionIcon = async (tabId: number, url: string) => {
+		try {
+			await updateExtensionIcon(tabId, url);
+		} catch {
+			// Tab may have closed mid-update
+		}
+	};
+
 	const refreshActiveTabIcon = async () => {
-		const tabs = await browser.tabs.query({
-			active: true,
-			currentWindow: true,
-		});
-		const tab = tabs[0];
-		if (tab?.id != null && tab.url) {
-			await updateExtensionIcon(tab.id, tab.url);
+		try {
+			const tabs = await browser.tabs.query({
+				active: true,
+				currentWindow: true,
+			});
+			const tab = tabs[0];
+			if (tab?.id != null && tab.url) {
+				await tryUpdateExtensionIcon(tab.id, tab.url);
+			}
+		} catch {
+			// No window yet, e.g. while the browser is starting
 		}
 	};
 
@@ -130,19 +159,15 @@ export default defineBackground(() => {
 		await Promise.all(
 			tabs.map(async (tab) => {
 				if (tab.id != null && tab.url) {
-					try {
-						await updateExtensionIcon(tab.id, tab.url);
-					} catch {
-						// Tab may have closed mid-update
-					}
+					await tryUpdateExtensionIcon(tab.id, tab.url);
 				}
 			}),
 		);
 	};
 
 	browser.runtime.onInstalled.addListener(() => {
-		setupHeaderRemovalRules();
-		refreshActiveTabIcon();
+		void setupHeaderRemovalRules();
+		void refreshActiveTabIcon();
 	});
 
 	browser.tabs.onActivated.addListener(async ({ tabId }) => {
@@ -156,17 +181,17 @@ export default defineBackground(() => {
 
 	browser.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 		if (tab.active && changeInfo.url) {
-			updateExtensionIcon(tabId, changeInfo.url);
+			void tryUpdateExtensionIcon(tabId, changeInfo.url);
 		} else if (tab.active && changeInfo.status === "complete" && tab.url) {
-			updateExtensionIcon(tabId, tab.url);
+			void tryUpdateExtensionIcon(tabId, tab.url);
 		}
 	});
 
 	browser.storage.onChanged.addListener((changes, area) => {
-		if (area === "local" && changes.moodmark_bookmarks) {
-			refreshAllTabIcons();
-		}
+		if (area !== "local" || !changes.moodmark_bookmarks) return;
+		bookmarkedUrls = null;
+		void refreshAllTabIcons();
 	});
 
-	refreshActiveTabIcon();
+	void refreshActiveTabIcon();
 });

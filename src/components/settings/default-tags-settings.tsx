@@ -8,6 +8,7 @@ import {
 } from "@/components/moodmarks/filters";
 import { SettingsButton } from "@/components/settings/base/settings-button";
 import { SettingsPill } from "@/components/settings/base/settings-pill";
+import { useStorageRevision } from "@/hooks/use-storage-change";
 import { getBookmarks } from "@/lib/bookmarks/storage";
 import {
 	getDefaultFavouriteOnly,
@@ -24,6 +25,8 @@ type DefaultTagsSettingsProps = {
 	onDefaultTagsChange: (tags: string[]) => void;
 };
 
+const BOOKMARK_STORAGE_KEYS = ["moodmark_bookmarks"];
+
 const padCount = (count: number | null) =>
 	count == null ? "--" : String(count).padStart(2, "0");
 
@@ -34,6 +37,8 @@ export const DefaultTagsSettings = ({
 }: DefaultTagsSettingsProps) => {
 	const [bookmarks, setBookmarks] = useState<Bookmark[] | null>(null);
 	const [favouriteOnly, setFavouriteOnly] = useState(false);
+	// Counts must follow imports, resets, and saves made from the popup.
+	const bookmarksRevision = useStorageRevision(BOOKMARK_STORAGE_KEYS);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -44,7 +49,7 @@ export const DefaultTagsSettings = ({
 		return () => {
 			cancelled = true;
 		};
-	}, [tags]);
+	}, [tags, bookmarksRevision]);
 
 	useEffect(() => {
 		void getDefaultFavouriteOnly().then(setFavouriteOnly);

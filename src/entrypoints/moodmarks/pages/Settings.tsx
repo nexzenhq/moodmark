@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SettingsActions } from "@/components/bottom-nav/actions/settibgs-action";
 import { BackdropSettings } from "@/components/settings/backdrop-settings";
 import { DangerZoneSettings } from "@/components/settings/danger-zone-settings";
@@ -6,7 +6,9 @@ import { DefaultTagsSettings } from "@/components/settings/default-tags-settings
 import { LibrarySettings } from "@/components/settings/library-settings";
 import { TagListSettings } from "@/components/settings/tag-list-settings";
 import { keepKnownTagFilters } from "@/components/moodmarks/filters";
+import { useStorageChange } from "@/hooks/use-storage-change";
 import { getTags } from "@/lib/bookmarks/storage";
+import { sameTagList } from "@/lib/bookmarks/tags";
 import { getDefaultOpenTags } from "@/lib/preferences";
 import type { MoodmarkPageMetadata } from "@/types/page-types";
 
@@ -19,18 +21,33 @@ export const page = {
 
 export const PageActions = SettingsActions;
 
+const TAG_STORAGE_KEYS = ["moodmark_tags", "moodmark_default_open_tags"];
+
 const SettingsPage = () => {
 	const [tags, setTags] = useState<string[]>([]);
 	const [defaultTags, setDefaultTags] = useState<string[]>([]);
 
-	useEffect(() => {
+	const latestReadRef = useRef(0);
+
+	const refreshTags = () => {
+		const read = ++latestReadRef.current;
 		void Promise.all([getTags(), getDefaultOpenTags()]).then(
 			([nextTags, nextDefaultTags]) => {
-				setTags(nextTags);
-				setDefaultTags(keepKnownTagFilters(nextDefaultTags, nextTags));
+				if (read !== latestReadRef.current) return;
+				const nextDefaults = keepKnownTagFilters(nextDefaultTags, nextTags);
+				setTags((current) =>
+					sameTagList(current, nextTags) ? current : nextTags,
+				);
+				setDefaultTags((current) =>
+					sameTagList(current, nextDefaults) ? current : nextDefaults,
+				);
 			},
 		);
-	}, []);
+	};
+
+	useEffect(refreshTags, []);
+	// Tags also change outside this page: imports, the popup, another tab.
+	useStorageChange(TAG_STORAGE_KEYS, refreshTags);
 
 	return (
 		<main className="mx-auto grid w-full max-w-[1600px] items-start gap-8">
