@@ -1,16 +1,22 @@
 import { useEffect, useMemo, useState } from "react";
+import { BrushCleaning, Heart } from "lucide-react";
 import {
-	isUntaggedFilter,
+	countByTag,
 	matchesBoardFilters,
 	UNTAGGED_FILTER,
 	UNTAGGED_LABEL,
 } from "@/components/moodmarks/filters";
-import { badgeVariants } from "@/components/ui/badge";
+import { SettingsButton } from "@/components/settings/base/settings-button";
+import { SettingsPill } from "@/components/settings/base/settings-pill";
 import { getBookmarks } from "@/lib/bookmarks/storage";
-import { setDefaultOpenTags } from "@/lib/preferences";
+import {
+	getDefaultFavouriteOnly,
+	setDefaultFavouriteOnly,
+	setDefaultOpenTags,
+} from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 import type { Bookmark } from "@/types";
-import { SettingsSection } from "./settings-section";
+import { SettingsCard, SettingsSection } from "./settings-section";
 
 type DefaultTagsSettingsProps = {
 	tags: string[];
@@ -18,21 +24,8 @@ type DefaultTagsSettingsProps = {
 	onDefaultTagsChange: (tags: string[]) => void;
 };
 
-const countByTag = (tags: string[], bookmarks: Bookmark[]) => {
-	const counts: Record<string, number> = Object.fromEntries(
-		tags.map((tag) => [tag, 0]),
-	);
-	for (const bookmark of bookmarks) {
-		for (const tag of new Set(bookmark.tags)) {
-			const current = counts[tag];
-			if (current !== undefined) counts[tag] = current + 1;
-		}
-	}
-	return counts;
-};
-
-const pluralize = (count: number, noun: string) =>
-	`${count} ${noun}${count === 1 ? "" : "s"}`;
+const padCount = (count: number | null) =>
+	count == null ? "--" : String(count).padStart(2, "0");
 
 export const DefaultTagsSettings = ({
 	tags,
@@ -40,6 +33,7 @@ export const DefaultTagsSettings = ({
 	onDefaultTagsChange,
 }: DefaultTagsSettingsProps) => {
 	const [bookmarks, setBookmarks] = useState<Bookmark[] | null>(null);
+	const [favouriteOnly, setFavouriteOnly] = useState(false);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -52,131 +46,135 @@ export const DefaultTagsSettings = ({
 		};
 	}, [tags]);
 
+	useEffect(() => {
+		void getDefaultFavouriteOnly().then(setFavouriteOnly);
+	}, []);
+
 	const counts = useMemo(
 		() => (bookmarks ? countByTag(tags, bookmarks) : {}),
 		[bookmarks, tags],
 	);
 
-	const untaggedCount = useMemo(
-		() =>
-			bookmarks
-				? bookmarks.filter((bookmark) => bookmark.tags.length === 0).length
-				: null,
-		[bookmarks],
-	);
+	const untaggedCount = bookmarks
+		? bookmarks.filter((bookmark) => bookmark.tags.length === 0).length
+		: null;
+	const favouriteCount = bookmarks
+		? bookmarks.filter((bookmark) => bookmark.favourite).length
+		: null;
+	const shownCount = bookmarks
+		? bookmarks.filter((bookmark) =>
+				matchesBoardFilters(bookmark, "", defaultTags, favouriteOnly),
+			).length
+		: null;
 
-	const shownCount = useMemo(() => {
-		if (!bookmarks) return null;
-		if (defaultTags.length === 0) return bookmarks.length;
-		return bookmarks.filter((bookmark) =>
-			matchesBoardFilters(bookmark, "", defaultTags),
-		).length;
-	}, [bookmarks, defaultTags]);
+	// "No tags" is a tag filter too, so it counts towards both sides.
+	const totalFilterCount = tags.length + 1;
+	const untaggedSelected = defaultTags.includes(UNTAGGED_FILTER);
+	const hasSelection = defaultTags.length > 0 || favouriteOnly;
 
-	const toggleDefaultTag = async (tag: string) => {
+	const handleToggleTag = (tag: string) => {
 		const next = defaultTags.includes(tag)
 			? defaultTags.filter((item) => item !== tag)
 			: [...defaultTags, tag];
 		onDefaultTagsChange(next);
-		await setDefaultOpenTags(next);
+		void setDefaultOpenTags(next);
 	};
 
-	const selectedTagCount = defaultTags.filter(
-		(tag) => !isUntaggedFilter(tag),
-	).length;
-	const untaggedSelected = defaultTags.includes(UNTAGGED_FILTER);
-	const shownLabel =
-		shownCount == null
-			? null
-			: `${pluralize(shownCount, "moodmark")} will be shown.`;
+	const handleToggleFavouriteOnly = () => {
+		const next = !favouriteOnly;
+		setFavouriteOnly(next);
+		void setDefaultFavouriteOnly(next);
+	};
 
-	let summary = "All moodmarks will be shown.";
-	if (selectedTagCount === 0 && !untaggedSelected) {
-		summary = shownLabel ? `All ${shownLabel}` : "All moodmarks will be shown.";
-	} else if (selectedTagCount === 0 && untaggedSelected) {
-		summary =
-			shownCount == null
-				? "Untagged moodmarks will be shown."
-				: `${pluralize(shownCount, "untagged moodmark")} will be shown.`;
-	} else if (untaggedSelected) {
-		summary = shownLabel
-			? `${pluralize(selectedTagCount, "tag")} and untagged will be applied. ${shownLabel}`
-			: `${pluralize(selectedTagCount, "tag")} and untagged will be applied.`;
-	} else {
-		summary = shownLabel
-			? `${pluralize(selectedTagCount, "tag")} will be applied. ${shownLabel}`
-			: `${pluralize(selectedTagCount, "tag")} will be applied.`;
-	}
+	const handleClearSelection = () => {
+		onDefaultTagsChange([]);
+		setFavouriteOnly(false);
+		void setDefaultOpenTags([]);
+		void setDefaultFavouriteOnly(false);
+	};
 
 	return (
 		<SettingsSection
-			eyebrow="Opening view"
-			title="Default tag filter"
-			description="Selected tags filter the board on a fresh Moodmark load. Leave all unselected to show everything."
+			title="Default tags filter"
+			description="Opening view - Selected tags filter the board on a fresh Moodmark load (helpful for performance)"
+			note="Leave all unselected to show everything by default (may lag)"
 		>
-			<div className="flex flex-wrap gap-1">
-				<button
-					type="button"
-					aria-pressed={untaggedSelected}
-					onClick={() => void toggleDefaultTag(UNTAGGED_FILTER)}
-					className={cn(
-						badgeVariants({
-							variant: untaggedSelected ? "default" : "outline",
-						}),
-						"text-xs",
-						untaggedSelected && "font-bold not-italic",
-					)}
-				>
-					{UNTAGGED_LABEL}
-					{untaggedCount != null && (
-						<span
-							className={cn(
-								"tabular-nums",
-								untaggedSelected
-									? "opacity-70"
-									: "font-normal text-muted-foreground not-italic",
-							)}
-						>
-							{untaggedCount}
-						</span>
-					)}
-				</button>
-				{tags.map((tag) => {
-					const count = counts[tag];
-					const selected = defaultTags.includes(tag);
+			<SettingsCard className="flex flex-col gap-6 xl:flex-row xl:items-start xl:gap-8">
+				<div className="flex shrink-0 flex-col gap-3">
+					<div className="flex gap-6" aria-live="polite">
+						<Stat
+							label="Moodmarks shown"
+							value={shownCount}
+							total={bookmarks ? bookmarks.length : null}
+						/>
+						<Stat
+							label="Tags selected"
+							value={defaultTags.length}
+							total={totalFilterCount}
+							highlighted={defaultTags.length > 0}
+						/>
+					</div>
+					<SettingsButton
+						raised
+						className="w-full gap-2"
+						disabled={!hasSelection}
+						onClick={handleClearSelection}
+					>
+						<BrushCleaning />
+						Clear All Selection
+					</SettingsButton>
+				</div>
 
-					return (
-						<button
+				<div className="flex min-w-0 flex-1 flex-wrap gap-1.5 xl:pt-1">
+					<SettingsPill
+						selected={untaggedSelected}
+						count={untaggedCount}
+						onClick={() => handleToggleTag(UNTAGGED_FILTER)}
+					>
+						{UNTAGGED_LABEL}
+					</SettingsPill>
+					<SettingsPill
+						selected={favouriteOnly}
+						count={favouriteCount}
+						aria-label="Favorites only"
+						onClick={handleToggleFavouriteOnly}
+					>
+						<Heart className={cn(favouriteOnly && "fill-current")} />
+					</SettingsPill>
+					{tags.map((tag) => (
+						<SettingsPill
 							key={tag}
-							type="button"
-							aria-pressed={selected}
-							onClick={() => void toggleDefaultTag(tag)}
-							className={cn(
-								badgeVariants({
-									variant: selected ? "default" : "secondary",
-								}),
-								"text-xs",
-								selected && "font-bold",
-							)}
+							selected={defaultTags.includes(tag)}
+							count={counts[tag]}
+							onClick={() => handleToggleTag(tag)}
 						>
 							{tag}
-							{count != null && (
-								<span
-									className={cn(
-										"tabular-nums",
-										selected
-											? "opacity-70"
-											: "font-normal text-muted-foreground",
-									)}
-								>
-									{count}
-								</span>
-							)}
-						</button>
-					);
-				})}
-			</div>
-			<p className="text-xs text-muted-foreground">{summary}</p>
+						</SettingsPill>
+					))}
+				</div>
+			</SettingsCard>
 		</SettingsSection>
 	);
 };
+
+const Stat = ({
+	label,
+	value,
+	total,
+	highlighted = true,
+}: {
+	label: string;
+	value: number | null;
+	total: number | null;
+	highlighted?: boolean;
+}) => (
+	<div className="flex flex-col gap-1">
+		<p className="text-sm whitespace-nowrap">{label}</p>
+		<p className="text-3xl leading-none font-medium whitespace-nowrap tabular-nums">
+			<span className={cn(highlighted && "text-[#f76f53]")}>
+				{padCount(value)}
+			</span>
+			<span className="font-normal"> / {padCount(total)}</span>
+		</p>
+	</div>
+);

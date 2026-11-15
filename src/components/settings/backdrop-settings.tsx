@@ -27,6 +27,10 @@ import {
 	SettingsRadioGroupItem,
 } from "@/components/settings/base/settings-radio-group";
 import { SettingsButton } from "@/components/settings/base/settings-button";
+import {
+	SETTINGS_SECTION_LAYOUT,
+	SettingsHeading,
+} from "@/components/settings/settings-section";
 
 import { useTheme } from "@/hooks/use-theme";
 import {
@@ -171,12 +175,10 @@ export const BackdropSettings = () => {
 	};
 
 	return (
-		<section className="grid gap-8 border-b border-border px-5 py-10 sm:px-7 lg:grid-cols-[minmax(240px,0.75fr)_minmax(0,2fr)] lg:gap-8 lg:px-10 lg:py-16">
+		<section className={SETTINGS_SECTION_LAYOUT}>
 			<div className="flex min-w-0 flex-col">
 				<div>
-					<h2 className="font-instrument text-4xl leading-none italic">
-						Your backdrop<span className="font-extrabold text-primary">.</span>
-					</h2>
+					<SettingsHeading>Your backdrop</SettingsHeading>
 					<p className="mt-3 max-w-sm text-sm leading-relaxed">
 						Customize your Moodmark background to make it truly yours. You can
 						pick one for light and dark theme each.

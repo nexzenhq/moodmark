@@ -53,3 +53,17 @@ export const matchesBoardFilters = (
 		bookmark.tags.some((tag) => tag.toLowerCase().includes(needle))
 	);
 };
+
+/** Number of bookmarks carrying each tag, keyed by tag name. */
+export const countByTag = (tags: string[], bookmarks: Bookmark[]) => {
+	const counts: Record<string, number> = Object.fromEntries(
+		tags.map((tag) => [tag, 0]),
+	);
+	for (const bookmark of bookmarks) {
+		for (const tag of new Set(bookmark.tags)) {
+			const current = counts[tag];
+			if (current !== undefined) counts[tag] = current + 1;
+		}
+	}
+	return counts;
+};

@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { SettingsActionCard } from "@/components/settings/base/settings-action-card";
+import { SettingsButton } from "@/components/settings/base/settings-button";
 import {
 	getTags,
 	resetBookmarks,
@@ -26,9 +28,9 @@ export const DangerZoneSettings = ({
 
 	return (
 		<SettingsSection
-			eyebrow="Danger zone"
 			title="Start over"
-			description="These actions cannot be undone. Export first if you need a backup."
+			description="Danger zone - Reset your moodmarks or tags back to a clean slate."
+			note="These actions cannot be undone. Export first if you need a backup"
 			className="border-b-0"
 		>
 			<div className="grid gap-3 sm:grid-cols-2">
@@ -62,10 +64,7 @@ export const DangerZoneSettings = ({
 							async () => {
 								await resetTagsToDefault();
 								const nextTags = await getTags();
-								const nextDefaults = keepKnownTagFilters(
-									defaultTags,
-									nextTags,
-								);
+								const nextDefaults = keepKnownTagFilters(defaultTags, nextTags);
 								await setDefaultOpenTags(nextDefaults);
 								onTagsReset(nextTags, nextDefaults);
 								toast.success("Tags reset to defaults.");
@@ -97,31 +96,31 @@ const ResetRow = ({
 	onCancel: () => void;
 	onConfirm: () => void;
 }) => (
-	<div className="flex items-center gap-3 border-t border-destructive/25 py-4 first:border-t-0 sm:first:border-t">
-		<div className="min-w-0 flex-1">
-			<p className="text-sm font-medium">{title}</p>
-			<p className="text-xs text-muted-foreground">{description}</p>
-		</div>
+	<SettingsActionCard
+		icon={<TriangleAlert />}
+		title={title}
+		description={description}
+		destructive
+	>
 		{armed ? (
-			<div className="flex gap-1">
-				<Button size="sm" variant="ghost" disabled={busy} onClick={onCancel}>
+			<div className="flex gap-1.5">
+				<SettingsButton raised disabled={busy} onClick={onCancel}>
 					Cancel
-				</Button>
-				<Button
-					size="sm"
-					variant="destructive"
+				</SettingsButton>
+				<SettingsButton
+					className="bg-destructive/25 px-3 text-[#ff6b88] hover:bg-destructive/40"
 					disabled={busy}
 					onClick={onConfirm}
 				>
 					Confirm
-				</Button>
+				</SettingsButton>
 			</div>
 		) : (
-			<Button size="sm" variant="outline" disabled={busy} onClick={onArm}>
+			<SettingsButton raised disabled={busy} onClick={onArm}>
 				Reset
-			</Button>
+			</SettingsButton>
 		)}
-	</div>
+	</SettingsActionCard>
 );
 
 const runReset = async (

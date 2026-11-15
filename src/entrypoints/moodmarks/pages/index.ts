@@ -1,7 +1,13 @@
 import type { ComponentType } from "react";
-import type { MoodmarkPageMetadata, MoodmarkPageModule } from "@/types/page-types";
+import type {
+	MoodmarkPageMetadata,
+	MoodmarkPageModule,
+} from "@/types/page-types";
 
-export type { MoodmarkPageIconName, MoodmarkPageMetadata } from "@/types/page-types";
+export type {
+	MoodmarkPageIconName,
+	MoodmarkPageMetadata,
+} from "@/types/page-types";
 
 export type PageDefinition = Readonly<
 	MoodmarkPageMetadata & {

@@ -21,6 +21,8 @@ export type BackgroundPreferences = {
 
 const BACKGROUND_ITEM = "local:moodmark_background" as const;
 const DEFAULT_TAGS_ITEM = "local:moodmark_default_open_tags" as const;
+const DEFAULT_FAVOURITE_ONLY_ITEM =
+	"local:moodmark_default_favourite_only" as const;
 
 export const DEFAULT_BACKGROUND: BackgroundPreferences = {
 	lightImage: "",
@@ -104,3 +106,9 @@ export const getDefaultOpenTags = async (): Promise<string[]> =>
 
 export const setDefaultOpenTags = async (tags: string[]) =>
 	storage.setItem(DEFAULT_TAGS_ITEM, dedupeTags(tags));
+
+export const getDefaultFavouriteOnly = async (): Promise<boolean> =>
+	(await storage.getItem<boolean>(DEFAULT_FAVOURITE_ONLY_ITEM)) ?? false;
+
+export const setDefaultFavouriteOnly = async (favouriteOnly: boolean) =>
+	storage.setItem(DEFAULT_FAVOURITE_ONLY_ITEM, favouriteOnly);

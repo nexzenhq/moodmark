@@ -36,15 +36,15 @@ const SettingsPage = () => {
 		<main className="mx-auto grid w-full max-w-[1600px] items-start gap-8">
 			<div className="">
 				<BackdropSettings />
+				<DefaultTagsSettings
+					tags={tags}
+					defaultTags={defaultTags}
+					onDefaultTagsChange={setDefaultTags}
+				/>
 				<TagListSettings
 					tags={tags}
 					defaultTags={defaultTags}
 					onTagsChange={setTags}
-					onDefaultTagsChange={setDefaultTags}
-				/>
-				<DefaultTagsSettings
-					tags={tags}
-					defaultTags={defaultTags}
 					onDefaultTagsChange={setDefaultTags}
 				/>
 				<LibrarySettings />

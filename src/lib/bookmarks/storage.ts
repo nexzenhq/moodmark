@@ -111,6 +111,16 @@ export const updateBookmark = async (
 	);
 };
 
+/** Saves a new tag order; tags missing from `order` keep their place at the end. */
+export const reorderTags = async (order: readonly string[]): Promise<void> => {
+	const tags = await getTags();
+	const next = dedupeTags([
+		...order.filter((tag) => hasTag(tags, tag)),
+		...tags,
+	]);
+	if (!sameTagList(tags, next)) await saveTags(next);
+};
+
 export const getTags = async (): Promise<string[]> => {
 	const storedTags = await storage.getItem<string[]>(TAGS_ITEM);
 	if (storedTags === null || storedTags === undefined) {

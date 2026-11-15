@@ -4,15 +4,19 @@ import { BoardActions } from "@/components/bottom-nav/actions/board-actions";
 import { EditBookmarkDrawer } from "@/components/moodmarks/edit-bookmark";
 import { EmptyBoard } from "@/components/moodmarks/empty-board";
 import { BoardGrid } from "@/components/moodmarks/grid";
-import { keepKnownTagFilters, matchesBoardFilters } from "@/components/moodmarks/filters";
+import {
+	keepKnownTagFilters,
+	matchesBoardFilters,
+} from "@/components/moodmarks/filters";
 import { getBookmarks, getTags } from "@/lib/bookmarks/storage";
-import { getDefaultOpenTags } from "@/lib/preferences";
+import { getDefaultFavouriteOnly, getDefaultOpenTags } from "@/lib/preferences";
 import {
 	$boardFavouriteOnly,
 	$boardQuery,
 	$boardSelectedTags,
 	pruneBoardSelectedIds,
 	pruneBoardSelectedTags,
+	setBoardFavouriteOnly,
 	setBoardSelectedTags,
 	setBoardVisibleIds,
 } from "@/stores/board";
@@ -103,14 +107,17 @@ const BoardPage = () => {
 
 	useEffect(() => {
 		const refresh = async () => {
-			const [nextBookmarks, nextTags, defaultTags] = await Promise.all([
-				getBookmarks(),
-				getTags(),
-				getDefaultOpenTags(),
-			]);
+			const [nextBookmarks, nextTags, defaultTags, defaultFavouriteOnly] =
+				await Promise.all([
+					getBookmarks(),
+					getTags(),
+					getDefaultOpenTags(),
+					getDefaultFavouriteOnly(),
+				]);
 			setBookmarks(nextBookmarks);
 			setTags(nextTags);
 			setBoardSelectedTags(keepKnownTagFilters(defaultTags, nextTags));
+			setBoardFavouriteOnly(defaultFavouriteOnly);
 			pruneBoardSelectedTags(nextTags);
 			setIsLoading(false);
 		};

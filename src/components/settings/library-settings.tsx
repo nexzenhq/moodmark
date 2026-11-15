@@ -3,7 +3,7 @@ import {
 	useRef,
 	useState,
 	type ChangeEvent,
-	type ReactNode,
+	type DragEvent,
 } from "react";
 import { Download, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -27,6 +27,8 @@ import {
 } from "@/lib/bookmarks/storage";
 import { cn } from "@/lib/utils";
 import type { Bookmark } from "@/types";
+import { SettingsActionCard } from "@/components/settings/base/settings-action-card";
+import { SettingsButton } from "@/components/settings/base/settings-button";
 import { SettingsSection } from "./settings-section";
 
 export const LibrarySettings = () => {
@@ -41,10 +43,52 @@ export const LibrarySettings = () => {
 	);
 	const importInputRef = useRef<HTMLInputElement>(null);
 
+	const dragDepthRef = useRef(0);
+	const [isDragging, setIsDragging] = useState(false);
+
 	const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
 		const file = event.target.files?.[0];
 		event.target.value = "";
 		if (!file) return;
+		await openImportFile(file);
+	};
+
+	const handleDragEnter = (event: DragEvent<HTMLDivElement>) => {
+		if (!hasFiles(event)) return;
+		event.preventDefault();
+		dragDepthRef.current += 1;
+		setIsDragging(true);
+	};
+
+	const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+		if (!hasFiles(event)) return;
+		event.preventDefault();
+		event.dataTransfer.dropEffect = "copy";
+	};
+
+	const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
+		if (!hasFiles(event)) return;
+		event.preventDefault();
+		dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+		if (dragDepthRef.current === 0) setIsDragging(false);
+	};
+
+	const handleDrop = async (event: DragEvent<HTMLDivElement>) => {
+		if (!hasFiles(event)) return;
+		event.preventDefault();
+		dragDepthRef.current = 0;
+		setIsDragging(false);
+
+		const file = event.dataTransfer.files[0];
+		if (!file) return;
+		await openImportFile(file);
+	};
+
+	const openImportFile = async (file: File) => {
+		if (!isJsonFile(file)) {
+			toast.error("Drop a Moodmark JSON file.");
+			return;
+		}
 
 		try {
 			const parsed = parseBookmarks(JSON.parse(await file.text()));
@@ -83,47 +127,65 @@ export const LibrarySettings = () => {
 		}
 	};
 
+	const handleExport = () => {
+		void getBookmarks().then((bookmarks) => {
+			downloadBookmarksJson(bookmarks);
+			toast.success(`Exported ${bookmarks.length} moodmarks.`);
+		});
+	};
+
 	return (
 		<>
 			<SettingsSection
-				eyebrow="Library"
 				title="Move your data"
-				description="Import selected moodmarks or download the complete library as JSON."
+				description="Library - Import selected moodmarks or download the complete library as JSON."
+				note="Imports never overwrite moodmarks you already have"
 			>
 				<div className="grid gap-3 sm:grid-cols-2">
-					<ActionCard
-						icon={<Upload />}
-						title="Import moodmarks"
-						description="Review every site before adding it."
-						action={
-							<Button
-								size="sm"
-								variant="outline"
-								onClick={() => importInputRef.current?.click()}
-							>
-								Choose file
-							</Button>
-						}
-					/>
-					<ActionCard
+					<SettingsActionCard
 						icon={<Download />}
+						title="Import moodmarks"
+						description="Review every site before adding it. Or drop a file here."
+						aria-label="Import moodmarks. Drop a Moodmark JSON file to import."
+						className={cn(
+							"transition-shadow",
+							isDragging && "ring-2 ring-[#f76f53] ring-inset",
+						)}
+						onDragEnter={handleDragEnter}
+						onDragOver={handleDragOver}
+						onDragLeave={handleDragLeave}
+						onDrop={(event) => void handleDrop(event)}
+						overlay={
+							<div
+								aria-hidden
+								className={cn(
+									"pointer-events-none absolute inset-0 flex items-center justify-center rounded-[inherit] bg-[#1a1a1a]/90 opacity-0 transition-opacity",
+									isDragging && "opacity-100",
+								)}
+							>
+								<p className="font-instrument text-3xl text-[#d1cfc0] italic">
+									Drop it here
+									<span className="font-extrabold text-[#f76f53]">.</span>
+								</p>
+							</div>
+						}
+					>
+						<SettingsButton
+							raised
+							onClick={() => importInputRef.current?.click()}
+						>
+							Choose file
+						</SettingsButton>
+					</SettingsActionCard>
+					<SettingsActionCard
+						icon={<Upload />}
 						title="Export moodmarks"
 						description="Download everything in one file."
-						action={
-							<Button
-								size="sm"
-								variant="outline"
-								onClick={() =>
-									void getBookmarks().then((bookmarks) => {
-										downloadBookmarksJson(bookmarks);
-										toast.success(`Exported ${bookmarks.length} moodmarks.`);
-									})
-								}
-							>
-								Export all
-							</Button>
-						}
-					/>
+					>
+						<SettingsButton raised onClick={handleExport}>
+							Export all
+						</SettingsButton>
+					</SettingsActionCard>
 				</div>
 				<input
 					ref={importInputRef}
@@ -240,25 +302,8 @@ export const LibrarySettings = () => {
 	);
 };
 
-const ActionCard = ({
-	icon,
-	title,
-	description,
-	action,
-}: {
-	icon: ReactNode;
-	title: string;
-	description: string;
-	action: ReactNode;
-}) => (
-	<div className="flex items-center gap-3 border-t border-border py-4 first:border-t-0 sm:first:border-t">
-		<span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary">
-			{icon}
-		</span>
-		<span className="min-w-0 flex-1">
-			<span className="block text-sm font-medium">{title}</span>
-			<span className="block text-xs text-muted-foreground">{description}</span>
-		</span>
-		{action}
-	</div>
-);
+const hasFiles = (event: DragEvent) =>
+	Array.from(event.dataTransfer.types).includes("Files");
+
+const isJsonFile = (file: File) =>
+	file.type === "application/json" || /\.json$/i.test(file.name);
