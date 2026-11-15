@@ -68,8 +68,12 @@ Two open moodmarks tabs also have separate atom instances. WXT storage changes c
 The future board previews are iframes. Unmounting a card destroys its browsing context and loading it again is expensive.
 
 - Filtering changes the card shell's `hidden` state instead of removing cards from the React tree.
+- `BoardCard` is memoized and reads no stores. `BoardGrid` subscribes once and passes each card its own `visible`, `selected`, `selectOpen`, and `layout`, so a keystroke or a checkbox re-renders only the cards whose props changed.
 - `BoardCardPreview` is memoized and must not subscribe to query, filter, or view stores.
 - Put the iframe inside `BoardCardPreview`.
+- Do not give the iframe a `src` in JSX. `src/lib/bookmarks/preview-loader.ts` sets it once the card has stayed near the viewport, a few sites at a time, and never clears it. Each loaded site is its own renderer process, so sites the user only scrolls past must not load.
+- Previews far from the viewport get `data-parked` on `.bookmark-iframe-frame`. They stay loaded but are not rendered. The parked heights in `iframe-styles.css` must match the iframe height plus its negative margins for every layout; change them together.
+- The board keeps the previous `Bookmark` object for bookmarks a storage change did not touch (`reuseUnchangedBookmarks`), which is what lets the memoized cards skip work.
 - Keep stable card IDs and React keys. Changing either remounts the preview.
 - After its first visit, the board remains mounted when navigating to another moodmarks page. Opening Explore or Settings in a fresh moodmarks document does not mount the board.
 

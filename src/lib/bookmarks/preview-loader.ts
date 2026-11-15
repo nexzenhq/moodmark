@@ -1,0 +1,186 @@
+/**
+ * Decides when a board preview iframe starts loading.
+ *
+ * Every loaded site is a separate renderer process that stays alive for the
+ * rest of the session, so the cheapest preview is the one that never loads.
+ * Native `loading="lazy"` starts sites several screens ahead and loads
+ * everything a fast scroll passes over. This loader instead waits until a
+ * preview has stayed near the viewport for a moment, and starts only a few
+ * sites at a time.
+ *
+ * A preview is never unloaded once it has started. Previews far from the
+ * viewport are "parked" instead: the page stays loaded, with its state and
+ * size, but the browser stops rendering it, which roughly halves the CPU the
+ * off-screen sites use. See the parked rules in `iframe-styles.css`.
+ *
+ * The loader only sets `src` and the `data-parked` attribute; sizes and the
+ * scale hack stay in CSS.
+ */
+
+const SCROLL_ROOT_SELECTOR = "[data-slot='scroll-area-viewport']";
+/** How far outside the scroll viewport a preview may start loading. */
+const NEAR_VIEWPORT_MARGIN = "50% 0px";
+/**
+ * Previews further away than this are parked. Wider than the loading margin,
+ * so a preview is rendering again well before it scrolls into view.
+ */
+const PARK_BEYOND_MARGIN = "150% 0px";
+const PARKED_ATTRIBUTE = "data-parked";
+/** A preview must stay near the viewport this long, so fast scrolls skip it. */
+const DWELL_MS = 200;
+const MAX_CONCURRENT_LOADS = 4;
+/** Frees a load slot when a site never fires `load`. */
+const LOAD_TIMEOUT_MS = 12000;
+
+type PreviewState = "idle" | "dwelling" | "queued" | "loading" | "loaded";
+
+type Preview = {
+	iframe: HTMLIFrameElement;
+	url: string;
+	state: PreviewState;
+	near: boolean;
+	timer?: ReturnType<typeof setTimeout>;
+	handleLoad?: () => void;
+};
+
+const previews = new Map<Element, Preview>();
+type RootObservers = {
+	near: IntersectionObserver;
+	park: IntersectionObserver;
+};
+
+const observers = new Map<Element | null, RootObservers>();
+const queue: Preview[] = [];
+let activeLoads = 0;
+
+const clearTimer = (preview: Preview) => {
+	if (preview.timer == null) return;
+	clearTimeout(preview.timer);
+	preview.timer = undefined;
+};
+
+const removeFromQueue = (preview: Preview) => {
+	const index = queue.indexOf(preview);
+	if (index !== -1) queue.splice(index, 1);
+};
+
+const finishLoad = (preview: Preview) => {
+	if (preview.state !== "loading") return;
+	clearTimer(preview);
+	if (preview.handleLoad) {
+		preview.iframe.removeEventListener("load", preview.handleLoad);
+		preview.handleLoad = undefined;
+	}
+	preview.state = "loaded";
+	activeLoads -= 1;
+	startQueuedLoads();
+};
+
+const startLoad = (preview: Preview) => {
+	preview.state = "loading";
+	activeLoads += 1;
+	preview.handleLoad = () => finishLoad(preview);
+	preview.iframe.addEventListener("load", preview.handleLoad);
+	preview.timer = setTimeout(() => finishLoad(preview), LOAD_TIMEOUT_MS);
+	preview.iframe.src = preview.url;
+};
+
+const startQueuedLoads = () => {
+	while (activeLoads < MAX_CONCURRENT_LOADS) {
+		// Newest first: the latest arrivals are where the user is looking now.
+		const preview = queue.pop();
+		if (!preview) return;
+		startLoad(preview);
+	}
+};
+
+const handleNearChange = (preview: Preview, near: boolean) => {
+	preview.near = near;
+
+	if (near && preview.state === "idle") {
+		preview.state = "dwelling";
+		preview.timer = setTimeout(() => {
+			preview.timer = undefined;
+			preview.state = "queued";
+			queue.push(preview);
+			startQueuedLoads();
+		}, DWELL_MS);
+		return;
+	}
+
+	if (near) return;
+
+	if (preview.state === "dwelling") {
+		clearTimer(preview);
+		preview.state = "idle";
+		return;
+	}
+
+	if (preview.state === "queued") {
+		removeFromQueue(preview);
+		preview.state = "idle";
+	}
+};
+
+const handleIntersections = (entries: IntersectionObserverEntry[]) => {
+	for (const entry of entries) {
+		const preview = previews.get(entry.target);
+		if (preview) handleNearChange(preview, entry.isIntersecting);
+	}
+};
+
+const handleParkIntersections = (entries: IntersectionObserverEntry[]) => {
+	for (const entry of entries) {
+		// A zero-size root means the whole board is hidden (another page is
+		// open). Hidden previews are not rendered anyway, and leaving them as
+		// they are lets the board come back without a repaint flash.
+		if (entry.rootBounds && entry.rootBounds.height === 0) continue;
+		entry.target.toggleAttribute(PARKED_ATTRIBUTE, !entry.isIntersecting);
+	}
+};
+
+const getObservers = (root: Element | null) => {
+	const existing = observers.get(root);
+	if (existing) return existing;
+
+	const created: RootObservers = {
+		near: new IntersectionObserver(handleIntersections, {
+			root,
+			rootMargin: NEAR_VIEWPORT_MARGIN,
+		}),
+		park: new IntersectionObserver(handleParkIntersections, {
+			root,
+			rootMargin: PARK_BEYOND_MARGIN,
+		}),
+	};
+	observers.set(root, created);
+	return created;
+};
+
+/**
+ * Loads `url` into `iframe` once its frame is near the viewport.
+ * Returns a cleanup that stops tracking the preview.
+ */
+export const observePreview = (iframe: HTMLIFrameElement, url: string) => {
+	// Observe the clipping frame: the iframe itself is scaled and offset.
+	const target = iframe.parentElement ?? iframe;
+	const { near, park } = getObservers(iframe.closest(SCROLL_ROOT_SELECTOR));
+	const preview: Preview = { iframe, url, state: "idle", near: false };
+
+	previews.set(target, preview);
+	near.observe(target);
+	park.observe(target);
+
+	return () => {
+		near.unobserve(target);
+		park.unobserve(target);
+		target.removeAttribute(PARKED_ATTRIBUTE);
+		previews.delete(target);
+		removeFromQueue(preview);
+		if (preview.state === "loading") {
+			finishLoad(preview);
+			return;
+		}
+		clearTimer(preview);
+	};
+};

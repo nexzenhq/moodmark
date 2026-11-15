@@ -8,6 +8,7 @@ import {
 	keepKnownTagFilters,
 	matchesBoardFilters,
 } from "@/components/moodmarks/filters";
+import { reuseUnchangedBookmarks } from "@/lib/bookmarks/reuse";
 import { getBookmarks, getTags } from "@/lib/bookmarks/storage";
 import { getDefaultFavouriteOnly, getDefaultOpenTags } from "@/lib/preferences";
 import {
@@ -56,6 +57,7 @@ const BoardPage = () => {
 				.map((bookmark) => bookmark.id),
 		[bookmarks, query, selectedTags, favouriteOnly],
 	);
+	const visibleIdSet = useMemo(() => new Set(visibleIds), [visibleIds]);
 	const matchCount = visibleIds.length;
 
 	useEffect(() => {
@@ -106,7 +108,12 @@ const BoardPage = () => {
 	}, [activePage, isLoading, bookmarks.length]);
 
 	useEffect(() => {
+		// Storage reads can resolve out of order; only the newest one may apply.
+		let latestRead = 0;
+		let cancelled = false;
+
 		const refresh = async () => {
+			const read = ++latestRead;
 			const [nextBookmarks, nextTags, defaultTags, defaultFavouriteOnly] =
 				await Promise.all([
 					getBookmarks(),
@@ -114,8 +121,12 @@ const BoardPage = () => {
 					getDefaultOpenTags(),
 					getDefaultFavouriteOnly(),
 				]);
-			setBookmarks(nextBookmarks);
-			setTags(nextTags);
+			if (cancelled) return;
+			// A storage change that arrived meanwhile has newer bookmarks and tags.
+			if (read === latestRead) {
+				setBookmarks(nextBookmarks);
+				setTags(nextTags);
+			}
 			setBoardSelectedTags(keepKnownTagFilters(defaultTags, nextTags));
 			setBoardFavouriteOnly(defaultFavouriteOnly);
 			pruneBoardSelectedTags(nextTags);
@@ -129,19 +140,26 @@ const BoardPage = () => {
 			area: string,
 		) => {
 			if (area !== "local") return;
-			if (changes.moodmark_bookmarks || changes.moodmark_tags) {
-				void Promise.all([getBookmarks(), getTags()]).then(
-					([nextBookmarks, nextTags]) => {
-						setBookmarks(nextBookmarks);
-						setTags(nextTags);
-						pruneBoardSelectedTags(nextTags);
-					},
-				);
-			}
+			if (!changes.moodmark_bookmarks && !changes.moodmark_tags) return;
+
+			const read = ++latestRead;
+			void Promise.all([getBookmarks(), getTags()]).then(
+				([nextBookmarks, nextTags]) => {
+					if (cancelled || read !== latestRead) return;
+					setBookmarks((current) =>
+						reuseUnchangedBookmarks(current, nextBookmarks),
+					);
+					setTags(nextTags);
+					pruneBoardSelectedTags(nextTags);
+				},
+			);
 		};
 
 		browser.storage.onChanged.addListener(handleStorageChange);
-		return () => browser.storage.onChanged.removeListener(handleStorageChange);
+		return () => {
+			cancelled = true;
+			browser.storage.onChanged.removeListener(handleStorageChange);
+		};
 	}, []);
 
 	if (isLoading) return null;
@@ -154,7 +172,11 @@ const BoardPage = () => {
 					No moodmarks match.
 				</p>
 			)}
-			<BoardGrid bookmarks={bookmarks} onEdit={setEditing} />
+			<BoardGrid
+				bookmarks={bookmarks}
+				visibleIds={visibleIdSet}
+				onEdit={setEditing}
+			/>
 			<EditBookmarkDrawer
 				bookmark={editing}
 				allTags={tags}

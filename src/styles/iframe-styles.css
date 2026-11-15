@@ -94,3 +94,25 @@
 	justify-content: center;
 	align-items: center;
 }
+
+/* Parked previews: far from the viewport (see preview-loader.ts).
+   The page stays loaded, at its normal size, but the browser skips rendering
+   it. Skipping contents also stops them sizing the frame, so the frame takes
+   over the height the iframe gave it (iframe height + its negative margins)
+   and nothing on the board moves. */
+.bookmark-iframe-frame[data-parked] {
+	content-visibility: hidden;
+	height: 550px;
+}
+.moodmark-cs-threeColumn .bookmark-iframe-frame[data-parked] {
+	height: 470px;
+}
+.moodmark-cs-long .bookmark-iframe-frame[data-parked] {
+	height: 810px;
+}
+.moodmark-cs-fullscreen .bookmark-iframe-frame[data-parked] {
+	height: 88vh;
+}
+.moodmark-cs-mobile .bookmark-iframe-frame[data-parked] {
+	height: 70vh;
+}

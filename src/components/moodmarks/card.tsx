@@ -1,44 +1,37 @@
-import { memo } from "react";
-import { useStore } from "@nanostores/react";
+import { memo, useCallback } from "react";
 import { Heart, PencilLine, SquareArrowOutUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { observePreview } from "@/lib/bookmarks/preview-loader";
 import { updateBookmark } from "@/lib/bookmarks/storage";
 import { cn } from "@/lib/utils";
-import {
-	$boardFavouriteOnly,
-	$boardLayout,
-	$boardQuery,
-	$boardSelectedIds,
-	$boardSelectedTags,
-	setBoardSelectedId,
-} from "@/stores/board";
-import { $selectMenuOpen } from "@/stores/nav";
+import { setBoardSelectedId, type BoardLayout } from "@/stores/board";
 import type { Bookmark } from "@/types";
-import { matchesBoardFilters } from "./filters";
 import { Checkbox as MoodmarkCheckbox } from "./moodmark-checkbox";
 import { SiteFavicon } from "./site-favicon";
 
 type BoardCardProps = {
 	bookmark: Bookmark;
+	visible: boolean;
+	selected: boolean;
+	selectOpen: boolean;
+	layout: BoardLayout;
 	onEdit: (bookmark: Bookmark) => void;
 };
 
-export const BoardCard = ({ bookmark, onEdit }: BoardCardProps) => {
-	const query = useStore($boardQuery);
-	const selectedTags = useStore($boardSelectedTags);
-	const favouriteOnly = useStore($boardFavouriteOnly);
-	const layout = useStore($boardLayout);
-	const selectOpen = useStore($selectMenuOpen);
-	const selectedIds = useStore($boardSelectedIds);
-	const visible = matchesBoardFilters(
-		bookmark,
-		query,
-		selectedTags,
-		favouriteOnly,
-	);
-	const selected = selectedIds.includes(bookmark.id);
-
+/**
+ * Memoized and store-free: the grid passes each card only its own state, so
+ * typing in search or ticking one checkbox re-renders just the cards whose
+ * props changed.
+ */
+export const BoardCard = memo(function BoardCard({
+	bookmark,
+	visible,
+	selected,
+	selectOpen,
+	layout,
+	onEdit,
+}: BoardCardProps) {
 	return (
 		<div
 			className={cn("bookmark h-fit", !visible && "hidden")}
@@ -104,7 +97,6 @@ export const BoardCard = ({ bookmark, onEdit }: BoardCardProps) => {
 						<Button
 							title="Add to favourites"
 							variant="secondary"
-
 							className={cn(
 								"size-8",
 								bookmark.favourite &&
@@ -139,22 +131,31 @@ export const BoardCard = ({ bookmark, onEdit }: BoardCardProps) => {
 			</div>
 		</div>
 	);
-};
+});
 
 /**
  * Iframe only. Memoized on id+url so search/layout re-renders never reload
- * the embedded page.
+ * the embedded page. `src` is set by the preview loader, not by React, so the
+ * site only starts loading once the card is near the viewport.
  */
 const BoardCardPreview = memo(
 	function BoardCardPreview({ bookmark }: { bookmark: Bookmark }) {
+		const { url } = bookmark;
+		const setIframeRef = useCallback(
+			(iframe: HTMLIFrameElement | null) => {
+				if (!iframe) return;
+				return observePreview(iframe, url);
+			},
+			[url],
+		);
+
 		return (
 			<div className="bookmark-iframe-frame">
 				<iframe
-					src={bookmark.url}
+					ref={setIframeRef}
 					className="bookmark-iframe relative border-none select-none"
-					title={bookmark.title || bookmark.url}
+					title={bookmark.title || url}
 					tabIndex={-1}
-					loading="lazy"
 				/>
 			</div>
 		);
