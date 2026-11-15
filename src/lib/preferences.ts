@@ -1,4 +1,5 @@
 import { storage } from "#imports";
+import { dedupeTags } from "@/lib/bookmarks/tags";
 
 export type BackgroundHorizontalPosition = "left" | "center" | "right";
 export type BackgroundVerticalPosition = "top" | "center" | "bottom";
@@ -102,4 +103,4 @@ export const getDefaultOpenTags = async (): Promise<string[]> =>
 	(await storage.getItem<string[]>(DEFAULT_TAGS_ITEM)) ?? [];
 
 export const setDefaultOpenTags = async (tags: string[]) =>
-	storage.setItem(DEFAULT_TAGS_ITEM, [...new Set(tags)]);
+	storage.setItem(DEFAULT_TAGS_ITEM, dedupeTags(tags));

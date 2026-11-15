@@ -1,6 +1,15 @@
 import { storage } from "#imports";
 import type { Bookmark } from "@/types";
 import { DEFAULT_TAGS } from "@/lib/data/baseData";
+import {
+	canonicalizeTags,
+	dedupeTags,
+	hasTag,
+	mergeVocabulary,
+	replaceTagName,
+	sameTagList,
+	tagsMatch,
+} from "@/lib/bookmarks/tags";
 
 const BOOKMARKS_KEY = "moodmark_bookmarks";
 const TAGS_KEY = "moodmark_tags";
@@ -16,20 +25,25 @@ export const getBookmarks = async (): Promise<Bookmark[]> => {
 	}));
 };
 
-export const addBookmark = async (b: Bookmark): Promise<void> => {
-	const bookmarks = await getBookmarks();
-	bookmarks.unshift({ ...b, favourite: b.favourite ?? false });
-	await storage.setItem(BOOKMARKS_ITEM, bookmarks);
+const saveTags = async (tags: string[]) => storage.setItem(TAGS_ITEM, tags);
 
+/** Adds any new tags to the vocabulary and returns it. */
+const registerTags = async (incoming: readonly string[]) => {
 	const tags = await getTags();
-	let changed = false;
-	for (const tag of b.tags) {
-		if (!tags.includes(tag)) {
-			tags.push(tag);
-			changed = true;
-		}
-	}
-	if (changed) await storage.setItem(TAGS_ITEM, tags);
+	const next = mergeVocabulary(tags, incoming);
+	if (!sameTagList(tags, next)) await saveTags(next);
+	return next;
+};
+
+export const addBookmark = async (b: Bookmark): Promise<void> => {
+	const tags = await registerTags(b.tags);
+	const bookmarks = await getBookmarks();
+	bookmarks.unshift({
+		...b,
+		tags: canonicalizeTags(b.tags, tags),
+		favourite: b.favourite ?? false,
+	});
+	await storage.setItem(BOOKMARKS_ITEM, bookmarks);
 };
 
 export const removeBookmarks = async (ids: string[]): Promise<void> => {
@@ -73,18 +87,7 @@ export const restoreBookmarks = async (
 	}
 
 	await storage.setItem(BOOKMARKS_ITEM, next);
-
-	const tags = await getTags();
-	let tagsChanged = false;
-	for (const bookmark of deleted) {
-		for (const tag of bookmark.tags) {
-			if (!tags.includes(tag)) {
-				tags.push(tag);
-				tagsChanged = true;
-			}
-		}
-	}
-	if (tagsChanged) await storage.setItem(TAGS_ITEM, tags);
+	await registerTags(deleted.flatMap((bookmark) => bookmark.tags));
 };
 
 export const updateBookmark = async (
@@ -95,54 +98,45 @@ export const updateBookmark = async (
 	const current = bookmarks.find((b) => b.id === id);
 	if (!current) return;
 
+	const merged = { ...current, ...update };
+	const tags = await registerTags(merged.tags);
 	const next: Bookmark = {
-		...current,
-		...update,
+		...merged,
+		tags: canonicalizeTags(merged.tags, tags),
 		favourite: update.favourite ?? current.favourite ?? false,
 	};
 	await storage.setItem(
 		BOOKMARKS_ITEM,
 		bookmarks.map((b) => (b.id === id ? next : b)),
 	);
-
-	const tags = await getTags();
-	let changed = false;
-	for (const tag of next.tags) {
-		if (!tags.includes(tag)) {
-			tags.push(tag);
-			changed = true;
-		}
-	}
-	if (changed) await storage.setItem(TAGS_ITEM, tags);
 };
 
 export const getTags = async (): Promise<string[]> => {
 	const storedTags = await storage.getItem<string[]>(TAGS_ITEM);
 	if (storedTags === null || storedTags === undefined) {
-		await storage.setItem(TAGS_ITEM, DEFAULT_TAGS);
-		return DEFAULT_TAGS;
+		const defaults = getDefaultTags();
+		await saveTags(defaults);
+		return defaults;
 	}
-	return storedTags;
+	// Collapse legacy case/whitespace duplicates (e.g. "Design" + "design ").
+	const tags = dedupeTags(storedTags);
+	if (!sameTagList(storedTags, tags)) await saveTags(tags);
+	return tags;
 };
 
 export const addTag = async (tag: string): Promise<void> => {
-	const tags = await getTags();
-	if (!tags.includes(tag)) tags.push(tag);
-	await storage.setItem(TAGS_ITEM, tags);
+	await registerTags([tag]);
 };
 
 export const removeTag = async (tag: string): Promise<void> => {
 	const tags = await getTags();
-	await storage.setItem(
-		TAGS_ITEM,
-		tags.filter((t) => t !== tag),
-	);
+	await saveTags(tags.filter((t) => !tagsMatch(t, tag)));
 
 	const bookmarks = await getBookmarks();
 	let bookmarksChanged = false;
 	for (const bookmark of bookmarks) {
-		if (bookmark.tags.includes(tag)) {
-			bookmark.tags = bookmark.tags.filter((t) => t !== tag);
+		if (hasTag(bookmark.tags, tag)) {
+			bookmark.tags = bookmark.tags.filter((t) => !tagsMatch(t, tag));
 			bookmarksChanged = true;
 		}
 	}
@@ -150,29 +144,25 @@ export const removeTag = async (tag: string): Promise<void> => {
 	if (bookmarksChanged) await storage.setItem(BOOKMARKS_ITEM, bookmarks);
 };
 
-const replaceTagName = (list: string[], from: string, to: string) => {
-	const next: string[] = [];
-	for (const tag of list) {
-		const value = tag === from ? to : tag;
-		if (!next.includes(value)) next.push(value);
-	}
-	return next;
-};
-
 export const renameTag = async (from: string, to: string): Promise<void> => {
 	const next = to.trim();
-	if (!from || !next || from === next) return;
+	// Exact compare so case-only renames ("design" -> "Design") still apply.
+	if (!from.trim() || !next || from === next) return;
 
 	const tags = await getTags();
-	if (!tags.includes(from)) return;
+	if (!hasTag(tags, from)) return;
 
-	await storage.setItem(TAGS_ITEM, replaceTagName(tags, from, next));
+	const nextTags = replaceTagName(tags, from, next);
+	await saveTags(nextTags);
 
 	const bookmarks = await getBookmarks();
 	let bookmarksChanged = false;
 	for (const bookmark of bookmarks) {
-		if (!bookmark.tags.includes(from)) continue;
-		bookmark.tags = replaceTagName(bookmark.tags, from, next);
+		if (!hasTag(bookmark.tags, from)) continue;
+		bookmark.tags = canonicalizeTags(
+			replaceTagName(bookmark.tags, from, next),
+			nextTags,
+		);
 		bookmarksChanged = true;
 	}
 
@@ -194,8 +184,11 @@ export const resetTagsToDefault = async (): Promise<void> => {
 	const bookmarks = await getBookmarks();
 	let bookmarksChanged = false;
 	const next = bookmarks.map((bookmark) => {
-		const tags = bookmark.tags.filter(isDefaultTag);
-		if (tags.length === bookmark.tags.length) return bookmark;
+		const tags = canonicalizeTags(
+			bookmark.tags.filter(isDefaultTag),
+			DEFAULT_TAGS,
+		);
+		if (sameTagList(tags, bookmark.tags)) return bookmark;
 		bookmarksChanged = true;
 		return { ...bookmark, tags };
 	});
@@ -221,8 +214,7 @@ export const downloadBookmarksJson = (bookmarks: Bookmark[]): void => {
 	URL.revokeObjectURL(url);
 };
 
-export const isDefaultTag = (tag: string): boolean =>
-	DEFAULT_TAGS.includes(tag);
+export const isDefaultTag = (tag: string): boolean => hasTag(DEFAULT_TAGS, tag);
 
 export const getDefaultTags = (): string[] => [...DEFAULT_TAGS];
 
@@ -242,7 +234,7 @@ export const parseBookmarks = (value: unknown): Bookmark[] => {
 			ogImage: String(item.ogImage ?? "").trim(),
 			favicon: String(item.favicon ?? "").trim(),
 			tags: Array.isArray(item.tags)
-				? item.tags.map((tag) => String(tag ?? "").trim()).filter(Boolean)
+				? dedupeTags(item.tags.map((tag) => String(tag ?? "")))
 				: [],
 			favourite: Boolean(item.favourite),
 			createdAt: item.createdAt

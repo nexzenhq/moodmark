@@ -17,6 +17,7 @@ import {
 	removeTag,
 	renameTag,
 } from "@/lib/bookmarks/storage";
+import { hasTag, replaceTagName, tagsMatch } from "@/lib/bookmarks/tags";
 import { setDefaultOpenTags } from "@/lib/preferences";
 import { SettingsSection } from "./settings-section";
 
@@ -42,7 +43,7 @@ export const TagListSettings = ({
 	const beginDeleteTag = async (tag: string) => {
 		const bookmarks = await getBookmarks();
 		setDeleteAffectedCount(
-			bookmarks.filter((bookmark) => bookmark.tags.includes(tag)).length,
+			bookmarks.filter((bookmark) => hasTag(bookmark.tags, tag)).length,
 		);
 		setDeletingTag(tag);
 	};
@@ -52,8 +53,10 @@ export const TagListSettings = ({
 		setBusy(true);
 		try {
 			await removeTag(deletingTag);
-			const nextTags = tags.filter((tag) => tag !== deletingTag);
-			const nextDefaults = defaultTags.filter((tag) => tag !== deletingTag);
+			const nextTags = tags.filter((tag) => !tagsMatch(tag, deletingTag));
+			const nextDefaults = defaultTags.filter(
+				(tag) => !tagsMatch(tag, deletingTag),
+			);
 			await setDefaultOpenTags(nextDefaults);
 			onTagsChange(nextTags);
 			onDefaultTagsChange(nextDefaults);
@@ -74,9 +77,7 @@ export const TagListSettings = ({
 
 		await renameTag(editingTag, next);
 		const nextTags = await getTags();
-		const nextDefaults = [
-			...new Set(defaultTags.map((tag) => (tag === editingTag ? next : tag))),
-		];
+		const nextDefaults = replaceTagName(defaultTags, editingTag, next);
 		await setDefaultOpenTags(nextDefaults);
 		onTagsChange(nextTags);
 		onDefaultTagsChange(nextDefaults);

@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 import { Trash2, X } from "lucide-react";
+import { findCanonicalTag, hasTag } from "@/lib/bookmarks/tags";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -96,15 +97,14 @@ const EditBookmarkForm = ({
 	const [tags, setTags] = useState(bookmark.tags);
 	const [tagInput, setTagInput] = useState("");
 	const [busy, setBusy] = useState<BusyAction | null>(null);
-	const availableTags = allTags.filter((tag) => !tags.includes(tag));
+	const availableTags = allTags.filter((tag) => !hasTag(tags, tag));
 
 	const handleAddTag = () => {
 		const tag = tagInput.trim();
-		if (!tag || tags.includes(tag)) {
-			setTagInput("");
-			return;
+		if (tag && !hasTag(tags, tag)) {
+			// Reuse the existing spelling, e.g. typing "design" picks "Design".
+			setTags((current) => [...current, findCanonicalTag(allTags, tag) ?? tag]);
 		}
-		setTags((current) => [...current, tag]);
 		setTagInput("");
 	};
 

@@ -1,3 +1,4 @@
+import { hasTag } from "@/lib/bookmarks/tags";
 import type { Bookmark } from "@/types";
 
 export const UNTAGGED_FILTER = "__moodmark_untagged__";
@@ -5,9 +6,13 @@ export const UNTAGGED_LABEL = "No tags";
 
 export const isUntaggedFilter = (tag: string) => tag === UNTAGGED_FILTER;
 
-export const keepKnownTagFilters = (selected: string[], availableTags: string[]) => {
-	const allowed = new Set(availableTags);
-	return selected.filter((tag) => isUntaggedFilter(tag) || allowed.has(tag));
+export const keepKnownTagFilters = (
+	selected: string[],
+	availableTags: string[],
+) => {
+	return selected.filter(
+		(tag) => isUntaggedFilter(tag) || hasTag(availableTags, tag),
+	);
 };
 
 export const matchesUntaggedSearch = (query: string) => {
@@ -25,7 +30,7 @@ const matchesSelectedTags = (bookmark: Bookmark, selectedTags: string[]) => {
 	if (includeUntagged && bookmark.tags.length === 0) return true;
 
 	return selectedTags.some(
-		(tag) => !isUntaggedFilter(tag) && bookmark.tags.includes(tag),
+		(tag) => !isUntaggedFilter(tag) && hasTag(bookmark.tags, tag),
 	);
 };
 

@@ -28,6 +28,13 @@ import {
 	renameTag,
 	updateBookmark,
 } from "@/lib/bookmarks/storage";
+import {
+	findCanonicalTag,
+	hasTag,
+	replaceTagName,
+	tagsMatch,
+	toggleTag,
+} from "@/lib/bookmarks/tags";
 import { openMoodmarks } from "@/lib/open-moodmarks";
 import { cn } from "@/lib/utils";
 import type { Bookmark, PageMetadata } from "@/types";
@@ -78,7 +85,9 @@ const App = () => {
 		: false;
 
 	const refreshTags = useCallback(async () => {
-		setAllTags(await getTags());
+		const tags = await getTags();
+		setAllTags(tags);
+		return tags;
 	}, []);
 
 	const syncBookmarkState = useCallback(async (currentUrl: string) => {
@@ -181,16 +190,14 @@ const App = () => {
 	}, [refreshTags, reportError, syncBookmarkState, url]);
 
 	const handleTagToggle = (tag: string) => {
-		setSelectedTags((tags) =>
-			tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag],
-		);
+		setSelectedTags((tags) => toggleTag(tags, tag));
 	};
 
 	const handleDeleteTag = async (tag: string) => {
 		try {
 			await removeTag(tag);
 			await refreshTags();
-			setSelectedTags((tags) => tags.filter((t) => t !== tag));
+			setSelectedTags((tags) => tags.filter((t) => !tagsMatch(t, tag)));
 			if (editingTag === tag) setEditingTag(null);
 		} catch (cause) {
 			reportError(`Could not delete the "${tag}" tag.`, cause);
@@ -206,12 +213,9 @@ const App = () => {
 		try {
 			await renameTag(from, next);
 			await refreshTags();
-			setSelectedTags((tags) => {
-				if (!tags.includes(from)) return tags;
-				return tags
-					.map((tag) => (tag === from ? next : tag))
-					.filter((tag, index, list) => list.indexOf(tag) === index);
-			});
+			setSelectedTags((tags) =>
+				hasTag(tags, from) ? replaceTagName(tags, from, next) : tags,
+			);
 			setEditingTag(null);
 		} catch (cause) {
 			reportError(`Could not rename the "${from}" tag.`, cause);
@@ -223,8 +227,11 @@ const App = () => {
 		if (!tag) return;
 		try {
 			await addTag(tag);
-			await refreshTags();
-			setSelectedTags((tags) => (tags.includes(tag) ? tags : [...tags, tag]));
+			const vocabulary = await refreshTags();
+			const canonical = findCanonicalTag(vocabulary, tag) ?? tag;
+			setSelectedTags((tags) =>
+				hasTag(tags, canonical) ? tags : [...tags, canonical],
+			);
 			setCustomTag("");
 		} catch (cause) {
 			reportError(`Could not add the "${tag}" tag.`, cause);
