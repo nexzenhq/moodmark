@@ -6,6 +6,8 @@ import { RootWrapper } from "@/components/root-wrapper";
 import { BottomNav } from "@/components/bottom-nav/bottom-nav";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Toaster } from "@/components/ui/sonner";
+import { ImportDialog } from "@/components/import/import-dialog";
+import { ImportDropzone } from "@/components/import/import-dropzone";
 
 const App = () => {
 	const { dark } = useTheme();
@@ -43,6 +45,8 @@ const App = () => {
 					</div>
 				</ScrollArea>
 				<BottomNav />
+				<ImportDialog />
+				<ImportDropzone />
 			</RootWrapper>
 			<Toaster position="bottom-right" />
 		</>

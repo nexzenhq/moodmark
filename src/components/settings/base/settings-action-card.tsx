@@ -7,8 +7,6 @@ type SettingsActionCardProps = Omit<ComponentProps<"div">, "title"> & {
 	title: string;
 	description: string;
 	destructive?: boolean;
-	/** Optional layer rendered over the card, e.g. a drop-zone hint. */
-	overlay?: ReactNode;
 };
 
 export const SettingsActionCard = ({
@@ -16,7 +14,6 @@ export const SettingsActionCard = ({
 	title,
 	description,
 	destructive = false,
-	overlay,
 	className,
 	children,
 	...props
@@ -42,6 +39,5 @@ export const SettingsActionCard = ({
 			<p className="mt-1 text-xs leading-relaxed opacity-60">{description}</p>
 		</div>
 		{children}
-		{overlay}
 	</SettingsCard>
 );
