@@ -59,7 +59,7 @@ The focus and visibility listeners deliberately re-read storage. Chrome can disc
 
 ### Nanostores do not cross extension boundaries
 
-Importing the same atom in the popup and moodmarks entry creates one atom per JavaScript environment. Updates will not cross between them. Use WXT storage or extension messaging for popup, background, content-script, and tab communication.
+Importing the same atom in the popup and moodmarks entry creates one atom per JavaScript environment. Updates will not cross between them. Use WXT storage or extension messaging for popup, background, injected-script, and tab communication.
 
 Two open moodmarks tabs also have separate atom instances. WXT storage changes can synchronize them.
 

@@ -1,4 +1,7 @@
-// Extracts og:image, favicon, title, and description from the current page
+// Extracts og:image, favicon, title, and description from the current page.
+// The popup injects this function into the active tab with
+// browser.scripting.executeScript, which serializes its source. It must stay
+// self-contained: no references to imports or module-level values.
 import type { PageMetadata } from "@/types";
 export function extractPageMetadata(): PageMetadata {
 	const getMeta = (name: string) =>
