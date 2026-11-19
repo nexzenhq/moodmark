@@ -52,7 +52,7 @@ const saveTags = async (tags: string[]) => storage.setItem(TAGS_ITEM, tags);
 
 /** Adds any new tags to the vocabulary and returns it. */
 const registerTags = async (incoming: readonly string[]) => {
-	const tags = await getTags();
+	const tags = await getTagsUnlocked();
 	const next = mergeVocabulary(tags, incoming);
 	if (!sameTagList(tags, next)) await saveTags(next);
 	return next;
@@ -150,7 +150,7 @@ const updateBookmarkUnlocked = async (
 /** Saves a new tag order; tags missing from `order` keep their place at the end. */
 export const reorderTags = (order: readonly string[]): Promise<void> =>
 	withWriteLock(async () => {
-		const tags = await getTags();
+		const tags = await getTagsUnlocked();
 		const next = dedupeTags([
 			...order.filter((tag) => hasTag(tags, tag)),
 			...tags,
@@ -158,7 +158,8 @@ export const reorderTags = (order: readonly string[]): Promise<void> =>
 		if (!sameTagList(tags, next)) await saveTags(next);
 	});
 
-export const getTags = async (): Promise<string[]> => {
+/** Reads the tag vocabulary, saving defaults or a repaired list if needed. Caller holds the write lock. */
+const getTagsUnlocked = async (): Promise<string[]> => {
 	const storedTags = await storage.getItem<string[]>(TAGS_ITEM);
 	if (storedTags === null || storedTags === undefined) {
 		const defaults = getDefaultTags();
@@ -171,6 +172,17 @@ export const getTags = async (): Promise<string[]> => {
 	return tags;
 };
 
+export const getTags = async (): Promise<string[]> => {
+	const storedTags = await storage.getItem<string[]>(TAGS_ITEM);
+	if (Array.isArray(storedTags)) {
+		const tags = dedupeTags(storedTags);
+		if (sameTagList(storedTags, tags)) return tags;
+	}
+	// Writing defaults or a repaired list is a mutation like any other, so it
+	// re-reads under the lock instead of overwriting a newer save.
+	return withWriteLock(getTagsUnlocked);
+};
+
 export const addTag = (tag: string): Promise<void> =>
 	withWriteLock(async () => {
 		await registerTags([tag]);
@@ -180,7 +192,7 @@ export const removeTag = (tag: string): Promise<void> =>
 	withWriteLock(() => removeTagUnlocked(tag));
 
 const removeTagUnlocked = async (tag: string): Promise<void> => {
-	const tags = await getTags();
+	const tags = await getTagsUnlocked();
 	await saveTags(tags.filter((t) => !tagsMatch(t, tag)));
 
 	const bookmarks = await getBookmarks();
@@ -203,7 +215,7 @@ const renameTagUnlocked = async (from: string, to: string): Promise<void> => {
 	// Exact compare so case-only renames ("design" -> "Design") still apply.
 	if (!from.trim() || !next || from === next) return;
 
-	const tags = await getTags();
+	const tags = await getTagsUnlocked();
 	if (!hasTag(tags, from)) return;
 
 	const nextTags = replaceTagName(tags, from, next);

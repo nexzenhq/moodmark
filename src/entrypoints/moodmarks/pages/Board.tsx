@@ -113,25 +113,30 @@ const BoardPage = () => {
 		let cancelled = false;
 
 		const refresh = async () => {
-			const read = ++latestRead;
-			const [nextBookmarks, nextTags, defaultTags, defaultFavouriteOnly] =
-				await Promise.all([
+			const [defaultTags, defaultFavouriteOnly] = await Promise.all([
+				getDefaultOpenTags(),
+				getDefaultFavouriteOnly(),
+			]);
+			// Re-read until no storage change arrived meanwhile, so the default
+			// filters are checked against the current tags, not a stale snapshot.
+			let read: number;
+			let nextBookmarks: Bookmark[];
+			let nextTags: string[];
+			do {
+				read = ++latestRead;
+				[nextBookmarks, nextTags] = await Promise.all([
 					getBookmarks(),
 					getTags(),
-					getDefaultOpenTags(),
-					getDefaultFavouriteOnly(),
 				]);
-			if (cancelled) return;
-			// A storage change that arrived meanwhile has newer bookmarks and tags.
-			if (read === latestRead) {
-				setBookmarks(nextBookmarks);
-				setTags(nextTags);
-				// Otherwise the newer read clears loading once it has bookmarks.
-				setIsLoading(false);
-			}
+				if (cancelled) return;
+			} while (read !== latestRead);
+
+			setBookmarks(nextBookmarks);
+			setTags(nextTags);
 			setBoardSelectedTags(keepKnownTagFilters(defaultTags, nextTags));
 			setBoardFavouriteOnly(defaultFavouriteOnly);
 			pruneBoardSelectedTags(nextTags);
+			setIsLoading(false);
 		};
 
 		void refresh();
@@ -152,7 +157,6 @@ const BoardPage = () => {
 					);
 					setTags(nextTags);
 					pruneBoardSelectedTags(nextTags);
-					setIsLoading(false);
 				},
 			);
 		};
