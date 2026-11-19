@@ -45,6 +45,17 @@ const SettingsPage = () => {
 		);
 	};
 
+	// A local edit is newer than any read still in flight, so it cancels them.
+	// The edit's own storage change then triggers a fresh read.
+	const applyTags = (next: string[]) => {
+		latestReadRef.current += 1;
+		setTags(next);
+	};
+	const applyDefaultTags = (next: string[]) => {
+		latestReadRef.current += 1;
+		setDefaultTags(next);
+	};
+
 	useEffect(refreshTags, []);
 	// Tags also change outside this page: imports, the popup, another tab.
 	useStorageChange(TAG_STORAGE_KEYS, refreshTags);
@@ -56,20 +67,20 @@ const SettingsPage = () => {
 				<DefaultTagsSettings
 					tags={tags}
 					defaultTags={defaultTags}
-					onDefaultTagsChange={setDefaultTags}
+					onDefaultTagsChange={applyDefaultTags}
 				/>
 				<TagListSettings
 					tags={tags}
 					defaultTags={defaultTags}
-					onTagsChange={setTags}
-					onDefaultTagsChange={setDefaultTags}
+					onTagsChange={applyTags}
+					onDefaultTagsChange={applyDefaultTags}
 				/>
 				<LibrarySettings />
 				<DangerZoneSettings
 					defaultTags={defaultTags}
 					onTagsReset={(nextTags, nextDefaults) => {
-						setTags(nextTags);
-						setDefaultTags(nextDefaults);
+						applyTags(nextTags);
+						applyDefaultTags(nextDefaults);
 					}}
 				/>
 			</div>

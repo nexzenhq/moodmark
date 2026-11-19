@@ -112,6 +112,20 @@ const BoardPage = () => {
 		let latestRead = 0;
 		let cancelled = false;
 
+		// The nav filters work while the board is still loading. A choice made
+		// then is newer than the saved defaults, so the defaults must not undo it.
+		let filtersTouched = false;
+		const markTouched = () => {
+			filtersTouched = true;
+		};
+		const stopWatchingFilters = [
+			$boardSelectedTags.listen(markTouched),
+			$boardFavouriteOnly.listen(markTouched),
+		];
+		const stopFilterWatch = () => {
+			for (const stop of stopWatchingFilters) stop();
+		};
+
 		const refresh = async () => {
 			const [defaultTags, defaultFavouriteOnly] = await Promise.all([
 				getDefaultOpenTags(),
@@ -131,10 +145,13 @@ const BoardPage = () => {
 				if (cancelled) return;
 			} while (read !== latestRead);
 
+			stopFilterWatch();
 			setBookmarks(nextBookmarks);
 			setTags(nextTags);
-			setBoardSelectedTags(keepKnownTagFilters(defaultTags, nextTags));
-			setBoardFavouriteOnly(defaultFavouriteOnly);
+			if (!filtersTouched) {
+				setBoardSelectedTags(keepKnownTagFilters(defaultTags, nextTags));
+				setBoardFavouriteOnly(defaultFavouriteOnly);
+			}
 			pruneBoardSelectedTags(nextTags);
 			setIsLoading(false);
 		};
@@ -164,6 +181,7 @@ const BoardPage = () => {
 		browser.storage.onChanged.addListener(handleStorageChange);
 		return () => {
 			cancelled = true;
+			stopFilterWatch();
 			browser.storage.onChanged.removeListener(handleStorageChange);
 		};
 	}, []);
