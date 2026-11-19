@@ -17,6 +17,7 @@ import { badgeVariants } from "@/components/ui/badge";
 import { InteractivePill } from "@/components/interactive-pill";
 import { Logo } from "@/components/logo";
 import { useTheme } from "@/hooks/use-theme";
+import { extractPageMetadata } from "@/lib/bookmarks/extract-metadata";
 import { isUsableFaviconUrl } from "@/lib/bookmarks/favicon";
 import {
 	addBookmark,
@@ -48,14 +49,37 @@ const EMPTY_META: PageMetadata = {
 	favicon: "",
 };
 
+const METADATA_TIMEOUT_MS = 1500;
+
+const asString = (value: unknown) => (typeof value === "string" ? value : "");
+
+// Injects the extractor into the tab on demand. Restricted pages (chrome://,
+// the Web Store, file:// without access, PDFs) reject the injection; those
+// fall back to empty metadata and the tab's own URL, title, and favicon.
 const getPageMetadata = async (tabId: number): Promise<PageMetadata> => {
+	let timer: number | undefined;
 	try {
-		const response = await browser.tabs.sendMessage(tabId, {
-			type: "moodmark_extract_metadata",
+		const injection = browser.scripting.executeScript({
+			target: { tabId },
+			func: extractPageMetadata,
+			injectImmediately: true,
 		});
-		return response ?? EMPTY_META;
+		const timeout = new Promise<undefined>((resolve) => {
+			timer = window.setTimeout(resolve, METADATA_TIMEOUT_MS);
+		});
+		const results = await Promise.race([injection, timeout]);
+		const result = results?.[0]?.result as Partial<PageMetadata> | undefined;
+		if (!result || typeof result !== "object") return EMPTY_META;
+		return {
+			title: asString(result.title),
+			description: asString(result.description),
+			ogImage: asString(result.ogImage),
+			favicon: asString(result.favicon),
+		};
 	} catch {
 		return EMPTY_META;
+	} finally {
+		window.clearTimeout(timer);
 	}
 };
 
@@ -132,6 +156,7 @@ const App = () => {
 				const currentUrl = tab?.url ?? "";
 				const metadata: PageMetadata = {
 					...pageMeta,
+					title: pageMeta.title || tab?.title || "",
 					favicon: isUsableFaviconUrl(pageMeta.favicon)
 						? pageMeta.favicon
 						: isUsableFaviconUrl(tab?.favIconUrl)
