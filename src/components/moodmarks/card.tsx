@@ -162,5 +162,6 @@ const BoardCardPreview = memo(
 	},
 	(prev, next) =>
 		prev.bookmark.id === next.bookmark.id &&
-		prev.bookmark.url === next.bookmark.url,
+		prev.bookmark.url === next.bookmark.url &&
+		prev.bookmark.title === next.bookmark.title,
 );

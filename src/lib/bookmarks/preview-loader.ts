@@ -86,6 +86,8 @@ const startLoad = (preview: Preview) => {
 };
 
 const startQueuedLoads = () => {
+	// No new sites while the tab is in the background; resume when it returns.
+	if (document.hidden) return;
 	while (activeLoads < MAX_CONCURRENT_LOADS) {
 		// Newest first: the latest arrivals are where the user is looking now.
 		const preview = queue.pop();
@@ -131,10 +133,11 @@ const handleIntersections = (entries: IntersectionObserverEntry[]) => {
 
 const handleParkIntersections = (entries: IntersectionObserverEntry[]) => {
 	for (const entry of entries) {
-		// A zero-size root means the whole board is hidden (another page is
-		// open). Hidden previews are not rendered anyway, and leaving them as
-		// they are lets the board come back without a repaint flash.
-		if (entry.rootBounds && entry.rootBounds.height === 0) continue;
+		// A zero-size target is not rendered: the board is hidden because
+		// another page is open (the scroll root is shared, so it stays sized).
+		// Leaving those previews as they are lets the board come back without
+		// a blank flash.
+		if (entry.boundingClientRect.height === 0) continue;
 		entry.target.toggleAttribute(PARKED_ATTRIBUTE, !entry.isIntersecting);
 	}
 };
@@ -142,6 +145,10 @@ const handleParkIntersections = (entries: IntersectionObserverEntry[]) => {
 const getObservers = (root: Element | null) => {
 	const existing = observers.get(root);
 	if (existing) return existing;
+
+	if (observers.size === 0) {
+		document.addEventListener("visibilitychange", startQueuedLoads);
+	}
 
 	const created: RootObservers = {
 		near: new IntersectionObserver(handleIntersections, {

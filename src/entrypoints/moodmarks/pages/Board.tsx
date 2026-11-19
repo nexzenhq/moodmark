@@ -126,11 +126,12 @@ const BoardPage = () => {
 			if (read === latestRead) {
 				setBookmarks(nextBookmarks);
 				setTags(nextTags);
+				// Otherwise the newer read clears loading once it has bookmarks.
+				setIsLoading(false);
 			}
 			setBoardSelectedTags(keepKnownTagFilters(defaultTags, nextTags));
 			setBoardFavouriteOnly(defaultFavouriteOnly);
 			pruneBoardSelectedTags(nextTags);
-			setIsLoading(false);
 		};
 
 		void refresh();
@@ -151,6 +152,7 @@ const BoardPage = () => {
 					);
 					setTags(nextTags);
 					pruneBoardSelectedTags(nextTags);
+					setIsLoading(false);
 				},
 			);
 		};

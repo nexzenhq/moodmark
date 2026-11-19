@@ -18,12 +18,21 @@ const TAGS_ITEM = `local:${TAGS_KEY}` as const;
 
 /**
  * Every mutation reads, changes, then writes the whole list. Running them one
- * at a time stops overlapping calls in this document (e.g. two quick favourite
- * clicks) from overwriting each other's result.
+ * at a time stops overlapping calls (e.g. two quick favourite clicks, or a
+ * popup save during a board import) from overwriting each other's result.
+ *
+ * The Web Locks API is shared by every page of the extension's origin, so the
+ * popup, the moodmarks tabs and the background worker all queue on one lock.
+ * Without it, mutations are still serialized within this document.
  */
+const WRITE_LOCK_NAME = "moodmark-storage-write";
 let pendingWrite: Promise<unknown> = Promise.resolve();
 
 const withWriteLock = <T>(task: () => Promise<T>): Promise<T> => {
+	const locks = globalThis.navigator?.locks;
+	// The lock is held until the task's promise settles.
+	if (locks) return locks.request(WRITE_LOCK_NAME, task) as Promise<T>;
+
 	const result = pendingWrite.then(task, task);
 	pendingWrite = result.catch(() => undefined);
 	return result;
