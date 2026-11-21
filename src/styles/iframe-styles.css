@@ -1,19 +1,55 @@
+/* Each layout describes the site's box once: the height it is laid out at,
+   the scale it is shown at, and the negative margins that pull the frame in
+   to the scaled size. The iframe, its loading cover and the parked frame all
+   derive from these, so they always line up. */
+.bookmarks-container {
+	--site-height: 1080px;
+	--site-scale: 0.5;
+	--site-margin-top: -265px;
+	--site-margin-bottom: -265px;
+}
+.bookmarks-container.moodmark-cs-threeColumn {
+	--site-height: 900px;
+	--site-margin-top: -210px;
+	--site-margin-bottom: -220px;
+}
+.bookmarks-container.moodmark-cs-long {
+	--site-height: 1600px;
+	--site-margin-top: -401px;
+	--site-margin-bottom: -389px;
+}
+.bookmarks-container.moodmark-cs-fullscreen {
+	--site-height: 88vh;
+	--site-scale: 1;
+	--site-margin-top: 0px;
+	--site-margin-bottom: 0px;
+}
+.bookmarks-container.moodmark-cs-mobile {
+	--site-height: 70vh;
+	--site-scale: 1;
+	--site-margin-top: 0px;
+	--site-margin-bottom: 0px;
+}
+
 /* Clips the pre-scale iframe box so scrollIntoView can't yank the page.
    Clip-margin keeps the scaled box-shadow visible. Scale/margins stay on the iframe. */
 .bookmark-iframe-frame {
+	position: relative;
 	overflow: hidden;
 	overflow-clip-margin: 45px;
 	width: 100%;
 }
 
+/* Laid out 1/scale times wider than the frame, then scaled down around its
+   centre, so the scaled site exactly fills the frame's width. */
 .bookmark-iframe {
-	width: 200%;
-	height: 1080px;
-	transform: scale(0.5);
-	margin-top: -265px;
-	margin-bottom: -265px;
+	width: calc(100% / var(--site-scale));
+	height: var(--site-height);
+	transform: scale(var(--site-scale));
+	margin-top: var(--site-margin-top);
+	margin-bottom: var(--site-margin-bottom);
 	position: relative;
-	left: -50%;
+	left: calc(50% - 50% / var(--site-scale));
 	border-radius: 6px;
 	border-style: none;
 	border-image: initial;
@@ -23,6 +59,19 @@
 	-moz-box-shadow: -2px 2px 45px -8px rgba(74, 74, 74, 0.53);
 	overflow-clip-margin: content-box !important;
 	overflow: clip !important;
+}
+
+/* Shown until the site loads. Covers the site's on-screen box: the scaled
+   box, centred on where the unscaled one is laid out. */
+.bookmark-iframe-cover {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: calc(
+		var(--site-margin-top) + var(--site-height) * (1 - var(--site-scale)) / 2
+	);
+	height: calc(var(--site-height) * var(--site-scale));
+	border-radius: calc(6px * var(--site-scale));
 }
 
 /* grid sizes */
@@ -36,48 +85,13 @@
 	width: 100%;
 	position: relative;
 }
-.moodmark-cs-fullscreen .bookmark-iframe {
-	width: 100%;
-	height: 88vh;
-	transform: none;
-	margin: 0;
-	position: static;
-	left: auto;
-}
-.moodmark-cs-mobile .bookmark-iframe {
-	width: 100%;
-	height: 70vh;
-	transform: none;
-	margin: 0;
-	position: static;
-	left: auto;
-}
 .bookmarks-container.moodmark-cs-mobile {
 	display: grid;
 	grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
 }
-/* moodmark-cs-long */
-.moodmark-cs-long .bookmark-iframe {
-	width: 200%;
-	height: 1600px;
-	transform: scale(0.5);
-	margin-top: -401px;
-	margin-bottom: -389px;
-	position: relative;
-	left: -50%;
-}
 .bookmarks-container.moodmark-cs-long {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-}
-.moodmark-cs-threeColumn .bookmark-iframe {
-	width: 200%;
-	height: 900px;
-	transform: scale(0.5);
-	margin-top: -210px;
-	margin-bottom: -220px;
-	position: relative;
-	left: -50%;
 }
 .bookmarks-container.moodmark-cs-threeColumn {
 	display: grid;
@@ -102,17 +116,7 @@
    and nothing on the board moves. */
 .bookmark-iframe-frame[data-parked] {
 	content-visibility: hidden;
-	height: 550px;
-}
-.moodmark-cs-threeColumn .bookmark-iframe-frame[data-parked] {
-	height: 470px;
-}
-.moodmark-cs-long .bookmark-iframe-frame[data-parked] {
-	height: 810px;
-}
-.moodmark-cs-fullscreen .bookmark-iframe-frame[data-parked] {
-	height: 88vh;
-}
-.moodmark-cs-mobile .bookmark-iframe-frame[data-parked] {
-	height: 70vh;
+	height: calc(
+		var(--site-height) + var(--site-margin-top) + var(--site-margin-bottom)
+	);
 }

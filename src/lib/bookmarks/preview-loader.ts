@@ -14,7 +14,8 @@
  * off-screen sites use. See the parked rules in `iframe-styles.css`.
  *
  * The loader only sets `src` and the `data-parked` attribute; sizes and the
- * scale hack stay in CSS.
+ * scale hack stay in CSS. It reports each preview's status so the card can
+ * show a loading or error cover over the iframe.
  */
 
 const SCROLL_ROOT_SELECTOR = "[data-slot='scroll-area-viewport']";
@@ -29,16 +30,31 @@ const PARKED_ATTRIBUTE = "data-parked";
 /** A preview must stay near the viewport this long, so fast scrolls skip it. */
 const DWELL_MS = 200;
 const MAX_CONCURRENT_LOADS = 4;
-/** Frees a load slot when a site never fires `load`. */
+/**
+ * Frees a load slot when a site never fires `load`, and reports the preview
+ * as failed. Cross-origin frames report nothing else: a refused or broken
+ * site still fires `load` with the browser's own error page.
+ */
 const LOAD_TIMEOUT_MS = 12000;
 
-type PreviewState = "idle" | "dwelling" | "queued" | "loading" | "loaded";
+type PreviewState =
+	| "idle"
+	| "dwelling"
+	| "queued"
+	| "loading"
+	/** No `load` in time. Still listening, in case the site arrives late. */
+	| "timedOut"
+	| "loaded";
+
+/** What the card shows: everything before a load or timeout is "loading". */
+export type PreviewStatus = "loading" | "loaded" | "error";
 
 type Preview = {
 	iframe: HTMLIFrameElement;
 	url: string;
 	state: PreviewState;
 	near: boolean;
+	onStatus?: (status: PreviewStatus) => void;
 	timer?: ReturnType<typeof setTimeout>;
 	handleLoad?: () => void;
 };
@@ -64,25 +80,51 @@ const removeFromQueue = (preview: Preview) => {
 	if (index !== -1) queue.splice(index, 1);
 };
 
-const finishLoad = (preview: Preview) => {
+const stopListening = (preview: Preview) => {
+	if (!preview.handleLoad) return;
+	preview.iframe.removeEventListener("load", preview.handleLoad);
+	preview.handleLoad = undefined;
+};
+
+const markLoaded = (preview: Preview) => {
+	stopListening(preview);
+	preview.state = "loaded";
+	preview.onStatus?.("loaded");
+};
+
+/** Frees the load slot. A timed-out preview keeps listening for `load`. */
+const finishLoad = (preview: Preview, timedOut = false) => {
 	if (preview.state !== "loading") return;
 	clearTimer(preview);
-	if (preview.handleLoad) {
-		preview.iframe.removeEventListener("load", preview.handleLoad);
-		preview.handleLoad = undefined;
-	}
-	preview.state = "loaded";
 	activeLoads -= 1;
+	if (timedOut) {
+		preview.state = "timedOut";
+		preview.onStatus?.("error");
+	} else {
+		markLoaded(preview);
+	}
 	startQueuedLoads();
+};
+
+const handleLoad = (preview: Preview) => {
+	if (preview.state === "loading") finishLoad(preview);
+	else if (preview.state === "timedOut") markLoaded(preview);
 };
 
 const startLoad = (preview: Preview) => {
 	preview.state = "loading";
 	activeLoads += 1;
-	preview.handleLoad = () => finishLoad(preview);
+	preview.handleLoad = () => handleLoad(preview);
 	preview.iframe.addEventListener("load", preview.handleLoad);
-	preview.timer = setTimeout(() => finishLoad(preview), LOAD_TIMEOUT_MS);
+	preview.timer = setTimeout(() => finishLoad(preview, true), LOAD_TIMEOUT_MS);
+	// Setting the same URL again (a retry) navigates again.
 	preview.iframe.src = preview.url;
+};
+
+const enqueue = (preview: Preview) => {
+	preview.state = "queued";
+	queue.push(preview);
+	startQueuedLoads();
 };
 
 const startQueuedLoads = () => {
@@ -103,9 +145,7 @@ const handleNearChange = (preview: Preview, near: boolean) => {
 		preview.state = "dwelling";
 		preview.timer = setTimeout(() => {
 			preview.timer = undefined;
-			preview.state = "queued";
-			queue.push(preview);
-			startQueuedLoads();
+			enqueue(preview);
 		}, DWELL_MS);
 		return;
 	}
@@ -164,21 +204,35 @@ const getObservers = (root: Element | null) => {
 	return created;
 };
 
+// Previews are keyed by the clipping frame: the iframe itself is scaled and offset.
+const getTarget = (iframe: HTMLIFrameElement) => iframe.parentElement ?? iframe;
+
 /**
- * Loads `url` into `iframe` once its frame is near the viewport.
- * Returns a cleanup that stops tracking the preview.
+ * Loads `url` into `iframe` once its frame is near the viewport, and calls
+ * `onStatus` when it loads or times out. Returns a cleanup that stops
+ * tracking the preview; `onStatus` is never called after it.
  */
-export const observePreview = (iframe: HTMLIFrameElement, url: string) => {
-	// Observe the clipping frame: the iframe itself is scaled and offset.
-	const target = iframe.parentElement ?? iframe;
+export const observePreview = (
+	iframe: HTMLIFrameElement,
+	url: string,
+	onStatus?: (status: PreviewStatus) => void,
+) => {
+	const target = getTarget(iframe);
 	const { near, park } = getObservers(iframe.closest(SCROLL_ROOT_SELECTOR));
-	const preview: Preview = { iframe, url, state: "idle", near: false };
+	const preview: Preview = {
+		iframe,
+		url,
+		state: "idle",
+		near: false,
+		onStatus,
+	};
 
 	previews.set(target, preview);
 	near.observe(target);
 	park.observe(target);
 
 	return () => {
+		preview.onStatus = undefined;
 		near.unobserve(target);
 		park.unobserve(target);
 		target.removeAttribute(PARKED_ATTRIBUTE);
@@ -189,5 +243,18 @@ export const observePreview = (iframe: HTMLIFrameElement, url: string) => {
 			return;
 		}
 		clearTimer(preview);
+		stopListening(preview);
 	};
+};
+
+/**
+ * Loads a timed-out preview again. It waits its turn in the load queue like
+ * any other preview, reporting "loading" meanwhile.
+ */
+export const retryPreview = (iframe: HTMLIFrameElement) => {
+	const preview = previews.get(getTarget(iframe));
+	if (preview?.state !== "timedOut") return;
+	stopListening(preview);
+	preview.onStatus?.("loading");
+	enqueue(preview);
 };

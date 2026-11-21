@@ -1,0 +1,59 @@
+import { RotateCw } from "lucide-react";
+import { Logo } from "@/components/logo";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+type SiteLoadingProps = {
+	/** The site never loaded: show the error and, with `onRetry`, a retry button. */
+	failed?: boolean;
+	onRetry?: () => void;
+	className?: string;
+};
+
+/**
+ * Stands in for a site preview until it loads: Moody floats above a
+ * shimmering caption. Shared by the board cards and the edit preview.
+ *
+ * Animated with CSS, not motion: a board can show dozens of these at once,
+ * and the browser skips CSS animations in parked previews.
+ */
+export const SiteLoading = ({
+	failed = false,
+	onRetry,
+	className,
+}: SiteLoadingProps) => (
+	<div
+		role="status"
+		className={cn(
+			"flex flex-col items-center justify-center gap-4 text-center",
+			className,
+		)}
+	>
+		{/* Cut-out eyes show the card through, so they always match it. */}
+		<Logo
+			eyes="cutout"
+			className={cn(
+				"size-20 text-secondary",
+				!failed && "motion-safe:animate-moody-float",
+			)}
+		/>
+		{failed ? (
+			<>
+				<p className="text-sm text-muted-foreground">
+					couldn&apos;t grab this site
+				</p>
+				{onRetry && (
+					<Button variant="secondary" onClick={onRetry}>
+						<RotateCw data-icon="inline-start" />
+						Retry
+					</Button>
+				)}
+			</>
+		) : (
+			// A light band in a wider gradient, swept left to right across the text.
+			<p className="bg-[linear-gradient(110deg,var(--muted-foreground)_40%,var(--foreground)_50%,var(--muted-foreground)_60%)] bg-[length:250%_100%] bg-clip-text text-sm text-transparent motion-safe:animate-caption-sweep">
+				grabbing the site for you...
+			</p>
+		)}
+	</div>
+);

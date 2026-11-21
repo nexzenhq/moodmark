@@ -1,14 +1,19 @@
-import { memo, useCallback } from "react";
+import { memo, useCallback, useRef, useState } from "react";
 import { Heart, PencilLine, SquareArrowOutUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { observePreview } from "@/lib/bookmarks/preview-loader";
+import {
+	observePreview,
+	retryPreview,
+	type PreviewStatus,
+} from "@/lib/bookmarks/preview-loader";
 import { updateBookmark } from "@/lib/bookmarks/storage";
 import { cn } from "@/lib/utils";
 import { setBoardSelectedId, type BoardLayout } from "@/stores/board";
 import type { Bookmark } from "@/types";
 import { Checkbox as MoodmarkCheckbox } from "./moodmark-checkbox";
 import { SiteFavicon } from "./site-favicon";
+import { SiteLoading } from "./site-loading";
 
 type BoardCardProps = {
 	bookmark: Bookmark;
@@ -175,29 +180,61 @@ export const BoardCardTagList = ({
 );
 
 /**
- * Iframe only. Memoized on id+url so search/layout re-renders never reload
- * the embedded page. `src` is set by the preview loader, not by React, so the
- * site only starts loading once the card is near the viewport.
+ * Iframe and its loading cover. Memoized on id+url so search/layout
+ * re-renders never reload the embedded page. `src` is set by the preview
+ * loader, not by React, so the site only starts loading once the card is
+ * near the viewport.
+ *
+ * Until the site loads, the frame is the plain loading card, as in the edit
+ * preview: the iframe, with its border and shadow, fades in once loaded.
  */
 const BoardCardPreview = memo(
 	function BoardCardPreview({ bookmark }: { bookmark: Bookmark }) {
 		const { url } = bookmark;
+		const iframeRef = useRef<HTMLIFrameElement | null>(null);
+		const [status, setStatus] = useState<PreviewStatus>("loading");
+		const isLoaded = status === "loaded";
+
 		const setIframeRef = useCallback(
 			(iframe: HTMLIFrameElement | null) => {
+				iframeRef.current = iframe;
 				if (!iframe) return;
-				return observePreview(iframe, url);
+				// A new URL starts over, even on the same iframe.
+				setStatus("loading");
+				return observePreview(iframe, url, setStatus);
 			},
 			[url],
 		);
 
+		const handleRetry = useCallback(() => {
+			if (iframeRef.current) retryPreview(iframeRef.current);
+		}, []);
+
 		return (
-			<div className="bookmark-iframe-frame">
+			<div className="bookmark-iframe-frame" aria-busy={status === "loading"}>
 				<iframe
 					ref={setIframeRef}
-					className="bookmark-iframe relative border-none select-none"
+					className={cn(
+						"bookmark-iframe transition-opacity duration-300 select-none",
+						!isLoaded && "opacity-0",
+					)}
 					title={bookmark.title || url}
 					tabIndex={-1}
 				/>
+				<div
+					className={cn(
+						"bookmark-iframe-cover bg-muted transition-opacity duration-300",
+						isLoaded && "pointer-events-none opacity-0",
+					)}
+				>
+					{!isLoaded && (
+						<SiteLoading
+							failed={status === "error"}
+							onRetry={handleRetry}
+							className="size-full p-4"
+						/>
+					)}
+				</div>
 			</div>
 		);
 	},

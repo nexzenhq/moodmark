@@ -10,6 +10,31 @@
 /* Nested theme scopes: nearest `.dark` / `.light` wins over an ancestor theme */
 @custom-variant dark (&:is(.dark *):not(.light, .light *));
 
+/* Site preview loader (site-loading.tsx) */
+@theme {
+	--animate-moody-float: moody-float 2.4s ease-in-out infinite;
+	--animate-caption-sweep: caption-sweep 2s linear infinite;
+
+	@keyframes moody-float {
+		0%,
+		100% {
+			transform: translateY(0);
+		}
+		50% {
+			transform: translateY(-8px);
+		}
+	}
+
+	@keyframes caption-sweep {
+		from {
+			background-position: 100% 0%;
+		}
+		to {
+			background-position: 0% 0%;
+		}
+	}
+}
+
 @theme inline {
 	--font-instrument: "Instrument Serif", serif;
 	--font-serif: "Instrument Serif", serif;

@@ -1,8 +1,7 @@
 import { useCallback, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import { Logo } from "@/components/logo";
 import { cn } from "@/lib/utils";
 import { BoardCardSummary, BoardCardTagList } from "./card";
+import { SiteLoading } from "./site-loading";
 
 /** Sites render at least this wide, then shrink to fit, so narrow windows still show the desktop layout. */
 const MIN_SITE_WIDTH = 1280;
@@ -89,7 +88,7 @@ const PreviewFrame = ({ title, url }: { title: string; url: string }) => {
 					: "border-transparent bg-muted",
 			)}
 		>
-			{!isLoaded && <LoadingPage />}
+			{!isLoaded && <SiteLoading className="absolute inset-0" />}
 			{isShown && (
 				// Keyed by URL: a new iframe per site keeps edits out of the tab's history.
 				<iframe
@@ -108,38 +107,6 @@ const PreviewFrame = ({ title, url }: { title: string; url: string }) => {
 					}}
 				/>
 			)}
-		</div>
-	);
-};
-
-/** Shown while the site loads: Moody floats above a shimmering caption. */
-const LoadingPage = () => {
-	const shouldReduceMotion = useReducedMotion();
-
-	return (
-		<div
-			role="status"
-			className="absolute inset-0 flex flex-col items-center justify-center gap-4"
-		>
-			<motion.div
-				animate={shouldReduceMotion ? undefined : { y: [0, -8, 0] }}
-				transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-			>
-				{/* Cut-out eyes show the card through, so they always match it. */}
-				<Logo eyes="cutout" className="size-20 text-secondary" />
-			</motion.div>
-			{/* A light band in a wider gradient, swept left to right across the text. */}
-			<motion.p
-				className="bg-[linear-gradient(110deg,var(--muted-foreground)_40%,var(--foreground)_50%,var(--muted-foreground)_60%)] bg-[length:250%_100%] bg-clip-text text-sm text-transparent"
-				animate={
-					shouldReduceMotion
-						? undefined
-						: { backgroundPosition: ["100% 0%", "0% 0%"] }
-				}
-				transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-			>
-				grabbing the site for you...
-			</motion.p>
 		</div>
 	);
 };
