@@ -123,3 +123,18 @@ export const getBoardLive = async (): Promise<boolean> =>
 
 export const setBoardLivePreference = async (live: boolean) =>
 	storage.setItem(BOARD_LIVE_ITEM, live);
+
+export type MediaSaveMode = "link" | "copy";
+export const MEDIA_SAVE_MODE_KEY = "moodmark_media_save_mode";
+const MEDIA_SAVE_MODE_ITEM = `local:${MEDIA_SAVE_MODE_KEY}` as const;
+/** Saves keep only the link unless the user picks "Keep a copy". */
+export const DEFAULT_MEDIA_SAVE_MODE: MediaSaveMode = "link";
+
+/** The Settings default, also the save window's last choice. */
+export const getMediaSaveMode = async (): Promise<MediaSaveMode> =>
+	(await storage.getItem<MediaSaveMode>(MEDIA_SAVE_MODE_ITEM)) === "copy"
+		? "copy"
+		: DEFAULT_MEDIA_SAVE_MODE;
+
+export const setMediaSaveMode = async (mode: MediaSaveMode) =>
+	storage.setItem(MEDIA_SAVE_MODE_ITEM, mode);

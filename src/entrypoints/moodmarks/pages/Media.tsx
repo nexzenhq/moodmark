@@ -4,7 +4,9 @@ import { MediaActions } from "@/components/bottom-nav/actions/media-actions";
 import { EmptyMedia } from "@/components/media/empty-media";
 import { matchesMediaFilters } from "@/components/media/filters";
 import { MediaCard } from "@/components/media/media-card";
+import { MediaDropOverlay } from "@/components/media/media-drop-overlay";
 import { MediaLightbox } from "@/components/media/media-lightbox";
+import { useMediaPasteDrop } from "@/hooks/use-media-paste-drop";
 import { useStorageChange } from "@/hooks/use-storage-change";
 import { pruneMediaBlobs } from "@/lib/media/blobs";
 import { getMediaItems, MEDIA_KEY } from "@/lib/media/storage";
@@ -29,6 +31,7 @@ const MediaPage = () => {
 	const [isLoading, setIsLoading] = useState(true);
 	const [openId, setOpenId] = useState<string | null>(null);
 	const latestReadRef = useRef(0);
+	const dragging = useMediaPasteDrop();
 
 	const visibleItems = useMemo(
 		() => items.filter((item) => matchesMediaFilters(item, query)),
@@ -57,10 +60,17 @@ const MediaPage = () => {
 	useStorageChange(MEDIA_STORAGE_KEYS, () => void refresh());
 
 	if (isLoading) return null;
-	if (items.length === 0) return <EmptyMedia />;
+	if (items.length === 0)
+		return (
+			<>
+				<EmptyMedia />
+				<MediaDropOverlay visible={dragging} />
+			</>
+		);
 
 	return (
 		<main>
+			<MediaDropOverlay visible={dragging} />
 			{visibleItems.length === 0 && (
 				<p className="pb-6 text-center font-instrument text-xl text-muted-foreground italic">
 					Nothing matches.
