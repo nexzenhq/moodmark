@@ -62,18 +62,11 @@ export const BoardCard = memo(function BoardCard({
 							layout === "moodmark-cs-mobile" ? "max-w-81.25" : "max-w-100",
 						)}
 					>
-						<p className="flex min-w-0 items-center gap-1.5 text-base font-semibold text-foreground">
-							<SiteFavicon url={bookmark.url} favicon={bookmark.favicon} />
-							<span className="truncate">{bookmark.title || bookmark.url}</span>
-						</p>
-						<a
-							href={bookmark.url}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="truncate text-sm text-foreground/65 hover:underline"
-						>
-							{bookmark.url}
-						</a>
+						<BoardCardSummary
+							title={bookmark.title}
+							url={bookmark.url}
+							favicon={bookmark.favicon}
+						/>
 					</div>
 					<div className="flex flex-wrap gap-0.5">
 						<Button
@@ -116,22 +109,70 @@ export const BoardCard = memo(function BoardCard({
 					</div>
 				</div>
 
-				{bookmark.tags.length > 0 && (
-					<>
-						<div className="h-px w-full bg-primary dark:bg-primary/25" />
-						<div className="mb-2 flex flex-wrap gap-1">
-							{bookmark.tags.map((tag) => (
-								<Badge key={tag} className="text-[11px]">
-									{tag}
-								</Badge>
-							))}
-						</div>
-					</>
-				)}
+				<BoardCardTags tags={bookmark.tags} />
 			</div>
 		</div>
 	);
 });
+
+type BoardCardSummaryProps = {
+	title: string;
+	url: string;
+	favicon?: string;
+};
+
+/** Favicon, title and link. Shared with the edit drawer's live preview. */
+export const BoardCardSummary = ({
+	title,
+	url,
+	favicon,
+}: BoardCardSummaryProps) => (
+	<>
+		<p className="flex min-w-0 items-center gap-1.5 text-base font-semibold text-foreground">
+			<SiteFavicon url={url} favicon={favicon} />
+			<span className="truncate">{title || url}</span>
+		</p>
+		<a
+			href={url}
+			target="_blank"
+			rel="noopener noreferrer"
+			className="truncate text-sm text-foreground/65 hover:underline"
+		>
+			{url}
+		</a>
+	</>
+);
+
+/** Divider and tag badges under the card's title row. */
+const BoardCardTags = ({ tags }: { tags: string[] }) => {
+	if (tags.length === 0) return null;
+
+	return (
+		<>
+			<div className="h-px w-full bg-primary dark:bg-primary/25" />
+			<BoardCardTagList tags={tags} className="mb-2" />
+		</>
+	);
+};
+
+type BoardCardTagListProps = {
+	tags: string[];
+	className?: string;
+};
+
+/** Tag badges. Shared with the edit drawer's live preview. */
+export const BoardCardTagList = ({
+	tags,
+	className,
+}: BoardCardTagListProps) => (
+	<div className={cn("flex flex-wrap gap-1", className)}>
+		{tags.map((tag) => (
+			<Badge key={tag} className="text-[11px]">
+				{tag}
+			</Badge>
+		))}
+	</div>
+);
 
 /**
  * Iframe only. Memoized on id+url so search/layout re-renders never reload
