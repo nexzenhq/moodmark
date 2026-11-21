@@ -1,4 +1,4 @@
-import { Pointer, RotateCw } from "lucide-react";
+import { MousePointer2, RotateCw } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -70,7 +70,7 @@ export const SiteHoverHint = ({ className }: { className?: string }) => (
 			className,
 		)}
 	>
-		<Pointer className="size-10 text-muted-foreground" strokeWidth={1.5} />
+		<MousePointer2 className="size-9 fill-current text-muted-foreground motion-safe:animate-moody-float" />
 		<p className="text-sm text-muted-foreground">Hover to load the live site</p>
 	</div>
 );
