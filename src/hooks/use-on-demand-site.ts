@@ -55,6 +55,8 @@ export const useOnDemandSite = (enabled: boolean) => {
 	const [wasEnabled, setWasEnabled] = useState(enabled);
 	const liveRef = useRef(false);
 	const timers = useRef<Timers>({});
+	/** Whether the pointer is over the card, and whether focus is inside it. */
+	const presence = useRef({ hovered: false, focused: false });
 
 	// Leaving preview mode drops the hover site, so coming back starts clean.
 	if (wasEnabled !== enabled) {
@@ -88,6 +90,7 @@ export const useOnDemandSite = (enabled: boolean) => {
 	};
 
 	const handlePointerEnter = () => {
+		presence.current.hovered = true;
 		if (!enabled) return;
 		clear("idle");
 		if (liveRef.current || timers.current.hover != null) return;
@@ -98,11 +101,13 @@ export const useOnDemandSite = (enabled: boolean) => {
 	};
 
 	const handlePointerLeave = () => {
+		presence.current.hovered = false;
 		clear("hover");
-		scheduleUnload("idle", IDLE_UNLOAD_MS);
+		if (!presence.current.focused) scheduleUnload("idle", IDLE_UNLOAD_MS);
 	};
 
 	const handleFocus = () => {
+		presence.current.focused = true;
 		if (enabled) load();
 	};
 
@@ -111,7 +116,8 @@ export const useOnDemandSite = (enabled: boolean) => {
 		if (event.currentTarget.contains(event.relatedTarget as Node | null)) {
 			return;
 		}
-		scheduleUnload("idle", IDLE_UNLOAD_MS);
+		presence.current.focused = false;
+		if (!presence.current.hovered) scheduleUnload("idle", IDLE_UNLOAD_MS);
 	};
 
 	const ref = useCallback((element: HTMLElement | null) => {
