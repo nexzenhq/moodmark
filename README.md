@@ -12,7 +12,7 @@ This template should help get you started developing with React in WXT.
 - [x] Edit / delete tags in settings
 - [x] Default open tags settings (what tags should be shown whenever they open Moodmark, default would be all)
 - [x] Add dialog to import so user can choose to either import all or select specific sites to import
-- [ ] Static image previews using [Microlink API](https://api.microlink.io/)
+- [x] Static image previews: with the live toggle off, cards show screenshots taken from the board and load the site on hover
 - [ ] images & videos board (/media + right click context menu on imgs/videoes to save images or videos with optional tag and custom title) (cltr/cmd+v and drag and drop should work for imgs on image board)
 - [ ] Free syncing across devices using GDrive
 - [ ] Design analysis

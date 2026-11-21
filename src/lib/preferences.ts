@@ -23,6 +23,10 @@ const BACKGROUND_ITEM = "local:moodmark_background" as const;
 const DEFAULT_TAGS_ITEM = "local:moodmark_default_open_tags" as const;
 const DEFAULT_FAVOURITE_ONLY_ITEM =
 	"local:moodmark_default_favourite_only" as const;
+export const BOARD_LIVE_KEY = "moodmark_board_live";
+const BOARD_LIVE_ITEM = `local:${BOARD_LIVE_KEY}` as const;
+/** Live iframes for every card, as before preview mode existed. */
+export const DEFAULT_BOARD_LIVE = true;
 
 export const DEFAULT_BACKGROUND: BackgroundPreferences = {
 	lightImage: "",
@@ -112,3 +116,10 @@ export const getDefaultFavouriteOnly = async (): Promise<boolean> =>
 
 export const setDefaultFavouriteOnly = async (favouriteOnly: boolean) =>
 	storage.setItem(DEFAULT_FAVOURITE_ONLY_ITEM, favouriteOnly);
+
+/** Whether the board shows live sites (true) or screenshots that go live on hover. */
+export const getBoardLive = async (): Promise<boolean> =>
+	(await storage.getItem<boolean>(BOARD_LIVE_ITEM)) ?? DEFAULT_BOARD_LIVE;
+
+export const setBoardLivePreference = async (live: boolean) =>
+	storage.setItem(BOARD_LIVE_ITEM, live);

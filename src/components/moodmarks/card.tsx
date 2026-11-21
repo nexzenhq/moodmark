@@ -2,18 +2,22 @@ import { memo, useCallback, useRef, useState } from "react";
 import { Heart, PencilLine, SquareArrowOutUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useOnDemandSite } from "@/hooks/use-on-demand-site";
+import { useSiteShot } from "@/hooks/use-site-shot";
 import {
 	observePreview,
 	retryPreview,
 	type PreviewStatus,
 } from "@/lib/bookmarks/preview-loader";
+import { trackLiveSite } from "@/lib/bookmarks/site-shot-capture";
+import { getSiteShotSrc } from "@/lib/bookmarks/site-shots";
 import { updateBookmark } from "@/lib/bookmarks/storage";
 import { cn } from "@/lib/utils";
 import { setBoardSelectedId, type BoardLayout } from "@/stores/board";
 import type { Bookmark } from "@/types";
 import { Checkbox as MoodmarkCheckbox } from "./moodmark-checkbox";
 import { SiteFavicon } from "./site-favicon";
-import { SiteLoading } from "./site-loading";
+import { SiteHoverHint, SiteLoading } from "./site-loading";
 
 type BoardCardProps = {
 	bookmark: Bookmark;
@@ -21,6 +25,8 @@ type BoardCardProps = {
 	selected: boolean;
 	selectOpen: boolean;
 	layout: BoardLayout;
+	/** Live sites in every card, or screenshots that load the site on hover. */
+	live: boolean;
 	onEdit: (bookmark: Bookmark) => void;
 };
 
@@ -35,12 +41,17 @@ export const BoardCard = memo(function BoardCard({
 	selected,
 	selectOpen,
 	layout,
+	live,
 	onEdit,
 }: BoardCardProps) {
+	const onDemand = useOnDemandSite(!live);
+
 	return (
 		<div
+			ref={onDemand.ref}
 			className={cn("bookmark h-fit", !visible && "hidden")}
 			hidden={!visible}
+			{...onDemand.handlers}
 		>
 			{selectOpen && (
 				<MoodmarkCheckbox
@@ -52,7 +63,13 @@ export const BoardCard = memo(function BoardCard({
 					aria-label={`Select ${bookmark.title || bookmark.url}`}
 				/>
 			)}
-			<BoardCardPreview bookmark={bookmark} />
+			<BoardCardSite
+				url={bookmark.url}
+				title={bookmark.title}
+				layout={layout}
+				live={live}
+				siteLive={onDemand.live}
+			/>
 
 			<div
 				className={cn(
@@ -179,48 +196,144 @@ export const BoardCardTagList = ({
 	</div>
 );
 
+type BoardCardSiteProps = {
+	url: string;
+	title: string;
+	layout: BoardLayout;
+	/** Live mode: every card shows its site. */
+	live: boolean;
+	/** Preview mode: this card asked for its site (hovered or focused). */
+	siteLive: boolean;
+};
+
 /**
- * Iframe and its loading cover. Memoized on id+url so search/layout
- * re-renders never reload the embedded page. `src` is set by the preview
- * loader, not by React, so the site only starts loading once the card is
- * near the viewport.
+ * The site preview, in either mode.
  *
- * Until the site loads, the frame is the plain loading card, as in the edit
- * preview: the iframe, with its border and shadow, fades in once loaded.
+ * Live mode: the iframe, loaded by the preview loader once the card is near
+ * the viewport, under a loading card until it loads.
+ *
+ * Preview mode: the site's board screenshot for this layout, else a hint to
+ * hover (the loading card once it is loading). The site loads over it on
+ * demand and fades in once loaded; unloading removes it, uncovering the shot.
+ *
+ * The iframe keeps the same slot in both modes, so turning Live on keeps a
+ * site that is already loaded, with its state, instead of reloading it.
+ * `src` is set here, never by React, so re-renders never reload the page.
  */
-const BoardCardPreview = memo(
-	function BoardCardPreview({ bookmark }: { bookmark: Bookmark }) {
-		const { url } = bookmark;
-		const iframeRef = useRef<HTMLIFrameElement | null>(null);
-		const [status, setStatus] = useState<PreviewStatus>("loading");
-		const isLoaded = status === "loaded";
+const BoardCardSite = memo(function BoardCardSite({
+	url,
+	title,
+	layout,
+	live,
+	siteLive,
+}: BoardCardSiteProps) {
+	const shot = useSiteShot(url, layout);
+	const iframeRef = useRef<HTMLIFrameElement | null>(null);
+	/** The iframe and URL that last finished loading. */
+	const loadedRef = useRef<{ iframe: HTMLIFrameElement; url: string }>(null);
+	const [status, setStatus] = useState<PreviewStatus>("loading");
+	const isLoaded = status === "loaded";
+	const showSite = live || siteLive;
 
-		const setIframeRef = useCallback(
-			(iframe: HTMLIFrameElement | null) => {
-				iframeRef.current = iframe;
-				if (!iframe) return;
-				// A new URL starts over, even on the same iframe.
+	const setIframeRef = useCallback(
+		(iframe: HTMLIFrameElement | null) => {
+			iframeRef.current = iframe;
+			if (!iframe) return;
+			// Switching modes keeps the element; a new element or URL starts over.
+			const loaded = loadedRef.current;
+			const alreadyLoaded = loaded?.iframe === iframe && loaded.url === url;
+			if (!alreadyLoaded) {
+				loadedRef.current = null;
 				setStatus("loading");
-				return observePreview(iframe, url, setStatus);
-			},
-			[url],
-		);
+			}
 
-		const handleRetry = useCallback(() => {
-			if (iframeRef.current) retryPreview(iframeRef.current);
-		}, []);
+			let untrack: (() => void) | undefined;
+			const handleStatus = (next: PreviewStatus) => {
+				setStatus(next);
+				untrack?.();
+				untrack = undefined;
+				if (next !== "loaded") return;
+				loadedRef.current = { iframe, url };
+				untrack = trackLiveSite(iframe, url);
+			};
 
-		return (
-			<div className="bookmark-iframe-frame" aria-busy={status === "loading"}>
+			if (live) {
+				const stopObserving = observePreview(
+					iframe,
+					url,
+					handleStatus,
+					alreadyLoaded,
+				);
+				return () => {
+					stopObserving();
+					untrack?.();
+				};
+			}
+
+			// Preview mode only shows the iframe once the card asks for it.
+			const handleLoad = () => handleStatus("loaded");
+			iframe.addEventListener("load", handleLoad);
+			if (alreadyLoaded) handleStatus("loaded");
+			else iframe.src = url;
+			return () => {
+				iframe.removeEventListener("load", handleLoad);
+				untrack?.();
+			};
+		},
+		[url, live],
+	);
+
+	const handleRetry = useCallback(() => {
+		if (iframeRef.current) retryPreview(iframeRef.current);
+	}, []);
+
+	return (
+		<div
+			className="bookmark-iframe-frame"
+			data-preview={live ? undefined : ""}
+			aria-busy={showSite && status === "loading"}
+		>
+			{!live &&
+				(shot ? (
+					<div className="bookmark-site-shot bg-muted">
+						{/* Drawn at the scale the live site is shown at, from its top
+						    centre, so it matches the site 1:1. A shot from another
+						    window width or layout may leave a gap or crop the sides;
+						    it is retaken the next time the site shows live. */}
+						<img
+							src={getSiteShotSrc(shot)}
+							alt=""
+							decoding="async"
+							loading="lazy"
+							draggable={false}
+							style={{
+								width: `calc(${shot.siteWidth}px * var(--site-scale))`,
+							}}
+							className="absolute top-0 left-1/2 h-auto max-w-none -translate-x-1/2 select-none"
+						/>
+					</div>
+				) : (
+					<div className="bookmark-iframe-cover bg-muted">
+						{siteLive ? (
+							<SiteLoading className="size-full p-4" />
+						) : (
+							<SiteHoverHint className="size-full p-4" />
+						)}
+					</div>
+				))}
+			{showSite && (
 				<iframe
+					key="site"
 					ref={setIframeRef}
 					className={cn(
 						"bookmark-iframe transition-opacity duration-300 select-none",
 						!isLoaded && "opacity-0",
 					)}
-					title={bookmark.title || url}
+					title={title || url}
 					tabIndex={-1}
 				/>
+			)}
+			{live && (
 				<div
 					className={cn(
 						"bookmark-iframe-cover bg-muted transition-opacity duration-300",
@@ -235,11 +348,7 @@ const BoardCardPreview = memo(
 						/>
 					)}
 				</div>
-			</div>
-		);
-	},
-	(prev, next) =>
-		prev.bookmark.id === next.bookmark.id &&
-		prev.bookmark.url === next.bookmark.url &&
-		prev.bookmark.title === next.bookmark.title,
-);
+			)}
+		</div>
+	);
+});

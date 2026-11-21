@@ -1,4 +1,4 @@
-import { RotateCw } from "lucide-react";
+import { MousePointer2, Play, RotateCw } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -55,5 +55,36 @@ export const SiteLoading = ({
 				grabbing the site for you...
 			</p>
 		)}
+	</div>
+);
+
+/**
+ * Static mode's stand-in for a site with no screenshot or og:image yet.
+ * Nothing loads until the card is hovered or focused, so it says so instead
+ * of showing a loading state.
+ */
+export const SiteHoverHint = ({ className }: { className?: string }) => (
+	<div
+		className={cn(
+			"flex flex-col items-center justify-center gap-4 text-center",
+			className,
+		)}
+	>
+		<MousePointer2 className="size-9 fill-current text-muted-foreground motion-safe:animate-moody-float" />
+		{/* Three steps down in weight and opacity: action, why, how to change it. */}
+		<div className="flex flex-col items-center gap-1">
+			<p className="text-sm font-medium text-foreground/85">
+				Hover to load this site
+			</p>
+			<p className="text-xs text-foreground/55">Static mode is on</p>
+			<p className="mt-1 flex flex-wrap items-center justify-center gap-1 text-xs text-foreground/40">
+				Turn on
+				<span className="inline-flex items-center gap-1 rounded-md bg-foreground/10 px-1.5 py-0.5 font-medium text-foreground/60">
+					<Play className="size-3 fill-current" aria-hidden />
+					Live Preview
+				</span>
+				in the nav to load every site
+			</p>
+		</div>
 	</div>
 );
