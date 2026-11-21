@@ -75,7 +75,6 @@ export const BoardCard = memo(function BoardCard({
 				<BoardCardSnapshot
 					url={bookmark.url}
 					title={bookmark.title}
-					ogImage={bookmark.ogImage}
 					layout={layout}
 					siteLive={onDemand.live}
 				/>
@@ -283,36 +282,32 @@ const BoardCardPreview = memo(
 type BoardCardSnapshotProps = {
 	url: string;
 	title: string;
-	ogImage: string;
 	layout: BoardLayout;
 	/** Load the live site over the screenshot (hovered or focused). */
 	siteLive: boolean;
 };
 
 /**
- * Preview mode: the site's board screenshot for this layout, else its
- * og:image, else a hint to hover (the loading card once it is loading). The live site loads over it on demand
- * and fades in once loaded; unloading just removes it, uncovering the shot.
+ * Preview mode: the site's board screenshot for this layout, else a hint to
+ * hover (the loading card once it is loading). og:images are not used: their
+ * shape rarely matches the frame. The live site loads over it on demand and
+ * fades in once loaded; unloading just removes it, uncovering the shot.
  */
 const BoardCardSnapshot = memo(function BoardCardSnapshot({
 	url,
 	title,
-	ogImage,
 	layout,
 	siteLive,
 }: BoardCardSnapshotProps) {
 	const shot = useSiteShot(url, layout);
-	const [failedSrc, setFailedSrc] = useState<string>();
-	const candidateSrc = shot ? getSiteShotSrc(shot) : ogImage || undefined;
-	const imageSrc = candidateSrc === failedSrc ? undefined : candidateSrc;
 	// A partial shot keeps its scale: the site's top fills the width, as live.
 	const isPartial = shot?.layout === layout && shot.coverage < 1;
 
 	return (
 		<div className="bookmark-iframe-frame" data-preview="">
-			{imageSrc ? (
+			{shot ? (
 				<img
-					src={imageSrc}
+					src={getSiteShotSrc(shot)}
 					alt=""
 					decoding="async"
 					loading="lazy"
@@ -321,7 +316,6 @@ const BoardCardSnapshot = memo(function BoardCardSnapshot({
 						"bookmark-site-shot object-cover object-top select-none",
 						isPartial && "bg-muted object-contain",
 					)}
-					onError={() => setFailedSrc(imageSrc)}
 				/>
 			) : (
 				<div className="bookmark-iframe-cover bg-muted">
