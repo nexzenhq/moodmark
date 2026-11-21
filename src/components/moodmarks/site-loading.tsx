@@ -1,4 +1,4 @@
-import { RotateCw } from "lucide-react";
+import { Pointer, RotateCw } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -55,5 +55,22 @@ export const SiteLoading = ({
 				grabbing the site for you...
 			</p>
 		)}
+	</div>
+);
+
+/**
+ * Preview mode's stand-in for a site with no screenshot or og:image yet.
+ * Nothing loads until the card is hovered or focused, so it says so instead
+ * of showing a loading state.
+ */
+export const SiteHoverHint = ({ className }: { className?: string }) => (
+	<div
+		className={cn(
+			"flex flex-col items-center justify-center gap-3 text-center",
+			className,
+		)}
+	>
+		<Pointer className="size-10 text-muted-foreground" strokeWidth={1.5} />
+		<p className="text-sm text-muted-foreground">Hover to load the live site</p>
 	</div>
 );

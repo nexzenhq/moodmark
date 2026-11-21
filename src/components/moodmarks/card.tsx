@@ -23,7 +23,7 @@ import { setBoardSelectedId, type BoardLayout } from "@/stores/board";
 import type { Bookmark } from "@/types";
 import { Checkbox as MoodmarkCheckbox } from "./moodmark-checkbox";
 import { SiteFavicon } from "./site-favicon";
-import { SiteLoading } from "./site-loading";
+import { SiteHoverHint, SiteLoading } from "./site-loading";
 
 type BoardCardProps = {
 	bookmark: Bookmark;
@@ -291,7 +291,7 @@ type BoardCardSnapshotProps = {
 
 /**
  * Preview mode: the site's board screenshot for this layout, else its
- * og:image, else the loading card. The live site loads over it on demand
+ * og:image, else a hint to hover (the loading card once it is loading). The live site loads over it on demand
  * and fades in once loaded; unloading just removes it, uncovering the shot.
  */
 const BoardCardSnapshot = memo(function BoardCardSnapshot({
@@ -325,7 +325,11 @@ const BoardCardSnapshot = memo(function BoardCardSnapshot({
 				/>
 			) : (
 				<div className="bookmark-iframe-cover bg-muted">
-					<SiteLoading className="size-full p-4" />
+					{siteLive ? (
+						<SiteLoading className="size-full p-4" />
+					) : (
+						<SiteHoverHint className="size-full p-4" />
+					)}
 				</div>
 			)}
 			{siteLive && <OnDemandSite url={url} title={title} />}
