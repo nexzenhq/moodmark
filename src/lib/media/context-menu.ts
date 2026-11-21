@@ -7,6 +7,7 @@ import { putMediaBlob } from "./blobs";
 import { saveMediaDraft, type MediaDraft } from "./drafts";
 import { dataUrlToBlob, MAX_STORED_BYTES } from "./encode";
 import { inspectMediaElement, type InspectedMedia } from "./inspect-element";
+import { allowMediaOrigin } from "./referer-rules";
 
 export const SAVE_MEDIA_MENU_ID = "moodmark-save-media";
 
@@ -159,6 +160,11 @@ export const handleMediaMenuClick = async (
 ) => {
 	if (info.menuItemId !== SAVE_MEDIA_MENU_ID) return;
 	const draft = await buildDraft(info, tab);
-	await saveMediaDraft(draft);
+	// The save window previews (and may fetch) the file before it is saved.
+	await Promise.all([
+		saveMediaDraft(draft),
+		allowMediaOrigin(draft.url),
+		draft.posterUrl ? allowMediaOrigin(draft.posterUrl) : undefined,
+	]);
 	await openSaveWindow(draft.id, tab);
 };

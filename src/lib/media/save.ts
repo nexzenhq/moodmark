@@ -14,6 +14,7 @@ import {
 	prepareImageForStorage,
 	readImageSize,
 } from "./encode";
+import { allowMediaOrigin } from "./referer-rules";
 import { addMediaItem, createMediaId } from "./storage";
 
 const PROBE_TIMEOUT_MS = 10_000;
@@ -123,6 +124,7 @@ export const saveImageUrl = async (
 ): Promise<SaveResult> => {
 	if (isDataUrl(url)) return saveImageBlob(await dataUrlToBlob(url), details);
 	if (!isHttpUrl(url)) throw new Error("Only web links can be saved.");
+	await allowMediaOrigin(url);
 
 	if (mode === "copy") {
 		try {

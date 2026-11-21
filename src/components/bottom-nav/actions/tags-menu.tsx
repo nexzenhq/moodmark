@@ -26,9 +26,46 @@ import {
 	UNTAGGED_LABEL,
 } from "@/components/moodmarks/filters";
 
+/** The Moodmarks board's tag and favourite filters. */
 export function TagsMenu() {
 	const selectedTags = useStore($boardSelectedTags);
 	const favouriteOnly = useStore($boardFavouriteOnly);
+
+	return (
+		<TagFilterMenu
+			itemsLabel="moodmarks"
+			selectedTags={selectedTags}
+			favouriteOnly={favouriteOnly}
+			clearIncludesFavourites={CLEAR_ALL_INCLUDES_FAVOURITES}
+			onToggleTag={toggleBoardTag}
+			onToggleFavouriteOnly={toggleBoardFavouriteOnly}
+			onClear={clearBoardFilters}
+		/>
+	);
+}
+
+type TagFilterMenuProps = {
+	/** What is being filtered, for the favourites button's label. */
+	itemsLabel: string;
+	selectedTags: string[];
+	favouriteOnly: boolean;
+	/** Whether Clear All also turns Favourites off. */
+	clearIncludesFavourites: boolean;
+	onToggleTag: (tag: string) => void;
+	onToggleFavouriteOnly: () => void;
+	onClear: () => void;
+};
+
+/** Tag and favourite filters in a nav popover. Each board passes its stores. */
+export function TagFilterMenu({
+	itemsLabel,
+	selectedTags,
+	favouriteOnly,
+	clearIncludesFavourites,
+	onToggleTag,
+	onToggleFavouriteOnly,
+	onClear,
+}: TagFilterMenuProps) {
 	const [tags, setTags] = useState<string[]>([]);
 	const [tagQuery, setTagQuery] = useState("");
 
@@ -60,7 +97,7 @@ export function TagsMenu() {
 	const selectedCount = selectedTags.length;
 	const filterActive = selectedCount > 0 || favouriteOnly;
 	const canClear =
-		selectedCount > 0 || (CLEAR_ALL_INCLUDES_FAVOURITES && favouriteOnly);
+		selectedCount > 0 || (clearIncludesFavourites && favouriteOnly);
 	const untaggedSelected = selectedTags.includes(UNTAGGED_FILTER);
 
 	return (
@@ -103,7 +140,7 @@ export function TagsMenu() {
 									<button
 										type="button"
 										aria-pressed={untaggedSelected}
-										onClick={() => toggleBoardTag(UNTAGGED_FILTER)}
+										onClick={() => onToggleTag(UNTAGGED_FILTER)}
 										className={cn(
 											badgeVariants({
 												variant: untaggedSelected ? "default" : "outline",
@@ -123,7 +160,7 @@ export function TagsMenu() {
 											key={tag}
 											type="button"
 											aria-pressed={selected}
-											onClick={() => toggleBoardTag(tag)}
+											onClick={() => onToggleTag(tag)}
 											className={cn(
 												badgeVariants({
 													variant: selected ? "default" : "secondary",
@@ -145,7 +182,7 @@ export function TagsMenu() {
 					<NavButton
 						className="h-8 grow"
 						disabled={!canClear}
-						onClick={clearBoardFilters}
+						onClick={onClear}
 					>
 						<BrushCleaning />
 						Clear All
@@ -154,9 +191,9 @@ export function TagsMenu() {
 						className="h-8 grow"
 						active={favouriteOnly}
 						aria-label={
-							favouriteOnly ? "Show all moodmarks" : "Show favorites only"
+							favouriteOnly ? `Show all ${itemsLabel}` : "Show favorites only"
 						}
-						onClick={toggleBoardFavouriteOnly}
+						onClick={onToggleFavouriteOnly}
 					>
 						<Heart className={cn(favouriteOnly && "fill-current")} />
 						Favorites

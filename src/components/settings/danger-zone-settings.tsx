@@ -9,10 +9,11 @@ import {
 	resetTagsToDefault,
 } from "@/lib/bookmarks/storage";
 import { keepKnownTagFilters } from "@/components/moodmarks/filters";
+import { clearMedia } from "@/lib/media/storage";
 import { setDefaultOpenTags } from "@/lib/preferences";
 import { SettingsSection } from "./settings-section";
 
-type PendingReset = "bookmarks" | "tags" | null;
+type PendingReset = "bookmarks" | "tags" | "media" | null;
 
 type DangerZoneSettingsProps = {
 	defaultTags: string[];
@@ -29,7 +30,7 @@ export const DangerZoneSettings = ({
 	return (
 		<SettingsSection
 			title="Start over"
-			description="Danger zone - Reset your moodmarks or tags back to a clean slate."
+			description="Danger zone - Reset your moodmarks, media or tags back to a clean slate."
 			note="These actions cannot be undone. Export first if you need a backup"
 			className="border-b-0"
 		>
@@ -54,7 +55,7 @@ export const DangerZoneSettings = ({
 				/>
 				<ResetRow
 					title="Reset tags"
-					description="Restore defaults and strip custom tags from moodmarks."
+					description="Restore defaults and strip custom tags from moodmarks and media."
 					armed={pendingReset === "tags"}
 					busy={busy}
 					onArm={() => setPendingReset("tags")}
@@ -68,6 +69,24 @@ export const DangerZoneSettings = ({
 								await setDefaultOpenTags(nextDefaults);
 								onTagsReset(nextTags, nextDefaults);
 								toast.success("Tags reset to defaults.");
+							},
+							setBusy,
+							setPendingReset,
+						)
+					}
+				/>
+				<ResetRow
+					title="Clear media"
+					description="Delete every saved image and video, and every kept copy."
+					armed={pendingReset === "media"}
+					busy={busy}
+					onArm={() => setPendingReset("media")}
+					onCancel={() => setPendingReset(null)}
+					onConfirm={() =>
+						void runReset(
+							async () => {
+								await clearMedia();
+								toast.success("All images and videos deleted.");
 							},
 							setBusy,
 							setPendingReset,

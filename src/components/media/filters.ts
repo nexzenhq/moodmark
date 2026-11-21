@@ -1,3 +1,4 @@
+import { matchesSelectedTags } from "@/components/moodmarks/filters";
 import type { MediaItem } from "@/types";
 
 /** Host name of a URL, or "" when it has none (data:, empty). */
@@ -17,7 +18,15 @@ export const mediaLabel = (item: MediaItem) =>
 	hostOf(item.url) ||
 	(item.kind === "video" ? "Saved video" : "Pasted image");
 
-export const matchesMediaFilters = (item: MediaItem, query: string) => {
+export const matchesMediaFilters = (
+	item: MediaItem,
+	query: string,
+	selectedTags: string[] = [],
+	favouriteOnly = false,
+) => {
+	if (favouriteOnly && !item.favourite) return false;
+	if (!matchesSelectedTags(item, selectedTags)) return false;
+
 	const needle = query.trim().toLowerCase();
 	if (!needle) return true;
 

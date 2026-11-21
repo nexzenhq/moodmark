@@ -10,7 +10,13 @@ import { useMediaPasteDrop } from "@/hooks/use-media-paste-drop";
 import { useStorageChange } from "@/hooks/use-storage-change";
 import { pruneMediaBlobs } from "@/lib/media/blobs";
 import { getMediaItems, MEDIA_KEY } from "@/lib/media/storage";
-import { $mediaQuery } from "@/stores/media";
+import { getTags } from "@/lib/bookmarks/storage";
+import {
+	$mediaFavouriteOnly,
+	$mediaQuery,
+	$mediaSelectedTags,
+	pruneMediaSelectedTags,
+} from "@/stores/media";
 import type { MediaItem } from "@/types";
 import type { MoodmarkPageMetadata } from "@/types/page-types";
 
@@ -24,9 +30,16 @@ export const page = {
 export const PageActions = MediaActions;
 
 const MEDIA_STORAGE_KEYS = [MEDIA_KEY];
+const TAG_STORAGE_KEYS = ["moodmark_tags"];
+
+const pruneTagFilters = () => {
+	void getTags().then(pruneMediaSelectedTags);
+};
 
 const MediaPage = () => {
 	const query = useStore($mediaQuery);
+	const selectedTags = useStore($mediaSelectedTags);
+	const favouriteOnly = useStore($mediaFavouriteOnly);
 	const [items, setItems] = useState<MediaItem[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [openId, setOpenId] = useState<string | null>(null);
@@ -34,8 +47,11 @@ const MediaPage = () => {
 	const dragging = useMediaPasteDrop();
 
 	const visibleItems = useMemo(
-		() => items.filter((item) => matchesMediaFilters(item, query)),
-		[items, query],
+		() =>
+			items.filter((item) =>
+				matchesMediaFilters(item, query, selectedTags, favouriteOnly),
+			),
+		[items, query, selectedTags, favouriteOnly],
 	);
 
 	// Storage reads can resolve out of order; only the newest one may apply.
@@ -58,6 +74,8 @@ const MediaPage = () => {
 		);
 	}, [refresh]);
 	useStorageChange(MEDIA_STORAGE_KEYS, () => void refresh());
+	// A renamed or deleted tag must not stay selected as a filter.
+	useStorageChange(TAG_STORAGE_KEYS, pruneTagFilters);
 
 	if (isLoading) return null;
 	if (items.length === 0)

@@ -23,14 +23,18 @@ export const matchesUntaggedSearch = (query: string) => {
 	);
 };
 
-const matchesSelectedTags = (bookmark: Bookmark, selectedTags: string[]) => {
+/** Any selected tag matches; "No tags" matches untagged items. */
+export const matchesSelectedTags = (
+	item: { tags: string[] },
+	selectedTags: string[],
+) => {
 	if (selectedTags.length === 0) return true;
 
 	const includeUntagged = selectedTags.some(isUntaggedFilter);
-	if (includeUntagged && bookmark.tags.length === 0) return true;
+	if (includeUntagged && item.tags.length === 0) return true;
 
 	return selectedTags.some(
-		(tag) => !isUntaggedFilter(tag) && hasTag(bookmark.tags, tag),
+		(tag) => !isUntaggedFilter(tag) && hasTag(item.tags, tag),
 	);
 };
 

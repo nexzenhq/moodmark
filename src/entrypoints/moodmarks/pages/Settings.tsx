@@ -4,6 +4,7 @@ import { BackdropSettings } from "@/components/settings/backdrop-settings";
 import { DangerZoneSettings } from "@/components/settings/danger-zone-settings";
 import { DefaultTagsSettings } from "@/components/settings/default-tags-settings";
 import { LibrarySettings } from "@/components/settings/library-settings";
+import { MediaSettings } from "@/components/settings/media-settings";
 import { TagListSettings } from "@/components/settings/tag-list-settings";
 import { keepKnownTagFilters } from "@/components/moodmarks/filters";
 import { useStorageChange } from "@/hooks/use-storage-change";
@@ -75,6 +76,7 @@ const SettingsPage = () => {
 					onTagsChange={applyTags}
 					onDefaultTagsChange={applyDefaultTags}
 				/>
+				<MediaSettings />
 				<LibrarySettings />
 				<DangerZoneSettings
 					defaultTags={defaultTags}
