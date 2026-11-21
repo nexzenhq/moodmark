@@ -11,7 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Noise } from "./noise";
 
-const navPopoverContentClassName =
+export const navPopoverContentClassName =
 	"dark relative w-fit gap-0 rounded-[12px] border bg-[#1F1F1F]/80 p-2.5 text-[#D1CFC0] shadow-[0_16px_40px_rgba(0,0,0,0.22)] ring-0 backdrop-blur-[32px] before:hidden dark:bg-[#1F1F1F]/75 border-[#363636]";
 
 function NavPopover({ ...props }: React.ComponentProps<typeof Popover>) {
