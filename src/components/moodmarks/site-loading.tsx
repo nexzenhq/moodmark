@@ -59,7 +59,7 @@ export const SiteLoading = ({
 );
 
 /**
- * Preview mode's stand-in for a site with no screenshot or og:image yet.
+ * Static mode's stand-in for a site with no screenshot or og:image yet.
  * Nothing loads until the card is hovered or focused, so it says so instead
  * of showing a loading state.
  */
@@ -76,12 +76,12 @@ export const SiteHoverHint = ({ className }: { className?: string }) => (
 			<p className="text-sm font-medium text-foreground/85">
 				Hover to load this site
 			</p>
-			<p className="text-xs text-foreground/55">Live previews are off</p>
+			<p className="text-xs text-foreground/55">Static mode is on</p>
 			<p className="mt-1 flex flex-wrap items-center justify-center gap-1 text-xs text-foreground/40">
 				Turn on
 				<span className="inline-flex items-center gap-1 rounded-md bg-foreground/10 px-1.5 py-0.5 font-medium text-foreground/60">
 					<Play className="size-3 fill-current" aria-hidden />
-					Live
+					Live Preview
 				</span>
 				in the nav to load every site
 			</p>

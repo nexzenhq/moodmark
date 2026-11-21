@@ -3,10 +3,10 @@ import { Image, Play, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NavButton } from "@/components/bottom-nav/base/nav-button";
 import {
-	NavTooltip,
-	NavTooltipContent,
-	NavTooltipTrigger,
-} from "@/components/bottom-nav/base/nav-tooltip";
+	NavHoverCard,
+	NavHoverCardContent,
+	NavHoverCardTrigger,
+} from "@/components/bottom-nav/base/nav-hover-card";
 import { $boardLive, setBoardLive } from "@/stores/board";
 
 type LiveToggleProps = {
@@ -17,7 +17,7 @@ type Mode = {
 	live: boolean;
 	label: string;
 	icon: LucideIcon;
-	/** Icon tile and "On" chip colour; Live matches the toggle's green. */
+	/** Icon tile and "On" chip colour; Live Preview matches the toggle's green. */
 	accentClassName: string;
 	summary: string;
 	/** How much the mode asks of the device. */
@@ -27,7 +27,7 @@ type Mode = {
 const MODES: Mode[] = [
 	{
 		live: true,
-		label: "Live",
+		label: "Live Preview",
 		icon: Play,
 		accentClassName: "bg-[rgb(58_190_95)]/15 text-[rgb(58_190_95)]",
 		summary: "Real sites in every card",
@@ -35,7 +35,7 @@ const MODES: Mode[] = [
 	},
 	{
 		live: false,
-		label: "Preview",
+		label: "Static",
 		icon: Image,
 		accentClassName: "bg-sky-400/15 text-sky-400",
 		summary: "Screenshots, hover to load",
@@ -43,12 +43,14 @@ const MODES: Mode[] = [
 	},
 ];
 
-const LABEL = "Live previews";
+const LABEL = "Live Preview";
 
 /**
- * On: every card shows its site live. Off: cards show screenshots and load
- * the site only on hover, which is much lighter on low-end devices.
- * Hovering or focusing the button compares the two modes.
+ * On: every card shows its site live. Off (Static): cards show screenshots
+ * and load the site only on hover, which is much lighter on low-end devices.
+ *
+ * Clicking the button toggles. Hovering it opens a card comparing both
+ * modes, where either one can be picked directly.
  */
 export function LiveToggle({ className }: LiveToggleProps) {
 	const live = useStore($boardLive);
@@ -56,8 +58,8 @@ export function LiveToggle({ className }: LiveToggleProps) {
 	const handleClick = () => setBoardLive(!live);
 
 	return (
-		<NavTooltip>
-			<NavTooltipTrigger asChild>
+		<NavHoverCard>
+			<NavHoverCardTrigger asChild>
 				<NavButton
 					active={live}
 					aria-label={LABEL}
@@ -70,27 +72,42 @@ export function LiveToggle({ className }: LiveToggleProps) {
 					<Play className={cn("size-4", live && "fill-current")} />
 					<span className="sr-only">{LABEL}</span>
 				</NavButton>
-			</NavTooltipTrigger>
-			<NavTooltipContent className="p-1.5">
-				<ul className="flex flex-col gap-0.5">
+			</NavHoverCardTrigger>
+			<NavHoverCardContent className="p-1.5">
+				<div
+					role="group"
+					aria-label="Site previews"
+					className="flex flex-col gap-0.5"
+				>
 					{MODES.map((mode) => (
-						<ModeRow key={mode.label} mode={mode} active={mode.live === live} />
+						<ModeButton
+							key={mode.label}
+							mode={mode}
+							active={mode.live === live}
+						/>
 					))}
-				</ul>
-			</NavTooltipContent>
-		</NavTooltip>
+				</div>
+			</NavHoverCardContent>
+		</NavHoverCard>
 	);
 }
 
-/** One mode in a line; the current one is lifted and marked "On". */
-const ModeRow = ({ mode, active }: { mode: Mode; active: boolean }) => {
+/** One mode in a line. The current one is lifted and marked "On". */
+const ModeButton = ({ mode, active }: { mode: Mode; active: boolean }) => {
 	const { icon: Icon } = mode;
 
+	const handleClick = () => setBoardLive(mode.live);
+
 	return (
-		<li
+		<button
+			type="button"
+			aria-pressed={active}
+			onClick={handleClick}
 			className={cn(
-				"flex items-center gap-2 rounded-[8px] py-1.5 pr-2.5 pl-1.5",
-				active ? "bg-white/[0.06]" : "opacity-55",
+				"flex items-center gap-2 rounded-[8px] py-1.5 pr-2.5 pl-1.5 text-left transition-[background-color,opacity] outline-none focus-visible:ring-1 focus-visible:ring-white/25",
+				active
+					? "bg-white/[0.06]"
+					: "cursor-pointer opacity-55 hover:bg-white/[0.04] hover:opacity-90",
 			)}
 		>
 			<span
@@ -102,8 +119,8 @@ const ModeRow = ({ mode, active }: { mode: Mode; active: boolean }) => {
 			>
 				<Icon className={cn("size-3", mode.live && "fill-current")} />
 			</span>
-			<div className="flex flex-col">
-				<p className="flex items-center gap-1.5 text-xs font-medium text-[#D1CFC0]">
+			<span className="flex flex-col">
+				<span className="flex items-center gap-1.5 text-xs font-medium text-[#D1CFC0]">
 					{mode.label}
 					{active && (
 						<span
@@ -115,12 +132,12 @@ const ModeRow = ({ mode, active }: { mode: Mode; active: boolean }) => {
 							On
 						</span>
 					)}
-				</p>
-				<p className="text-[11px] text-[#D1CFC0]/55">{mode.summary}</p>
-			</div>
+				</span>
+				<span className="text-[11px] text-[#D1CFC0]/55">{mode.summary}</span>
+			</span>
 			<span className="ml-auto pl-4 text-[10px] text-[#D1CFC0]/40">
 				{mode.weight}
 			</span>
-		</li>
+		</button>
 	);
 };
