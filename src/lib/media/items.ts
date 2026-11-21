@@ -24,7 +24,8 @@ const toOptionalSize = (value: unknown) => {
 
 /**
  * A clean item from stored or imported data, or `null` when it is unusable:
- * no id, an unknown kind, or nothing to show (no URL, no poster, no bytes).
+ * no id, an unknown kind, or nothing to show or open (no URL, poster,
+ * page or bytes).
  */
 export const toMediaItem = (value: unknown): MediaItem | null => {
 	if (value === null || typeof value !== "object") return null;
@@ -37,8 +38,10 @@ export const toMediaItem = (value: unknown): MediaItem | null => {
 
 	const url = typeof item.url === "string" ? item.url.trim() : "";
 	const posterUrl = toOptionalString(item.posterUrl);
+	const pageUrl = toOptionalString(item.pageUrl);
 	const stored = kind === "image" && Boolean(item.stored);
-	if (!url && !posterUrl && !stored) return null;
+	// A video with no usable link still points at the page it played on.
+	if (!url && !posterUrl && !stored && !pageUrl) return null;
 
 	const createdAt = item.createdAt
 		? new Date(item.createdAt as string | number).getTime()
@@ -48,7 +51,7 @@ export const toMediaItem = (value: unknown): MediaItem | null => {
 		id,
 		kind,
 		url,
-		pageUrl: toOptionalString(item.pageUrl),
+		pageUrl,
 		posterUrl,
 		title: typeof item.title === "string" ? item.title.trim() : "",
 		tags: Array.isArray(item.tags)

@@ -1,4 +1,8 @@
 import { getBookmarks } from "@/lib/bookmarks/storage";
+import {
+	createMediaContextMenu,
+	handleMediaMenuClick,
+} from "@/lib/media/context-menu";
 
 export default defineBackground(() => {
 	const ICON_DEFAULT_PATH = "/icon.png" as const;
@@ -168,6 +172,17 @@ export default defineBackground(() => {
 	browser.runtime.onInstalled.addListener(() => {
 		void setupHeaderRemovalRules();
 		void refreshActiveTabIcon();
+		void createMediaContextMenu();
+	});
+
+	browser.runtime.onStartup.addListener(() => {
+		void createMediaContextMenu();
+	});
+
+	browser.contextMenus.onClicked.addListener((info, tab) => {
+		void handleMediaMenuClick(info, tab).catch((cause) =>
+			console.error("Could not open the save window.", cause),
+		);
 	});
 
 	browser.tabs.onActivated.addListener(async ({ tabId }) => {

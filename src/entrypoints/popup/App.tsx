@@ -2,45 +2,27 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	FolderOpen,
 	Grid2x2Check,
-	Heart,
-	Moon,
-	Plus,
 	RotateCcw,
 	Sparkles,
-	Sun,
 	Trash,
 	Bookmark as BookmarkIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { badgeVariants } from "@/components/ui/badge";
-import { InteractivePill } from "@/components/interactive-pill";
-import { Logo } from "@/components/logo";
-import { useTheme } from "@/hooks/use-theme";
+import { PopupHeader } from "@/components/popup/popup-header";
+import { PopupShell } from "@/components/popup/popup-shell";
+import { TagPicker } from "@/components/popup/tag-picker";
 import { extractPageMetadata } from "@/lib/bookmarks/extract-metadata";
 import { isUsableFaviconUrl } from "@/lib/bookmarks/favicon";
 import {
 	addBookmark,
-	addTag,
 	getBookmarks,
 	getTags,
 	removeBookmark,
-	removeTag,
-	renameTag,
 	updateBookmark,
 } from "@/lib/bookmarks/storage";
-import {
-	findCanonicalTag,
-	hasTag,
-	replaceTagName,
-	tagsMatch,
-	toggleTag,
-} from "@/lib/bookmarks/tags";
 import { openMoodmarks } from "@/lib/open-moodmarks";
 import { cn } from "@/lib/utils";
 import type { Bookmark, PageMetadata } from "@/types";
-import bgPopupDark from "~/assets/bg-popup-dark.jpg";
-import bgPopupLight from "~/assets/bg-popup-light.jpg";
 
 const EMPTY_META: PageMetadata = {
 	title: "",
@@ -86,12 +68,9 @@ const getPageMetadata = async (tabId: number): Promise<PageMetadata> => {
 const sortedTagKey = (tags: string[]) => [...tags].sort().join(",");
 
 const App = () => {
-	const { dark, toggle } = useTheme();
 	const [allTags, setAllTags] = useState<string[]>([]);
 	const [selectedTags, setSelectedTags] = useState<string[]>([]);
 	const [favourite, setFavourite] = useState(false);
-	const [customTag, setCustomTag] = useState("");
-	const [editingTag, setEditingTag] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
 	const [ready, setReady] = useState(false);
 	const [error, setError] = useState<string | null>(null);
@@ -214,55 +193,6 @@ const App = () => {
 		return () => browser.storage.onChanged.removeListener(handleStorageChange);
 	}, [refreshTags, reportError, syncBookmarkState, url]);
 
-	const handleTagToggle = (tag: string) => {
-		setSelectedTags((tags) => toggleTag(tags, tag));
-	};
-
-	const handleDeleteTag = async (tag: string) => {
-		try {
-			await removeTag(tag);
-			await refreshTags();
-			setSelectedTags((tags) => tags.filter((t) => !tagsMatch(t, tag)));
-			if (editingTag === tag) setEditingTag(null);
-		} catch (cause) {
-			reportError(`Could not delete the "${tag}" tag.`, cause);
-		}
-	};
-
-	const handleRenameTag = async (from: string, to: string) => {
-		const next = to.trim();
-		if (!next || next === from) {
-			setEditingTag(null);
-			return;
-		}
-		try {
-			await renameTag(from, next);
-			await refreshTags();
-			setSelectedTags((tags) =>
-				hasTag(tags, from) ? replaceTagName(tags, from, next) : tags,
-			);
-			setEditingTag(null);
-		} catch (cause) {
-			reportError(`Could not rename the "${from}" tag.`, cause);
-		}
-	};
-
-	const handleAddTag = async () => {
-		const tag = customTag.trim();
-		if (!tag) return;
-		try {
-			await addTag(tag);
-			const vocabulary = await refreshTags();
-			const canonical = findCanonicalTag(vocabulary, tag) ?? tag;
-			setSelectedTags((tags) =>
-				hasTag(tags, canonical) ? tags : [...tags, canonical],
-			);
-			setCustomTag("");
-		} catch (cause) {
-			reportError(`Could not add the "${tag}" tag.`, cause);
-		}
-	};
-
 	const handleBookmark = async () => {
 		setLoading(true);
 		setError(null);
@@ -323,87 +253,19 @@ const App = () => {
 	};
 
 	return (
-		<div
-			className="flex w-96 max-w-[320px] flex-col bg-cover bg-position-[center_30%] bg-no-repeat p-5 text-foreground"
-			style={{
-				backgroundImage: `url(${dark ? bgPopupDark : bgPopupLight})`,
-			}}
-		>
-			<div className="mb-5 flex items-center justify-between gap-4">
-				<div className="flex items-center">
-					<Logo
-						className={cn(
-							"mr-1.5 size-6",
-							existingBookmark ? "text-[#0a765a]" : "text-primary",
-						)}
-					/>
-					<span className="font-instrument text-xl font-medium italic">
-						Moodmark
-					</span>
-					<span className="mr-1 text-xl font-extrabold text-primary">.</span>
-					<span className="mt-1.5 text-xs font-semibold tracking-tighter opacity-50">
-						(<span className="mr-0.5">{totalBookmarks}</span>stored)
-					</span>
-				</div>
-				<Button
-					onClick={toggle}
-					size="icon"
-					variant="ghost"
-					aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-				>
-					{dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
-				</Button>
-			</div>
+		<PopupShell>
+			<PopupHeader count={totalBookmarks} marked={Boolean(existingBookmark)} />
 
-			<div className="mb-2 flex flex-wrap gap-1">
-				{ready ? (
-					<button
-						type="button"
-						onClick={() => setFavourite((value) => !value)}
-						aria-pressed={favourite}
-						className={cn(
-							badgeVariants({ variant: favourite ? "default" : "secondary" }),
-							"px-3 [&>svg]:size-3!",
-							favourite && "px-[13px] font-bold",
-						)}
-					>
-						<Heart className={cn(favourite && "fill-current")} />
-						<span className="sr-only">Favourite</span>
-					</button>
-				) : null}
-				{allTags.map((tag) => (
-					<InteractivePill
-						key={tag}
-						tag={tag}
-						selected={selectedTags.includes(tag)}
-						editing={editingTag === tag}
-						onClick={() => handleTagToggle(tag)}
-						onEdit={() => setEditingTag(tag)}
-						onDelete={() => void handleDeleteTag(tag)}
-						onRename={(next) => void handleRenameTag(tag, next)}
-						onCancelEdit={() => setEditingTag(null)}
-					/>
-				))}
-			</div>
-
-			<div className="mb-6 flex gap-1">
-				<Input
-					className="flex-1"
-					aria-label="Add custom tag"
-					placeholder="Add custom tag"
-					value={customTag}
-					onChange={(e) => setCustomTag(e.target.value)}
-					onKeyDown={(e) => e.key === "Enter" && void handleAddTag()}
-				/>
-				<Button
-					size="icon"
-					className="size-8"
-					onClick={() => void handleAddTag()}
-					aria-label="Add new tag"
-				>
-					<Plus />
-				</Button>
-			</div>
+			<TagPicker
+				allTags={allTags}
+				refreshTags={refreshTags}
+				selectedTags={selectedTags}
+				onSelectedTagsChange={setSelectedTags}
+				favourite={favourite}
+				onFavouriteChange={setFavourite}
+				showFavourite={ready}
+				onError={reportError}
+			/>
 
 			{error ? (
 				<p className="mb-4 text-xs text-destructive" role="alert">
@@ -485,7 +347,7 @@ const App = () => {
 					Find Inspiration
 				</Button>
 			</div>
-		</div>
+		</PopupShell>
 	);
 };
 
