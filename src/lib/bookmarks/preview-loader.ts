@@ -211,18 +211,23 @@ const getTarget = (iframe: HTMLIFrameElement) => iframe.parentElement ?? iframe;
  * Loads `url` into `iframe` once its frame is near the viewport, and calls
  * `onStatus` when it loads or times out. Returns a cleanup that stops
  * tracking the preview; `onStatus` is never called after it.
+ *
+ * Pass `alreadyLoaded` for an iframe that has already loaded `url` (a site
+ * loaded on hover when the board switches to live mode): it is kept as it is
+ * and reported loaded right away.
  */
 export const observePreview = (
 	iframe: HTMLIFrameElement,
 	url: string,
 	onStatus?: (status: PreviewStatus) => void,
+	alreadyLoaded = false,
 ) => {
 	const target = getTarget(iframe);
 	const { near, park } = getObservers(iframe.closest(SCROLL_ROOT_SELECTOR));
 	const preview: Preview = {
 		iframe,
 		url,
-		state: "idle",
+		state: alreadyLoaded ? "loaded" : "idle",
 		near: false,
 		onStatus,
 	};
@@ -230,6 +235,7 @@ export const observePreview = (
 	previews.set(target, preview);
 	near.observe(target);
 	park.observe(target);
+	if (alreadyLoaded) onStatus?.("loaded");
 
 	return () => {
 		preview.onStatus = undefined;
