@@ -199,9 +199,10 @@ const EditBookmarkForm = ({
 		>
 			<EditPreview
 				title={title.trim()}
-				url={previewUrl}
+				url={url.trim()}
+				siteUrl={previewUrl}
 				// The saved favicon belongs to the saved URL only.
-				favicon={previewUrl === bookmark.url ? bookmark.favicon : undefined}
+				favicon={url.trim() === bookmark.url ? bookmark.favicon : undefined}
 				tags={tags}
 			/>
 			<div className="pointer-events-auto ml-auto flex w-3/4 shrink-0 flex-col rounded-xl border border-border bg-background sm:max-w-md dark:bg-popover">

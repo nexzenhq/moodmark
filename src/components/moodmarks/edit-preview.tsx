@@ -11,7 +11,10 @@ type FrameSize = { width: number; height: number };
 
 type EditPreviewProps = {
 	title: string;
+	/** The URL as typed, for the link. */
 	url: string;
+	/** The last settled, valid URL: the site shown in the frame. */
+	siteUrl: string;
 	favicon?: string;
 	tags: string[];
 };
@@ -30,6 +33,7 @@ type EditPreviewProps = {
 export const EditPreview = ({
 	title,
 	url,
+	siteUrl,
 	favicon,
 	tags,
 }: EditPreviewProps) => (
@@ -37,7 +41,7 @@ export const EditPreview = ({
 		aria-label="Moodmark preview"
 		className="dark pointer-events-auto hidden min-w-0 flex-1 flex-col gap-3 overflow-hidden text-foreground @min-[864px]:flex"
 	>
-		<PreviewFrame title={title} url={url} />
+		<PreviewFrame title={title} url={siteUrl} />
 		<div className="flex shrink-0 flex-col gap-2 px-1">
 			<div className="flex min-w-0 items-center gap-2">
 				<BoardCardSummary title={title} url={url} favicon={favicon} />
