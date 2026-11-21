@@ -38,8 +38,6 @@ type Candidate = {
 	iframe: HTMLIFrameElement;
 	url: string;
 	readyAt: number;
-	/** The coverage captured per layout since this site loaded. */
-	captured: Map<BoardLayout, number>;
 };
 
 type Crop = {
@@ -69,15 +67,12 @@ const schedule = (delay: number) => {
 };
 
 /**
- * Sites relayout when the window or layout changes: let them settle again,
- * and take them again, since they may now be a different width.
+ * Sites relayout when the window or layout changes: let them settle again.
+ * A stored shot of a different width counts as missing (`getStoredCoverage`).
  */
 const resettle = () => {
 	const readyAt = Date.now() + SETTLE_MS;
-	for (const candidate of candidates.values()) {
-		candidate.readyAt = readyAt;
-		candidate.captured.clear();
-	}
+	for (const candidate of candidates.values()) candidate.readyAt = readyAt;
 	schedule(SETTLE_MS);
 };
 
@@ -130,11 +125,9 @@ const getVisibleHeight = (iframe: HTMLIFrameElement, rect: DOMRect) => {
 	return visibleBottom - rect.top;
 };
 
+/** How much of the site the layout's stored shot covers, at its current width. */
 const getBestCoverage = (candidate: Candidate, layout: BoardLayout) =>
-	Math.max(
-		candidate.captured.get(layout) ?? 0,
-		getStoredCoverage(candidate.url, layout, candidate.iframe.clientWidth),
-	);
+	getStoredCoverage(candidate.url, layout, candidate.iframe.clientWidth);
 
 const getCrops = (due: Candidate[], layout: BoardLayout) =>
 	due.flatMap((candidate): Crop[] => {
@@ -269,7 +262,6 @@ const captureDue = async (): Promise<number | undefined> => {
 				crop.coverage,
 				crop.siteWidth,
 			);
-			crop.candidate.captured.set(layout, crop.coverage);
 		}
 		// Anything that moved gets another try.
 		if (steady.length < crops.length) return SCROLL_IDLE_MS;
@@ -316,7 +308,6 @@ export const trackLiveSite = (iframe: HTMLIFrameElement, url: string) => {
 		iframe,
 		url,
 		readyAt: Date.now() + SETTLE_MS,
-		captured: new Map(),
 	});
 	schedule(SETTLE_MS);
 
