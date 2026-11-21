@@ -74,6 +74,30 @@
 	border-radius: calc(6px * var(--site-scale));
 }
 
+/* Preview mode (live toggle off): a screenshot in the site's on-screen box,
+   framed like the iframe (whose border, radius and shadow are scaled with
+   it). The frame takes the height the iframe would give it, so the board
+   lays out the same whether or not a live site is loaded over the shot. */
+.bookmark-iframe-frame[data-preview] {
+	height: calc(
+		var(--site-height) + var(--site-margin-top) + var(--site-margin-bottom)
+	);
+}
+.bookmark-site-shot {
+	position: absolute;
+	left: 0;
+	width: 100%;
+	top: calc(
+		var(--site-margin-top) + var(--site-height) * (1 - var(--site-scale)) / 2
+	);
+	height: calc(var(--site-height) * var(--site-scale));
+	border: calc(2px * var(--site-scale)) solid rgba(74, 74, 74, 0.7);
+	border-radius: calc(6px * var(--site-scale));
+	box-shadow: calc(-2px * var(--site-scale)) calc(2px * var(--site-scale))
+		calc(45px * var(--site-scale)) calc(-8px * var(--site-scale))
+		rgba(74, 74, 74, 0.53);
+}
+
 /* grid sizes */
 .bookmarks-container {
 	display: grid;

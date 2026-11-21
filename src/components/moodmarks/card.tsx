@@ -1,12 +1,22 @@
-import { memo, useCallback, useRef, useState } from "react";
+import {
+	memo,
+	useCallback,
+	useRef,
+	useState,
+	type SyntheticEvent,
+} from "react";
 import { Heart, PencilLine, SquareArrowOutUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useOnDemandSite } from "@/hooks/use-on-demand-site";
+import { useSiteShot } from "@/hooks/use-site-shot";
 import {
 	observePreview,
 	retryPreview,
 	type PreviewStatus,
 } from "@/lib/bookmarks/preview-loader";
+import { trackLiveSite } from "@/lib/bookmarks/site-shot-capture";
+import { getSiteShotSrc } from "@/lib/bookmarks/site-shots";
 import { updateBookmark } from "@/lib/bookmarks/storage";
 import { cn } from "@/lib/utils";
 import { setBoardSelectedId, type BoardLayout } from "@/stores/board";
@@ -21,6 +31,8 @@ type BoardCardProps = {
 	selected: boolean;
 	selectOpen: boolean;
 	layout: BoardLayout;
+	/** Live sites in every card, or screenshots that load the site on hover. */
+	live: boolean;
 	onEdit: (bookmark: Bookmark) => void;
 };
 
@@ -35,12 +47,17 @@ export const BoardCard = memo(function BoardCard({
 	selected,
 	selectOpen,
 	layout,
+	live,
 	onEdit,
 }: BoardCardProps) {
+	const onDemand = useOnDemandSite(!live);
+
 	return (
 		<div
+			ref={onDemand.ref}
 			className={cn("bookmark h-fit", !visible && "hidden")}
 			hidden={!visible}
+			{...onDemand.handlers}
 		>
 			{selectOpen && (
 				<MoodmarkCheckbox
@@ -52,7 +69,17 @@ export const BoardCard = memo(function BoardCard({
 					aria-label={`Select ${bookmark.title || bookmark.url}`}
 				/>
 			)}
-			<BoardCardPreview bookmark={bookmark} />
+			{live ? (
+				<BoardCardPreview bookmark={bookmark} />
+			) : (
+				<BoardCardSnapshot
+					url={bookmark.url}
+					title={bookmark.title}
+					ogImage={bookmark.ogImage}
+					layout={layout}
+					siteLive={onDemand.live}
+				/>
+			)}
 
 			<div
 				className={cn(
@@ -201,7 +228,16 @@ const BoardCardPreview = memo(
 				if (!iframe) return;
 				// A new URL starts over, even on the same iframe.
 				setStatus("loading");
-				return observePreview(iframe, url, setStatus);
+				let untrack: (() => void) | undefined;
+				const stopObserving = observePreview(iframe, url, (next) => {
+					setStatus(next);
+					untrack?.();
+					untrack = next === "loaded" ? trackLiveSite(iframe, url) : undefined;
+				});
+				return () => {
+					stopObserving();
+					untrack?.();
+				};
 			},
 			[url],
 		);
@@ -243,3 +279,87 @@ const BoardCardPreview = memo(
 		prev.bookmark.url === next.bookmark.url &&
 		prev.bookmark.title === next.bookmark.title,
 );
+
+type BoardCardSnapshotProps = {
+	url: string;
+	title: string;
+	ogImage: string;
+	layout: BoardLayout;
+	/** Load the live site over the screenshot (hovered or focused). */
+	siteLive: boolean;
+};
+
+/**
+ * Preview mode: the site's board screenshot for this layout, else its
+ * og:image, else the loading card. The live site loads over it on demand
+ * and fades in once loaded; unloading just removes it, uncovering the shot.
+ */
+const BoardCardSnapshot = memo(function BoardCardSnapshot({
+	url,
+	title,
+	ogImage,
+	layout,
+	siteLive,
+}: BoardCardSnapshotProps) {
+	const shot = useSiteShot(url, layout);
+	const [failedSrc, setFailedSrc] = useState<string>();
+	const candidateSrc = shot ? getSiteShotSrc(shot) : ogImage || undefined;
+	const imageSrc = candidateSrc === failedSrc ? undefined : candidateSrc;
+	// A partial shot keeps its scale: the site's top fills the width, as live.
+	const isPartial = shot?.layout === layout && shot.coverage < 1;
+
+	return (
+		<div className="bookmark-iframe-frame" data-preview="">
+			{imageSrc ? (
+				<img
+					src={imageSrc}
+					alt=""
+					decoding="async"
+					loading="lazy"
+					draggable={false}
+					className={cn(
+						"bookmark-site-shot object-cover object-top select-none",
+						isPartial && "bg-muted object-contain",
+					)}
+					onError={() => setFailedSrc(imageSrc)}
+				/>
+			) : (
+				<div className="bookmark-iframe-cover bg-muted">
+					<SiteLoading className="size-full p-4" />
+				</div>
+			)}
+			{siteLive && <OnDemandSite url={url} title={title} />}
+		</div>
+	);
+});
+
+/** The live site over a snapshot: hidden until it loads, then faded in. */
+const OnDemandSite = ({ url, title }: { url: string; title: string }) => {
+	const [isLoaded, setIsLoaded] = useState(false);
+	const untrackRef = useRef<() => void>(undefined);
+
+	const setIframeRef = useCallback((iframe: HTMLIFrameElement | null) => {
+		if (!iframe) return;
+		return () => untrackRef.current?.();
+	}, []);
+
+	const handleLoad = (event: SyntheticEvent<HTMLIFrameElement>) => {
+		setIsLoaded(true);
+		untrackRef.current?.();
+		untrackRef.current = trackLiveSite(event.currentTarget, url);
+	};
+
+	return (
+		<iframe
+			ref={setIframeRef}
+			src={url}
+			onLoad={handleLoad}
+			className={cn(
+				"bookmark-iframe transition-opacity duration-300 select-none",
+				!isLoaded && "opacity-0",
+			)}
+			title={title || url}
+			tabIndex={-1}
+		/>
+	);
+};

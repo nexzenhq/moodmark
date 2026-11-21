@@ -1,5 +1,6 @@
 import { atom } from "nanostores";
 import { keepKnownTagFilters } from "@/components/moodmarks/filters";
+import { DEFAULT_BOARD_LIVE, setBoardLivePreference } from "@/lib/preferences";
 import { $selectMenuOpen } from "@/stores/nav";
 
 export const BOARD_LAYOUTS = [
@@ -17,6 +18,8 @@ export const $boardSelectedTags = atom<string[]>([]);
 export const $boardFavouriteOnly = atom(false);
 export const $boardSelectedIds = atom<string[]>([]);
 export const $boardVisibleIds = atom<string[]>([]);
+/** Live sites in every card, or screenshots that load the site on hover. */
+export const $boardLive = atom(DEFAULT_BOARD_LIVE);
 
 /** Set false to leave Favourites on when Clear All runs. */
 export const CLEAR_ALL_INCLUDES_FAVOURITES = true;
@@ -26,6 +29,15 @@ export const setBoardQuery = (query: string) => {
 };
 export const setBoardLayout = (layout: BoardLayout) => {
 	$boardLayout.set(layout);
+};
+/** Applies a stored value, e.g. on load or when another tab changes it. */
+export const syncBoardLive = (live: boolean) => {
+	$boardLive.set(live);
+};
+/** Changes the mode and saves it as the preference. */
+export const setBoardLive = (live: boolean) => {
+	$boardLive.set(live);
+	void setBoardLivePreference(live);
 };
 export const toggleBoardTag = (tag: string) => {
 	const current = $boardSelectedTags.get();

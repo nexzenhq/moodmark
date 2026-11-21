@@ -10,9 +10,17 @@ import {
 } from "@/components/moodmarks/filters";
 import { reuseUnchangedBookmarks } from "@/lib/bookmarks/reuse";
 import { getBookmarks, getTags } from "@/lib/bookmarks/storage";
-import { getDefaultFavouriteOnly, getDefaultOpenTags } from "@/lib/preferences";
+import { loadSiteShots, pruneSiteShots } from "@/lib/bookmarks/site-shots";
+import {
+	BOARD_LIVE_KEY,
+	DEFAULT_BOARD_LIVE,
+	getBoardLive,
+	getDefaultFavouriteOnly,
+	getDefaultOpenTags,
+} from "@/lib/preferences";
 import {
 	$boardFavouriteOnly,
+	$boardLive,
 	$boardQuery,
 	$boardSelectedTags,
 	pruneBoardSelectedIds,
@@ -20,6 +28,7 @@ import {
 	setBoardFavouriteOnly,
 	setBoardSelectedTags,
 	setBoardVisibleIds,
+	syncBoardLive,
 } from "@/stores/board";
 import { $page } from "@/stores/page";
 import type { Bookmark } from "@/types";
@@ -118,18 +127,26 @@ const BoardPage = () => {
 		const markTouched = () => {
 			filtersTouched = true;
 		};
+		// Same for the live toggle and its saved value.
+		let liveTouched = false;
 		const stopWatchingFilters = [
 			$boardSelectedTags.listen(markTouched),
 			$boardFavouriteOnly.listen(markTouched),
+			$boardLive.listen(() => {
+				liveTouched = true;
+			}),
 		];
 		const stopFilterWatch = () => {
 			for (const stop of stopWatchingFilters) stop();
 		};
 
 		const refresh = async () => {
-			const [defaultTags, defaultFavouriteOnly] = await Promise.all([
+			const [defaultTags, defaultFavouriteOnly, live] = await Promise.all([
 				getDefaultOpenTags(),
 				getDefaultFavouriteOnly(),
+				getBoardLive(),
+				// Before the first render, so preview mode never flashes empty cards.
+				loadSiteShots(),
 			]);
 			// Re-read until no storage change arrived meanwhile, so the default
 			// filters are checked against the current tags, not a stale snapshot.
@@ -146,7 +163,9 @@ const BoardPage = () => {
 			} while (read !== latestRead);
 
 			stopFilterWatch();
+			if (!liveTouched) syncBoardLive(live);
 			setBookmarks(nextBookmarks);
+			void pruneSiteShots(nextBookmarks.map((bookmark) => bookmark.url));
 			setTags(nextTags);
 			if (!filtersTouched) {
 				setBoardSelectedTags(keepKnownTagFilters(defaultTags, nextTags));
@@ -163,6 +182,12 @@ const BoardPage = () => {
 			area: string,
 		) => {
 			if (area !== "local") return;
+			const liveChange = changes[BOARD_LIVE_KEY];
+			if (liveChange) {
+				syncBoardLive(
+					(liveChange.newValue as boolean | undefined) ?? DEFAULT_BOARD_LIVE,
+				);
+			}
 			if (!changes.moodmark_bookmarks && !changes.moodmark_tags) return;
 
 			const read = ++latestRead;
@@ -172,6 +197,7 @@ const BoardPage = () => {
 					setBookmarks((current) =>
 						reuseUnchangedBookmarks(current, nextBookmarks),
 					);
+					void pruneSiteShots(nextBookmarks.map((bookmark) => bookmark.url));
 					setTags(nextTags);
 					pruneBoardSelectedTags(nextTags);
 				},
