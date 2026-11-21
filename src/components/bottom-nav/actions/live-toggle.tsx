@@ -17,7 +17,7 @@ type Mode = {
 	live: boolean;
 	label: string;
 	icon: LucideIcon;
-	/** Icon tile and "On" chip colour; Live Preview matches the toggle's green. */
+	/** Icon tile and "On" chip colour: Live Preview is the toggle's green, Static is neutral. */
 	accentClassName: string;
 	summary: string;
 	/** How much the mode asks of the device. */
@@ -37,7 +37,7 @@ const MODES: Mode[] = [
 		live: false,
 		label: "Static",
 		icon: Image,
-		accentClassName: "bg-sky-400/15 text-sky-400",
+		accentClassName: "bg-white/10 text-[#D1CFC0]",
 		summary: "Screenshots, hover to load",
 		weight: "Lighter",
 	},
