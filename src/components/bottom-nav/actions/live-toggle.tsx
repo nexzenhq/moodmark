@@ -107,7 +107,7 @@ const ModeButton = ({ mode, active }: { mode: Mode; active: boolean }) => {
 				"flex items-center gap-2 rounded-[8px] py-1.5 pr-2.5 pl-1.5 text-left transition-[background-color,opacity] outline-none focus-visible:ring-1 focus-visible:ring-white/25",
 				active
 					? "bg-white/[0.06]"
-					: "cursor-pointer opacity-55 hover:bg-white/[0.04] hover:opacity-90",
+					: "cursor-pointer opacity-70 hover:bg-white/[0.04] hover:opacity-100",
 			)}
 		>
 			<span
@@ -133,9 +133,9 @@ const ModeButton = ({ mode, active }: { mode: Mode; active: boolean }) => {
 						</span>
 					)}
 				</span>
-				<span className="text-[11px] text-[#D1CFC0]/55">{mode.summary}</span>
+				<span className="text-[11px] text-[#D1CFC0]/75">{mode.summary}</span>
 			</span>
-			<span className="ml-auto pl-4 text-[10px] text-[#D1CFC0]/40">
+			<span className="ml-auto pl-4 text-[11px] text-[#D1CFC0]/60">
 				{mode.weight}
 			</span>
 		</button>
