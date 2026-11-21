@@ -1,0 +1,121 @@
+import { memo, type KeyboardEvent } from "react";
+import { Heart, SquareArrowOutUpRight, Trash2 } from "lucide-react";
+import {
+	BoardCardTagList,
+	favouriteButtonClass,
+} from "@/components/moodmarks/card";
+import { Button } from "@/components/ui/button";
+import { useNearViewport } from "@/hooks/use-near-viewport";
+import { deleteMediaWithUndo } from "@/lib/media/delete-undo";
+import { updateMediaItem } from "@/lib/media/storage";
+import { cn } from "@/lib/utils";
+import type { MediaItem } from "@/types";
+import { hostOf, mediaLabel } from "./filters";
+import { MediaPreview } from "./media-preview";
+
+/** The frame the Moodmarks board draws around a site preview. */
+export const MEDIA_FRAME_CLASS =
+	"overflow-hidden rounded-[6px] border-2 border-[rgb(74_74_74/70%)] bg-muted shadow-[-2px_2px_45px_-8px_rgb(74_74_74/53%)]";
+
+/** Where "open" goes: the page it was found on, else the file itself. */
+export const mediaOpenUrl = (item: MediaItem) => item.pageUrl || item.url;
+
+type MediaCardProps = {
+	item: MediaItem;
+	onOpen: (id: string) => void;
+};
+
+/** Memoized: a search keystroke re-renders only the grid, not every card. */
+export const MediaCard = memo(function MediaCard({
+	item,
+	onOpen,
+}: MediaCardProps) {
+	const { ref, near } = useNearViewport<HTMLElement>();
+	const label = mediaLabel(item);
+	const openUrl = mediaOpenUrl(item);
+	const source = hostOf(item.pageUrl) || hostOf(item.url);
+
+	const handleOpen = () => onOpen(item.id);
+	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+		if (event.key !== "Enter" && event.key !== " ") return;
+		event.preventDefault();
+		handleOpen();
+	};
+	const handleFavourite = () =>
+		void updateMediaItem(item.id, { favourite: !item.favourite });
+	const handleDelete = () => void deleteMediaWithUndo([item.id]);
+
+	return (
+		<article ref={ref} className="mb-6 break-inside-avoid">
+			<div
+				role="button"
+				tabIndex={0}
+				aria-label={`View ${label}`}
+				onClick={handleOpen}
+				onKeyDown={handleKeyDown}
+				className={cn(
+					MEDIA_FRAME_CLASS,
+					"cursor-zoom-in outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+				)}
+			>
+				<MediaPreview item={item} variant="card" active={near} />
+			</div>
+
+			<div className="mt-2 flex flex-col gap-3 px-1">
+				<div className="flex w-full items-center justify-between gap-3">
+					<div className="flex min-w-0 flex-col">
+						<p className="truncate text-base font-semibold text-foreground">
+							{label}
+						</p>
+						{source && (
+							<p className="truncate text-sm text-foreground/65">{source}</p>
+						)}
+					</div>
+					<div className="flex shrink-0 gap-0.5">
+						{openUrl && (
+							<Button asChild variant="secondary" className="size-8">
+								<a
+									href={openUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									title={item.pageUrl ? "Go to page" : "Open file"}
+								>
+									<SquareArrowOutUpRight />
+								</a>
+							</Button>
+						)}
+						<Button
+							title={
+								item.favourite ? "Remove from favourites" : "Add to favourites"
+							}
+							aria-pressed={item.favourite}
+							variant="secondary"
+							className={favouriteButtonClass(item.favourite)}
+							onClick={handleFavourite}
+						>
+							<Heart
+								className={cn(item.favourite && "fill-current")}
+								strokeWidth={2}
+							/>
+						</Button>
+						<Button
+							title="Delete"
+							variant="secondary"
+							className="size-8"
+							onClick={handleDelete}
+						>
+							<Trash2 />
+						</Button>
+					</div>
+				</div>
+
+				{item.tags.length > 0 && (
+					<>
+						<div className="h-px w-full bg-primary dark:bg-primary/25" />
+						<BoardCardTagList tags={item.tags} />
+					</>
+				)}
+			</div>
+		</article>
+	);
+});

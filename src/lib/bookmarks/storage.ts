@@ -10,33 +10,15 @@ import {
 	sameTagList,
 	tagsMatch,
 } from "@/lib/bookmarks/tags";
+import { clearMediaBlobs } from "@/lib/media/blobs";
+import { mapMediaTagsUnlocked, setMediaItemsUnlocked } from "@/lib/media/items";
+import { downloadJson, fileDateStamp } from "@/lib/download";
+import { withWriteLock } from "@/lib/write-lock";
 
 const BOOKMARKS_KEY = "moodmark_bookmarks";
 const TAGS_KEY = "moodmark_tags";
 const BOOKMARKS_ITEM = `local:${BOOKMARKS_KEY}` as const;
 const TAGS_ITEM = `local:${TAGS_KEY}` as const;
-
-/**
- * Every mutation reads, changes, then writes the whole list. Running them one
- * at a time stops overlapping calls (e.g. two quick favourite clicks, or a
- * popup save during a board import) from overwriting each other's result.
- *
- * The Web Locks API is shared by every page of the extension's origin, so the
- * popup, the moodmarks tabs and the background worker all queue on one lock.
- * Without it, mutations are still serialized within this document.
- */
-const WRITE_LOCK_NAME = "moodmark-storage-write";
-let pendingWrite: Promise<unknown> = Promise.resolve();
-
-const withWriteLock = <T>(task: () => Promise<T>): Promise<T> => {
-	const locks = globalThis.navigator?.locks;
-	// The lock is held until the task's promise settles.
-	if (locks) return locks.request(WRITE_LOCK_NAME, task) as Promise<T>;
-
-	const result = pendingWrite.then(task, task);
-	pendingWrite = result.catch(() => undefined);
-	return result;
-};
 
 export const getBookmarks = async (): Promise<Bookmark[]> => {
 	const stored = await storage.getItem<Bookmark[]>(BOOKMARKS_ITEM);
@@ -50,8 +32,8 @@ export const getBookmarks = async (): Promise<Bookmark[]> => {
 
 const saveTags = async (tags: string[]) => storage.setItem(TAGS_ITEM, tags);
 
-/** Adds any new tags to the vocabulary and returns it. */
-const registerTags = async (incoming: readonly string[]) => {
+/** Adds any new tags to the vocabulary and returns it. Caller holds the write lock. */
+export const registerTags = async (incoming: readonly string[]) => {
 	const tags = await getTagsUnlocked();
 	const next = mergeVocabulary(tags, incoming);
 	if (!sameTagList(tags, next)) await saveTags(next);
@@ -205,6 +187,9 @@ const removeTagUnlocked = async (tag: string): Promise<void> => {
 	}
 
 	if (bookmarksChanged) await storage.setItem(BOOKMARKS_ITEM, bookmarks);
+	await mapMediaTagsUnlocked((itemTags) =>
+		itemTags.filter((t) => !tagsMatch(t, tag)),
+	);
 };
 
 export const renameTag = (from: string, to: string): Promise<void> =>
@@ -233,12 +218,20 @@ const renameTagUnlocked = async (from: string, to: string): Promise<void> => {
 	}
 
 	if (bookmarksChanged) await storage.setItem(BOOKMARKS_ITEM, bookmarks);
+	await mapMediaTagsUnlocked((itemTags) =>
+		hasTag(itemTags, from)
+			? canonicalizeTags(replaceTagName(itemTags, from, next), nextTags)
+			: itemTags,
+	);
 };
 
+/** Deletes bookmarks, tags, and media with its stored bytes. */
 export const clearAllData = (): Promise<void> =>
 	withWriteLock(async () => {
 		await storage.setItem(BOOKMARKS_ITEM, []);
 		await storage.setItem(TAGS_ITEM, []);
+		await setMediaItemsUnlocked([]);
+		await clearMediaBlobs();
 	});
 
 export const resetBookmarks = (): Promise<void> =>
@@ -265,24 +258,17 @@ const resetTagsToDefaultUnlocked = async (): Promise<void> => {
 	});
 
 	if (bookmarksChanged) await storage.setItem(BOOKMARKS_ITEM, next);
+	await mapMediaTagsUnlocked((itemTags) =>
+		canonicalizeTags(itemTags.filter(isDefaultTag), DEFAULT_TAGS),
+	);
 };
 
+/** The plain bookmark array export, unchanged so older versions can read it. */
 export const downloadBookmarksJson = (bookmarks: Bookmark[]): void => {
-	const now = new Date();
-	const year = now.getFullYear();
-	const month = String(now.getMonth() + 1).padStart(2, "0");
-	const date = String(now.getDate()).padStart(2, "0");
-	const filename = `moodmark_${year}_${month}_${date}_bookmarks_count_${bookmarks.length}.json`;
-
-	const blob = new Blob([JSON.stringify(bookmarks, null, 2)], {
-		type: "application/json",
-	});
-	const url = URL.createObjectURL(blob);
-	const anchor = document.createElement("a");
-	anchor.href = url;
-	anchor.download = filename;
-	anchor.click();
-	URL.revokeObjectURL(url);
+	downloadJson(
+		`moodmark_${fileDateStamp()}_bookmarks_count_${bookmarks.length}.json`,
+		[JSON.stringify(bookmarks, null, 2)],
+	);
 };
 
 export const isDefaultTag = (tag: string): boolean => hasTag(DEFAULT_TAGS, tag);

@@ -1,6 +1,11 @@
 import type { ComponentType } from "react";
 
-export const PAGE_ICON_NAMES = ["layout-grid", "settings", "sparkles"] as const;
+export const PAGE_ICON_NAMES = [
+	"layout-grid",
+	"images",
+	"settings",
+	"sparkles",
+] as const;
 
 export type MoodmarkPageIconName = (typeof PAGE_ICON_NAMES)[number];
 

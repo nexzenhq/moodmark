@@ -112,11 +112,7 @@ export const BoardCard = memo(function BoardCard({
 						<Button
 							title="Add to favourites"
 							variant="secondary"
-							className={cn(
-								"size-8",
-								bookmark.favourite &&
-									"bg-primary text-primary-foreground hover:bg-primary/85 dark:bg-primary/25 dark:text-primary dark:hover:bg-primary/35",
-							)}
+							className={favouriteButtonClass(bookmark.favourite)}
 							onClick={() =>
 								void updateBookmark(bookmark.id, {
 									favourite: !bookmark.favourite,
@@ -136,6 +132,14 @@ export const BoardCard = memo(function BoardCard({
 		</div>
 	);
 });
+
+/** The card's favourite toggle; filled while it is a favourite. */
+export const favouriteButtonClass = (favourite: boolean) =>
+	cn(
+		"size-8",
+		favourite &&
+			"bg-primary text-primary-foreground hover:bg-primary/85 dark:bg-primary/25 dark:text-primary dark:hover:bg-primary/35",
+	);
 
 type BoardCardSummaryProps = {
 	title: string;
