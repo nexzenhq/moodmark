@@ -50,6 +50,8 @@ type Crop = {
 	visibleHeight: number;
 	coverage: number;
 	inset: number;
+	/** The site's layout width: the iframe's content box, before scaling. */
+	siteWidth: number;
 };
 
 const candidates = new Map<HTMLIFrameElement, Candidate>();
@@ -66,10 +68,16 @@ const schedule = (delay: number) => {
 	}, delay);
 };
 
-/** Sites relayout when the window or layout changes: let them settle again. */
+/**
+ * Sites relayout when the window or layout changes: let them settle again,
+ * and take them again, since they may now be a different width.
+ */
 const resettle = () => {
 	const readyAt = Date.now() + SETTLE_MS;
-	for (const candidate of candidates.values()) candidate.readyAt = readyAt;
+	for (const candidate of candidates.values()) {
+		candidate.readyAt = readyAt;
+		candidate.captured.clear();
+	}
 	schedule(SETTLE_MS);
 };
 
@@ -125,7 +133,7 @@ const getVisibleHeight = (iframe: HTMLIFrameElement, rect: DOMRect) => {
 const getBestCoverage = (candidate: Candidate, layout: BoardLayout) =>
 	Math.max(
 		candidate.captured.get(layout) ?? 0,
-		getStoredCoverage(candidate.url, layout),
+		getStoredCoverage(candidate.url, layout, candidate.iframe.clientWidth),
 	);
 
 const getCrops = (due: Candidate[], layout: BoardLayout) =>
@@ -152,6 +160,7 @@ const getCrops = (due: Candidate[], layout: BoardLayout) =>
 				visibleHeight,
 				coverage,
 				inset: SITE_BORDER_PX * scale,
+				siteWidth: iframe.clientWidth,
 			},
 		];
 	});
@@ -253,7 +262,13 @@ const captureDue = async (): Promise<number | undefined> => {
 		);
 		for (const crop of steady) {
 			const blob = await cropShot(image, crop, ratio);
-			await saveSiteShot(crop.candidate.url, layout, blob, crop.coverage);
+			await saveSiteShot(
+				crop.candidate.url,
+				layout,
+				blob,
+				crop.coverage,
+				crop.siteWidth,
+			);
 			crop.candidate.captured.set(layout, crop.coverage);
 		}
 		// Anything that moved gets another try.

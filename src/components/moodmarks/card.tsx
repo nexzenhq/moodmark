@@ -300,23 +300,27 @@ const BoardCardSnapshot = memo(function BoardCardSnapshot({
 	siteLive,
 }: BoardCardSnapshotProps) {
 	const shot = useSiteShot(url, layout);
-	// A partial shot keeps its scale: the site's top fills the width, as live.
-	const isPartial = shot?.layout === layout && shot.coverage < 1;
 
 	return (
 		<div className="bookmark-iframe-frame" data-preview="">
 			{shot ? (
-				<img
-					src={getSiteShotSrc(shot)}
-					alt=""
-					decoding="async"
-					loading="lazy"
-					draggable={false}
-					className={cn(
-						"bookmark-site-shot object-cover object-top select-none",
-						isPartial && "bg-muted object-contain",
-					)}
-				/>
+				<div className="bookmark-site-shot bg-muted">
+					{/* Drawn at the scale the live site is shown at, from its top
+					    centre, so it matches the site 1:1. A shot from another
+					    window width or layout may leave a gap or crop the sides;
+					    it is retaken the next time the site shows live. */}
+					<img
+						src={getSiteShotSrc(shot)}
+						alt=""
+						decoding="async"
+						loading="lazy"
+						draggable={false}
+						style={{
+							width: `calc(${shot.siteWidth}px * var(--site-scale))`,
+						}}
+						className="absolute top-0 left-1/2 h-auto max-w-none -translate-x-1/2 select-none"
+					/>
+				</div>
 			) : (
 				<div className="bookmark-iframe-cover bg-muted">
 					{siteLive ? (

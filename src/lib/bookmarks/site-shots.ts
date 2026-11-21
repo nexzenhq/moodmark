@@ -28,6 +28,12 @@ type SiteShotRecord = {
 	 * captured; a fuller capture replaces it later.
 	 */
 	coverage: number;
+	/**
+	 * The width the site was laid out at, in CSS pixels. The board shows the
+	 * shot at this width times the layout's `--site-scale`, as it shows the
+	 * live site, so a shot from a different window width is never stretched.
+	 */
+	siteWidth: number;
 };
 
 export type SiteShot = SiteShotRecord & { objectUrl?: string };
@@ -85,7 +91,10 @@ export const loadSiteShots = () => {
 		try {
 			const store = await getStore("readonly");
 			const records = await requestToPromise<SiteShotRecord[]>(store.getAll());
-			for (const record of records) shots.set(record.key, record);
+			for (const record of records) {
+				// Shots from before `siteWidth` can't be shown to scale; retake them.
+				if (record.siteWidth) shots.set(record.key, record);
+			}
 			notify();
 		} catch (cause) {
 			console.error("Could not read site screenshots.", cause);
@@ -119,11 +128,17 @@ export const getSiteShot = (url: string, layout: BoardLayout) => {
 
 /**
  * How much of `url` the layout's stored shot covers, or 0 when there is
- * none or it is old enough to take again.
+ * none, it is old enough to take again, or the site is now laid out at a
+ * different width (the window was resized).
  */
-export const getStoredCoverage = (url: string, layout: BoardLayout) => {
+export const getStoredCoverage = (
+	url: string,
+	layout: BoardLayout,
+	siteWidth: number,
+) => {
 	const shot = shots.get(toKey(url, layout));
 	if (!shot || Date.now() - shot.capturedAt > SITE_SHOT_REFRESH_MS) return 0;
+	if (Math.abs(shot.siteWidth - siteWidth) > 1) return 0;
 	return shot.coverage;
 };
 
@@ -132,6 +147,7 @@ export const saveSiteShot = async (
 	layout: BoardLayout,
 	blob: Blob,
 	coverage: number,
+	siteWidth: number,
 ) => {
 	const record: SiteShotRecord = {
 		key: toKey(url, layout),
@@ -140,6 +156,7 @@ export const saveSiteShot = async (
 		blob,
 		capturedAt: Date.now(),
 		coverage,
+		siteWidth,
 	};
 	const store = await getStore("readwrite");
 	await requestToPromise(store.put(record));
