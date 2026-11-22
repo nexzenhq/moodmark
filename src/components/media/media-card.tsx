@@ -18,6 +18,10 @@ import { MediaPreview } from "./media-preview";
 export const MEDIA_FRAME_CLASS =
 	"overflow-hidden rounded-[6px] border-2 border-[rgb(74_74_74/70%)] bg-muted shadow-[-2px_2px_45px_-8px_rgb(74_74_74/53%)]";
 
+/** Compact action buttons, so the caption stays tight under the media. */
+const CARD_BUTTON_CLASS =
+	"size-7 rounded-md [&_svg:not([class*='size-'])]:size-3.5";
+
 /** Saved sizes within 2% of the real shape are left alone. */
 const SIZE_TOLERANCE = 0.02;
 
@@ -44,7 +48,9 @@ export const MediaCard = memo(function MediaCard({
 	const { ref, near } = useNearViewport<HTMLElement>();
 	const label = mediaLabel(item);
 	const openUrl = mediaOpenUrl(item);
-	const source = hostOf(item.pageUrl) || hostOf(item.url);
+	const host = hostOf(item.pageUrl) || hostOf(item.url);
+	// Untitled items already show their host as the label.
+	const source = host === label ? "" : host;
 
 	// While selecting, a click selects instead of opening the lightbox.
 	const handleOpen = () => {
@@ -100,19 +106,21 @@ export const MediaCard = memo(function MediaCard({
 				/>
 			</div>
 
-			<div className="mt-2 flex flex-col gap-3 px-1">
-				<div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+			<div className="mt-1.5 flex flex-col gap-2 px-0.5">
+				<div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
 					<div className="flex min-w-0 flex-col">
-						<p className="truncate text-base font-semibold text-foreground">
+						<p className="truncate text-sm leading-tight font-semibold text-foreground">
 							{label}
 						</p>
 						{source && (
-							<p className="truncate text-sm text-foreground/65">{source}</p>
+							<p className="truncate text-xs leading-tight text-foreground/65">
+								{source}
+							</p>
 						)}
 					</div>
 					<div className="flex shrink-0 gap-0.5">
 						{openUrl && (
-							<Button asChild variant="secondary" className="size-8">
+							<Button asChild variant="secondary" className={CARD_BUTTON_CLASS}>
 								<a
 									href={openUrl}
 									target="_blank"
@@ -129,7 +137,10 @@ export const MediaCard = memo(function MediaCard({
 							}
 							aria-pressed={item.favourite}
 							variant="secondary"
-							className={favouriteButtonClass(item.favourite)}
+							className={cn(
+								favouriteButtonClass(item.favourite),
+								CARD_BUTTON_CLASS,
+							)}
 							onClick={handleFavourite}
 						>
 							<Heart
@@ -140,7 +151,7 @@ export const MediaCard = memo(function MediaCard({
 						<Button
 							title="Edit"
 							variant="secondary"
-							className="size-8"
+							className={CARD_BUTTON_CLASS}
 							onClick={() => onEdit(item)}
 						>
 							<PencilLine />

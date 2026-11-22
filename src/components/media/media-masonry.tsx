@@ -5,8 +5,8 @@ import type { MediaItem } from "@/types";
 const MIN_COLUMN_WIDTH = 180;
 const GAP = 24;
 /** Card text under the media: title row, plus the tag row when there are tags. */
-const CAPTION_HEIGHT = 64;
-const TAGS_HEIGHT = 44;
+const CAPTION_HEIGHT = 44;
+const TAGS_HEIGHT = 34;
 /** Shape assumed for media whose size isn't known yet. */
 const FALLBACK_RATIO = 3 / 4;
 
