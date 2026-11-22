@@ -10,6 +10,7 @@ const TAGS_HEIGHT = 44;
 /** Shape assumed for media whose size isn't known yet. */
 const FALLBACK_RATIO = 3 / 4;
 
+/** Height before a card has been measured, from its saved size. */
 const estimateHeight = (item: MediaItem, columnWidth: number) => {
 	const ratio =
 		item.width && item.height ? item.height / item.width : FALLBACK_RATIO;
@@ -20,25 +21,31 @@ const estimateHeight = (item: MediaItem, columnWidth: number) => {
 	);
 };
 
+type Placement = { x: number; y: number };
+
 /**
  * Pinterest-style placement: items keep reading order left to right, each
- * going into the column that is currently shortest. Heights come from the
- * saved sizes, so placement is known before anything loads.
+ * going into the column that is currently shortest.
  */
-const placeInColumns = (
+const placeItems = (
 	items: readonly MediaItem[],
+	heights: ReadonlyMap<string, number>,
 	columnCount: number,
 	columnWidth: number,
 ) => {
-	const columns: MediaItem[][] = Array.from({ length: columnCount }, () => []);
-	const heights = new Array<number>(columnCount).fill(0);
+	const columnHeights = new Array<number>(columnCount).fill(0);
+	const placements = new Map<string, Placement>();
 	for (const item of items) {
-		const shortest = heights.indexOf(Math.min(...heights));
-		columns[shortest]?.push(item);
-		heights[shortest] =
-			(heights[shortest] ?? 0) + estimateHeight(item, columnWidth) + GAP;
+		const column = columnHeights.indexOf(Math.min(...columnHeights));
+		const y = columnHeights[column] ?? 0;
+		placements.set(item.id, { x: column * (columnWidth + GAP), y });
+		const height = heights.get(item.id) ?? estimateHeight(item, columnWidth);
+		columnHeights[column] = y + height + GAP;
 	}
-	return columns;
+	return {
+		placements,
+		height: Math.max(0, Math.max(...columnHeights) - GAP),
+	};
 };
 
 type MediaMasonryProps = {
@@ -46,37 +53,94 @@ type MediaMasonryProps = {
 	renderItem: (item: MediaItem) => ReactNode;
 };
 
+/**
+ * Every card sits in one parent and is moved by position, so a card that
+ * changes column (a size correction, an add or delete above it) keeps its
+ * element: loaded images stay loaded and playing videos keep playing.
+ */
 export const MediaMasonry = ({ items, renderItem }: MediaMasonryProps) => {
 	const [width, setWidth] = useState(0);
+	const [heights, setHeights] = useState<ReadonlyMap<string, number>>(
+		() => new Map(),
+	);
 
-	// Column count follows the board's width, which only the DOM knows.
-	const ref = useCallback((element: HTMLDivElement | null) => {
-		if (!element) return;
-		const observer = new ResizeObserver(([entry]) => {
-			if (entry) setWidth(Math.floor(entry.contentRect.width));
-		});
-		observer.observe(element);
-		return () => observer.disconnect();
-	}, []);
+	// One observer measures every card; heights only the DOM knows.
+	const [cardObserver] = useState(
+		() =>
+			new ResizeObserver((entries) => {
+				setHeights((current) => {
+					let next: Map<string, number> | undefined;
+					for (const entry of entries) {
+						const id = (entry.target as HTMLElement).dataset.mediaId;
+						const height = Math.round(entry.borderBoxSize[0]?.blockSize ?? 0);
+						if (!id || current.get(id) === height) continue;
+						next ??= new Map(current);
+						next.set(id, height);
+					}
+					return next ?? current;
+				});
+			}),
+	);
+
+	// Column count follows the board's width.
+	const containerRef = useCallback(
+		(element: HTMLDivElement | null) => {
+			if (!element) return;
+			const observer = new ResizeObserver(([entry]) => {
+				if (entry) setWidth(Math.floor(entry.contentRect.width));
+			});
+			observer.observe(element);
+			return () => {
+				observer.disconnect();
+				cardObserver.disconnect();
+			};
+		},
+		[cardObserver],
+	);
+
+	const cardRef = useCallback(
+		(element: HTMLDivElement | null) => {
+			if (!element) return;
+			cardObserver.observe(element);
+			return () => cardObserver.unobserve(element);
+		},
+		[cardObserver],
+	);
 
 	const columnCount = Math.max(
 		1,
 		Math.floor((width + GAP) / (MIN_COLUMN_WIDTH + GAP)),
 	);
 	const columnWidth = (width - GAP * (columnCount - 1)) / columnCount;
-	const columns = useMemo(
-		() => placeInColumns(items, columnCount, columnWidth),
-		[items, columnCount, columnWidth],
+	const layout = useMemo(
+		() => placeItems(items, heights, columnCount, columnWidth),
+		[items, heights, columnCount, columnWidth],
 	);
 
 	return (
-		<div ref={ref} className="flex w-full items-start gap-6">
+		<div
+			ref={containerRef}
+			className="relative w-full"
+			style={{ height: layout.height }}
+		>
 			{width > 0 &&
-				columns.map((column, index) => (
-					<div key={index} className="flex min-w-0 flex-1 flex-col gap-6">
-						{column.map(renderItem)}
-					</div>
-				))}
+				items.map((item) => {
+					const placement = layout.placements.get(item.id);
+					return (
+						<div
+							key={item.id}
+							ref={cardRef}
+							data-media-id={item.id}
+							className="absolute top-0 left-0"
+							style={{
+								width: columnWidth,
+								transform: `translate(${placement?.x ?? 0}px, ${placement?.y ?? 0}px)`,
+							}}
+						>
+							{renderItem(item)}
+						</div>
+					);
+				})}
 		</div>
 	);
 };
