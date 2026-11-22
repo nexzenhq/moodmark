@@ -2,7 +2,11 @@ import { useRef, type ChangeEvent } from "react";
 import { Download, Images } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { openImportFile } from "@/stores/import";
-import { EmptyState, SaveHints } from "./media-empty-states";
+import {
+	EMPTY_ACTION_CLASS,
+	EmptyState,
+	SaveHints,
+} from "./media-empty-states";
 
 /**
  * Nothing is saved yet: how to save the first image or video, and an import
@@ -24,8 +28,12 @@ export const EmptyMedia = () => {
 			description="Save inspiration from anywhere on the web. It shows up here."
 		>
 			<SaveHints />
-			<div className="flex flex-col items-center gap-1.5">
-				<Button variant="secondary" onClick={() => inputRef.current?.click()}>
+			<div className="flex flex-col items-center gap-2">
+				<Button
+					variant="secondary"
+					className={EMPTY_ACTION_CLASS}
+					onClick={() => inputRef.current?.click()}
+				>
 					<Download data-icon="inline-start" />
 					Import media
 				</Button>

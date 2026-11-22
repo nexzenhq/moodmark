@@ -15,6 +15,10 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { isMac } from "@/lib/platform";
 import { cn } from "@/lib/utils";
 
+/** Big actions, like the Moodmarks empty board's buttons. */
+export const EMPTY_ACTION_CLASS =
+	"h-11 gap-2 px-5 text-sm [&_svg:not([class*='size-'])]:size-4.5";
+
 type EmptyStateProps = {
 	icon: LucideIcon;
 	title: string;
@@ -102,19 +106,28 @@ export const HiddenKindsState = ({
 }: HiddenKindsStateProps) => (
 	<EmptyState
 		icon={EyeOff}
-		title="Images and videos are hidden"
+		title="Images & videos are hidden"
 		description="Both are switched off in the eye menu, so the board has nothing to show."
 	>
-		<div className="flex flex-wrap justify-center gap-2">
-			<Button variant="secondary" onClick={onShowImages}>
+		<div className="flex flex-wrap justify-center gap-3">
+			<Button
+				variant="secondary"
+				className={EMPTY_ACTION_CLASS}
+				onClick={onShowImages}
+			>
 				<ImageIcon data-icon="inline-start" />
 				Show images
 			</Button>
-			<Button variant="secondary" onClick={onShowVideos}>
+			<Button
+				variant="secondary"
+				className={EMPTY_ACTION_CLASS}
+				onClick={onShowVideos}
+			>
 				<Film data-icon="inline-start" />
 				Show videos
 			</Button>
 			<Button
+				className={EMPTY_ACTION_CLASS}
 				onClick={() => {
 					onShowImages();
 					onShowVideos();
@@ -145,7 +158,11 @@ export const MissingKindState = ({
 			description={`You have saved ${other}, but they're hidden in the eye menu.`}
 		>
 			<SaveHints kind={kind} />
-			<Button variant="secondary" onClick={onShowOther}>
+			<Button
+				variant="secondary"
+				className={EMPTY_ACTION_CLASS}
+				onClick={onShowOther}
+			>
 				{kind === "image" ? (
 					<Film data-icon="inline-start" />
 				) : (
@@ -180,14 +197,22 @@ export const NoMatchesState = ({
 				: "Nothing saved matches the tag or favourite filters."
 		}
 	>
-		<div className="flex flex-wrap justify-center gap-2">
+		<div className="flex flex-wrap justify-center gap-3">
 			{query.trim() && (
-				<Button variant="secondary" onClick={onClearSearch}>
+				<Button
+					variant="secondary"
+					className={EMPTY_ACTION_CLASS}
+					onClick={onClearSearch}
+				>
 					Clear search
 				</Button>
 			)}
 			{filtered && (
-				<Button variant="secondary" onClick={onClearFilters}>
+				<Button
+					variant="secondary"
+					className={EMPTY_ACTION_CLASS}
+					onClick={onClearFilters}
+				>
 					Clear filters
 				</Button>
 			)}

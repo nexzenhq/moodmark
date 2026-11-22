@@ -92,7 +92,7 @@ export function MediaActions() {
 			/>
 			<MediaDisplayMenu />
 			<TagFilterMenu
-				itemsLabel="images and videos"
+				itemsLabel="images & videos"
 				selectedTags={selectedTags}
 				favouriteOnly={favouriteOnly}
 				clearIncludesFavourites

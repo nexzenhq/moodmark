@@ -77,7 +77,7 @@ export const DangerZoneSettings = ({
 				/>
 				<ResetRow
 					title="Clear media"
-					description="Delete every saved image and video, and every kept copy."
+					description="Delete every saved image & video, and every kept copy."
 					armed={pendingReset === "media"}
 					busy={busy}
 					onArm={() => setPendingReset("media")}
@@ -86,7 +86,7 @@ export const DangerZoneSettings = ({
 						void runReset(
 							async () => {
 								await clearMedia();
-								toast.success("All images and videos deleted.");
+								toast.success("All images & videos deleted.");
 							},
 							setBusy,
 							setPendingReset,

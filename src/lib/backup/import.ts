@@ -248,7 +248,7 @@ export const describeImport = (summary: ImportSummary) => {
 	const added = [
 		summary.bookmarks > 0 && plural(summary.bookmarks, "moodmark", "moodmarks"),
 		summary.media > 0 &&
-			plural(summary.media, "image or video", "images and videos"),
+			plural(summary.media, "image or video", "images & videos"),
 	].filter(Boolean);
 	const skipped = [
 		summary.duplicates > 0 &&

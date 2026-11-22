@@ -33,7 +33,7 @@ export const ImportDialog = () => {
 
 const TITLES: Record<ImportDraft["kind"], string> = {
 	bookmarks: "Choose moodmarks to import",
-	media: "Choose images and videos to import",
+	media: "Choose images & videos to import",
 	backup: "Choose what to restore",
 };
 

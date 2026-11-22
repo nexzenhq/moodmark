@@ -68,13 +68,13 @@ export const LibrarySettings = () => {
 	const handleExportMedia = () =>
 		void runExport("media", async () => {
 			const count = await downloadMediaExport();
-			return `Exported ${count} images and videos.`;
+			return `Exported ${count} images & videos.`;
 		});
 
 	const handleExportBackup = () =>
 		void runExport("backup", async () => {
 			const counts = await downloadBackupExport();
-			return `Exported ${counts.bookmarks} moodmarks and ${counts.media} images and videos.`;
+			return `Exported ${counts.bookmarks} moodmarks and ${counts.media} images & videos.`;
 		});
 
 	return (
@@ -108,7 +108,7 @@ export const LibrarySettings = () => {
 				<SettingsActionCard
 					icon={<Images />}
 					title="Export media"
-					description={`Images and videos with their kept copies. ${sizeNote(sizes?.media)}`}
+					description={`Images & videos with their kept copies. ${sizeNote(sizes?.media)}`}
 				>
 					<SettingsButton
 						raised
