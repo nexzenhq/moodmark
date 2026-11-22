@@ -20,7 +20,11 @@ const isEditableTarget = (target: EventTarget | null) =>
 const errorMessage = (cause: unknown) =>
 	cause instanceof Error ? cause.message : "Something went wrong.";
 
-const saveTransfer = async (data: DataTransfer) => {
+/**
+ * Pasted files are untitled, so the card reads "Pasted image": clipboard
+ * screenshots are all named "image.png". Dropped files keep their name.
+ */
+const saveTransfer = async (data: DataTransfer, origin: "paste" | "drop") => {
 	const source = resolveTransfer(data);
 	if (!source) {
 		toast.error("No image found in what you pasted or dropped.", {
@@ -57,7 +61,8 @@ const saveTransfer = async (data: DataTransfer) => {
 	const failures: string[] = [];
 	for (const file of files) {
 		try {
-			await saveImageBlob(file, { title: file.name.replace(/\.[^.]+$/, "") });
+			const title = origin === "drop" ? file.name.replace(/\.[^.]+$/, "") : "";
+			await saveImageBlob(file, { title });
 			saved += 1;
 		} catch (cause) {
 			failures.push(
@@ -94,7 +99,7 @@ export const useMediaPasteDrop = () => {
 			if (!event.clipboardData || isEditableTarget(event.target)) return;
 			if (!resolveTransfer(event.clipboardData)) return;
 			event.preventDefault();
-			void saveTransfer(event.clipboardData);
+			void saveTransfer(event.clipboardData, "paste");
 		};
 
 		const handleDragEnter = (event: DragEvent) => {
@@ -123,7 +128,7 @@ export const useMediaPasteDrop = () => {
 			setDragging(false);
 			if (!event.dataTransfer || !dragMayHoldImage(event.dataTransfer)) return;
 			event.preventDefault();
-			void saveTransfer(event.dataTransfer);
+			void saveTransfer(event.dataTransfer, "drop");
 		};
 
 		document.addEventListener("paste", handlePaste);
