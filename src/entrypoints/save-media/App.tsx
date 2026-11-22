@@ -260,7 +260,7 @@ const SaveMediaApp = () => {
 							</SettingsRadioGroupItem>
 						</SettingsRadioGroup>
 					) : null}
-					<p className="mb-6 text-xs text-muted-foreground">
+					<p className="mb-6 text-sm text-muted-foreground">
 						{describeSave(draft, mode)}
 					</p>
 				</>
