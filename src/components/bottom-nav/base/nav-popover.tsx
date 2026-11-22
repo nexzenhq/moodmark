@@ -48,11 +48,23 @@ function NavPopoverContent({
 			<Noise className="-z-10 rounded-[12px]" />
 			{children}
 			{arrow && (
-				<PopoverArrow
-					width={14}
-					height={7}
-					className="fill-[#2b2b2b] drop-shadow-[0_1px_0_#363636]"
-				/>
+				// Same tint and border as the panel, with no edge along the panel,
+				// so the point reads as part of it.
+				<PopoverArrow asChild width={16} height={8}>
+					<svg
+						viewBox="0 0 16 8"
+						className="-mt-px overflow-visible"
+						aria-hidden
+					>
+						<path d="M0 0 L8 8 L16 0 Z" className="fill-[#1F1F1F]/75" />
+						<path
+							d="M0 0 L8 8 L16 0"
+							fill="none"
+							className="stroke-[#363636]"
+							strokeWidth={1}
+						/>
+					</svg>
+				</PopoverArrow>
 			)}
 		</PopoverContent>
 	);
