@@ -1,5 +1,5 @@
 import { memo, type KeyboardEvent } from "react";
-import { Heart, SquareArrowOutUpRight, Trash2 } from "lucide-react";
+import { Heart, PencilLine, SquareArrowOutUpRight } from "lucide-react";
 import {
 	BoardCardTagList,
 	favouriteButtonClass,
@@ -7,7 +7,6 @@ import {
 import { Checkbox as MoodmarkCheckbox } from "@/components/moodmarks/moodmark-checkbox";
 import { Button } from "@/components/ui/button";
 import { useNearViewport } from "@/hooks/use-near-viewport";
-import { deleteMediaWithUndo } from "@/lib/media/delete-undo";
 import { updateMediaItem } from "@/lib/media/storage";
 import { cn } from "@/lib/utils";
 import { setMediaSelectedId } from "@/stores/media";
@@ -31,6 +30,7 @@ type MediaCardProps = {
 	selectOpen: boolean;
 	selected: boolean;
 	onOpen: (id: string) => void;
+	onEdit: (item: MediaItem) => void;
 };
 
 /** Memoized: a search keystroke re-renders only the grid, not every card. */
@@ -39,6 +39,7 @@ export const MediaCard = memo(function MediaCard({
 	selectOpen,
 	selected,
 	onOpen,
+	onEdit,
 }: MediaCardProps) {
 	const { ref, near } = useNearViewport<HTMLElement>();
 	const label = mediaLabel(item);
@@ -57,7 +58,6 @@ export const MediaCard = memo(function MediaCard({
 	};
 	const handleFavourite = () =>
 		void updateMediaItem(item.id, { favourite: !item.favourite });
-	const handleDelete = () => void deleteMediaWithUndo([item.id]);
 	// The board places cards by their saved size; keep it true to the media.
 	const handleNaturalSize = (width: number, height: number) => {
 		if (!item.width || !item.height) {
@@ -138,12 +138,12 @@ export const MediaCard = memo(function MediaCard({
 							/>
 						</Button>
 						<Button
-							title="Delete"
+							title="Edit"
 							variant="secondary"
 							className="size-8"
-							onClick={handleDelete}
+							onClick={() => onEdit(item)}
 						>
-							<Trash2 />
+							<PencilLine />
 						</Button>
 					</div>
 				</div>

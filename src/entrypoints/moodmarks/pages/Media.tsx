@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@nanostores/react";
 import { MediaActions } from "@/components/bottom-nav/actions/media-actions";
+import { EditMediaDrawer } from "@/components/media/edit-media";
 import { EmptyMedia } from "@/components/media/empty-media";
 import { matchesMediaFilters } from "@/components/media/filters";
 import { MediaCard } from "@/components/media/media-card";
@@ -38,10 +39,6 @@ export const PageActions = MediaActions;
 const MEDIA_STORAGE_KEYS = [MEDIA_KEY];
 const TAG_STORAGE_KEYS = ["moodmark_tags"];
 
-const pruneTagFilters = () => {
-	void getTags().then(pruneMediaSelectedTags);
-};
-
 const MediaPage = () => {
 	const query = useStore($mediaQuery);
 	const selectedTags = useStore($mediaSelectedTags);
@@ -53,6 +50,10 @@ const MediaPage = () => {
 	const [items, setItems] = useState<MediaItem[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [openId, setOpenId] = useState<string | null>(null);
+	const [editingId, setEditingId] = useState<string | null>(null);
+	const [tags, setTags] = useState<string[]>([]);
+	// The open drawer follows storage changes, and closes if the item goes.
+	const editing = items.find((item) => item.id === editingId) ?? null;
 	const latestReadRef = useRef(0);
 	const dragging = useMediaPasteDrop();
 
@@ -81,6 +82,16 @@ const MediaPage = () => {
 		});
 	}, []);
 
+	// Tags feed the edit drawer; a renamed or deleted tag must not stay
+	// selected as a filter.
+	const refreshTags = useCallback(() => {
+		void getTags().then((next) => {
+			setTags(next);
+			pruneMediaSelectedTags(next);
+		});
+	}, []);
+
+	useEffect(refreshTags, [refreshTags]);
 	useEffect(() => {
 		void refresh().then((loaded) =>
 			// Bytes of items deleted with no undo, or never saved.
@@ -90,8 +101,12 @@ const MediaPage = () => {
 		);
 	}, [refresh]);
 	useStorageChange(MEDIA_STORAGE_KEYS, () => void refresh());
-	// A renamed or deleted tag must not stay selected as a filter.
-	useStorageChange(TAG_STORAGE_KEYS, pruneTagFilters);
+	useStorageChange(TAG_STORAGE_KEYS, refreshTags);
+
+	const handleEdit = useCallback(
+		(item: MediaItem) => setEditingId(item.id),
+		[],
+	);
 
 	if (isLoading) return null;
 	if (items.length === 0)
@@ -120,8 +135,14 @@ const MediaPage = () => {
 						selectOpen={selectOpen}
 						selected={selectedIdSet.has(item.id)}
 						onOpen={setOpenId}
+						onEdit={handleEdit}
 					/>
 				)}
+			/>
+			<EditMediaDrawer
+				item={editing}
+				allTags={tags}
+				onClose={() => setEditingId(null)}
 			/>
 			<MediaLightbox
 				items={visibleItems}
