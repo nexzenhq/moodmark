@@ -94,6 +94,8 @@ export const MediaLightbox = ({
 	}, [open]);
 
 	const handleKeyDown = (event: KeyboardEvent) => {
+		// Already handled inside, e.g. the zoom slider's own arrow keys.
+		if (event.defaultPrevented) return;
 		if (event.key === "ArrowLeft" && previous) onOpenChange(previous.id);
 		if (event.key === "ArrowRight" && next) onOpenChange(next.id);
 	};

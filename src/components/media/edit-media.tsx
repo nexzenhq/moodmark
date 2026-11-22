@@ -147,7 +147,8 @@ const EditMediaForm = ({
 		setUrl(value);
 		clearTimeout(previewUrlTimerRef.current);
 		const next = value.trim();
-		if (!isWebUrl(next)) return;
+		// An empty link is a valid edit too (a video falls back to its poster).
+		if (next && !isWebUrl(next)) return;
 		previewUrlTimerRef.current = setTimeout(() => {
 			// A hotlink-protected host may need its referer rule first.
 			void allowMediaOrigin(next).then(() => setPreviewUrl(next));
