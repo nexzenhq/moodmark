@@ -2,6 +2,7 @@ import * as React from "react";
 import {
 	Popover,
 	PopoverAnchor,
+	PopoverArrow,
 	PopoverContent,
 	PopoverDescription,
 	PopoverHeader,
@@ -33,8 +34,12 @@ function NavPopoverAnchor({
 function NavPopoverContent({
 	className,
 	children,
+	arrow = false,
 	...props
-}: React.ComponentProps<typeof PopoverContent>) {
+}: React.ComponentProps<typeof PopoverContent> & {
+	/** Points at the trigger, for popovers that may not sit right above it. */
+	arrow?: boolean;
+}) {
 	return (
 		<PopoverContent
 			className={cn(navPopoverContentClassName, className)}
@@ -42,6 +47,13 @@ function NavPopoverContent({
 		>
 			<Noise className="-z-10 rounded-[12px]" />
 			{children}
+			{arrow && (
+				<PopoverArrow
+					width={14}
+					height={7}
+					className="fill-[#2b2b2b] drop-shadow-[0_1px_0_#363636]"
+				/>
+			)}
 		</PopoverContent>
 	);
 }

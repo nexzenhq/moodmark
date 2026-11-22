@@ -72,6 +72,7 @@ export function MediaDisplayMenu() {
 				side="top"
 				align="center"
 				sideOffset={15}
+				arrow
 				className="w-[220px] p-1.5"
 			>
 				{KIND_OPTIONS.map(({ key, label }) => (
