@@ -26,6 +26,11 @@ type Placement = { x: number; y: number };
 /**
  * Pinterest-style placement: items keep reading order left to right, each
  * going into the column that is currently shortest.
+ *
+ * Columns are chosen from each item's saved shape, never from measured
+ * heights, so hiding titles, buttons or tags (which change heights by a few
+ * pixels) can't send cards to other columns. Measured heights only stack
+ * the cards within their column.
  */
 const placeItems = (
 	items: readonly MediaItem[],
@@ -33,14 +38,16 @@ const placeItems = (
 	columnCount: number,
 	columnWidth: number,
 ) => {
+	const estimatedHeights = new Array<number>(columnCount).fill(0);
 	const columnHeights = new Array<number>(columnCount).fill(0);
 	const placements = new Map<string, Placement>();
 	for (const item of items) {
-		const column = columnHeights.indexOf(Math.min(...columnHeights));
+		const column = estimatedHeights.indexOf(Math.min(...estimatedHeights));
+		const estimate = estimateHeight(item, columnWidth);
+		estimatedHeights[column] = (estimatedHeights[column] ?? 0) + estimate + GAP;
 		const y = columnHeights[column] ?? 0;
 		placements.set(item.id, { x: column * (columnWidth + GAP), y });
-		const height = heights.get(item.id) ?? estimateHeight(item, columnWidth);
-		columnHeights[column] = y + height + GAP;
+		columnHeights[column] = y + (heights.get(item.id) ?? estimate) + GAP;
 	}
 	return {
 		placements,
