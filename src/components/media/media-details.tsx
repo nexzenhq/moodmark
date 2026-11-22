@@ -1,0 +1,130 @@
+import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { Check, Copy } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { formatBytes } from "@/lib/media/encode";
+import {
+	formatMediaType,
+	getMediaFileInfo,
+	type MediaFileInfo,
+} from "@/lib/media/file-info";
+import { cn } from "@/lib/utils";
+import type { MediaItem } from "@/types";
+
+const COPIED_MS = 1500;
+
+/** An input with a button that copies its value. */
+export const CopyableInput = ({
+	value,
+	copyLabel,
+	className,
+	...props
+}: ComponentProps<typeof Input> & { value: string; copyLabel: string }) => {
+	const [copied, setCopied] = useState(false);
+	const copiedTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+	const text = value.trim();
+
+	const handleCopy = async () => {
+		try {
+			await navigator.clipboard.writeText(text);
+			setCopied(true);
+			clearTimeout(copiedTimerRef.current);
+			copiedTimerRef.current = setTimeout(() => setCopied(false), COPIED_MS);
+		} catch (cause) {
+			console.error("Could not copy the link.", cause);
+			toast.error("Could not copy the link.");
+		}
+	};
+
+	return (
+		<div className="relative">
+			<Input value={value} className={cn("pr-10", className)} {...props} />
+			<Button
+				type="button"
+				variant="ghost"
+				size="icon-sm"
+				title={copied ? "Copied" : copyLabel}
+				aria-label={copied ? "Copied" : copyLabel}
+				disabled={!text}
+				onClick={() => void handleCopy()}
+				className="absolute top-1/2 right-1.5 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+			>
+				{copied ? <Check /> : <Copy />}
+			</Button>
+		</div>
+	);
+};
+
+type MediaDetailsProps = {
+	item: MediaItem;
+	/** The link the preview shows, which may be an unsaved edit. */
+	url: string;
+	/** The loaded media's size, once known. */
+	naturalSize?: { width: number; height: number };
+};
+
+/** Dimensions, file size and type of what the preview shows. */
+export const MediaDetails = ({ item, url, naturalSize }: MediaDetailsProps) => {
+	const { id, kind, stored } = item;
+	const key = stored ? `stored:${id}` : url;
+	const [info, setInfo] = useState<{ key: string; value: MediaFileInfo }>();
+
+	// The size and type live on the site or in the kept copy: an external read
+	// for whatever the preview currently shows.
+	useEffect(() => {
+		let current = true;
+		void getMediaFileInfo({ id, kind, stored }, url)
+			.catch((): MediaFileInfo => ({}))
+			.then((value) => {
+				if (current) setInfo({ key, value });
+			});
+		return () => {
+			current = false;
+		};
+	}, [key, id, kind, stored, url]);
+
+	const loading = info?.key !== key;
+	// A video with no file link shows its poster; the poster's size isn't
+	// the video's.
+	const sized = kind === "image" || Boolean(url);
+	const width = sized
+		? (naturalSize?.width ?? (url === item.url ? item.width : undefined))
+		: undefined;
+	const height = sized
+		? (naturalSize?.height ?? (url === item.url ? item.height : undefined))
+		: undefined;
+
+	const rows = [
+		{
+			label: "Dimensions",
+			value: width && height ? `${width} × ${height}` : undefined,
+		},
+		{
+			label: "Size",
+			value: info?.value.size ? formatBytes(info.value.size) : undefined,
+		},
+		{
+			label: "Type",
+			value: info?.value.type ? formatMediaType(info.value.type) : undefined,
+		},
+	];
+
+	return (
+		<dl className="grid grid-cols-3 gap-2 rounded-lg bg-secondary/40 p-3">
+			{rows.map(({ label, value }) => (
+				<div key={label} className="flex min-w-0 flex-col gap-0.5">
+					<dt className="text-xs text-muted-foreground">{label}</dt>
+					<dd
+						className={cn(
+							"truncate text-sm font-medium tabular-nums",
+							!value && "text-muted-foreground",
+						)}
+					>
+						{value ?? (loading && label !== "Dimensions" ? "…" : "Unknown")}
+					</dd>
+				</div>
+			))}
+		</dl>
+	);
+};

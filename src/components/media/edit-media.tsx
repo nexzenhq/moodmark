@@ -26,6 +26,7 @@ import { allowMediaOrigin } from "@/lib/media/referer-rules";
 import { updateMediaItem } from "@/lib/media/storage";
 import type { MediaItem } from "@/types";
 import { hostOf, mediaLabel } from "./filters";
+import { CopyableInput, MediaDetails } from "./media-details";
 import { MediaPreview } from "./media-preview";
 import { Zoomable } from "./zoomable";
 
@@ -112,6 +113,12 @@ const EditMediaForm = ({
 	const [url, setUrl] = useState(item.url);
 	const [pageUrl, setPageUrl] = useState(item.pageUrl ?? "");
 	const [previewUrl, setPreviewUrl] = useState(item.url);
+	// The preview's loaded size, tagged with the link it belongs to.
+	const [natural, setNatural] = useState<{
+		url: string;
+		width: number;
+		height: number;
+	}>();
 	const previewUrlTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 	const [showErrors, setShowErrors] = useState(false);
 	const [busy, setBusy] = useState<BusyAction | null>(null);
@@ -212,6 +219,9 @@ const EditMediaForm = ({
 							key={item.stored ? item.id : previewUrl}
 							item={item.stored ? item : { ...item, url: previewUrl }}
 							variant="lightbox"
+							onNaturalSize={(width, height) =>
+								setNatural({ url: previewUrl, width, height })
+							}
 							className="h-[calc(100svh-6rem)] w-auto max-w-full object-contain"
 						/>
 					</Zoomable>
@@ -239,6 +249,11 @@ const EditMediaForm = ({
 
 				<div className="min-h-0 flex-1 overflow-y-auto px-4" data-vaul-no-drag>
 					<FieldGroup>
+						<MediaDetails
+							item={item}
+							url={previewUrl}
+							naturalSize={natural?.url === previewUrl ? natural : undefined}
+						/>
 						<Field>
 							<FieldLabel htmlFor="edit-media-title">Title</FieldLabel>
 							<Input
@@ -250,7 +265,8 @@ const EditMediaForm = ({
 						</Field>
 						<Field data-invalid={showErrors && Boolean(urlError)}>
 							<FieldLabel htmlFor="edit-media-url">{Noun} link</FieldLabel>
-							<Input
+							<CopyableInput
+								copyLabel={`Copy ${noun} link`}
 								id="edit-media-url"
 								type="url"
 								value={url}
@@ -270,7 +286,8 @@ const EditMediaForm = ({
 						</Field>
 						<Field data-invalid={showErrors && Boolean(pageUrlError)}>
 							<FieldLabel htmlFor="edit-media-page-url">Page link</FieldLabel>
-							<Input
+							<CopyableInput
+								copyLabel="Copy page link"
 								id="edit-media-page-url"
 								type="url"
 								value={pageUrl}
