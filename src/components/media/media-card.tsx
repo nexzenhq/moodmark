@@ -4,11 +4,13 @@ import {
 	BoardCardTagList,
 	favouriteButtonClass,
 } from "@/components/moodmarks/card";
+import { Checkbox as MoodmarkCheckbox } from "@/components/moodmarks/moodmark-checkbox";
 import { Button } from "@/components/ui/button";
 import { useNearViewport } from "@/hooks/use-near-viewport";
 import { deleteMediaWithUndo } from "@/lib/media/delete-undo";
 import { updateMediaItem } from "@/lib/media/storage";
 import { cn } from "@/lib/utils";
+import { setMediaSelectedId } from "@/stores/media";
 import type { MediaItem } from "@/types";
 import { hostOf, mediaLabel } from "./filters";
 import { MediaPreview } from "./media-preview";
@@ -25,12 +27,17 @@ export const mediaOpenUrl = (item: MediaItem) => item.pageUrl || item.url;
 
 type MediaCardProps = {
 	item: MediaItem;
+	/** The bulk select menu is open: cards show checkboxes. */
+	selectOpen: boolean;
+	selected: boolean;
 	onOpen: (id: string) => void;
 };
 
 /** Memoized: a search keystroke re-renders only the grid, not every card. */
 export const MediaCard = memo(function MediaCard({
 	item,
+	selectOpen,
+	selected,
 	onOpen,
 }: MediaCardProps) {
 	const { ref, near } = useNearViewport<HTMLElement>();
@@ -38,7 +45,11 @@ export const MediaCard = memo(function MediaCard({
 	const openUrl = mediaOpenUrl(item);
 	const source = hostOf(item.pageUrl) || hostOf(item.url);
 
-	const handleOpen = () => onOpen(item.id);
+	// While selecting, a click selects instead of opening the lightbox.
+	const handleOpen = () => {
+		if (selectOpen) setMediaSelectedId(item.id, !selected);
+		else onOpen(item.id);
+	};
 	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
 		if (event.key !== "Enter" && event.key !== " ") return;
 		event.preventDefault();
@@ -59,7 +70,15 @@ export const MediaCard = memo(function MediaCard({
 	};
 
 	return (
-		<article ref={ref}>
+		<article ref={ref} className="relative">
+			{selectOpen && (
+				<MoodmarkCheckbox
+					checked={selected}
+					onCheckedChange={(checked) => setMediaSelectedId(item.id, checked)}
+					wrapperClassName="absolute top-0 -left-2 z-40"
+					aria-label={`Select ${label}`}
+				/>
+			)}
 			<div
 				role="button"
 				tabIndex={0}
@@ -69,6 +88,8 @@ export const MediaCard = memo(function MediaCard({
 				className={cn(
 					MEDIA_FRAME_CLASS,
 					"cursor-zoom-in outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+					selectOpen && "cursor-pointer",
+					selected && "ring-3 ring-primary",
 				)}
 			>
 				<MediaPreview

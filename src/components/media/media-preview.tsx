@@ -131,7 +131,7 @@ export const MediaPreview = ({
 };
 
 const VideoBadge = () => (
-	<span className="pointer-events-none absolute top-2 left-2 flex size-6 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm">
+	<span className="pointer-events-none absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm">
 		<Play className="size-3 fill-current" />
 		<span className="sr-only">Video</span>
 	</span>

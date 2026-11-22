@@ -42,8 +42,12 @@ const fieldParts = (fields: Record<string, unknown>) =>
 			`${JSON.stringify(key)}:${JSON.stringify(value, null, 2)},`,
 	);
 
-export const downloadMediaExport = async () => {
-	const items = await getMediaItems();
+/** Downloads every media item, or only the given ids. Returns the count. */
+export const downloadMediaExport = async (ids?: readonly string[]) => {
+	const all = await getMediaItems();
+	const wanted = ids && new Set(ids);
+	const items = wanted ? all.filter((item) => wanted.has(item.id)) : all;
+	if (items.length === 0) return 0;
 	downloadJson(`moodmark_${fileDateStamp()}_media_count_${items.length}.json`, [
 		"{",
 		...fieldParts({

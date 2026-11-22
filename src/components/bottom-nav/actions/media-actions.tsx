@@ -1,23 +1,78 @@
 import { useStore } from "@nanostores/react";
+import { SelectionMenu } from "@/components/bottom-nav/actions/select-menu";
 import { TagFilterMenu } from "@/components/bottom-nav/actions/tags-menu";
-import { NavSearch } from "@/components/bottom-nav/base/nav-search";
 import {
+	NavRadioGroup,
+	NavRadioGroupItem,
+} from "@/components/bottom-nav/base/nav-radio-group";
+import { NavSearch } from "@/components/bottom-nav/base/nav-search";
+import { downloadMediaExport } from "@/lib/backup/export";
+import { deleteMediaWithUndo } from "@/lib/media/delete-undo";
+import {
+	$mediaColumns,
 	$mediaFavouriteOnly,
 	$mediaQuery,
+	$mediaSelectedIds,
 	$mediaSelectedTags,
+	$mediaVisibleIds,
 	clearMediaFilters,
+	MEDIA_COLUMN_COUNTS,
+	setMediaColumns,
 	setMediaQuery,
+	setMediaSelectedIds,
 	toggleMediaFavouriteOnly,
+	toggleMediaSelectAll,
 	toggleMediaTag,
+	type MediaColumnCount,
 } from "@/stores/media";
+
+const exportSelected = async (ids: string[]) =>
+	(await downloadMediaExport(ids)) > 0;
+
+const deleteSelected = async (ids: string[]) => {
+	await deleteMediaWithUndo(ids);
+	setMediaSelectedIds([]);
+};
+
+const handleColumnsChange = (value: string) => {
+	const columns = Number(value) as MediaColumnCount;
+	if (MEDIA_COLUMN_COUNTS.includes(columns)) setMediaColumns(columns);
+};
 
 export function MediaActions() {
 	const query = useStore($mediaQuery);
+	const columns = useStore($mediaColumns);
 	const selectedTags = useStore($mediaSelectedTags);
 	const favouriteOnly = useStore($mediaFavouriteOnly);
+	const selectedIds = useStore($mediaSelectedIds);
+	const visibleIds = useStore($mediaVisibleIds);
 
 	return (
 		<>
+			<SelectionMenu
+				noun="Item"
+				pluralNoun="Items"
+				selectedIds={selectedIds}
+				visibleIds={visibleIds}
+				onToggleSelectAll={toggleMediaSelectAll}
+				exportSelected={exportSelected}
+				deleteSelected={deleteSelected}
+			/>
+			<NavRadioGroup
+				value={String(columns)}
+				onValueChange={handleColumnsChange}
+				aria-label="Columns"
+			>
+				{MEDIA_COLUMN_COUNTS.map((count) => (
+					<NavRadioGroupItem
+						key={count}
+						value={String(count)}
+						aria-label={`${count} columns`}
+					>
+						<span className="text-sm font-semibold tabular-nums">{count}</span>
+					</NavRadioGroupItem>
+				))}
+			</NavRadioGroup>
 			<NavSearch
 				value={query}
 				onChange={setMediaQuery}

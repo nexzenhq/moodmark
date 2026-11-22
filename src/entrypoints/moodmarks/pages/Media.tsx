@@ -13,11 +13,16 @@ import { pruneMediaBlobs } from "@/lib/media/blobs";
 import { getMediaItems, MEDIA_KEY } from "@/lib/media/storage";
 import { getTags } from "@/lib/bookmarks/storage";
 import {
+	$mediaColumns,
 	$mediaFavouriteOnly,
 	$mediaQuery,
+	$mediaSelectedIds,
 	$mediaSelectedTags,
+	pruneMediaSelectedIds,
 	pruneMediaSelectedTags,
+	setMediaVisibleIds,
 } from "@/stores/media";
+import { $selectMenuOpen } from "@/stores/nav";
 import type { MediaItem } from "@/types";
 import type { MoodmarkPageMetadata } from "@/types/page-types";
 
@@ -41,6 +46,10 @@ const MediaPage = () => {
 	const query = useStore($mediaQuery);
 	const selectedTags = useStore($mediaSelectedTags);
 	const favouriteOnly = useStore($mediaFavouriteOnly);
+	const columns = useStore($mediaColumns);
+	const selectOpen = useStore($selectMenuOpen);
+	const selectedIds = useStore($mediaSelectedIds);
+	const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
 	const [items, setItems] = useState<MediaItem[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [openId, setOpenId] = useState<string | null>(null);
@@ -55,6 +64,11 @@ const MediaPage = () => {
 		[items, query, selectedTags, favouriteOnly],
 	);
 
+	// Select All in the nav selects what the board shows.
+	useEffect(() => {
+		setMediaVisibleIds(visibleItems.map((item) => item.id));
+	}, [visibleItems]);
+
 	// Storage reads can resolve out of order; only the newest one may apply.
 	const refresh = useCallback(() => {
 		const read = ++latestReadRef.current;
@@ -62,6 +76,7 @@ const MediaPage = () => {
 			if (read !== latestReadRef.current) return next;
 			setItems(next);
 			setIsLoading(false);
+			pruneMediaSelectedIds(next.map((item) => item.id));
 			return next;
 		});
 	}, []);
@@ -97,8 +112,15 @@ const MediaPage = () => {
 			)}
 			<MediaMasonry
 				items={visibleItems}
+				columns={columns}
 				renderItem={(item) => (
-					<MediaCard key={item.id} item={item} onOpen={setOpenId} />
+					<MediaCard
+						key={item.id}
+						item={item}
+						selectOpen={selectOpen}
+						selected={selectedIdSet.has(item.id)}
+						onOpen={setOpenId}
+					/>
 				)}
 			/>
 			<MediaLightbox

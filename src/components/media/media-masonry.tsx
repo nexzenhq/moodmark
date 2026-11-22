@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import type { MediaItem } from "@/types";
 
-/** Columns are at least this wide; there are as many as fit. */
-const MIN_COLUMN_WIDTH = 260;
+/** Narrow windows drop columns rather than go below this width. */
+const MIN_COLUMN_WIDTH = 180;
 const GAP = 24;
 /** Card text under the media: title row, plus the tag row when there are tags. */
 const CAPTION_HEIGHT = 64;
@@ -50,6 +50,8 @@ const placeItems = (
 
 type MediaMasonryProps = {
 	items: readonly MediaItem[];
+	/** The chosen number of columns. */
+	columns: number;
 	renderItem: (item: MediaItem) => ReactNode;
 };
 
@@ -58,7 +60,11 @@ type MediaMasonryProps = {
  * changes column (a size correction, an add or delete above it) keeps its
  * element: loaded images stay loaded and playing videos keep playing.
  */
-export const MediaMasonry = ({ items, renderItem }: MediaMasonryProps) => {
+export const MediaMasonry = ({
+	items,
+	columns,
+	renderItem,
+}: MediaMasonryProps) => {
 	const [width, setWidth] = useState(0);
 	const [heights, setHeights] = useState<ReadonlyMap<string, number>>(
 		() => new Map(),
@@ -109,7 +115,7 @@ export const MediaMasonry = ({ items, renderItem }: MediaMasonryProps) => {
 
 	const columnCount = Math.max(
 		1,
-		Math.floor((width + GAP) / (MIN_COLUMN_WIDTH + GAP)),
+		Math.min(columns, Math.floor((width + GAP) / (MIN_COLUMN_WIDTH + GAP))),
 	);
 	const columnWidth = (width - GAP * (columnCount - 1)) / columnCount;
 	const layout = useMemo(

@@ -1,5 +1,6 @@
 import { atom } from "nanostores";
 import { keepKnownTagFilters } from "@/components/moodmarks/filters";
+import { $selectMenuOpen } from "@/stores/nav";
 
 export const $mediaQuery = atom("");
 export const $mediaSelectedTags = atom<string[]>([]);
@@ -34,3 +35,58 @@ export const pruneMediaSelectedTags = (available: string[]) => {
 	const next = keepKnownTagFilters(current, available);
 	if (next.length !== current.length) $mediaSelectedTags.set(next);
 };
+
+export const MEDIA_COLUMN_COUNTS = [3, 4, 5] as const;
+export type MediaColumnCount = (typeof MEDIA_COLUMN_COUNTS)[number];
+export const $mediaColumns = atom<MediaColumnCount>(4);
+
+export const setMediaColumns = (columns: MediaColumnCount) => {
+	$mediaColumns.set(columns);
+};
+
+/** Selection for the bulk select menu; cleared when the menu closes. */
+export const $mediaSelectedIds = atom<string[]>([]);
+/** Items the board shows after filters, for Select All. */
+export const $mediaVisibleIds = atom<string[]>([]);
+
+const sameIds = (left: string[], right: string[]) =>
+	left.length === right.length &&
+	left.every((id, index) => id === right[index]);
+
+export const setMediaVisibleIds = (ids: string[]) => {
+	if (sameIds($mediaVisibleIds.get(), ids)) return;
+	$mediaVisibleIds.set(ids);
+};
+
+export const setMediaSelectedIds = (ids: string[]) => {
+	$mediaSelectedIds.set(ids);
+};
+
+export const setMediaSelectedId = (id: string, selected: boolean) => {
+	const current = $mediaSelectedIds.get();
+	if (selected === current.includes(id)) return;
+	$mediaSelectedIds.set(
+		selected ? [...current, id] : current.filter((item) => item !== id),
+	);
+};
+
+export const pruneMediaSelectedIds = (available: string[]) => {
+	const current = $mediaSelectedIds.get();
+	const allowed = new Set(available);
+	const next = current.filter((id) => allowed.has(id));
+	if (next.length !== current.length) $mediaSelectedIds.set(next);
+};
+
+export const toggleMediaSelectAll = () => {
+	const visible = $mediaVisibleIds.get();
+	const selected = $mediaSelectedIds.get();
+	const allSelected =
+		visible.length > 0 &&
+		selected.length === visible.length &&
+		visible.every((id) => selected.includes(id));
+	$mediaSelectedIds.set(allSelected ? [] : [...visible]);
+};
+
+$selectMenuOpen.listen((open) => {
+	if (!open) $mediaSelectedIds.set([]);
+});
