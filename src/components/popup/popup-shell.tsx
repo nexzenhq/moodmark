@@ -16,7 +16,7 @@ export const PopupShell = ({
 	return (
 		<div
 			className={cn(
-				"flex w-96 max-w-[320px] flex-col bg-cover bg-position-[center_30%] bg-no-repeat p-5 text-foreground",
+				"flex w-96 max-w-[360px] flex-col bg-cover bg-position-[center_30%] bg-no-repeat p-5 text-foreground",
 				className,
 			)}
 			style={{

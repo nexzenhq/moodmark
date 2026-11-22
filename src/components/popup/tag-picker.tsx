@@ -5,6 +5,7 @@ import { badgeVariants } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { addTag, removeTag, renameTag } from "@/lib/bookmarks/storage";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
 	findCanonicalTag,
 	hasTag,
@@ -95,37 +96,38 @@ export const TagPicker = ({
 
 	return (
 		<>
-			<div className="mb-2 flex flex-wrap gap-1">
-				{showFavourite ? (
-					<button
-						type="button"
-						onClick={() => onFavouriteChange(!favourite)}
-						aria-pressed={favourite}
-						className={cn(
-							badgeVariants({ variant: favourite ? "default" : "secondary" }),
-							"px-3 [&>svg]:size-3!",
-							favourite && "px-[13px] font-bold",
-						)}
-					>
-						<Heart className={cn(favourite && "fill-current")} />
-						<span className="sr-only">Favourite</span>
-					</button>
-				) : null}
-				{allTags.map((tag) => (
-					<InteractivePill
-						key={tag}
-						tag={tag}
-						selected={selectedTags.includes(tag)}
-						editing={editingTag === tag}
-						onClick={() => handleTagToggle(tag)}
-						onEdit={() => setEditingTag(tag)}
-						onDelete={() => void handleDeleteTag(tag)}
-						onRename={(next) => void handleRenameTag(tag, next)}
-						onCancelEdit={() => setEditingTag(null)}
-					/>
-				))}
-			</div>
-
+			<ScrollArea className="mb-2 w-full shrink-0 **:data-[slot=scroll-area-viewport]:max-h-32 **:data-[slot=scroll-area-viewport]:scroll-fade **:data-[slot=scroll-area-viewport]:[--scroll-fade-reveal:--spacing(6)]">
+				<div className="flex flex-wrap gap-1 pr-3">
+					{showFavourite ? (
+						<button
+							type="button"
+							onClick={() => onFavouriteChange(!favourite)}
+							aria-pressed={favourite}
+							className={cn(
+								badgeVariants({ variant: favourite ? "default" : "secondary" }),
+								"px-3 [&>svg]:size-3!",
+								favourite && "px-[13px] font-bold",
+							)}
+						>
+							<Heart className={cn(favourite && "fill-current")} />
+							<span className="sr-only">Favourite</span>
+						</button>
+					) : null}
+					{allTags.map((tag) => (
+						<InteractivePill
+							key={tag}
+							tag={tag}
+							selected={selectedTags.includes(tag)}
+							editing={editingTag === tag}
+							onClick={() => handleTagToggle(tag)}
+							onEdit={() => setEditingTag(tag)}
+							onDelete={() => void handleDeleteTag(tag)}
+							onRename={(next) => void handleRenameTag(tag, next)}
+							onCancelEdit={() => setEditingTag(null)}
+						/>
+					))}
+				</div>
+			</ScrollArea>
 			<div className="mb-6 flex gap-1">
 				<Input
 					className="flex-1"
