@@ -20,6 +20,7 @@ import { updateMediaItem } from "@/lib/media/storage";
 import type { MediaItem } from "@/types";
 import { hostOf, mediaLabel } from "./filters";
 import { MediaPreview } from "./media-preview";
+import { Zoomable } from "./zoomable";
 
 type EditMediaDrawerProps = {
 	item: MediaItem | null;
@@ -28,6 +29,13 @@ type EditMediaDrawerProps = {
 };
 
 type BusyAction = "save" | "delete";
+
+/** Label, then the page's site when it isn't already the label. */
+const describeItem = (item: MediaItem) => {
+	const label = mediaLabel(item);
+	const host = hostOf(item.pageUrl);
+	return host && host !== label ? `${label} · ${host}` : label;
+};
 
 /** The Moodmarks edit drawer's layout, for an image or video. */
 export const EditMediaDrawer = ({
@@ -130,12 +138,14 @@ const EditMediaForm = ({
 				aria-label={`${noun} preview`}
 				className="dark hidden min-w-0 flex-1 items-center justify-center p-6 md:flex"
 			>
-				<div className="pointer-events-auto overflow-hidden rounded-xl">
-					<MediaPreview
-						item={item}
-						variant="lightbox"
-						className="max-h-[85svh] w-auto max-w-full object-contain"
-					/>
+				<div className="pointer-events-auto max-w-full">
+					<Zoomable>
+						<MediaPreview
+							item={item}
+							variant="lightbox"
+							className="max-h-[78svh] w-auto max-w-full object-contain"
+						/>
+					</Zoomable>
 				</div>
 			</section>
 			<div className="pointer-events-auto ml-auto flex w-3/4 shrink-0 flex-col rounded-xl border border-border bg-background sm:max-w-md dark:bg-popover">
@@ -143,8 +153,7 @@ const EditMediaForm = ({
 					<div className="flex min-w-0 flex-col gap-1">
 						<DrawerTitle>Edit {noun}</DrawerTitle>
 						<DrawerDescription className="truncate">
-							{mediaLabel(item)}
-							{hostOf(item.pageUrl) && ` · ${hostOf(item.pageUrl)}`}
+							{describeItem(item)}
 						</DrawerDescription>
 					</div>
 					<DrawerClose asChild>
