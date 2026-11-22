@@ -14,16 +14,24 @@ import type { MediaItem } from "@/types";
 
 const COPIED_MS = 1500;
 
-/** An input with a button that copies its value. */
-export const CopyableInput = ({
-	value,
-	copyLabel,
+type CopyButtonProps = Omit<
+	ComponentProps<typeof Button>,
+	"onClick" | "children"
+> & {
+	/** What to copy; the button is unavailable while it's empty. */
+	text: string;
+	label: string;
+};
+
+/** Copies `text`, showing a check for a moment once it has. */
+export const CopyButton = ({
+	text,
+	label,
 	className,
 	...props
-}: ComponentProps<typeof Input> & { value: string; copyLabel: string }) => {
+}: CopyButtonProps) => {
 	const [copied, setCopied] = useState(false);
 	const copiedTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-	const text = value.trim();
 
 	const handleCopy = async () => {
 		try {
@@ -38,23 +46,39 @@ export const CopyableInput = ({
 	};
 
 	return (
-		<div className="relative">
-			<Input value={value} className={cn("pr-10", className)} {...props} />
-			<Button
-				type="button"
-				variant="ghost"
-				size="icon-sm"
-				title={copied ? "Copied" : copyLabel}
-				aria-label={copied ? "Copied" : copyLabel}
-				disabled={!text}
-				onClick={() => void handleCopy()}
-				className="absolute top-1/2 right-1.5 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-			>
-				{copied ? <Check /> : <Copy />}
-			</Button>
-		</div>
+		<Button
+			type="button"
+			variant="ghost"
+			size="icon-sm"
+			title={copied ? "Copied" : label}
+			aria-label={copied ? "Copied" : label}
+			disabled={!text}
+			onClick={() => void handleCopy()}
+			className={cn("text-muted-foreground hover:text-foreground", className)}
+			{...props}
+		>
+			{copied ? <Check /> : <Copy />}
+		</Button>
 	);
 };
+
+/** An input with a button that copies its value. */
+export const CopyableInput = ({
+	value,
+	copyLabel,
+	className,
+	...props
+}: ComponentProps<typeof Input> & { value: string; copyLabel: string }) => (
+	<div className="relative">
+		<Input value={value} className={cn("pr-10", className)} {...props} />
+		{/* Centred by margin: a pressed button nudges itself with a translate. */}
+		<CopyButton
+			text={value.trim()}
+			label={copyLabel}
+			className="absolute inset-y-0 right-1.5 my-auto"
+		/>
+	</div>
+);
 
 type MediaDetailsProps = {
 	item: MediaItem;

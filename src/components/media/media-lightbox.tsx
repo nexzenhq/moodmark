@@ -33,7 +33,8 @@ import { deleteMediaWithUndo } from "@/lib/media/delete-undo";
 import { updateMediaItem } from "@/lib/media/storage";
 import { cn } from "@/lib/utils";
 import type { MediaItem } from "@/types";
-import { hostOf, mediaLabel } from "./filters";
+import { mediaLabel } from "./filters";
+import { CopyButton } from "./media-details";
 import { mediaOpenUrl } from "./media-card";
 import { MediaPreview } from "./media-preview";
 import { Zoomable } from "./zoomable";
@@ -102,14 +103,10 @@ export const MediaLightbox = ({
 		void deleteMediaWithUndo([item.id]);
 	};
 
-	const details = item
-		? [
-				hostOf(item.pageUrl) || hostOf(item.url) || "Saved locally",
-				item.width && item.height ? `${item.width} × ${item.height}` : "",
-			]
-				.filter(Boolean)
-				.join(" · ")
-		: "";
+	// The page it came from, else the file itself.
+	const link = item ? item.pageUrl || item.url : "";
+	const size =
+		item?.width && item.height ? `${item.width} × ${item.height}` : "";
 
 	return (
 		<Dialog
@@ -127,16 +124,43 @@ export const MediaLightbox = ({
 			>
 				{item && (
 					<>
-						<header className="pointer-events-auto flex items-start justify-between gap-4 px-6 pt-4 pb-2">
-							<div className="min-w-0">
-								<DialogTitle className="truncate text-base font-semibold text-white">
+						{/* One row: everything below it goes to the media. */}
+						<header className="pointer-events-auto flex items-center justify-between gap-4 px-6 pt-4 pb-2">
+							<div className="flex min-w-0 flex-1 items-center gap-3">
+								<DialogTitle className="max-w-[40%] shrink-0 truncate text-base font-semibold text-white">
 									{mediaLabel(item)}
 								</DialogTitle>
-								<DialogDescription className="truncate text-sm text-white/60">
-									{details}
+								<DialogDescription asChild>
+									<div className="flex min-w-0 items-center gap-3 text-sm text-white/60">
+										{link && (
+											<span className="flex min-w-0 items-center gap-0.5">
+												<a
+													href={link}
+													target="_blank"
+													rel="noopener noreferrer"
+													title={link}
+													className="truncate hover:text-white hover:underline"
+												>
+													{link}
+												</a>
+												<CopyButton
+													text={link}
+													label="Copy link"
+													className="shrink-0 text-white/60 hover:bg-white/10 hover:text-white"
+												/>
+											</span>
+										)}
+										{size && (
+											<span className="shrink-0 tabular-nums">{size}</span>
+										)}
+										{!link && !size && <span>Saved locally</span>}
+									</div>
 								</DialogDescription>
 								{item.tags.length > 0 && (
-									<BoardCardTagList tags={item.tags} className="mt-2" />
+									<BoardCardTagList
+										tags={item.tags}
+										className="shrink-0 flex-nowrap"
+									/>
 								)}
 							</div>
 							<div className="flex shrink-0 gap-1">
@@ -201,7 +225,7 @@ export const MediaLightbox = ({
 									key={item.id}
 									item={item}
 									variant="lightbox"
-									className="h-[calc(100svh-15rem)] w-auto max-w-full object-contain"
+									className="h-[calc(100svh-12.5rem)] w-auto max-w-full object-contain"
 								/>
 							</Zoomable>
 							<SideArrow
