@@ -25,6 +25,13 @@ import { hostOf, mediaLabel } from "./filters";
 import { mediaOpenUrl } from "./media-card";
 import { MediaPreview } from "./media-preview";
 
+/**
+ * Previous and Next at either end look disabled but stay focusable: a
+ * disabled button drops focus out of the lightbox, and the arrow keys with it.
+ */
+const EDGE_BUTTON_CLASS =
+	"size-8 aria-disabled:cursor-default aria-disabled:opacity-50 aria-disabled:hover:bg-secondary";
+
 type MediaLightboxProps = {
 	/** The items the board is showing, in order; arrows move through them. */
 	items: MediaItem[];
@@ -93,8 +100,8 @@ export const MediaLightbox = ({
 							<div className="flex shrink-0 gap-0.5">
 								<Button
 									variant="secondary"
-									className="size-8"
-									disabled={!previous}
+									className={EDGE_BUTTON_CLASS}
+									aria-disabled={!previous}
 									aria-label="Previous"
 									onClick={() => previous && onOpenChange(previous.id)}
 								>
@@ -102,8 +109,8 @@ export const MediaLightbox = ({
 								</Button>
 								<Button
 									variant="secondary"
-									className="size-8"
-									disabled={!next}
+									className={EDGE_BUTTON_CLASS}
+									aria-disabled={!next}
 									aria-label="Next"
 									onClick={() => next && onOpenChange(next.id)}
 								>
