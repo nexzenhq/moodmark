@@ -228,10 +228,11 @@ const EditMediaForm = ({
 				</div>
 			</section>
 			<div className="pointer-events-auto ml-auto flex w-3/4 shrink-0 flex-col rounded-xl border border-border bg-background sm:max-w-90 dark:bg-popover">
-				<DrawerHeader className="flex-row items-start justify-between gap-3 group-data-[vaul-drawer-direction=bottom]/drawer-content:text-left">
+				<DrawerHeader className="flex-row items-center justify-between gap-3 group-data-[vaul-drawer-direction=bottom]/drawer-content:text-left">
 					<div className="flex min-w-0 flex-col gap-1">
 						<DrawerTitle>Edit {noun}</DrawerTitle>
-						<DrawerDescription className="truncate">
+						{/* Named for screen readers; the fields below say the rest. */}
+						<DrawerDescription className="sr-only">
 							{describeItem(item)}
 						</DrawerDescription>
 					</div>

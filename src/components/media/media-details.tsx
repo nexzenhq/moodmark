@@ -66,15 +66,20 @@ type MediaDetailsProps = {
 
 /** Dimensions, file size and type of what the preview shows. */
 export const MediaDetails = ({ item, url, naturalSize }: MediaDetailsProps) => {
-	const { id, kind, stored } = item;
-	const key = stored ? `stored:${id}` : url;
+	const { id, stored } = item;
+	// A video with no file link shows its poster, so the details describe the
+	// poster: an image.
+	const showsPoster = item.kind === "video" && !url;
+	const fileUrl = showsPoster ? (item.posterUrl ?? "") : url;
+	const kind = showsPoster ? "image" : item.kind;
+	const key = stored ? `stored:${id}` : fileUrl;
 	const [info, setInfo] = useState<{ key: string; value: MediaFileInfo }>();
 
 	// The size and type live on the site or in the kept copy: an external read
 	// for whatever the preview currently shows.
 	useEffect(() => {
 		let current = true;
-		void getMediaFileInfo({ id, kind, stored }, url)
+		void getMediaFileInfo({ id, kind, stored }, fileUrl)
 			.catch((): MediaFileInfo => ({}))
 			.then((value) => {
 				if (current) setInfo({ key, value });
@@ -82,18 +87,12 @@ export const MediaDetails = ({ item, url, naturalSize }: MediaDetailsProps) => {
 		return () => {
 			current = false;
 		};
-	}, [key, id, kind, stored, url]);
+	}, [key, id, kind, stored, fileUrl]);
 
 	const loading = info?.key !== key;
-	// A video with no file link shows its poster; the poster's size isn't
-	// the video's.
-	const sized = kind === "image" || Boolean(url);
-	const width = sized
-		? (naturalSize?.width ?? (url === item.url ? item.width : undefined))
-		: undefined;
-	const height = sized
-		? (naturalSize?.height ?? (url === item.url ? item.height : undefined))
-		: undefined;
+	const savedSize = url === item.url;
+	const width = naturalSize?.width ?? (savedSize ? item.width : undefined);
+	const height = naturalSize?.height ?? (savedSize ? item.height : undefined);
 
 	const rows = [
 		{
