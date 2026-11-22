@@ -1,10 +1,19 @@
-import type { KeyboardEvent } from "react";
+import {
+	useEffect,
+	useRef,
+	useState,
+	type KeyboardEvent,
+	type ReactNode,
+} from "react";
 import {
 	ChevronLeft,
 	ChevronRight,
+	Film,
 	Heart,
+	ImageOff,
 	SquareArrowOutUpRight,
 	Trash2,
+	X,
 } from "lucide-react";
 import {
 	BoardCardTagList,
@@ -13,10 +22,13 @@ import {
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
+	DialogClose,
 	DialogContent,
 	DialogDescription,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { useMediaSrc } from "@/hooks/use-media-src";
+import { useNearViewport } from "@/hooks/use-near-viewport";
 import { deleteMediaWithUndo } from "@/lib/media/delete-undo";
 import { updateMediaItem } from "@/lib/media/storage";
 import { cn } from "@/lib/utils";
@@ -24,13 +36,14 @@ import type { MediaItem } from "@/types";
 import { hostOf, mediaLabel } from "./filters";
 import { mediaOpenUrl } from "./media-card";
 import { MediaPreview } from "./media-preview";
+import { Zoomable } from "./zoomable";
 
-/**
- * Previous and Next at either end look disabled but stay focusable: a
- * disabled button drops focus out of the lightbox, and the arrow keys with it.
- */
-const EDGE_BUTTON_CLASS =
-	"size-8 aria-disabled:cursor-default aria-disabled:opacity-50 aria-disabled:hover:bg-secondary";
+/** How close to a side, as a share of the stage's width, shows its arrow. */
+const SIDE_ZONE = 0.22;
+
+type Side = "previous" | "next";
+
+const BAR_BUTTON_CLASS = "size-9 bg-white/10 text-white hover:bg-white/20";
 
 type MediaLightboxProps = {
 	/** The items the board is showing, in order; arrows move through them. */
@@ -48,6 +61,34 @@ export const MediaLightbox = ({
 	const item = items[index];
 	const previous = items[index - 1];
 	const next = items[index + 1];
+	const open = Boolean(item);
+	const stageRef = useRef<HTMLDivElement>(null);
+	const [nearSide, setNearSide] = useState<Side | null>(null);
+
+	// Like a photo viewer: an arrow shows only while the pointer is near its
+	// side. The pointer moves over the page, not one element, so it's followed
+	// on the window while the viewer is open.
+	useEffect(() => {
+		if (!open) return;
+		const handlePointerMove = (event: PointerEvent) => {
+			const stage = stageRef.current?.getBoundingClientRect();
+			if (!stage) return;
+			const inside =
+				event.clientY >= stage.top && event.clientY <= stage.bottom;
+			const x = (event.clientX - stage.left) / stage.width;
+			setNearSide(
+				!inside
+					? null
+					: x <= SIDE_ZONE
+						? "previous"
+						: x >= 1 - SIDE_ZONE
+							? "next"
+							: null,
+			);
+		};
+		window.addEventListener("pointermove", handlePointerMove);
+		return () => window.removeEventListener("pointermove", handlePointerMove);
+	}, [open]);
 
 	const handleKeyDown = (event: KeyboardEvent) => {
 		if (event.key === "ArrowLeft" && previous) onOpenChange(previous.id);
@@ -56,68 +97,51 @@ export const MediaLightbox = ({
 
 	const handleDelete = () => {
 		if (!item) return;
-		// Stay in the lightbox on the next item, if there is one.
+		// Stay in the viewer on the next item, if there is one.
 		onOpenChange(next?.id ?? previous?.id ?? null);
 		void deleteMediaWithUndo([item.id]);
 	};
 
+	const details = item
+		? [
+				hostOf(item.pageUrl) || hostOf(item.url) || "Saved locally",
+				item.width && item.height ? `${item.width} × ${item.height}` : "",
+			]
+				.filter(Boolean)
+				.join(" · ")
+		: "";
+
 	return (
 		<Dialog
-			open={Boolean(item)}
-			onOpenChange={(open) => {
-				if (!open) onOpenChange(null);
+			open={open}
+			onOpenChange={(nextOpen) => {
+				if (!nextOpen) onOpenChange(null);
 			}}
 		>
 			<DialogContent
+				showCloseButton={false}
 				onKeyDown={handleKeyDown}
-				className="flex max-h-[94svh] w-auto max-w-[min(94vw,1600px)] flex-col gap-3 bg-transparent p-0 ring-0 sm:max-w-[min(94vw,1600px)]"
+				// Full screen, letting clicks through to the overlay (which closes
+				// the viewer) everywhere but the bars, arrows and media.
+				className="pointer-events-none! top-0 left-0 flex h-svh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none bg-black/60 p-0 text-white ring-0 sm:max-w-none"
 			>
 				{item && (
 					<>
-						<div className="flex min-h-0 items-center justify-center overflow-hidden rounded-xl">
-							<MediaPreview
-								key={item.id}
-								item={item}
-								variant="lightbox"
-								className="max-h-[80svh] w-auto max-w-full object-contain"
-							/>
-						</div>
-						<div className="flex items-center justify-between gap-4 rounded-xl bg-dialog p-3 text-dialog-foreground">
+						<header className="pointer-events-auto flex items-start justify-between gap-4 px-6 pt-4 pb-2">
 							<div className="min-w-0">
-								<DialogTitle className="truncate text-base font-semibold">
+								<DialogTitle className="truncate text-base font-semibold text-white">
 									{mediaLabel(item)}
 								</DialogTitle>
-								<DialogDescription className="truncate text-sm">
-									{hostOf(item.pageUrl) || hostOf(item.url) || "Saved locally"}
-									{item.width && item.height
-										? ` · ${item.width}×${item.height}`
-										: ""}
+								<DialogDescription className="truncate text-sm text-white/60">
+									{details}
 								</DialogDescription>
 								{item.tags.length > 0 && (
 									<BoardCardTagList tags={item.tags} className="mt-2" />
 								)}
 							</div>
-							<div className="flex shrink-0 gap-0.5">
-								<Button
-									variant="secondary"
-									className={EDGE_BUTTON_CLASS}
-									aria-disabled={!previous}
-									aria-label="Previous"
-									onClick={() => previous && onOpenChange(previous.id)}
-								>
-									<ChevronLeft />
-								</Button>
-								<Button
-									variant="secondary"
-									className={EDGE_BUTTON_CLASS}
-									aria-disabled={!next}
-									aria-label="Next"
-									onClick={() => next && onOpenChange(next.id)}
-								>
-									<ChevronRight />
-								</Button>
+							<div className="flex shrink-0 gap-1">
 								{mediaOpenUrl(item) && (
-									<Button asChild variant="secondary" className="size-8">
+									<Button asChild variant="ghost" className={BAR_BUTTON_CLASS}>
 										<a
 											href={mediaOpenUrl(item)}
 											target="_blank"
@@ -129,14 +153,17 @@ export const MediaLightbox = ({
 									</Button>
 								)}
 								<Button
-									variant="secondary"
+									variant="ghost"
 									aria-pressed={item.favourite}
 									title={
 										item.favourite
 											? "Remove from favourites"
 											: "Add to favourites"
 									}
-									className={favouriteButtonClass(item.favourite)}
+									className={cn(
+										BAR_BUTTON_CLASS,
+										item.favourite && favouriteButtonClass(true),
+									)}
 									onClick={() =>
 										void updateMediaItem(item.id, {
 											favourite: !item.favourite,
@@ -146,18 +173,197 @@ export const MediaLightbox = ({
 									<Heart className={cn(item.favourite && "fill-current")} />
 								</Button>
 								<Button
-									variant="secondary"
-									className="size-8"
+									variant="ghost"
+									className={BAR_BUTTON_CLASS}
 									title="Delete"
 									onClick={handleDelete}
 								>
 									<Trash2 />
 								</Button>
+								<DialogClose asChild>
+									<Button
+										variant="ghost"
+										className={BAR_BUTTON_CLASS}
+										title="Close"
+									>
+										<X />
+									</Button>
+								</DialogClose>
 							</div>
+						</header>
+
+						<div
+							ref={stageRef}
+							className="relative flex min-h-0 flex-1 px-20 py-2"
+						>
+							<Zoomable key={item.id}>
+								<MediaPreview
+									key={item.id}
+									item={item}
+									variant="lightbox"
+									className="h-[calc(100svh-15rem)] w-auto max-w-full object-contain"
+								/>
+							</Zoomable>
+							<SideArrow
+								side="previous"
+								target={previous}
+								visible={nearSide === "previous"}
+								onGo={onOpenChange}
+							>
+								<ChevronLeft />
+							</SideArrow>
+							<SideArrow
+								side="next"
+								target={next}
+								visible={nearSide === "next"}
+								onGo={onOpenChange}
+							>
+								<ChevronRight />
+							</SideArrow>
 						</div>
+
+						<ThumbnailStrip
+							items={items}
+							currentId={item.id}
+							onSelect={onOpenChange}
+						/>
 					</>
 				)}
 			</DialogContent>
 		</Dialog>
+	);
+};
+
+type SideArrowProps = {
+	side: Side;
+	/** The item it goes to; none at either end. */
+	target: MediaItem | undefined;
+	visible: boolean;
+	onGo: (id: string) => void;
+	children: ReactNode;
+};
+
+/**
+ * At an end the arrow is unavailable but stays focusable: a disabled button
+ * would drop focus out of the viewer, and the arrow keys with it.
+ */
+const SideArrow = ({
+	side,
+	target,
+	visible,
+	onGo,
+	children,
+}: SideArrowProps) => {
+	const shown = visible && Boolean(target);
+	return (
+		<Button
+			variant="ghost"
+			aria-label={side === "previous" ? "Previous" : "Next"}
+			aria-disabled={!target}
+			onClick={() => target && onGo(target.id)}
+			className={cn(
+				"absolute top-1/2 -mt-6 size-12 rounded-full bg-black/55 text-white backdrop-blur-sm transition-opacity duration-150 hover:bg-black/75 [&_svg:not([class*='size-'])]:size-6",
+				side === "previous" ? "left-4" : "right-4",
+				shown
+					? "pointer-events-auto opacity-100"
+					: "pointer-events-none opacity-0",
+				target && "focus-visible:pointer-events-auto focus-visible:opacity-100",
+			)}
+		>
+			{children}
+		</Button>
+	);
+};
+
+type ThumbnailStripProps = {
+	items: MediaItem[];
+	currentId: string;
+	onSelect: (id: string) => void;
+};
+
+/** Every item the board shows, so the neighbours are visible at a glance. */
+const ThumbnailStrip = ({
+	items,
+	currentId,
+	onSelect,
+}: ThumbnailStripProps) => (
+	<nav
+		aria-label="All images & videos"
+		className="pointer-events-auto flex shrink-0 [scrollbar-width:none] justify-center-safe gap-1.5 overflow-x-auto px-6 pt-2 pb-4"
+	>
+		{items.map((item) => (
+			<Thumbnail
+				key={item.id}
+				item={item}
+				current={item.id === currentId}
+				onSelect={onSelect}
+			/>
+		))}
+	</nav>
+);
+
+/** Keeps the current thumbnail in view as the viewer moves. */
+const scrollIntoViewRef = (element: HTMLButtonElement | null) => {
+	element?.scrollIntoView({
+		behavior: "smooth",
+		block: "nearest",
+		inline: "center",
+	});
+};
+
+const Thumbnail = ({
+	item,
+	current,
+	onSelect,
+}: {
+	item: MediaItem;
+	current: boolean;
+	onSelect: (id: string) => void;
+}) => {
+	const { ref, near } = useNearViewport<HTMLSpanElement>("200px");
+	const src = useMediaSrc(item, near);
+	const [failed, setFailed] = useState(false);
+	const imageSrc = item.kind === "video" ? item.posterUrl : src;
+	const label = mediaLabel(item);
+
+	return (
+		<button
+			type="button"
+			ref={current ? scrollIntoViewRef : undefined}
+			title={label}
+			aria-label={`View ${label}`}
+			aria-current={current || undefined}
+			onClick={() => onSelect(item.id)}
+			className={cn(
+				"relative size-14 shrink-0 overflow-hidden rounded-md bg-white/10 transition-[opacity,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+				current
+					? "opacity-100 ring-2 ring-primary"
+					: "opacity-55 hover:opacity-100",
+			)}
+		>
+			<span ref={ref} className="absolute inset-0 grid place-items-center">
+				{near && imageSrc && !failed ? (
+					<img
+						src={imageSrc}
+						alt=""
+						draggable={false}
+						onError={() => setFailed(true)}
+						className="size-full object-cover"
+					/>
+				) : near && item.kind === "video" && item.url && !failed ? (
+					<video
+						src={item.url}
+						muted
+						preload="metadata"
+						onError={() => setFailed(true)}
+						className="size-full object-cover"
+					/>
+				) : item.kind === "video" ? (
+					<Film className="size-4 text-white/50" />
+				) : (
+					<ImageOff className="size-4 text-white/50" />
+				)}
+			</span>
+		</button>
 	);
 };
