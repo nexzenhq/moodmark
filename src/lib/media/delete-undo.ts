@@ -1,5 +1,5 @@
 import { offerUndo } from "@/lib/undo";
-import { deleteMediaBlobs } from "./blobs";
+import { deleteMediaBlobs, touchMediaBlobs } from "./blobs";
 import { removeMediaItems, restoreMediaItems } from "./storage";
 
 const plural = (count: number) => (count === 1 ? "" : "s");
@@ -9,6 +9,8 @@ const plural = (count: number) => (count === 1 ? "" : "s");
  * undo is gone, then deleted.
  */
 export const deleteMediaWithUndo = async (ids: readonly string[]) => {
+	// Before the items go, so a prune never sees them gone with old bytes.
+	await touchMediaBlobs(ids);
 	const { removed, previousOrder } = await removeMediaItems(ids);
 	if (removed.length === 0) return;
 

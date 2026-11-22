@@ -11,8 +11,9 @@ const DB_NAME = "moodmark-media";
 const STORE_NAME = "files";
 /**
  * A record with no matching item is deleted by `pruneMediaBlobs`, unless it
- * is younger than this: the save window writes the bytes before the item,
- * and a deleted item's bytes wait out its undo toast.
+ * was saved or touched more recently than this: the save window writes the
+ * bytes before the item, and a deleted item's bytes wait out its undo toast
+ * (`touchMediaBlobs` restarts the clock on delete).
  */
 const ORPHAN_GRACE_MS = 10 * 60 * 1000;
 
@@ -60,6 +61,24 @@ export const putMediaBlob = async (id: string, blob: Blob) => {
 	const store = await getStore("readwrite");
 	await requestToPromise(store.put(record));
 	forgetUrl(id);
+};
+
+/**
+ * Restarts the orphan grace period, so no tab prunes the bytes of items
+ * that were just deleted while their delete can still be undone.
+ */
+export const touchMediaBlobs = async (ids: readonly string[]) => {
+	if (ids.length === 0) return;
+	const store = await getStore("readwrite");
+	await Promise.all(
+		ids.map(async (id) => {
+			const record = await requestToPromise<MediaBlobRecord | undefined>(
+				store.get(id),
+			);
+			if (record)
+				await requestToPromise(store.put({ ...record, savedAt: Date.now() }));
+		}),
+	);
 };
 
 export const getMediaBlob = async (id: string): Promise<Blob | undefined> => {
