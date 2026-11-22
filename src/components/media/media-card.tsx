@@ -62,7 +62,7 @@ export const MediaCard = memo(function MediaCard({
 			</div>
 
 			<div className="mt-2 flex flex-col gap-3 px-1">
-				<div className="flex w-full items-center justify-between gap-3">
+				<div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
 					<div className="flex min-w-0 flex-col">
 						<p className="truncate text-base font-semibold text-foreground">
 							{label}
