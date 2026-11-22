@@ -138,3 +138,13 @@ export const getMediaSaveMode = async (): Promise<MediaSaveMode> =>
 
 export const setMediaSaveMode = async (mode: MediaSaveMode) =>
 	storage.setItem(MEDIA_SAVE_MODE_ITEM, mode);
+
+const MEDIA_DISPLAY_ITEM = "local:moodmark_media_display" as const;
+
+/** The media board's eye menu choices, kept between visits. */
+export const getMediaDisplayPreference = async () =>
+	storage.getItem<Record<string, unknown>>(MEDIA_DISPLAY_ITEM);
+
+export const setMediaDisplayPreference = async (
+	display: Record<string, boolean>,
+) => storage.setItem(MEDIA_DISPLAY_ITEM, display);
