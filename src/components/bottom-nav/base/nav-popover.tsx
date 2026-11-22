@@ -31,6 +31,10 @@ function NavPopoverAnchor({
 	return <PopoverAnchor {...props} />;
 }
 
+/** The panel's tinted, blurred glass, shared by the panel and its arrow. */
+const panelGlassClassName =
+	"bg-[#1F1F1F]/80 backdrop-blur-[32px] dark:bg-[#1F1F1F]/75";
+
 function NavPopoverContent({
 	className,
 	children,
@@ -42,28 +46,57 @@ function NavPopoverContent({
 }) {
 	return (
 		<PopoverContent
-			className={cn(navPopoverContentClassName, className)}
+			className={cn(
+				navPopoverContentClassName,
+				// The glass moves to a layer, so the panel isn't a backdrop root
+				// and the arrow can blur the page behind it too.
+				arrow &&
+					"isolate bg-transparent backdrop-blur-none dark:bg-transparent",
+				className,
+			)}
 			{...props}
 		>
+			{arrow && (
+				<span
+					aria-hidden
+					className={cn(
+						"pointer-events-none absolute inset-0 -z-10 rounded-[12px]",
+						panelGlassClassName,
+					)}
+				/>
+			)}
 			<Noise className="-z-10 rounded-[12px]" />
 			{children}
 			{arrow && (
-				// Same tint and border as the panel, with no edge along the panel,
-				// so the point reads as part of it.
-				<PopoverArrow asChild width={16} height={8}>
-					<svg
-						viewBox="0 0 16 8"
-						className="-mt-px overflow-visible"
-						aria-hidden
-					>
-						<path d="M0 0 L8 8 L16 0 Z" className="fill-[#1F1F1F]/75" />
-						<path
-							d="M0 0 L8 8 L16 0"
-							fill="none"
-							className="stroke-[#363636]"
-							strokeWidth={1}
-						/>
-					</svg>
+				// The same glass and grain clipped to a triangle, so the point
+				// is drawn exactly like the panel; it overlaps the panel's edge
+				// by a pixel so no border shows across its base.
+				<PopoverArrow asChild>
+					<span className="relative -mt-px block h-2 w-4">
+						{/* A blur only samples what's under its own box: this one
+						    reaches well into the panel so the point blurs the same
+						    area as the panel above it, then shows only the point. */}
+						<span
+							className={cn(
+								"absolute -inset-x-6 -top-8 bottom-0 [clip-path:polygon(24px_32px,40px_32px,32px_40px)]",
+								panelGlassClassName,
+							)}
+						>
+							<Noise />
+						</span>
+						<svg
+							viewBox="0 0 16 8"
+							aria-hidden
+							className="absolute inset-0 size-full overflow-visible"
+						>
+							<path
+								d="M0 0 L8 8 L16 0"
+								fill="none"
+								className="stroke-[#363636]"
+								strokeWidth={1}
+							/>
+						</svg>
+					</span>
 				</PopoverArrow>
 			)}
 		</PopoverContent>
