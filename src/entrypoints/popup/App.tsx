@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	FolderOpen,
 	Grid2x2Check,
+	Images,
 	RotateCcw,
 	Sparkles,
 	Trash,
@@ -329,14 +330,24 @@ const App = () => {
 			</div>
 
 			<div className="flex flex-col gap-2">
-				<Button
-					variant="popupSecondary"
-					size="lg"
-					onClick={() => void openMoodmarks("board")}
-				>
-					<FolderOpen data-icon="inline-start" />
-					Open bookmarks
-				</Button>
+				<div className="grid grid-cols-2 gap-2">
+					<Button
+						variant="popupSecondary"
+						size="lg"
+						onClick={() => void openMoodmarks("board")}
+					>
+						<FolderOpen data-icon="inline-start" />
+						Open Moodmarks
+					</Button>
+					<Button
+						variant="popupSecondary"
+						size="lg"
+						onClick={() => void openMoodmarks("media")}
+					>
+						<Images data-icon="inline-start" />
+						Open Media
+					</Button>
+				</div>
 				<Button
 					variant="popupSecondary"
 					size="lg"
