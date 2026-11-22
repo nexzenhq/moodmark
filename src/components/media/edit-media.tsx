@@ -12,10 +12,17 @@ import {
 	DrawerHeader,
 	DrawerTitle,
 } from "@/components/ui/drawer";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+	Field,
+	FieldDescription,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { deleteMediaWithUndo } from "@/lib/media/delete-undo";
+import { allowMediaOrigin } from "@/lib/media/referer-rules";
 import { updateMediaItem } from "@/lib/media/storage";
 import type { MediaItem } from "@/types";
 import { hostOf, mediaLabel } from "./filters";
@@ -29,6 +36,18 @@ type EditMediaDrawerProps = {
 };
 
 type BusyAction = "save" | "delete";
+
+/** How long a link must stay unchanged before the preview loads it. */
+const PREVIEW_URL_SETTLE_MS = 600;
+
+const isWebUrl = (value: string) => {
+	try {
+		const { protocol, hostname } = new URL(value);
+		return (protocol === "http:" || protocol === "https:") && hostname !== "";
+	} catch {
+		return false;
+	}
+};
 
 /** Label, then the page's site when it isn't already the label. */
 const describeItem = (item: MediaItem) => {
@@ -90,18 +109,64 @@ const EditMediaForm = ({
 }) => {
 	const [title, setTitle] = useState(item.title);
 	const [tags, setTags] = useState(item.tags);
+	const [url, setUrl] = useState(item.url);
+	const [pageUrl, setPageUrl] = useState(item.pageUrl ?? "");
+	const [previewUrl, setPreviewUrl] = useState(item.url);
+	const previewUrlTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+	const [showErrors, setShowErrors] = useState(false);
 	const [busy, setBusy] = useState<BusyAction | null>(null);
 	const noun = item.kind === "video" ? "video" : "image";
+	const Noun = item.kind === "video" ? "Video" : "Image";
+
+	const trimmedUrl = url.trim();
+	const trimmedPageUrl = pageUrl.trim();
+	// A kept copy or a video's page can stand in for a missing link; a linked
+	// image can't show without one.
+	const urlError =
+		trimmedUrl && !isWebUrl(trimmedUrl)
+			? "Enter a link starting with http:// or https://."
+			: !trimmedUrl && item.kind === "image" && !item.stored
+				? "An image needs its link."
+				: !trimmedUrl && !trimmedPageUrl && !item.posterUrl && !item.stored
+					? "Add this link or the page link."
+					: "";
+	const pageUrlError =
+		trimmedPageUrl && !isWebUrl(trimmedPageUrl)
+			? "Enter a link starting with http:// or https://."
+			: "";
+
+	// The preview follows the link once typing settles, like a site's URL.
+	const handleUrlChange = (value: string) => {
+		setUrl(value);
+		clearTimeout(previewUrlTimerRef.current);
+		const next = value.trim();
+		if (!isWebUrl(next)) return;
+		previewUrlTimerRef.current = setTimeout(() => {
+			// A hotlink-protected host may need its referer rule first.
+			void allowMediaOrigin(next).then(() => setPreviewUrl(next));
+		}, PREVIEW_URL_SETTLE_MS);
+	};
 
 	const handleSave = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		if (busy) return;
+		if (urlError || pageUrlError) {
+			setShowErrors(true);
+			return;
+		}
 
 		setBusy("save");
+		const urlChanged = trimmedUrl !== item.url;
 		try {
 			await updateMediaItem(item.id, {
 				title: title.trim(),
 				tags: tags.filter(Boolean),
+				url: trimmedUrl,
+				pageUrl: trimmedPageUrl || undefined,
+				// A new link may have a new shape; the card measures it again.
+				...(urlChanged && !item.stored
+					? { width: undefined, height: undefined }
+					: {}),
 			});
 			toast.success(`The ${noun} is updated.`);
 			onClose();
@@ -131,6 +196,8 @@ const EditMediaForm = ({
 	return (
 		<form
 			className="flex min-h-0 flex-1 gap-4"
+			// The fields show their own messages.
+			noValidate
 			onSubmit={(event) => void handleSave(event)}
 		>
 			{/* The media on the dark overlay, like the Moodmarks site preview. */}
@@ -141,14 +208,16 @@ const EditMediaForm = ({
 				<div className="flex size-full min-h-0 min-w-0">
 					<Zoomable>
 						<MediaPreview
-							item={item}
+							// A new link starts fresh, not in the old one's broken state.
+							key={item.stored ? item.id : previewUrl}
+							item={item.stored ? item : { ...item, url: previewUrl }}
 							variant="lightbox"
 							className="h-[calc(100svh-6rem)] w-auto max-w-full object-contain"
 						/>
 					</Zoomable>
 				</div>
 			</section>
-			<div className="pointer-events-auto ml-auto flex w-3/4 shrink-0 flex-col rounded-xl border border-border bg-background sm:max-w-md dark:bg-popover">
+			<div className="pointer-events-auto ml-auto flex w-3/4 shrink-0 flex-col rounded-xl border border-border bg-background sm:max-w-90 dark:bg-popover">
 				<DrawerHeader className="flex-row items-start justify-between gap-3 group-data-[vaul-drawer-direction=bottom]/drawer-content:text-left">
 					<div className="flex min-w-0 flex-col gap-1">
 						<DrawerTitle>Edit {noun}</DrawerTitle>
@@ -178,6 +247,40 @@ const EditMediaForm = ({
 								onChange={(event) => setTitle(event.target.value)}
 								placeholder="Title (optional)"
 							/>
+						</Field>
+						<Field data-invalid={showErrors && Boolean(urlError)}>
+							<FieldLabel htmlFor="edit-media-url">{Noun} link</FieldLabel>
+							<Input
+								id="edit-media-url"
+								type="url"
+								value={url}
+								onChange={(event) => handleUrlChange(event.target.value)}
+								placeholder={item.stored ? "None (kept copy)" : "https://..."}
+								aria-invalid={showErrors && Boolean(urlError)}
+							/>
+							{showErrors && urlError ? (
+								<FieldError>{urlError}</FieldError>
+							) : (
+								item.stored && (
+									<FieldDescription>
+										The kept copy stays as it is; this link is for reference.
+									</FieldDescription>
+								)
+							)}
+						</Field>
+						<Field data-invalid={showErrors && Boolean(pageUrlError)}>
+							<FieldLabel htmlFor="edit-media-page-url">Page link</FieldLabel>
+							<Input
+								id="edit-media-page-url"
+								type="url"
+								value={pageUrl}
+								onChange={(event) => setPageUrl(event.target.value)}
+								placeholder="Where it was found (optional)"
+								aria-invalid={showErrors && Boolean(pageUrlError)}
+							/>
+							{showErrors && pageUrlError && (
+								<FieldError>{pageUrlError}</FieldError>
+							)}
 						</Field>
 						<TagEditor tags={tags} onTagsChange={setTags} allTags={allTags} />
 					</FieldGroup>

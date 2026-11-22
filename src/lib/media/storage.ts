@@ -32,7 +32,10 @@ export const addMediaItem = async (item: MediaItem, blob?: Blob) => {
 export const updateMediaItem = (
 	id: string,
 	update: Partial<
-		Pick<MediaItem, "title" | "tags" | "favourite" | "width" | "height">
+		Pick<
+			MediaItem,
+			"title" | "tags" | "favourite" | "width" | "height" | "url" | "pageUrl"
+		>
 	>,
 ): Promise<void> =>
 	withWriteLock(async () => {
