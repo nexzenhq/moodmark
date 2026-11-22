@@ -1,3 +1,4 @@
+import { Columns3, Columns4, Grid3x3 } from "lucide-react";
 import { useStore } from "@nanostores/react";
 import { SelectionMenu } from "@/components/bottom-nav/actions/select-menu";
 import { TagFilterMenu } from "@/components/bottom-nav/actions/tags-menu";
@@ -25,6 +26,13 @@ import {
 	toggleMediaTag,
 	type MediaColumnCount,
 } from "@/stores/media";
+
+/** Lucide has no five-column icon; the 3×3 grid stands for the densest. */
+const COLUMN_ICONS: Record<MediaColumnCount, typeof Columns3> = {
+	3: Columns3,
+	4: Columns4,
+	5: Grid3x3,
+};
 
 const exportSelected = async (ids: string[]) =>
 	(await downloadMediaExport(ids)) > 0;
@@ -63,15 +71,18 @@ export function MediaActions() {
 				onValueChange={handleColumnsChange}
 				aria-label="Columns"
 			>
-				{MEDIA_COLUMN_COUNTS.map((count) => (
-					<NavRadioGroupItem
-						key={count}
-						value={String(count)}
-						aria-label={`${count} columns`}
-					>
-						<span className="text-sm font-semibold tabular-nums">{count}</span>
-					</NavRadioGroupItem>
-				))}
+				{MEDIA_COLUMN_COUNTS.map((count) => {
+					const Icon = COLUMN_ICONS[count];
+					return (
+						<NavRadioGroupItem
+							key={count}
+							value={String(count)}
+							aria-label={`${count} columns`}
+						>
+							<Icon className="size-4.25" />
+						</NavRadioGroupItem>
+					);
+				})}
 			</NavRadioGroup>
 			<NavSearch
 				value={query}
