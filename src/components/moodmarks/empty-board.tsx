@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { getBookmarks, importBookmarks } from "@/lib/bookmarks/storage";
 import { cn } from "@/lib/utils";
+import { openImportFile } from "@/stores/import";
 import { setPage } from "@/stores/page";
 import type { Bookmark } from "@/types";
 
@@ -30,6 +31,11 @@ export const EmptyBoard = ({ onImported }: EmptyBoardProps) => {
 
 		try {
 			const json: unknown = JSON.parse(await file.text());
+			// Media exports and full backups go through the review dialog.
+			if (!Array.isArray(json)) {
+				await openImportFile(file);
+				return;
+			}
 			const result = await importBookmarks(json);
 			onImported(await getBookmarks());
 			if (result.imported > 0) {

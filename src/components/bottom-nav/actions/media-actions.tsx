@@ -21,7 +21,7 @@ export function MediaActions() {
 			<NavSearch
 				value={query}
 				onChange={setMediaQuery}
-				placeholder="Search images & videos..."
+				placeholder="Search media..."
 			/>
 			<TagFilterMenu
 				itemsLabel="images and videos"

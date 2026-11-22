@@ -275,9 +275,13 @@ export const isDefaultTag = (tag: string): boolean => hasTag(DEFAULT_TAGS, tag);
 
 export const getDefaultTags = (): string[] => [...DEFAULT_TAGS];
 
-export const parseBookmarks = (value: unknown): Bookmark[] => {
-	if (!Array.isArray(value)) throw new Error("Invalid bookmark file");
-
+/**
+ * Clean bookmarks from an export, and how many entries were unusable
+ * (not an object, no id or URL, or a repeat of an earlier id).
+ */
+export const parseBookmarkEntries = (
+	value: unknown[],
+): { bookmarks: Bookmark[]; broken: number } => {
 	const sanitized: Bookmark[] = value
 		.filter(
 			(item): item is Record<string, unknown> =>
@@ -302,14 +306,20 @@ export const parseBookmarks = (value: unknown): Bookmark[] => {
 
 	// A file can list the same bookmark twice; ids must stay unique.
 	const seenIds = new Set<string>();
-	const unique = sanitized.filter(({ id }) => {
+	const bookmarks = sanitized.filter(({ id }) => {
 		if (seenIds.has(id)) return false;
 		seenIds.add(id);
 		return true;
 	});
 
-	if (unique.length === 0) throw new Error("No valid bookmarks found");
-	return unique;
+	return { bookmarks, broken: value.length - bookmarks.length };
+};
+
+export const parseBookmarks = (value: unknown): Bookmark[] => {
+	if (!Array.isArray(value)) throw new Error("Invalid bookmark file");
+	const { bookmarks } = parseBookmarkEntries(value);
+	if (bookmarks.length === 0) throw new Error("No valid bookmarks found");
+	return bookmarks;
 };
 
 export const importBookmarks = async (

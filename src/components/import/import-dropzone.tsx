@@ -85,7 +85,7 @@ export const ImportDropzone = () => {
 					<span className="font-extrabold text-[#f76f53]">.</span>
 				</p>
 				<p className="text-sm opacity-70">
-					Any Moodmark JSON export. You’ll review every site before it’s added.
+					Any Moodmark JSON export. You’ll review every item before it’s added.
 				</p>
 			</div>
 		</div>
