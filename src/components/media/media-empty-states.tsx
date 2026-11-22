@@ -41,18 +41,21 @@ export const EmptyState = ({
 			className,
 		)}
 	>
-		<div className="flex w-full max-w-md flex-col items-center gap-6 text-center">
+		<div className="flex w-full max-w-3xl flex-col items-center gap-6 text-center">
 			<span className="flex size-14 items-center justify-center rounded-2xl bg-primary/15 text-primary">
 				<Icon className="size-6" />
 			</span>
 			<div className="flex flex-col gap-2">
-				<h1 className="font-instrument text-5xl leading-none italic">
+				{/* One line each on wide screens; they wrap only when they must. */}
+				<h1 className="font-instrument text-5xl leading-none italic sm:whitespace-nowrap">
 					{title}
 					<span className="font-extrabold text-primary">.</span>
 				</h1>
-				<p className="text-sm text-muted-foreground">{description}</p>
+				<p className="max-w-full text-sm text-muted-foreground sm:truncate">
+					{description}
+				</p>
 			</div>
-			{children}
+			<div className="flex w-full flex-col items-center gap-6">{children}</div>
 		</div>
 	</div>
 );
@@ -73,7 +76,7 @@ const Hint = ({ icon: Icon, title, children }: HintProps) => (
 
 /** The ways to save something, as a short scannable list. */
 export const SaveHints = ({ kind }: { kind?: "image" | "video" }) => (
-	<ul className="flex w-full flex-col gap-3 rounded-2xl border border-border bg-card/40 p-4">
+	<ul className="flex w-full max-w-md flex-col gap-3 rounded-2xl border border-border bg-card/40 p-4">
 		<Hint icon={MousePointerClick} title="Right-click on any page">
 			Choose “Save to Moodmark” on {kind ? `a ${kind}` : "an image or video"}.
 		</Hint>
@@ -107,7 +110,7 @@ export const HiddenKindsState = ({
 	<EmptyState
 		icon={EyeOff}
 		title="Images & videos are hidden"
-		description="Both are switched off in the eye menu, so the board has nothing to show."
+		description="Both are switched off in the eye menu."
 	>
 		<div className="flex flex-wrap justify-center gap-3">
 			<Button
