@@ -1,4 +1,10 @@
 import { getBookmarks } from "@/lib/bookmarks/storage";
+import {
+	createMediaContextMenu,
+	handleMediaMenuClick,
+} from "@/lib/media/context-menu";
+import { MEDIA_KEY, getMediaItems } from "@/lib/media/items";
+import { mediaOrigins, syncMediaRefererRules } from "@/lib/media/referer-rules";
 
 export default defineBackground(() => {
 	const ICON_DEFAULT_PATH = "/icon.png" as const;
@@ -54,6 +60,29 @@ export default defineBackground(() => {
 				},
 			],
 		});
+	};
+
+	// Saved media is shown from many sites; each origin gets a rule that sets
+	// its own Referer so hotlink protection lets the board load it.
+	let syncedMediaOrigins: string | null = null;
+
+	const setupMediaRefererRules = async () => {
+		const items = await getMediaItems();
+		const key = mediaOrigins(items).join(" ");
+		if (key === syncedMediaOrigins) return;
+		await syncMediaRefererRules(items);
+		syncedMediaOrigins = key;
+	};
+
+	// One sync at a time: overlapping updates would add the same rule ids.
+	let mediaRuleSync = Promise.resolve();
+
+	const trySetupMediaRefererRules = () => {
+		mediaRuleSync = mediaRuleSync
+			.then(setupMediaRefererRules)
+			.catch((cause) =>
+				console.error("Could not update media referer rules.", cause),
+			);
 	};
 
 	const loadIconImageDataSet = async (
@@ -168,6 +197,19 @@ export default defineBackground(() => {
 	browser.runtime.onInstalled.addListener(() => {
 		void setupHeaderRemovalRules();
 		void refreshActiveTabIcon();
+		void createMediaContextMenu();
+		trySetupMediaRefererRules();
+	});
+
+	browser.runtime.onStartup.addListener(() => {
+		void createMediaContextMenu();
+		trySetupMediaRefererRules();
+	});
+
+	browser.contextMenus.onClicked.addListener((info, tab) => {
+		void handleMediaMenuClick(info, tab).catch((cause) =>
+			console.error("Could not open the save window.", cause),
+		);
 	});
 
 	browser.tabs.onActivated.addListener(async ({ tabId }) => {
@@ -188,7 +230,9 @@ export default defineBackground(() => {
 	});
 
 	browser.storage.onChanged.addListener((changes, area) => {
-		if (area !== "local" || !changes.moodmark_bookmarks) return;
+		if (area !== "local") return;
+		if (changes[MEDIA_KEY]) trySetupMediaRefererRules();
+		if (!changes.moodmark_bookmarks) return;
 		bookmarkedUrls = null;
 		void refreshAllTabIcons();
 	});

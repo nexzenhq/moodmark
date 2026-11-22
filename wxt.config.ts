@@ -18,6 +18,7 @@ export default defineConfig({
 			"unlimitedStorage",
 			"tabs",
 			"scripting",
+			"contextMenus",
 			"declarativeNetRequest",
 			"declarativeNetRequestWithHostAccess",
 			"declarativeNetRequestFeedback",

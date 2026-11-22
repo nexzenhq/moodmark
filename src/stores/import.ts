@@ -1,13 +1,14 @@
 import { atom } from "nanostores";
 import { toast } from "sonner";
-import { getBookmarks, parseBookmarks } from "@/lib/bookmarks/storage";
-import type { Bookmark } from "@/types";
+import { parseImportFile, type ParsedImport } from "@/lib/backup/import";
+import { getBookmarks } from "@/lib/bookmarks/storage";
+import { getMediaItems } from "@/lib/media/storage";
 
-export type ImportDraft = {
+export type ImportDraft = ParsedImport & {
 	/** Unique per opened file, so the dialog resets even for the same file. */
 	id: number;
-	bookmarks: Bookmark[];
 	existingIds: Set<string>;
+	existingMediaIds: Set<string>;
 };
 
 /** Last parsed import file. Kept after closing so the dialog can animate out. */
@@ -19,7 +20,10 @@ let lastDraftId = 0;
 const isJsonFile = (file: File) =>
 	file.type === "application/json" || /\.json$/i.test(file.name);
 
-/** Validates a Moodmark export file and opens the import review dialog. */
+/**
+ * Reads any Moodmark export (moodmarks, media, or a full backup) and opens
+ * the import review dialog.
+ */
 export const openImportFile = async (file: File) => {
 	if (!isJsonFile(file)) {
 		toast.error(`“${file.name}” is not a Moodmark JSON file.`);
@@ -27,9 +31,17 @@ export const openImportFile = async (file: File) => {
 	}
 
 	try {
-		const bookmarks = parseBookmarks(JSON.parse(await file.text()));
-		const existingIds = new Set((await getBookmarks()).map(({ id }) => id));
-		$importDraft.set({ id: ++lastDraftId, bookmarks, existingIds });
+		const parsed = parseImportFile(JSON.parse(await file.text()));
+		const [bookmarks, media] = await Promise.all([
+			getBookmarks(),
+			getMediaItems(),
+		]);
+		$importDraft.set({
+			...parsed,
+			id: ++lastDraftId,
+			existingIds: new Set(bookmarks.map(({ id }) => id)),
+			existingMediaIds: new Set(media.map(({ id }) => id)),
+		});
 		$importOpen.set(true);
 	} catch {
 		toast.error(`“${file.name}” is not a valid Moodmark export.`);

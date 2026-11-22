@@ -1,8 +1,5 @@
 import { useEffect } from "react";
-import {
-	hasPendingDeleteUndo,
-	undoLastDelete,
-} from "@/lib/bookmarks/delete-undo";
+import { hasPendingDeleteUndo, undoLastDelete } from "@/lib/undo";
 import { isMac } from "@/lib/platform";
 
 const isEditableTarget = (target: EventTarget | null) => {

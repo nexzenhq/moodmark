@@ -1,8 +1,6 @@
-import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Trash2, X } from "lucide-react";
-import { findCanonicalTag, hasTag } from "@/lib/bookmarks/tags";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
 	Drawer,
@@ -13,20 +11,8 @@ import {
 	DrawerHeader,
 	DrawerTitle,
 } from "@/components/ui/drawer";
-import {
-	Field,
-	FieldGroup,
-	FieldLabel,
-	FieldLegend,
-	FieldSet,
-} from "@/components/ui/field";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-	InputGroup,
-	InputGroupAddon,
-	InputGroupButton,
-	InputGroupInput,
-} from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { offerDeleteUndo } from "@/lib/bookmarks/delete-undo";
@@ -37,6 +23,7 @@ import {
 } from "@/lib/bookmarks/storage";
 import type { Bookmark } from "@/types";
 import { EditPreview } from "./edit-preview";
+import { TagEditor } from "./tag-editor";
 
 type EditBookmarkDrawerProps = {
 	bookmark: Bookmark | null;
@@ -117,18 +104,7 @@ const EditBookmarkForm = ({
 	const previewUrlTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 	const [description, setDescription] = useState(bookmark.description);
 	const [tags, setTags] = useState(bookmark.tags);
-	const [tagInput, setTagInput] = useState("");
 	const [busy, setBusy] = useState<BusyAction | null>(null);
-	const availableTags = allTags.filter((tag) => !hasTag(tags, tag));
-
-	const handleAddTag = () => {
-		const tag = tagInput.trim();
-		if (tag && !hasTag(tags, tag)) {
-			// Reuse the existing spelling, e.g. typing "design" picks "Design".
-			setTags((current) => [...current, findCanonicalTag(allTags, tag) ?? tag]);
-		}
-		setTagInput("");
-	};
 
 	const handleUrlChange = (value: string) => {
 		setUrl(value);
@@ -139,13 +115,6 @@ const EditBookmarkForm = ({
 			() => setPreviewUrl(nextPreviewUrl),
 			PREVIEW_URL_SETTLE_MS,
 		);
-	};
-
-	const handleTagKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-		if (event.key !== "Enter" && event.key !== ",") return;
-		if (!tagInput.trim()) return;
-		event.preventDefault();
-		handleAddTag();
 	};
 
 	const handleSave = async (event: FormEvent<HTMLFormElement>) => {
@@ -260,62 +229,7 @@ const EditBookmarkForm = ({
 								required
 							/>
 						</Field>
-						<FieldSet>
-							<FieldLegend variant="label">Tags</FieldLegend>
-							{tags.length > 0 && (
-								<div className="flex flex-wrap gap-1">
-									{tags.map((tag) => (
-										<Badge key={tag}>
-											{tag}
-											<button
-												type="button"
-												aria-label={`Remove ${tag} tag`}
-												onClick={() =>
-													setTags((current) =>
-														current.filter((item) => item !== tag),
-													)
-												}
-											>
-												<X className="size-3.5" />
-											</button>
-										</Badge>
-									))}
-								</div>
-							)}
-							<InputGroup className="h-8 border-transparent bg-secondary/70 has-[[data-slot=input-group-control]:focus-visible]:border-transparent has-[[data-slot=input-group-control]:focus-visible]:bg-secondary/85 has-[[data-slot=input-group-control]:focus-visible]:ring-0 dark:bg-input/50 dark:has-[[data-slot=input-group-control]:focus-visible]:bg-secondary/70">
-								<InputGroupInput
-									className="focus-visible:bg-transparent dark:focus-visible:bg-transparent"
-									value={tagInput}
-									onChange={(event) => setTagInput(event.target.value)}
-									onKeyDown={handleTagKeyDown}
-									placeholder="Add custom tag"
-									aria-label="Add custom tag"
-								/>
-								<InputGroupAddon align="inline-end">
-									<InputGroupButton
-										variant="default"
-										onClick={handleAddTag}
-										disabled={!tagInput.trim()}
-									>
-										Add
-									</InputGroupButton>
-								</InputGroupAddon>
-							</InputGroup>
-							{availableTags.length > 0 && (
-								<div className="flex flex-wrap gap-1">
-									{availableTags.map((tag) => (
-										<Badge key={tag} variant="secondary" asChild>
-											<button
-												type="button"
-												onClick={() => setTags((current) => [...current, tag])}
-											>
-												+ {tag}
-											</button>
-										</Badge>
-									))}
-								</div>
-							)}
-						</FieldSet>
+						<TagEditor tags={tags} onTagsChange={setTags} allTags={allTags} />
 					</FieldGroup>
 				</div>
 

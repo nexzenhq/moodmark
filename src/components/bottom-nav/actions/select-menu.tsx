@@ -40,14 +40,81 @@ type SelectMenuProps = {
 	className?: string;
 };
 
+/** Bulk select on the Moodmarks board: export or delete moodmarks. */
+export function SelectMenu({ className }: SelectMenuProps) {
+	const selectedIds = useStore($boardSelectedIds);
+	const visibleIds = useStore($boardVisibleIds);
+
+	const exportSelected = async (ids: string[]) => {
+		const selected = new Set(ids);
+		const bookmarks = (await getBookmarks()).filter((bookmark) =>
+			selected.has(bookmark.id),
+		);
+		if (bookmarks.length === 0) return false;
+		downloadBookmarksJson(bookmarks);
+		return true;
+	};
+
+	const deleteSelected = async (ids: string[]) => {
+		const all = await getBookmarks();
+		const idSet = new Set(ids);
+		const deleted = all.filter((bookmark) => idSet.has(bookmark.id));
+		await removeBookmarks(ids);
+		setBoardSelectedIds([]);
+		offerDeleteUndo({
+			bookmarks: deleted,
+			previousOrder: all.map((bookmark) => bookmark.id),
+			selectedIds: ids,
+			message: `Deleted ${ids.length} moodmark${ids.length === 1 ? "" : "s"}.`,
+		});
+	};
+
+	return (
+		<SelectionMenu
+			noun="Moodmark"
+			pluralNoun="Moodmarks"
+			selectedIds={selectedIds}
+			visibleIds={visibleIds}
+			onToggleSelectAll={toggleBoardSelectAll}
+			exportSelected={exportSelected}
+			deleteSelected={deleteSelected}
+			className={className}
+		/>
+	);
+}
+
+type SelectionMenuProps = {
+	/** What is selected, e.g. "Moodmark" / "Moodmarks". */
+	noun: string;
+	pluralNoun: string;
+	selectedIds: string[];
+	visibleIds: string[];
+	onToggleSelectAll: () => void;
+	/** Downloads the selection; false when none of it exists any more. */
+	exportSelected: (ids: string[]) => Promise<boolean>;
+	/** Deletes the selection, offering Undo. */
+	deleteSelected: (ids: string[]) => Promise<void>;
+	className?: string;
+};
+
 type BusyAction = "export" | "delete";
 
 const padCount = (count: number) => String(count).padStart(2, "0");
 
-export function SelectMenu({ className }: SelectMenuProps) {
+/** The bulk select popover over the nav, shared by the boards. */
+export function SelectionMenu({
+	noun,
+	pluralNoun,
+	selectedIds,
+	visibleIds,
+	onToggleSelectAll,
+	exportSelected,
+	deleteSelected,
+	className,
+}: SelectionMenuProps) {
 	const open = useStore($selectMenuOpen);
-	const selectedIds = useStore($boardSelectedIds);
-	const visibleIds = useStore($boardVisibleIds);
+	const lowerNoun = (count: number) =>
+		(count === 1 ? noun : pluralNoun).toLowerCase();
 	const triggerRef = useRef<HTMLButtonElement>(null);
 	const [navElement, setNavElement] = useState<HTMLElement | null>(null);
 	const setTriggerRef = useCallback((element: HTMLButtonElement | null) => {
@@ -78,24 +145,17 @@ export function SelectMenu({ className }: SelectMenuProps) {
 
 	const handleExport = async () => {
 		if (selectedCount === 0 || busy) {
-			if (selectedCount === 0) toast.error("Select moodmarks first.");
+			if (selectedCount === 0) toast.error(`Select ${lowerNoun(2)} first.`);
 			return;
 		}
 
 		setBusy("export");
 		try {
-			const selected = new Set(selectedIds);
-			const bookmarks = (await getBookmarks()).filter((bookmark) =>
-				selected.has(bookmark.id),
-			);
-			if (bookmarks.length === 0) {
-				toast.error("Select moodmarks first.");
-				return;
-			}
-			downloadBookmarksJson(bookmarks);
+			if (!(await exportSelected([...selectedIds])))
+				toast.error(`Select ${lowerNoun(2)} first.`);
 		} catch (cause) {
-			console.error("Could not export selected moodmarks.", cause);
-			toast.error("Could not export selected moodmarks.");
+			console.error(`Could not export selected ${lowerNoun(2)}.`, cause);
+			toast.error(`Could not export selected ${lowerNoun(2)}.`);
 		} finally {
 			setTimeout(() => setBusy(null), 400);
 		}
@@ -106,23 +166,11 @@ export function SelectMenu({ className }: SelectMenuProps) {
 
 		setBusy("delete");
 		try {
-			const count = selectedCount;
-			const ids = [...selectedIds];
-			const all = await getBookmarks();
-			const idSet = new Set(ids);
-			const deleted = all.filter((bookmark) => idSet.has(bookmark.id));
-			await removeBookmarks(ids);
-			setBoardSelectedIds([]);
+			await deleteSelected([...selectedIds]);
 			setDeleteOpen(false);
-			offerDeleteUndo({
-				bookmarks: deleted,
-				previousOrder: all.map((bookmark) => bookmark.id),
-				selectedIds: ids,
-				message: `Deleted ${count} moodmark${count === 1 ? "" : "s"}.`,
-			});
 		} catch (cause) {
-			console.error("Could not delete selected moodmarks.", cause);
-			toast.error("Could not delete selected moodmarks.");
+			console.error(`Could not delete selected ${lowerNoun(2)}.`, cause);
+			toast.error(`Could not delete selected ${lowerNoun(2)}.`);
 		} finally {
 			setBusy(null);
 		}
@@ -143,11 +191,11 @@ export function SelectMenu({ className }: SelectMenuProps) {
 					<NavButton
 						ref={setTriggerRef}
 						active={open}
-						aria-label={"Select moodmarks"}
+						aria-label={`Select ${lowerNoun(2)}`}
 						className={cn("size-8", className)}
 					>
 						<MousePointer2 className={cn("size-4", open && "fill-current")} />
-						<span className="sr-only">Select moodmarks</span>
+						<span className="sr-only">Select {lowerNoun(2)}</span>
 					</NavButton>
 				</NavPopoverTrigger>
 				<NavPopoverContent
@@ -172,7 +220,7 @@ export function SelectMenu({ className }: SelectMenuProps) {
 								<div className="w-[22px] text-center font-bold text-primary">
 									{padCount(selectedCount)}
 								</div>{" "}
-								Moodmark{selectedCount === 1 ? "" : "s"}
+								{selectedCount === 1 ? noun : pluralNoun}
 							</h3>
 						</div>
 						<div className="flex gap-1">
@@ -187,7 +235,7 @@ export function SelectMenu({ className }: SelectMenuProps) {
 										onClick={(event) => {
 											event.preventDefault();
 											if (visibleCount === 0) return;
-											toggleBoardSelectAll();
+											onToggleSelectAll();
 										}}
 									>
 										<Checkbox
@@ -231,7 +279,7 @@ export function SelectMenu({ className }: SelectMenuProps) {
 					<DialogHeader>
 						<DialogTitle className="flex items-center gap-2 text-primary">
 							<Trash2 className="size-4.5" />
-							Delete {selectedCount} moodmark{selectedCount === 1 ? "" : "s"}?
+							Delete {selectedCount} {lowerNoun(selectedCount)}?
 						</DialogTitle>
 						<DialogDescription>
 							You can undo from the toast for a few seconds. Export first if you

@@ -1,6 +1,7 @@
 import {
 	Bot,
 	Heart,
+	Images,
 	LayoutGrid,
 	Menu,
 	Moon,
@@ -27,6 +28,7 @@ import { NavButton } from "./base/nav-button";
 
 const PAGE_ICONS: Record<MoodmarkPageIconName, typeof LayoutGrid> = {
 	"layout-grid": LayoutGrid,
+	images: Images,
 	sparkles: Sparkles,
 	settings: Settings,
 };
