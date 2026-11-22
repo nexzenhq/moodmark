@@ -15,6 +15,7 @@ import { getMediaItems, MEDIA_KEY } from "@/lib/media/storage";
 import { getTags } from "@/lib/bookmarks/storage";
 import {
 	$mediaColumns,
+	$mediaDisplay,
 	$mediaFavouriteOnly,
 	$mediaQuery,
 	$mediaSelectedIds,
@@ -44,6 +45,7 @@ const MediaPage = () => {
 	const selectedTags = useStore($mediaSelectedTags);
 	const favouriteOnly = useStore($mediaFavouriteOnly);
 	const columns = useStore($mediaColumns);
+	const display = useStore($mediaDisplay);
 	const selectOpen = useStore($selectMenuOpen);
 	const selectedIds = useStore($mediaSelectedIds);
 	const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
@@ -59,10 +61,12 @@ const MediaPage = () => {
 
 	const visibleItems = useMemo(
 		() =>
-			items.filter((item) =>
-				matchesMediaFilters(item, query, selectedTags, favouriteOnly),
+			items.filter(
+				(item) =>
+					(item.kind === "video" ? display.videos : display.images) &&
+					matchesMediaFilters(item, query, selectedTags, favouriteOnly),
 			),
-		[items, query, selectedTags, favouriteOnly],
+		[items, query, selectedTags, favouriteOnly, display.images, display.videos],
 	);
 
 	// Select All in the nav selects what the board shows.
@@ -136,6 +140,7 @@ const MediaPage = () => {
 						selected={selectedIdSet.has(item.id)}
 						onOpen={setOpenId}
 						onEdit={handleEdit}
+						display={display}
 					/>
 				)}
 			/>

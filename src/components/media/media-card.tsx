@@ -10,6 +10,7 @@ import { useNearViewport } from "@/hooks/use-near-viewport";
 import { updateMediaItem } from "@/lib/media/storage";
 import { cn } from "@/lib/utils";
 import { setMediaSelectedId } from "@/stores/media";
+import type { MediaDisplay } from "@/stores/media";
 import type { MediaItem } from "@/types";
 import { hostOf, mediaLabel } from "./filters";
 import { MediaPreview } from "./media-preview";
@@ -35,6 +36,8 @@ type MediaCardProps = {
 	selected: boolean;
 	onOpen: (id: string) => void;
 	onEdit: (item: MediaItem) => void;
+	/** Which card parts the eye menu shows. */
+	display: MediaDisplay;
 };
 
 /** Memoized: a search keystroke re-renders only the grid, not every card. */
@@ -44,6 +47,7 @@ export const MediaCard = memo(function MediaCard({
 	selected,
 	onOpen,
 	onEdit,
+	display,
 }: MediaCardProps) {
 	const { ref, near } = useNearViewport<HTMLElement>();
 	const label = mediaLabel(item);
@@ -51,6 +55,11 @@ export const MediaCard = memo(function MediaCard({
 	const host = hostOf(item.pageUrl) || hostOf(item.url);
 	// Untitled items already show their host as the label.
 	const source = host === label ? "" : host;
+	const showTitle = display.title;
+	const showLink = display.link && Boolean(source);
+	const showText = showTitle || showLink;
+	const showTags = display.tags && item.tags.length > 0;
+	const showRow = showText || display.buttons;
 
 	// While selecting, a click selects instead of opening the lightbox.
 	const handleOpen = () => {
@@ -106,66 +115,82 @@ export const MediaCard = memo(function MediaCard({
 				/>
 			</div>
 
-			<div className="mt-1.5 flex flex-col gap-2 px-0.5">
-				<div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-					<div className="flex min-w-0 flex-col">
-						<p className="truncate text-sm leading-tight font-semibold text-foreground">
-							{label}
-						</p>
-						{source && (
-							<p className="truncate text-xs leading-tight text-foreground/65">
-								{source}
-							</p>
-						)}
-					</div>
-					<div className="flex shrink-0 gap-0.5">
-						{openUrl && (
-							<Button asChild variant="secondary" className={CARD_BUTTON_CLASS}>
-								<a
-									href={openUrl}
-									target="_blank"
-									rel="noopener noreferrer"
-									title={item.pageUrl ? "Go to page" : "Open file"}
-								>
-									<SquareArrowOutUpRight />
-								</a>
-							</Button>
-						)}
-						<Button
-							title={
-								item.favourite ? "Remove from favourites" : "Add to favourites"
-							}
-							aria-pressed={item.favourite}
-							variant="secondary"
-							className={cn(
-								favouriteButtonClass(item.favourite),
-								CARD_BUTTON_CLASS,
+			{(showRow || showTags) && (
+				<div className="mt-1.5 flex flex-col gap-2 px-0.5">
+					{showRow && (
+						<div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+							<div className="flex min-w-0 flex-col">
+								{showTitle && (
+									<p className="truncate text-sm leading-tight font-semibold text-foreground">
+										{label}
+									</p>
+								)}
+								{showLink && (
+									<p className="truncate text-xs leading-tight text-foreground/65">
+										{source}
+									</p>
+								)}
+							</div>
+							{display.buttons && (
+								<div className="flex shrink-0 gap-0.5">
+									{openUrl && (
+										<Button
+											asChild
+											variant="secondary"
+											className={CARD_BUTTON_CLASS}
+										>
+											<a
+												href={openUrl}
+												target="_blank"
+												rel="noopener noreferrer"
+												title={item.pageUrl ? "Go to page" : "Open file"}
+											>
+												<SquareArrowOutUpRight />
+											</a>
+										</Button>
+									)}
+									<Button
+										title={
+											item.favourite
+												? "Remove from favourites"
+												: "Add to favourites"
+										}
+										aria-pressed={item.favourite}
+										variant="secondary"
+										className={cn(
+											favouriteButtonClass(item.favourite),
+											CARD_BUTTON_CLASS,
+										)}
+										onClick={handleFavourite}
+									>
+										<Heart
+											className={cn(item.favourite && "fill-current")}
+											strokeWidth={2}
+										/>
+									</Button>
+									<Button
+										title="Edit"
+										variant="secondary"
+										className={CARD_BUTTON_CLASS}
+										onClick={() => onEdit(item)}
+									>
+										<PencilLine />
+									</Button>
+								</div>
 							)}
-							onClick={handleFavourite}
-						>
-							<Heart
-								className={cn(item.favourite && "fill-current")}
-								strokeWidth={2}
-							/>
-						</Button>
-						<Button
-							title="Edit"
-							variant="secondary"
-							className={CARD_BUTTON_CLASS}
-							onClick={() => onEdit(item)}
-						>
-							<PencilLine />
-						</Button>
-					</div>
-				</div>
+						</div>
+					)}
 
-				{item.tags.length > 0 && (
-					<>
-						<div className="h-px w-full bg-primary dark:bg-primary/25" />
-						<BoardCardTagList tags={item.tags} />
-					</>
-				)}
-			</div>
+					{showTags && (
+						<>
+							{showRow && (
+								<div className="h-px w-full bg-primary dark:bg-primary/25" />
+							)}
+							<BoardCardTagList tags={item.tags} />
+						</>
+					)}
+				</div>
+			)}
 		</article>
 	);
 });

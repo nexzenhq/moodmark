@@ -1,4 +1,4 @@
-import { atom } from "nanostores";
+import { atom, map } from "nanostores";
 import { keepKnownTagFilters } from "@/components/moodmarks/filters";
 import { $selectMenuOpen } from "@/stores/nav";
 
@@ -90,3 +90,28 @@ export const toggleMediaSelectAll = () => {
 $selectMenuOpen.listen((open) => {
 	if (!open) $mediaSelectedIds.set([]);
 });
+
+/** What the board shows: which kinds of media, and which card parts. */
+export type MediaDisplay = {
+	images: boolean;
+	videos: boolean;
+	title: boolean;
+	link: boolean;
+	buttons: boolean;
+	tags: boolean;
+};
+export type MediaDisplayKey = keyof MediaDisplay;
+
+/** One map: the options are read and shown together, as one unit. */
+export const $mediaDisplay = map<MediaDisplay>({
+	images: true,
+	videos: true,
+	title: true,
+	link: true,
+	buttons: true,
+	tags: true,
+});
+
+export const toggleMediaDisplay = (key: MediaDisplayKey) => {
+	$mediaDisplay.setKey(key, !$mediaDisplay.get()[key]);
+};

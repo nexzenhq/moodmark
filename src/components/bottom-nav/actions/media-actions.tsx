@@ -1,5 +1,6 @@
 import { Columns3, Columns4, Grid3x3 } from "lucide-react";
 import { useStore } from "@nanostores/react";
+import { MediaDisplayMenu } from "@/components/bottom-nav/actions/media-display-menu";
 import { SelectionMenu } from "@/components/bottom-nav/actions/select-menu";
 import { TagFilterMenu } from "@/components/bottom-nav/actions/tags-menu";
 import {
@@ -89,6 +90,7 @@ export function MediaActions() {
 				onChange={setMediaQuery}
 				placeholder="Search media..."
 			/>
+			<MediaDisplayMenu />
 			<TagFilterMenu
 				itemsLabel="images and videos"
 				selectedTags={selectedTags}
