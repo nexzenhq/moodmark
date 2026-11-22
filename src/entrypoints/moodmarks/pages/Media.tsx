@@ -3,6 +3,11 @@ import { useStore } from "@nanostores/react";
 import { MediaActions } from "@/components/bottom-nav/actions/media-actions";
 import { EditMediaDrawer } from "@/components/media/edit-media";
 import { EmptyMedia } from "@/components/media/empty-media";
+import {
+	HiddenKindsState,
+	MissingKindState,
+	NoMatchesState,
+} from "@/components/media/media-empty-states";
 import { matchesMediaFilters } from "@/components/media/filters";
 import { MediaCard } from "@/components/media/media-card";
 import { MediaDropOverlay } from "@/components/media/media-drop-overlay";
@@ -22,7 +27,11 @@ import {
 	$mediaSelectedTags,
 	pruneMediaSelectedIds,
 	pruneMediaSelectedTags,
+	clearMediaFilters,
+	setMediaDisplay,
+	setMediaQuery,
 	setMediaVisibleIds,
+	type MediaDisplay,
 } from "@/stores/media";
 import { $selectMenuOpen } from "@/stores/nav";
 import type { MediaItem } from "@/types";
@@ -125,9 +134,12 @@ const MediaPage = () => {
 		<main>
 			<MediaDropOverlay visible={dragging} />
 			{visibleItems.length === 0 && (
-				<p className="pb-6 text-center font-instrument text-xl text-muted-foreground italic">
-					Nothing matches.
-				</p>
+				<BoardEmptyState
+					items={items}
+					display={display}
+					query={query}
+					filtered={selectedTags.length > 0 || favouriteOnly}
+				/>
 			)}
 			<MediaMasonry
 				items={visibleItems}
@@ -155,6 +167,52 @@ const MediaPage = () => {
 				onOpenChange={setOpenId}
 			/>
 		</main>
+	);
+};
+
+type BoardEmptyStateProps = {
+	items: MediaItem[];
+	display: MediaDisplay;
+	query: string;
+	filtered: boolean;
+};
+
+/** Why a board with saved media shows nothing, and how to get it back. */
+const BoardEmptyState = ({
+	items,
+	display,
+	query,
+	filtered,
+}: BoardEmptyStateProps) => {
+	if (!display.images && !display.videos)
+		return (
+			<HiddenKindsState
+				onShowImages={() => setMediaDisplay("images", true)}
+				onShowVideos={() => setMediaDisplay("videos", true)}
+			/>
+		);
+
+	const shownKind = display.images ? "image" : "video";
+	const hasShownKind =
+		(display.images && items.some((item) => item.kind === "image")) ||
+		(display.videos && items.some((item) => item.kind === "video"));
+	if (!hasShownKind)
+		return (
+			<MissingKindState
+				kind={shownKind}
+				onShowOther={() =>
+					setMediaDisplay(shownKind === "image" ? "videos" : "images", true)
+				}
+			/>
+		);
+
+	return (
+		<NoMatchesState
+			query={query}
+			filtered={filtered}
+			onClearSearch={() => setMediaQuery("")}
+			onClearFilters={clearMediaFilters}
+		/>
 	);
 };
 

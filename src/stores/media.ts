@@ -115,3 +115,7 @@ export const $mediaDisplay = map<MediaDisplay>({
 export const toggleMediaDisplay = (key: MediaDisplayKey) => {
 	$mediaDisplay.setKey(key, !$mediaDisplay.get()[key]);
 };
+
+export const setMediaDisplay = (key: MediaDisplayKey, shown: boolean) => {
+	$mediaDisplay.setKey(key, shown);
+};
