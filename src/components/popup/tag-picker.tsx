@@ -1,5 +1,11 @@
-import { useState, type Dispatch, type SetStateAction } from "react";
-import { Heart, Plus } from "lucide-react";
+import {
+	useEffect,
+	useRef,
+	useState,
+	type Dispatch,
+	type SetStateAction,
+} from "react";
+import { Heart, Plus, Search, X } from "lucide-react";
 import { InteractivePill } from "@/components/interactive-pill";
 import { badgeVariants } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -44,6 +50,26 @@ export const TagPicker = ({
 }: TagPickerProps) => {
 	const [customTag, setCustomTag] = useState("");
 	const [editingTag, setEditingTag] = useState<string | null>(null);
+
+	const pillsRef = useRef<HTMLDivElement>(null);
+	const inputRef = useRef<HTMLInputElement>(null);
+
+	// The add field doubles as a search: matching pills are outlined, the rest fade.
+	const query = customTag.trim().toLowerCase();
+	const matches = (tag: string) => tag.toLowerCase().includes(query);
+
+	// Bring the first match into view, since the pill list scrolls.
+	useEffect(() => {
+		if (!query) return;
+		pillsRef.current
+			?.querySelector("[data-match]")
+			?.scrollIntoView({ block: "nearest" });
+	}, [query]);
+
+	const clearSearch = () => {
+		setCustomTag("");
+		inputRef.current?.focus();
+	};
 
 	const handleTagToggle = (tag: string) => {
 		onSelectedTagsChange((tags) => toggleTag(tags, tag));
@@ -97,7 +123,7 @@ export const TagPicker = ({
 	return (
 		<>
 			<ScrollArea className="mb-2 w-full shrink-0 **:data-[slot=scroll-area-viewport]:max-h-34 **:data-[slot=scroll-area-viewport]:scroll-fade **:data-[slot=scroll-area-viewport]:[--scroll-fade-reveal:--spacing(6)]">
-				<div className="flex flex-wrap gap-1 pr-3">
+				<div ref={pillsRef} className="flex flex-wrap gap-1 pr-3">
 					{showFavourite ? (
 						<button
 							type="button"
@@ -125,19 +151,45 @@ export const TagPicker = ({
 							onDelete={() => void handleDeleteTag(tag)}
 							onRename={(next) => void handleRenameTag(tag, next)}
 							onCancelEdit={() => setEditingTag(null)}
+							highlight={query && matches(tag) ? query : undefined}
+							dimmed={Boolean(query) && !matches(tag)}
 						/>
 					))}
 				</div>
 			</ScrollArea>
 			<div className="mb-6 flex gap-1">
-				<Input
-					className="flex-1"
-					aria-label="Add custom tag"
-					placeholder="Add custom tag"
-					value={customTag}
-					onChange={(e) => setCustomTag(e.target.value)}
-					onKeyDown={(e) => e.key === "Enter" && void handleAddTag()}
-				/>
+				<div className="relative flex-1">
+					<Search
+						aria-hidden
+						className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-secondary-foreground/60"
+					/>
+					<Input
+						ref={inputRef}
+						className="pr-8 pl-7"
+						aria-label="Search or add a tag"
+						placeholder="Search or add a tag"
+						value={customTag}
+						onChange={(e) => setCustomTag(e.target.value)}
+						onKeyDown={(e) => {
+							if (e.key === "Enter") void handleAddTag();
+							else if (e.key === "Escape" && customTag) {
+								e.preventDefault();
+								setCustomTag("");
+							}
+						}}
+					/>
+					{customTag ? (
+						<button
+							type="button"
+							onClick={clearSearch}
+							aria-label="Clear"
+							title="Clear"
+							className="absolute top-1/2 right-1.5 flex size-5 -translate-y-1/2 items-center justify-center rounded-sm text-secondary-foreground/60 transition-colors hover:text-secondary-foreground"
+						>
+							<X className="size-3.5" />
+						</button>
+					) : null}
+				</div>
 				<Button
 					size="icon"
 					className="size-8"

@@ -19,6 +19,27 @@ type InteractivePillProps = {
 	onDelete: () => void;
 	onRename: (next: string) => void;
 	onCancelEdit: () => void;
+	/** Search text to mark inside the tag; the pill is outlined when it matches. */
+	highlight?: string;
+	/** Fades the pill, e.g. when it does not match the current search. */
+	dimmed?: boolean;
+};
+
+/** Wraps the first case-insensitive occurrence of `query` in a <mark>. */
+const renderHighlighted = (tag: string, query?: string) => {
+	const index = query ? tag.toLowerCase().indexOf(query.toLowerCase()) : -1;
+	if (!query || index < 0) return tag;
+	const end = index + query.length;
+	// One span, so the badge's flex gap does not split the word apart.
+	return (
+		<span>
+			{tag.slice(0, index)}
+			<mark className="bg-transparent text-inherit underline decoration-1 underline-offset-2">
+				{tag.slice(index, end)}
+			</mark>
+			{tag.slice(end)}
+		</span>
+	);
 };
 
 export const InteractivePill = ({
@@ -30,6 +51,8 @@ export const InteractivePill = ({
 	onDelete,
 	onRename,
 	onCancelEdit,
+	highlight,
+	dimmed = false,
 }: InteractivePillProps) => {
 	const [draft, setDraft] = useState(tag);
 	const [menuOpen, setMenuOpen] = useState(false);
@@ -101,10 +124,12 @@ export const InteractivePill = ({
 						badgeVariants({ variant: selected ? "default" : "secondary" }),
 						"text-[11px]",
 						selected && "font-bold",
-						menuOpen && "opacity-40",
+						highlight && "ring-1 ring-primary",
+						(menuOpen || dimmed) && "opacity-40",
 					)}
+					data-match={highlight ? "" : undefined}
 				>
-					{tag}
+					{renderHighlighted(tag, highlight)}
 				</button>
 			</ContextMenuTrigger>
 			<ContextMenuContent
