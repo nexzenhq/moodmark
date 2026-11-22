@@ -133,7 +133,7 @@ export const MediaLightbox = ({
 								<DialogDescription asChild>
 									<div className="flex min-w-0 items-center gap-3 text-sm text-white/60">
 										{link && (
-											<span className="flex min-w-0 items-center gap-0.5">
+											<span className="flex min-w-0 items-center gap-1">
 												<a
 													href={link}
 													target="_blank"
@@ -146,7 +146,7 @@ export const MediaLightbox = ({
 												<CopyButton
 													text={link}
 													label="Copy link"
-													className="shrink-0 text-white/60 hover:bg-white/10 hover:text-white"
+													className="-mr-1.5 shrink-0 text-white/60 hover:bg-white/10 hover:text-white"
 												/>
 											</span>
 										)}
