@@ -15,9 +15,12 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { isMac } from "@/lib/platform";
 import { cn } from "@/lib/utils";
 
-/** Big actions, like the Moodmarks empty board's buttons. */
+/**
+ * Big actions, like the Moodmarks empty board's buttons. The icon side is a
+ * little tighter than the text side, which reads as even.
+ */
 export const EMPTY_ACTION_CLASS =
-	"h-11 gap-2 px-5 text-sm [&_svg:not([class*='size-'])]:size-4.5";
+	"h-11 gap-2 px-5 text-sm has-data-[icon=inline-start]:pl-4 has-data-[icon=inline-end]:pr-4 [&_svg:not([class*='size-'])]:size-4.5";
 
 type EmptyStateProps = {
 	icon: LucideIcon;
