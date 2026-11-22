@@ -1,6 +1,8 @@
 import {
+	useCallback,
 	useEffect,
 	useRef,
+	type Ref,
 	useState,
 	type KeyboardEvent,
 	type ReactNode,
@@ -187,6 +189,8 @@ export const MediaLightbox = ({
 									className={cn(
 										BAR_BUTTON_CLASS,
 										item.favourite && favouriteButtonClass(true),
+										// The shared favourite style sets its own, smaller size.
+										"size-9",
 									)}
 									onClick={() =>
 										void updateMediaItem(item.id, {
@@ -305,46 +309,63 @@ type ThumbnailStripProps = {
 	onSelect: (id: string) => void;
 };
 
-/** Every item the board shows, so the neighbours are visible at a glance. */
+/**
+ * Every item the board shows, so the neighbours are visible at a glance. The
+ * current one stays in the middle and the strip slides under it, even at
+ * either end (the padding lets the first and last reach the middle).
+ */
 const ThumbnailStrip = ({
 	items,
 	currentId,
 	onSelect,
-}: ThumbnailStripProps) => (
-	<nav
-		aria-label="All images & videos"
-		className="pointer-events-auto flex shrink-0 [scrollbar-width:none] justify-center-safe gap-1.5 overflow-x-auto px-6 pt-2 pb-4"
-	>
-		{items.map((item) => (
-			<Thumbnail
-				key={item.id}
-				item={item}
-				current={item.id === currentId}
-				onSelect={onSelect}
-			/>
-		))}
-	</nav>
-);
+}: ThumbnailStripProps) => {
+	const settledRef = useRef(false);
 
-/** Keeps the current thumbnail in view as the viewer moves. */
-const scrollIntoViewRef = (element: HTMLButtonElement | null) => {
-	element?.scrollIntoView({
-		behavior: "smooth",
-		block: "nearest",
-		inline: "center",
-	});
+	// Runs when the current thumbnail changes: centred at once on opening,
+	// then gliding as the viewer moves.
+	const centreCurrent = useCallback(
+		(element: HTMLButtonElement | null) => {
+			if (!element || !currentId) return;
+			element.scrollIntoView({
+				behavior: settledRef.current ? "smooth" : "instant",
+				block: "nearest",
+				inline: "center",
+			});
+			settledRef.current = true;
+		},
+		[currentId],
+	);
+
+	return (
+		<nav
+			aria-label="All images & videos"
+			className="pointer-events-auto flex shrink-0 [scrollbar-width:none] gap-1.5 overflow-x-auto px-[calc(50%-1.75rem)] pt-2 pb-4"
+		>
+			{items.map((item) => (
+				<Thumbnail
+					key={item.id}
+					ref={item.id === currentId ? centreCurrent : undefined}
+					item={item}
+					current={item.id === currentId}
+					onSelect={onSelect}
+				/>
+			))}
+		</nav>
+	);
 };
 
 const Thumbnail = ({
+	ref,
 	item,
 	current,
 	onSelect,
 }: {
+	ref?: Ref<HTMLButtonElement>;
 	item: MediaItem;
 	current: boolean;
 	onSelect: (id: string) => void;
 }) => {
-	const { ref, near } = useNearViewport<HTMLSpanElement>("200px");
+	const { ref: nearRef, near } = useNearViewport<HTMLSpanElement>("200px");
 	const src = useMediaSrc(item, near);
 	const [failed, setFailed] = useState(false);
 	const imageSrc = item.kind === "video" ? item.posterUrl : src;
@@ -353,7 +374,7 @@ const Thumbnail = ({
 	return (
 		<button
 			type="button"
-			ref={current ? scrollIntoViewRef : undefined}
+			ref={ref}
 			title={label}
 			aria-label={`View ${label}`}
 			aria-current={current || undefined}
@@ -365,7 +386,7 @@ const Thumbnail = ({
 					: "opacity-55 hover:opacity-100",
 			)}
 		>
-			<span ref={ref} className="absolute inset-0 grid place-items-center">
+			<span ref={nearRef} className="absolute inset-0 grid place-items-center">
 				{near && imageSrc && !failed ? (
 					<img
 						src={imageSrc}

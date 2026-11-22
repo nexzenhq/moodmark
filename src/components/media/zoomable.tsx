@@ -7,6 +7,7 @@ import {
 } from "react";
 import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { RulerSlider } from "@/components/ui/ruler-slider";
 import { cn } from "@/lib/utils";
 
 const MIN_SCALE = 1;
@@ -119,6 +120,18 @@ export const Zoomable = ({
 				>
 					<ZoomOut />
 				</Button>
+				<RulerSlider
+					aria-label="Zoom"
+					min={MIN_SCALE}
+					max={MAX_SCALE}
+					step={0.05}
+					// A tick every 20%, a tall one every 100%.
+					ticks={(MAX_SCALE - MIN_SCALE) * 5}
+					majorEvery={5}
+					value={[scale]}
+					onValueChange={([next]) => next !== undefined && zoomTo(next)}
+					className="mx-1.5 w-36"
+				/>
 				<button
 					type="button"
 					title="Reset zoom"
