@@ -70,9 +70,9 @@ export function MediaDisplayMenu() {
 			</NavPopoverTrigger>
 			<NavPopoverContent
 				side="top"
-				align="end"
+				align="center"
 				sideOffset={15}
-				className="-mr-1.5 w-[220px] p-1.5"
+				className="w-[220px] p-1.5"
 			>
 				{KIND_OPTIONS.map(({ key, label }) => (
 					<DisplayToggle

@@ -67,6 +67,7 @@ export function MediaActions() {
 				exportSelected={exportSelected}
 				deleteSelected={deleteSelected}
 			/>
+			<MediaDisplayMenu />
 			<NavRadioGroup
 				value={String(columns)}
 				onValueChange={handleColumnsChange}
@@ -90,7 +91,6 @@ export function MediaActions() {
 				onChange={setMediaQuery}
 				placeholder="Search media..."
 			/>
-			<MediaDisplayMenu />
 			<TagFilterMenu
 				itemsLabel="images & videos"
 				selectedTags={selectedTags}
