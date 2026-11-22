@@ -17,6 +17,9 @@ import { MediaPreview } from "./media-preview";
 export const MEDIA_FRAME_CLASS =
 	"overflow-hidden rounded-[6px] border-2 border-[rgb(74_74_74/70%)] bg-muted shadow-[-2px_2px_45px_-8px_rgb(74_74_74/53%)]";
 
+/** Saved sizes within 2% of the real shape are left alone. */
+const SIZE_TOLERANCE = 0.02;
+
 /** Where "open" goes: the page it was found on, else the file itself. */
 export const mediaOpenUrl = (item: MediaItem) => item.pageUrl || item.url;
 
@@ -44,9 +47,19 @@ export const MediaCard = memo(function MediaCard({
 	const handleFavourite = () =>
 		void updateMediaItem(item.id, { favourite: !item.favourite });
 	const handleDelete = () => void deleteMediaWithUndo([item.id]);
+	// The board places cards by their saved size; keep it true to the media.
+	const handleNaturalSize = (width: number, height: number) => {
+		if (!item.width || !item.height) {
+			void updateMediaItem(item.id, { width, height });
+			return;
+		}
+		const saved = item.width / item.height;
+		if (Math.abs(saved - width / height) / saved > SIZE_TOLERANCE)
+			void updateMediaItem(item.id, { width, height });
+	};
 
 	return (
-		<article ref={ref} className="mb-6 break-inside-avoid">
+		<article ref={ref}>
 			<div
 				role="button"
 				tabIndex={0}
@@ -58,7 +71,12 @@ export const MediaCard = memo(function MediaCard({
 					"cursor-zoom-in outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
 				)}
 			>
-				<MediaPreview item={item} variant="card" active={near} />
+				<MediaPreview
+					item={item}
+					variant="card"
+					active={near}
+					onNaturalSize={handleNaturalSize}
+				/>
 			</div>
 
 			<div className="mt-2 flex flex-col gap-3 px-1">

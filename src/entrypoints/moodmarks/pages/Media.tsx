@@ -6,6 +6,7 @@ import { matchesMediaFilters } from "@/components/media/filters";
 import { MediaCard } from "@/components/media/media-card";
 import { MediaDropOverlay } from "@/components/media/media-drop-overlay";
 import { MediaLightbox } from "@/components/media/media-lightbox";
+import { MediaMasonry } from "@/components/media/media-masonry";
 import { useMediaPasteDrop } from "@/hooks/use-media-paste-drop";
 import { useStorageChange } from "@/hooks/use-storage-change";
 import { pruneMediaBlobs } from "@/lib/media/blobs";
@@ -94,11 +95,12 @@ const MediaPage = () => {
 					Nothing matches.
 				</p>
 			)}
-			<div className="columns-1 gap-6 sm:columns-2 lg:columns-3 2xl:columns-4">
-				{visibleItems.map((item) => (
+			<MediaMasonry
+				items={visibleItems}
+				renderItem={(item) => (
 					<MediaCard key={item.id} item={item} onOpen={setOpenId} />
-				))}
-			</div>
+				)}
+			/>
 			<MediaLightbox
 				items={visibleItems}
 				openId={openId}

@@ -11,6 +11,8 @@ type MediaPreviewProps = {
 	variant: "card" | "lightbox";
 	/** Load the bytes or the link. Cards wait until they near the viewport. */
 	active?: boolean;
+	/** The size the image or video turned out to have once loaded. */
+	onNaturalSize?: (width: number, height: number) => void;
 	className?: string;
 };
 
@@ -34,10 +36,12 @@ export const MediaPreview = ({
 	item,
 	variant,
 	active = true,
+	onNaturalSize,
 	className,
 }: MediaPreviewProps) => {
 	const src = useMediaSrc(item, active);
 	const [failedSrc, setFailedSrc] = useState<string>();
+	const [loadedSrc, setLoadedSrc] = useState<string>();
 	const isCard = variant === "card";
 	const aspectRatio = aspectRatioOf(item);
 
@@ -46,6 +50,21 @@ export const MediaPreview = ({
 	const currentSrc = showVideo ? item.url : imageSrc;
 	const broken = !currentSrc || failedSrc === currentSrc;
 	const handleError = () => setFailedSrc(currentSrc);
+	// The saved size only holds the card's height while loading. Once loaded
+	// the real size wins, so a wrong saved size can never stretch the media.
+	const sizeStyle =
+		isCard && loadedSrc !== currentSrc ? { aspectRatio } : undefined;
+	const handleImageLoad = (event: SyntheticEvent<HTMLImageElement>) => {
+		const { naturalWidth, naturalHeight } = event.currentTarget;
+		setLoadedSrc(currentSrc);
+		if (naturalWidth && naturalHeight)
+			onNaturalSize?.(naturalWidth, naturalHeight);
+	};
+	const handleVideoMetadata = (event: SyntheticEvent<HTMLVideoElement>) => {
+		const { videoWidth, videoHeight } = event.currentTarget;
+		setLoadedSrc(currentSrc);
+		if (videoWidth && videoHeight) onNaturalSize?.(videoWidth, videoHeight);
+	};
 
 	if (!active || (item.stored && src === undefined)) {
 		return (
@@ -79,10 +98,11 @@ export const MediaPreview = ({
 					autoPlay={!isCard}
 					preload="metadata"
 					onError={handleError}
+					onLoadedMetadata={handleVideoMetadata}
 					onMouseEnter={isCard ? handlePlay : undefined}
 					onMouseLeave={isCard ? handlePause : undefined}
-					className={cn("block h-auto w-full", className)}
-					style={isCard ? { aspectRatio } : undefined}
+					className={cn("block h-auto w-full object-cover", className)}
+					style={sizeStyle}
 				/>
 				{isCard && <VideoBadge />}
 			</div>
@@ -98,8 +118,12 @@ export const MediaPreview = ({
 				decoding="async"
 				draggable={false}
 				onError={handleError}
-				className={cn("block h-auto w-full select-none", className)}
-				style={isCard ? { aspectRatio } : undefined}
+				onLoad={handleImageLoad}
+				className={cn(
+					"block h-auto w-full object-cover select-none",
+					className,
+				)}
+				style={sizeStyle}
 			/>
 			{isCard && item.kind === "video" && <VideoBadge />}
 		</div>
