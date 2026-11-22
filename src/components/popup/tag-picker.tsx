@@ -96,13 +96,14 @@ export const TagPicker = ({
 
 	return (
 		<>
-			<ScrollArea className="mb-2 w-full shrink-0 **:data-[slot=scroll-area-viewport]:max-h-32 **:data-[slot=scroll-area-viewport]:scroll-fade **:data-[slot=scroll-area-viewport]:[--scroll-fade-reveal:--spacing(6)]">
+			<ScrollArea className="mb-2 w-full shrink-0 **:data-[slot=scroll-area-viewport]:max-h-34 **:data-[slot=scroll-area-viewport]:scroll-fade **:data-[slot=scroll-area-viewport]:[--scroll-fade-reveal:--spacing(6)]">
 				<div className="flex flex-wrap gap-1 pr-3">
 					{showFavourite ? (
 						<button
 							type="button"
 							onClick={() => onFavouriteChange(!favourite)}
 							aria-pressed={favourite}
+							title={favourite ? "Remove from favourites" : "Mark as favourite"}
 							className={cn(
 								badgeVariants({ variant: favourite ? "default" : "secondary" }),
 								"px-3 [&>svg]:size-3!",
@@ -142,6 +143,7 @@ export const TagPicker = ({
 					className="size-8"
 					onClick={() => void handleAddTag()}
 					aria-label="Add new tag"
+					title="Add new tag"
 				>
 					<Plus />
 				</Button>

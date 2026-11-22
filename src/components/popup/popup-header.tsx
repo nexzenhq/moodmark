@@ -37,6 +37,7 @@ export const PopupHeader = ({ count, marked = false }: PopupHeaderProps) => {
 				size="icon"
 				variant="ghost"
 				aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+				title={dark ? "Switch to light mode" : "Switch to dark mode"}
 			>
 				{dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
 			</Button>

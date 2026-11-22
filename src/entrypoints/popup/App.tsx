@@ -287,6 +287,11 @@ const App = () => {
 							onClick={() => void handleUpdate()}
 							disabled={loading || !tagsChanged}
 							size="lg"
+							title={
+								tagsChanged
+									? "Save tag and favourite changes"
+									: "This page is already saved"
+							}
 						>
 							{tagsChanged ? (
 								<>
@@ -306,6 +311,7 @@ const App = () => {
 							onClick={() => void handleDelete()}
 							disabled={loading}
 							aria-label="Delete bookmark"
+							title="Delete this Moodmark"
 						>
 							<Trash />
 						</Button>
@@ -316,6 +322,7 @@ const App = () => {
 						onClick={() => void handleBookmark()}
 						disabled={loading || !url}
 						size="lg"
+						title="Save this page with the selected tags"
 					>
 						{loading ? (
 							"Saving..."
@@ -330,11 +337,12 @@ const App = () => {
 			</div>
 
 			<div className="flex flex-col gap-2">
-				<div className="grid grid-cols-2 gap-2">
+				<div className="grid grid-cols-2 gap-1">
 					<Button
 						variant="popupSecondary"
 						size="lg"
 						onClick={() => void openMoodmarks("board")}
+						title="Browse all your saved pages"
 					>
 						<FolderOpen data-icon="inline-start" />
 						Open Moodmarks
@@ -343,6 +351,7 @@ const App = () => {
 						variant="popupSecondary"
 						size="lg"
 						onClick={() => void openMoodmarks("media")}
+						title="Browse saved images and videos"
 					>
 						<Images data-icon="inline-start" />
 						Open Media
@@ -352,6 +361,7 @@ const App = () => {
 					variant="popupSecondary"
 					size="lg"
 					onClick={() => void openMoodmarks("explore")}
+					title="Discover sites to get inspired by"
 					type="button"
 				>
 					<Sparkles data-icon="inline-start" />
