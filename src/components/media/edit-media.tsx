@@ -136,14 +136,14 @@ const EditMediaForm = ({
 			{/* The media on the dark overlay, like the Moodmarks site preview. */}
 			<section
 				aria-label={`${noun} preview`}
-				className="dark hidden min-w-0 flex-1 items-center justify-center p-6 md:flex"
+				className="dark hidden min-w-0 flex-1 items-center justify-center p-4 md:flex"
 			>
-				<div className="pointer-events-auto max-w-full">
+				<div className="flex size-full min-h-0 min-w-0">
 					<Zoomable>
 						<MediaPreview
 							item={item}
 							variant="lightbox"
-							className="max-h-[78svh] w-auto max-w-full object-contain"
+							className="h-[calc(100svh-6rem)] w-auto max-w-full object-contain"
 						/>
 					</Zoomable>
 				</div>

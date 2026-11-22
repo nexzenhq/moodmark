@@ -20,9 +20,9 @@ const clampScale = (scale: number) =>
 	Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
 
 /**
- * Zooms its content inside its own frame: buttons, the scroll wheel, or a
- * double-click; drag to pan once zoomed. The frame keeps its size, so the
- * rest of the layout never moves.
+ * Zooms its content: buttons, the scroll wheel, or a double-click; drag to
+ * pan once zoomed. At fit size the frame hugs the content; zoomed in, it
+ * grows to fill the available area.
  */
 export const Zoomable = ({
 	children,
@@ -78,11 +78,14 @@ export const Zoomable = ({
 	};
 
 	return (
-		<div className="flex flex-col items-center gap-3">
+		// The root lets clicks through (the drawer closes on clicks beside the
+		// media); only the frame and the controls take pointer input.
+		<div className="flex size-full min-h-0 flex-col items-center justify-center gap-3">
 			<div
 				className={cn(
-					"relative overflow-hidden rounded-xl select-none",
-					zoomed && "cursor-grab active:cursor-grabbing",
+					"pointer-events-auto relative flex items-center justify-center overflow-hidden rounded-xl select-none",
+					// Zoomed in, the frame takes the whole area to show more.
+					zoomed && "min-h-0 w-full flex-1 cursor-grab active:cursor-grabbing",
 					className,
 				)}
 				onWheel={handleWheel}
@@ -105,7 +108,7 @@ export const Zoomable = ({
 					{children}
 				</div>
 			</div>
-			<div className="flex items-center gap-1 rounded-xl bg-black/60 p-1 text-white backdrop-blur-sm">
+			<div className="pointer-events-auto flex shrink-0 items-center gap-1 rounded-xl bg-black/60 p-1 text-white backdrop-blur-sm">
 				<Button
 					type="button"
 					variant="ghost"
