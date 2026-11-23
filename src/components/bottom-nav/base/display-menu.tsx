@@ -49,6 +49,8 @@ type DisplaySwitchProps = {
 	onCheckedChange: () => void;
 	/** Defaults to "Show <label>". */
 	ariaLabel?: string;
+	/** Active track colour for the live preview control. */
+	liveAccent?: boolean;
 };
 
 /** One labelled switch row. */
@@ -58,6 +60,7 @@ export const DisplaySwitch = ({
 	checked,
 	onCheckedChange,
 	ariaLabel,
+	liveAccent = false,
 }: DisplaySwitchProps) => (
 	<label
 		className={cn(
@@ -75,7 +78,12 @@ export const DisplaySwitch = ({
 			checked={checked}
 			onCheckedChange={onCheckedChange}
 			aria-label={ariaLabel ?? `Show ${label.toLowerCase()}`}
-			className="data-[state=checked]:bg-[#F76F53] data-[state=unchecked]:bg-[#050505]/60 dark:data-[state=unchecked]:bg-[#050505]/60 [&_[data-slot=switch-thumb]]:bg-[#D1CFC0]!"
+			className={cn(
+				"data-[state=unchecked]:bg-[#050505]/60 dark:data-[state=unchecked]:bg-[#050505]/60 [&_[data-slot=switch-thumb]]:bg-[#D1CFC0]!",
+				liveAccent
+					? "data-[state=checked]:bg-[rgb(58_190_95)]"
+					: "data-[state=checked]:bg-[#F76F53]",
+			)}
 		/>
 	</label>
 );

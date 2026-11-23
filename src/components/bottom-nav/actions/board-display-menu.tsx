@@ -36,6 +36,7 @@ export function BoardDisplayMenu() {
 				label="Live Preview"
 				description="Heavier: live sites"
 				ariaLabel="Live Preview"
+				liveAccent
 				checked={live}
 				onCheckedChange={() => setBoardLive(!live)}
 			/>

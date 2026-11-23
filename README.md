@@ -14,7 +14,7 @@ This template should help get you started developing with React in WXT.
 - [x] Add dialog to import so user can choose to either import all or select specific sites to import
 - [x] Static image previews: with the live toggle off, cards show screenshots taken from the board and load the site on hover
 - [x] images & videos board (/media + right click context menu on imgs/videoes to save images or videos with optional tag and custom title) (cltr/cmd+v and drag and drop should work for imgs on image board)
-- [ ] add display options to moodmark boad
+- [x] add display options to moodmark boad
 - [ ] design analysis tab add
 - [ ] improve gallery viewer
 - [ ] Free syncing across devices using GDrive

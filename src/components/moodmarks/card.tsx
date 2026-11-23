@@ -1,5 +1,6 @@
 import { memo, useCallback, useRef, useState } from "react";
 import { Heart, PencilLine, SquareArrowOutUpRight } from "lucide-react";
+import { CopyButton } from "@/components/media/media-details";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useOnDemandSite } from "@/hooks/use-on-demand-site";
@@ -197,14 +198,17 @@ export const BoardCardSummary = ({
 			</p>
 		)}
 		{showLink && (
-			<a
-				href={url}
-				target="_blank"
-				rel="noopener noreferrer"
-				className="truncate text-sm text-foreground/65 hover:underline"
-			>
-				{url}
-			</a>
+			<div className="flex min-w-0 items-center gap-1">
+				<a
+					href={url}
+					target="_blank"
+					rel="noopener noreferrer"
+					className="truncate text-sm text-foreground/65 hover:underline"
+				>
+					{url}
+				</a>
+				<CopyButton text={url} label="Copy link" size="icon-xs" />
+			</div>
 		)}
 	</>
 );
