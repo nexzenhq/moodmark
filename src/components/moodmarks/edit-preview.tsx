@@ -6,12 +6,15 @@ import {
 	type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useStore } from "@nanostores/react";
+import { motion } from "motion/react";
 import { PREVIEW_FRAME_NAME } from "@/lib/bookmarks/preview-frame";
 import { cn } from "@/lib/utils";
 import {
 	$editPreviewViewport,
+	$previewDesktopSize,
 	$previewResizeDevice,
 	CUSTOM_DIMENSION_LIMITS,
+	formatPixelSize,
 	getPreviewDimensions,
 	PREVIEW_DEVICE_SIZES,
 	setCustomPreviewSize,
@@ -206,12 +209,28 @@ const PreviewFrame = ({ title, url }: { title: string; url: string }) => {
 	const isLoaded = loadedUrl === url;
 	const isDragging = drag !== null;
 
+	// A new size (a preset, Custom, or a drag released) briefly shows its
+	// label, like a drag does. Opening the preview doesn't.
+	const targetDimensions = getPreviewDimensions(viewport);
+	const sizeKey = targetDimensions
+		? formatPixelSize(targetDimensions)
+		: "desktop";
+	const [lastSizeKey, setLastSizeKey] = useState(sizeKey);
+	const [sizeChanged, setSizeChanged] = useState(false);
+	if (sizeKey !== lastSizeKey) {
+		setLastSizeKey(sizeKey);
+		setSizeChanged(true);
+	}
+
 	const setStageRef = useCallback((stage: HTMLDivElement | null) => {
 		if (!stage) return;
 		const observer = new ResizeObserver(() => {
 			const { clientWidth: width, clientHeight: height } = stage;
 			setSpace({ width, height });
 			if (width === 0) setLoadedUrl(null);
+			// The Desktop button's tooltip shows the size it would fill.
+			else
+				$previewDesktopSize.set(getFrameLayout({ width, height }, null).site);
 		});
 		observer.observe(stage);
 		return () => observer.disconnect();
@@ -220,10 +239,7 @@ const PreviewFrame = ({ title, url }: { title: string; url: string }) => {
 	// A hidden preview measures 0 wide: load nothing until it is shown.
 	const isShown = space !== null && space.width > 0;
 	const layout = isShown
-		? getFrameLayout(
-				space,
-				drag ? drag.dimensions : getPreviewDimensions(viewport),
-			)
+		? getFrameLayout(space, drag ? drag.dimensions : targetDimensions)
 		: null;
 
 	const handleResize = (box: FrameSize) => {
@@ -307,6 +323,10 @@ const PreviewFrame = ({ title, url }: { title: string; url: string }) => {
 				{layout && isDragging && (
 					<ResizeSizeLabel size={drag.dimensions ?? layout.site} />
 				)}
+				{layout && !isDragging && sizeChanged && (
+					// Keyed by size, so each change shows it again.
+					<ResizeSizeLabel key={sizeKey} size={layout.site} fadeOut />
+				)}
 				{layout && space && (
 					<FrameResizeGrip
 						size={layout.box}
@@ -326,21 +346,33 @@ const PreviewFrame = ({ title, url }: { title: string; url: string }) => {
 
 /** How much of the label's bottom-right corner is cut away for the grip. */
 const LABEL_NOTCH = "0.5rem";
+/** After a preset change: held while the frame animates, then faded. */
+const LABEL_FADE = { delay: 0.7, duration: 0.3 } as const;
 
 /**
  * The site's size while the frame is dragged, floating in its bottom-right
  * corner. The corner nearest the grip is cut at an angle to clear it.
  */
-const ResizeSizeLabel = ({ size }: { size: FrameSize }) => (
-	<span
+const ResizeSizeLabel = ({
+	size,
+	fadeOut = false,
+}: {
+	size: FrameSize;
+	/** Shown for a moment after a size change, then faded out. */
+	fadeOut?: boolean;
+}) => (
+	<motion.span
 		aria-live="polite"
+		initial={{ opacity: 1 }}
+		animate={{ opacity: fadeOut ? 0 : 1 }}
+		transition={LABEL_FADE}
 		className="pointer-events-none absolute right-2 bottom-2 z-10 flex h-6 items-center rounded-sm bg-secondary/75 px-2 text-sm leading-none font-medium text-foreground tabular-nums backdrop-blur-[25px]"
 		style={{
 			clipPath: `polygon(0 0, 100% 0, 100% calc(100% - ${LABEL_NOTCH}), calc(100% - ${LABEL_NOTCH}) 100%, 0 100%)`,
 		}}
 	>
-		{Math.round(size.width)}x{Math.round(size.height)}
-	</span>
+		{formatPixelSize(size)}
+	</motion.span>
 );
 
 /** Pointer travel to frame growth: the frame stays centered, so it grows on both sides. */

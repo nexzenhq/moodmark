@@ -65,6 +65,13 @@ export const $editPreviewViewport = atom<PreviewViewport>(
 	DEFAULT_PREVIEW_VIEWPORT,
 );
 
+/** The site's size when Desktop is picked: it fills the preview, so it follows the window. */
+export const $previewDesktopSize = atom<PreviewDimensions | null>(null);
+
+/** A size as the preview shows it, e.g. "1280x969". */
+export const formatPixelSize = ({ width, height }: PreviewDimensions) =>
+	`${Math.round(width)}x${Math.round(height)}`;
+
 /** While the preview's corner is dragged: the size it is at, shown as the active button. */
 export const $previewResizeDevice = atom<PreviewDevice | null>(null);
 

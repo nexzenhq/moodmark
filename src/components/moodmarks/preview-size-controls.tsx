@@ -16,6 +16,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
 	$editPreviewViewport,
+	$previewDesktopSize,
+	formatPixelSize,
 	$previewResizeDevice,
 	clampCustomDimension,
 	CUSTOM_DIMENSION_LIMITS,
@@ -32,18 +34,21 @@ const formatSize = ({ width, height }: PreviewDimensions) =>
 	`${width} × ${height}`;
 
 const DEVICE_OPTIONS = [
-	{ value: "desktop", label: "Desktop, fills the preview", icon: Monitor },
-	{
-		value: "tablet",
-		label: `Tablet, ${formatSize(PREVIEW_DEVICE_SIZES.tablet)}`,
-		icon: Tablet,
-	},
-	{
-		value: "mobile",
-		label: `Mobile, ${formatSize(PREVIEW_DEVICE_SIZES.mobile)}`,
-		icon: Smartphone,
-	},
-] satisfies { value: FixedDevice; label: string; icon: typeof Monitor }[];
+	{ value: "desktop", name: "Desktop", icon: Monitor },
+	{ value: "tablet", name: "Tablet", icon: Tablet },
+	{ value: "mobile", name: "Mobile", icon: Smartphone },
+] satisfies { value: FixedDevice; name: string; icon: typeof Monitor }[];
+
+/** "Tablet · 768x1024"; Desktop's size follows the window. */
+const getDeviceLabel = (
+	device: FixedDevice,
+	name: string,
+	desktopSize: PreviewDimensions | null,
+) => {
+	const size =
+		device === "desktop" ? desktopSize : PREVIEW_DEVICE_SIZES[device];
+	return size ? `${name} · ${formatPixelSize(size)}` : name;
+};
 
 const isFixedDevice = (value: string): value is FixedDevice =>
 	DEVICE_OPTIONS.some((option) => option.value === value);
@@ -53,6 +58,7 @@ export const PreviewSizeControls = () => {
 	const viewport = useStore($editPreviewViewport);
 	// A drag in progress shows the size it has reached.
 	const device = useStore($previewResizeDevice) ?? viewport.device;
+	const desktopSize = useStore($previewDesktopSize);
 
 	return (
 		<div className="flex h-9 shrink-0 items-stretch gap-1.5">
@@ -66,17 +72,20 @@ export const PreviewSizeControls = () => {
 					if (isFixedDevice(value)) setPreviewDevice(value);
 				}}
 			>
-				{DEVICE_OPTIONS.map(({ value, label, icon: Icon }) => (
-					<NavRadioGroupItem
-						key={value}
-						value={value}
-						aria-label={label}
-						title={label}
-						className="w-9 flex-none px-0"
-					>
-						<Icon className="size-4.25" />
-					</NavRadioGroupItem>
-				))}
+				{DEVICE_OPTIONS.map(({ value, name, icon: Icon }) => {
+					const label = getDeviceLabel(value, name, desktopSize);
+					return (
+						<NavRadioGroupItem
+							key={value}
+							value={value}
+							aria-label={label}
+							title={label}
+							className="w-9 flex-none px-0"
+						>
+							<Icon className="size-4.25" />
+						</NavRadioGroupItem>
+					);
+				})}
 			</NavRadioGroup>
 			<CustomSizePopover active={device === "custom"} size={viewport.custom} />
 		</div>
