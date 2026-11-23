@@ -101,7 +101,7 @@ export const EditBookmarkDrawer = ({
 			    bar is hidden because only a drag handle could move the sheet. Clicks
 			    between the panels pass through to the overlay and close it. */}
 			<DrawerContent
-				overlayClassName="bg-black/90"
+				overlayClassName="bg-black/95"
 				className="pointer-events-none! text-foreground before:hidden data-[vaul-drawer-direction=bottom]:top-0 data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:max-h-none dark:text-popover-foreground [&>div:first-child]:hidden"
 			>
 				{visibleBookmark ? (
