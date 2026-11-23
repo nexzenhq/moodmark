@@ -119,7 +119,7 @@ export const getPreviewDimensions = ({
 };
 
 /** The edit view's side panel width in px; the preview takes the rest. */
-export const EDIT_PANEL_WIDTH = { default: 448, min: 360, max: 960 } as const;
+export const EDIT_PANEL_WIDTH = { default: 448, min: 200, max: 960 } as const;
 
 export const clampEditPanelWidth = (width: number) =>
 	Math.round(

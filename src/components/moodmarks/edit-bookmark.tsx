@@ -192,7 +192,7 @@ const EditBookmarkForm = ({
 	return (
 		<form
 			data-slot="edit-layout"
-			className="@container flex min-h-0 flex-1 gap-4"
+			className="@container/edit flex min-h-0 flex-1 gap-4"
 			onSubmit={(event) => void handleSave(event)}
 		>
 			<EditPreview
@@ -315,7 +315,7 @@ const EditPanelTabs = ({
 				if (isPanelTab(value)) setActiveTab(value);
 			}}
 			className={cn(
-				"pointer-events-auto relative ml-auto flex w-3/4 shrink-0 flex-col [--panel:var(--background)] sm:max-w-md dark:[--panel:var(--popover)]",
+				"@container/panel pointer-events-auto relative ml-auto flex w-3/4 shrink-0 flex-col [--panel:var(--background)] sm:max-w-md dark:[--panel:var(--popover)]",
 				// Beside the preview it takes the dragged width, but always leaves
 				// the preview its 400px.
 				"@min-[864px]:w-[min(var(--panel-width),calc(100cqw-416px))] @min-[864px]:max-w-none",
@@ -330,7 +330,7 @@ const EditPanelTabs = ({
 					setDragWidth(null);
 				}}
 				// Only beside the preview: alone, the panel keeps its default width.
-				className="hidden @min-[864px]:flex"
+				className="hidden @min-[864px]/edit:flex"
 			/>
 			{/* The tabs replace the visible header; the dialog still needs a name. */}
 			<DrawerTitle className="sr-only">Edit bookmark</DrawerTitle>
@@ -345,6 +345,7 @@ const EditPanelTabs = ({
 						<Tabs.Trigger
 							key={value}
 							value={value}
+							title={label}
 							className="group/tab relative isolate flex h-10 items-center gap-1.5 rounded-t-xl px-3.5 text-sm font-medium text-[#D1CFC0]/65 transition-colors outline-none select-none hover:text-[#D1CFC0] focus-visible:ring-2 focus-visible:ring-ring/30 data-[state=active]:text-foreground"
 						>
 							{value === activeTab && (
@@ -357,7 +358,8 @@ const EditPanelTabs = ({
 								/>
 							)}
 							<Icon className="size-4 shrink-0" />
-							{label}
+							{/* A narrow panel shows only the icons; the label stays for screen readers. */}
+							<span className="@max-[22rem]/panel:sr-only">{label}</span>
 						</Tabs.Trigger>
 					))}
 				</Tabs.List>
