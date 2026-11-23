@@ -258,21 +258,10 @@ const EditBookmarkForm = ({
 								)}
 								Delete
 							</Button>
-							<div className="flex gap-2">
-								<DrawerClose asChild>
-									<Button
-										type="button"
-										variant="secondary"
-										disabled={busy !== null}
-									>
-										Cancel
-									</Button>
-								</DrawerClose>
-								<Button type="submit" disabled={busy !== null}>
-									{busy === "save" && <Spinner data-icon="inline-start" />}
-									Save
-								</Button>
-							</div>
+							<Button type="submit" disabled={busy !== null}>
+								{busy === "save" && <Spinner data-icon="inline-start" />}
+								Save
+							</Button>
 						</DrawerFooter>
 					</>
 				}
