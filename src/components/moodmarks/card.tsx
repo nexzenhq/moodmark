@@ -84,7 +84,7 @@ export const BoardCard = memo(function BoardCard({
 			{(showRow || showTags) && (
 				<div
 					className={cn(
-						"moodmark-bookmark-content mt-1 flex flex-col gap-3 px-3",
+						"moodmark-bookmark-content mt-1 flex flex-col gap-2 px-3",
 						layout === "moodmark-cs-fullscreen" && "mt-3",
 					)}
 				>
