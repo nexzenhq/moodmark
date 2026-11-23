@@ -118,9 +118,15 @@ const resolveResize = (
 		width: Math.round(box.width / baseScale),
 		height: Math.round(box.height / baseScale),
 	};
-	const isNear = (preset: PreviewDimensions) =>
-		Math.abs(preset.width - site.width) * baseScale <= snapDistance &&
-		Math.abs(preset.height - site.height) * baseScale <= snapDistance;
+	// Compared on screen: a preset that must shrink to fit is drawn smaller
+	// than its base-scale size.
+	const isNear = (preset: PreviewDimensions) => {
+		const shown = getFrameLayout(space, preset).box;
+		return (
+			Math.abs(shown.width - box.width) <= snapDistance &&
+			Math.abs(shown.height - box.height) <= snapDistance
+		);
+	};
 	for (const device of ["tablet", "mobile"] as const) {
 		const preset = PREVIEW_DEVICE_SIZES[device];
 		if (isNear(preset)) return { device, dimensions: preset };
@@ -364,9 +370,12 @@ const FrameResizeGrip = ({
 	onResize,
 	onResizeEnd,
 }: FrameResizeGripProps) => {
-	const dragRef = useRef<{ x: number; y: number; start: FrameSize } | null>(
-		null,
-	);
+	const dragRef = useRef<{
+		x: number;
+		y: number;
+		start: FrameSize;
+		moved: boolean;
+	} | null>(null);
 	const lastSizeRef = useRef(size);
 
 	const clampSize = ({ width, height }: FrameSize): FrameSize => ({
@@ -378,7 +387,12 @@ const FrameResizeGrip = ({
 		if (event.button !== 0) return;
 		event.preventDefault();
 		event.currentTarget.setPointerCapture(event.pointerId);
-		dragRef.current = { x: event.clientX, y: event.clientY, start: size };
+		dragRef.current = {
+			x: event.clientX,
+			y: event.clientY,
+			start: size,
+			moved: false,
+		};
 		lastSizeRef.current = size;
 	};
 
@@ -389,13 +403,17 @@ const FrameResizeGrip = ({
 			width: drag.start.width + (event.clientX - drag.x) * DRAG_GROWTH,
 			height: drag.start.height + (event.clientY - drag.y) * DRAG_GROWTH,
 		});
+		drag.moved = true;
 		lastSizeRef.current = next;
 		onResize(next);
 	};
 
 	const handleDragEnd = () => {
-		if (!dragRef.current) return;
+		const drag = dragRef.current;
+		if (!drag) return;
 		dragRef.current = null;
+		// A click that never moved keeps the current size as it is.
+		if (!drag.moved) return;
 		onResizeEnd(lastSizeRef.current, true);
 	};
 
