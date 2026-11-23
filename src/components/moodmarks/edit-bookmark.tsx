@@ -57,6 +57,7 @@ const isPanelTab = (value: string): value is PanelTab =>
 	PANEL_TABS.some((tab) => tab.value === value);
 
 const TAB_SPRING = { type: "spring", bounce: 0.18, duration: 0.38 } as const;
+const INSTANT = { duration: 0 } as const;
 const PANEL_FADE = { duration: 0.24, ease: [0.22, 1, 0.36, 1] } as const;
 /** How far an inactive panel sits toward its tab, in px. */
 const PANEL_SHIFT = 16;
@@ -352,7 +353,8 @@ const EditPanelTabs = ({
 								<motion.span
 									aria-hidden
 									layoutId={`edit-panel-tab-${indicatorId}`}
-									transition={TAB_SPRING}
+									// Resizing the panel moves the tabs: follow them instantly, not with the spring.
+									transition={dragWidth === null ? TAB_SPRING : INSTANT}
 									// Flares at the base curve the tab into the panel.
 									className="absolute inset-0 -bottom-px -z-10 rounded-t-xl bg-(--panel) before:absolute before:bottom-0 before:-left-3 before:size-3 before:bg-[radial-gradient(circle_at_0_0,transparent_11.5px,var(--panel)_12px)] group-first/tab:before:hidden after:absolute after:-right-3 after:bottom-0 after:size-3 after:bg-[radial-gradient(circle_at_100%_0,transparent_11.5px,var(--panel)_12px)]"
 								/>
