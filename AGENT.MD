@@ -35,3 +35,7 @@ Follow these rules when you write code:
 - Implement accessibility features on elements. For example, a tag should have a tabindex=“0”, aria-label, on:click, and on:keydown, and similar attributes.
 - Use consts instead of functions, for example, “const toggle = () =>”. Also, define a type if possible.
 - when using react motion (formaly knows as framer motion), use this syntax to import it `import { motion } from "motion/react"`
+
+### Worktree testing
+
+For testing work in worktrees, use WXT throwaway browsers with sample data if needed instead of tryiing to install pupeteer or something.
