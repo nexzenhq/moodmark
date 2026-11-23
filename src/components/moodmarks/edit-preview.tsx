@@ -298,6 +298,9 @@ const PreviewFrame = ({ title, url }: { title: string; url: string }) => {
 						/>
 					)}
 				</div>
+				{layout && isDragging && (
+					<ResizeSizeLabel size={drag.dimensions ?? layout.site} />
+				)}
 				{layout && space && (
 					<FrameResizeGrip
 						size={layout.box}
@@ -314,6 +317,25 @@ const PreviewFrame = ({ title, url }: { title: string; url: string }) => {
 		</div>
 	);
 };
+
+/** How much of the label's bottom-right corner is cut away for the grip. */
+const LABEL_NOTCH = "0.5rem";
+
+/**
+ * The site's size while the frame is dragged, floating in its bottom-right
+ * corner. The corner nearest the grip is cut at an angle to clear it.
+ */
+const ResizeSizeLabel = ({ size }: { size: FrameSize }) => (
+	<span
+		aria-live="polite"
+		className="pointer-events-none absolute right-2 bottom-2 z-10 flex h-6 items-center rounded-sm bg-secondary/75 px-2 text-sm leading-none font-medium text-foreground tabular-nums backdrop-blur-[25px]"
+		style={{
+			clipPath: `polygon(0 0, 100% 0, 100% calc(100% - ${LABEL_NOTCH}), calc(100% - ${LABEL_NOTCH}) 100%, 0 100%)`,
+		}}
+	>
+		{Math.round(size.width)}x{Math.round(size.height)}
+	</span>
+);
 
 /** Pointer travel to frame growth: the frame stays centered, so it grows on both sides. */
 const DRAG_GROWTH = 2;
