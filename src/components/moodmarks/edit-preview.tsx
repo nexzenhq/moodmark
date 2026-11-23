@@ -6,6 +6,7 @@ import {
 	type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useStore } from "@nanostores/react";
+import { PREVIEW_FRAME_NAME } from "@/lib/bookmarks/preview-frame";
 import { cn } from "@/lib/utils";
 import {
 	$editPreviewViewport,
@@ -197,6 +198,8 @@ const PreviewFrame = ({ title, url }: { title: string; url: string }) => {
 						<iframe
 							key={url}
 							src={url}
+							// Lets the preview's content script find this frame.
+							name={PREVIEW_FRAME_NAME}
 							title={`Preview of ${title || url}`}
 							onLoad={() => setLoadedUrl(url)}
 							className={cn(
