@@ -123,6 +123,16 @@ export const BoardCard = memo(function BoardCard({
 										!showSummary && "ml-auto",
 									)}
 								>
+									<Button asChild variant="secondary" className="size-8">
+										<a
+											href={bookmark.url}
+											target="_blank"
+											rel="noopener noreferrer"
+											title="Go to website"
+										>
+											<SquareArrowOutUpRight />
+										</a>
+									</Button>
 									<Button
 										title="Edit bookmark"
 										variant="secondary"
@@ -138,16 +148,6 @@ export const BoardCard = memo(function BoardCard({
 										onClick={() => onEdit(bookmark, "design-analysis")}
 									>
 										<Palette />
-									</Button>
-									<Button asChild variant="secondary" className="size-8">
-										<a
-											href={bookmark.url}
-											target="_blank"
-											rel="noopener noreferrer"
-											title="Go to website"
-										>
-											<SquareArrowOutUpRight />
-										</a>
 									</Button>
 									<Button
 										title="Add to favourites"
