@@ -23,6 +23,7 @@ import {
 	removeBookmark,
 	updateBookmark,
 } from "@/lib/bookmarks/storage";
+import { cn } from "@/lib/utils";
 import type { Bookmark } from "@/types";
 import { EditPreview } from "./edit-preview";
 import { TagEditor } from "./tag-editor";
@@ -316,8 +317,8 @@ const EditPanelTabs = ({
 			<DrawerDescription className="sr-only">{title}</DrawerDescription>
 			<Tabs.List
 				aria-label="Bookmark panels"
-				// Inset so the first tab's flared corner clears the panel's rounding.
-				className="flex shrink-0 gap-1 pl-6"
+				// The first tab sits flush with the panel's left edge.
+				className="flex shrink-0 gap-1"
 			>
 				{PANEL_TABS.map(({ value, label, icon: Icon }) => (
 					<Tabs.Trigger
@@ -331,7 +332,7 @@ const EditPanelTabs = ({
 								layoutId={`edit-panel-tab-${indicatorId}`}
 								transition={TAB_SPRING}
 								// Flares at the base curve the tab into the panel.
-								className="absolute inset-0 -bottom-px -z-10 rounded-t-xl bg-(--panel) before:absolute before:bottom-0 before:-left-3 before:size-3 before:bg-[radial-gradient(circle_at_0_0,transparent_11.5px,var(--panel)_12px)] after:absolute after:-right-3 after:bottom-0 after:size-3 after:bg-[radial-gradient(circle_at_100%_0,transparent_11.5px,var(--panel)_12px)]"
+								className="absolute inset-0 -bottom-px -z-10 rounded-t-xl bg-(--panel) before:absolute before:bottom-0 before:-left-3 before:size-3 before:bg-[radial-gradient(circle_at_0_0,transparent_11.5px,var(--panel)_12px)] group-first/tab:before:hidden after:absolute after:-right-3 after:bottom-0 after:size-3 after:bg-[radial-gradient(circle_at_100%_0,transparent_11.5px,var(--panel)_12px)]"
 							/>
 						)}
 						<Icon className="size-4 shrink-0" />
@@ -340,7 +341,13 @@ const EditPanelTabs = ({
 				))}
 			</Tabs.List>
 
-			<div className="relative min-h-0 flex-1 overflow-hidden rounded-xl bg-(--panel)">
+			<div
+				className={cn(
+					"relative min-h-0 flex-1 overflow-hidden rounded-xl bg-(--panel)",
+					// Under the first tab the panel's corner is square, so the tab runs straight down into it.
+					activeIndex === 0 && "rounded-tl-none",
+				)}
+			>
 				{PANEL_TABS.map(({ value }, index) => {
 					const isActive = value === activeTab;
 					// An inactive panel waits on its tab's side of the active one.
