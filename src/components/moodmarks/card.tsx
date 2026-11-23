@@ -1,5 +1,10 @@
 import { memo, useCallback, useRef, useState } from "react";
-import { Heart, PencilLine, SquareArrowOutUpRight } from "lucide-react";
+import {
+	Heart,
+	Palette,
+	PencilLine,
+	SquareArrowOutUpRight,
+} from "lucide-react";
 import { CopyButton } from "@/components/media/media-details";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,6 +25,7 @@ import {
 	type BoardLayout,
 } from "@/stores/board";
 import type { Bookmark } from "@/types";
+import type { PanelTab } from "./edit-bookmark";
 import { Checkbox as MoodmarkCheckbox } from "./moodmark-checkbox";
 import { SiteFavicon } from "./site-favicon";
 import { SiteHoverHint, SiteLoading } from "./site-loading";
@@ -34,7 +40,8 @@ type BoardCardProps = {
 	live: boolean;
 	/** Which card parts show under the site. */
 	display: BoardDisplay;
-	onEdit: (bookmark: Bookmark) => void;
+	/** Opens the edit view, on the given side panel tab. */
+	onEdit: (bookmark: Bookmark, tab?: PanelTab) => void;
 };
 
 /**
@@ -116,14 +123,6 @@ export const BoardCard = memo(function BoardCard({
 										!showSummary && "ml-auto",
 									)}
 								>
-									<Button
-										title="Edit bookmark"
-										variant="secondary"
-										className="size-8"
-										onClick={() => onEdit(bookmark)}
-									>
-										<PencilLine />
-									</Button>
 									<Button asChild variant="secondary" className="size-8">
 										<a
 											href={bookmark.url}
@@ -133,6 +132,22 @@ export const BoardCard = memo(function BoardCard({
 										>
 											<SquareArrowOutUpRight />
 										</a>
+									</Button>
+									<Button
+										title="Edit bookmark"
+										variant="secondary"
+										className="size-8"
+										onClick={() => onEdit(bookmark)}
+									>
+										<PencilLine />
+									</Button>
+									<Button
+										title="Design analysis"
+										variant="secondary"
+										className="size-8"
+										onClick={() => onEdit(bookmark, "design-analysis")}
+									>
+										<Palette />
 									</Button>
 									<Button
 										title="Add to favourites"
