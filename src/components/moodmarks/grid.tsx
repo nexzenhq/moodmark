@@ -9,13 +9,14 @@ import {
 } from "@/stores/board";
 import { $selectMenuOpen } from "@/stores/nav";
 import type { Bookmark } from "@/types";
+import type { PanelTab } from "./edit-bookmark";
 import { BoardCard } from "./card";
 import "@/styles/iframe-styles.css";
 
 type BoardGridProps = {
 	bookmarks: Bookmark[];
 	visibleIds: ReadonlySet<string>;
-	onEdit: (bookmark: Bookmark) => void;
+	onEdit: (bookmark: Bookmark, tab?: PanelTab) => void;
 };
 
 export const BoardGrid = ({

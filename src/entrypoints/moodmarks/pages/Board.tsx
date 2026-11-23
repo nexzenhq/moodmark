@@ -1,7 +1,17 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useState,
+} from "react";
 import { useStore } from "@nanostores/react";
 import { BoardActions } from "@/components/bottom-nav/actions/board-actions";
-import { EditBookmarkDrawer } from "@/components/moodmarks/edit-bookmark";
+import {
+	DEFAULT_PANEL_TAB,
+	EditBookmarkDrawer,
+	type PanelTab,
+} from "@/components/moodmarks/edit-bookmark";
 import { EmptyBoard } from "@/components/moodmarks/empty-board";
 import { BoardGrid } from "@/components/moodmarks/grid";
 import {
@@ -55,6 +65,12 @@ const BoardPage = () => {
 	const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
 	const [tags, setTags] = useState<string[]>([]);
 	const [editing, setEditing] = useState<Bookmark | null>(null);
+	const [editingTab, setEditingTab] = useState<PanelTab>(DEFAULT_PANEL_TAB);
+	// Stable, so the memoized cards don't re-render.
+	const handleEdit = useCallback((bookmark: Bookmark, tab?: PanelTab) => {
+		setEditingTab(tab ?? DEFAULT_PANEL_TAB);
+		setEditing(bookmark);
+	}, []);
 	const [isLoading, setIsLoading] = useState(true);
 
 	const visibleIds = useMemo(
@@ -225,10 +241,11 @@ const BoardPage = () => {
 			<BoardGrid
 				bookmarks={bookmarks}
 				visibleIds={visibleIdSet}
-				onEdit={setEditing}
+				onEdit={handleEdit}
 			/>
 			<EditBookmarkDrawer
 				bookmark={editing}
+				tab={editingTab}
 				allTags={tags}
 				onClose={() => setEditing(null)}
 			/>

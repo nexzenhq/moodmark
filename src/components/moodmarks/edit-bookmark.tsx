@@ -40,6 +40,8 @@ import { TagEditor } from "./tag-editor";
 
 type EditBookmarkDrawerProps = {
 	bookmark: Bookmark | null;
+	/** The side panel tab it opens on. */
+	tab?: PanelTab;
 	allTags: string[];
 	onClose: () => void;
 };
@@ -50,8 +52,8 @@ const PANEL_TABS = [
 	{ value: "design-analysis", label: "Design Analysis", icon: Palette },
 	{ value: "edit-details", label: "Edit Details", icon: PenLine },
 ] as const;
-type PanelTab = (typeof PANEL_TABS)[number]["value"];
-const DEFAULT_PANEL_TAB: PanelTab = "edit-details";
+export type PanelTab = (typeof PANEL_TABS)[number]["value"];
+export const DEFAULT_PANEL_TAB: PanelTab = "edit-details";
 
 const isPanelTab = (value: string): value is PanelTab =>
 	PANEL_TABS.some((tab) => tab.value === value);
@@ -76,6 +78,7 @@ const isPreviewableUrl = (value: string) => {
 
 export const EditBookmarkDrawer = ({
 	bookmark,
+	tab = DEFAULT_PANEL_TAB,
 	allTags,
 	onClose,
 }: EditBookmarkDrawerProps) => {
@@ -103,8 +106,10 @@ export const EditBookmarkDrawer = ({
 			>
 				{visibleBookmark ? (
 					<EditBookmarkForm
-						key={visibleBookmark.id}
+						// A new tab remounts it, so reopening opens on that tab.
+						key={`${visibleBookmark.id}:${tab}`}
 						bookmark={visibleBookmark}
+						initialTab={tab}
 						allTags={allTags}
 						onClose={onClose}
 					/>
@@ -120,10 +125,12 @@ export const EditBookmarkDrawer = ({
 
 const EditBookmarkForm = ({
 	bookmark,
+	initialTab,
 	allTags,
 	onClose,
 }: {
 	bookmark: Bookmark;
+	initialTab: PanelTab;
 	allTags: string[];
 	onClose: () => void;
 }) => {
@@ -205,6 +212,7 @@ const EditBookmarkForm = ({
 				tags={tags}
 			/>
 			<EditPanelTabs
+				initialTab={initialTab}
 				title={bookmark.title || bookmark.url}
 				editDetails={
 					<>
@@ -289,14 +297,16 @@ const EditBookmarkForm = ({
  * focus state, and the inactive one is inert.
  */
 const EditPanelTabs = ({
+	initialTab,
 	title,
 	editDetails,
 }: {
+	initialTab: PanelTab;
 	/** The bookmark's saved title, for the dialog's accessible description. */
 	title: string;
 	editDetails: ReactNode;
 }) => {
-	const [activeTab, setActiveTab] = useState<PanelTab>(DEFAULT_PANEL_TAB);
+	const [activeTab, setActiveTab] = useState<PanelTab>(initialTab);
 	const savedPanelWidth = useStore($editPanelWidth);
 	// The width being dragged to, saved when the drag ends.
 	const [dragWidth, setDragWidth] = useState<number | null>(null);
@@ -361,7 +371,7 @@ const EditPanelTabs = ({
 							)}
 							<Icon className="size-4 shrink-0" />
 							{/* A narrow panel shows only the icons; the label stays for screen readers. */}
-							<span className="@max-[348px]/panel:sr-only">{label}</span>
+							<span className="@max-[320px]/panel:sr-only">{label}</span>
 						</Tabs.Trigger>
 					))}
 				</Tabs.List>
