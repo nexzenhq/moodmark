@@ -63,6 +63,9 @@ export const $editPreviewViewport = atom<PreviewViewport>(
 	DEFAULT_PREVIEW_VIEWPORT,
 );
 
+/** While the preview's corner is dragged: the size it is at, shown as the active button. */
+export const $previewResizeDevice = atom<PreviewDevice | null>(null);
+
 // The choice persists between edits. A pick made before the saved one
 // loads wins over it; every change after that is saved.
 let viewportLoaded = false;

@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
 	$editPreviewViewport,
+	$previewResizeDevice,
 	clampCustomDimension,
 	CUSTOM_DIMENSION_LIMITS,
 	PREVIEW_DEVICE_SIZES,
@@ -50,6 +51,8 @@ const isFixedDevice = (value: string): value is FixedDevice =>
 /** Desktop, tablet and mobile sizes for the live preview, plus a custom size. */
 export const PreviewSizeControls = () => {
 	const viewport = useStore($editPreviewViewport);
+	// A drag in progress shows the size it has reached.
+	const device = useStore($previewResizeDevice) ?? viewport.device;
 
 	return (
 		<div className="flex h-9 shrink-0 items-stretch gap-1.5">
@@ -58,7 +61,7 @@ export const PreviewSizeControls = () => {
 				// It sits on the near-black overlay, so it takes the nav's surface.
 				className="bg-[#1F1F1F]/85"
 				// Custom checks none of the three devices.
-				value={viewport.device === "custom" ? "" : viewport.device}
+				value={device === "custom" ? "" : device}
 				onValueChange={(value) => {
 					if (isFixedDevice(value)) setPreviewDevice(value);
 				}}
@@ -75,10 +78,7 @@ export const PreviewSizeControls = () => {
 					</NavRadioGroupItem>
 				))}
 			</NavRadioGroup>
-			<CustomSizePopover
-				active={viewport.device === "custom"}
-				size={viewport.custom}
-			/>
+			<CustomSizePopover active={device === "custom"} size={viewport.custom} />
 		</div>
 	);
 };

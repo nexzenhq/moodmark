@@ -10,9 +10,13 @@ import { PREVIEW_FRAME_NAME } from "@/lib/bookmarks/preview-frame";
 import { cn } from "@/lib/utils";
 import {
 	$editPreviewViewport,
+	$previewResizeDevice,
 	CUSTOM_DIMENSION_LIMITS,
 	getPreviewDimensions,
+	PREVIEW_DEVICE_SIZES,
 	setCustomPreviewSize,
+	setPreviewDevice,
+	type PreviewDevice,
 	type PreviewDimensions,
 } from "@/stores/edit-preview";
 import { BoardCardSummary, BoardCardTagList } from "./card";
@@ -34,30 +38,44 @@ type FrameLayout = {
 	scale: number;
 };
 
+const getAvailableSize = (space: FrameSize): FrameSize => ({
+	width: Math.max(0, space.width - FRAME_BORDER * 2),
+	height: Math.max(0, space.height - FRAME_BORDER * 2),
+});
+
+/**
+ * The scale desktop is shown at. Every size uses it, so text reads the same
+ * size whichever is picked, unless the size must shrink further to fit.
+ */
+const getBaseScale = (available: FrameSize) =>
+	Math.min(1, available.width / MIN_SITE_WIDTH);
+
 /**
  * Desktop fills the space, laid out at MIN_SITE_WIDTH or wider. A device
- * size keeps its own dimensions and only scales down to fit.
+ * size keeps its own dimensions at the base scale, shrinking to fit.
  */
 const getFrameLayout = (
 	space: FrameSize,
 	dimensions: PreviewDimensions | null,
 ): FrameLayout => {
-	const width = Math.max(0, space.width - FRAME_BORDER * 2);
-	const height = Math.max(0, space.height - FRAME_BORDER * 2);
+	const available = getAvailableSize(space);
+	const baseScale = getBaseScale(available);
 
 	if (!dimensions) {
-		const scale = Math.min(1, width / MIN_SITE_WIDTH);
 		return {
-			box: { width, height },
-			site: { width: width / scale, height: height / scale },
-			scale,
+			box: available,
+			site: {
+				width: available.width / baseScale,
+				height: available.height / baseScale,
+			},
+			scale: baseScale,
 		};
 	}
 
 	const scale = Math.min(
-		1,
-		width / dimensions.width,
-		height / dimensions.height,
+		baseScale,
+		available.width / dimensions.width,
+		available.height / dimensions.height,
 	);
 	return {
 		box: {
@@ -67,6 +85,47 @@ const getFrameLayout = (
 		site: dimensions,
 		scale,
 	};
+};
+
+/** How close, in screen px, a dragged size must come to a preset to snap to it. */
+const SNAP_DISTANCE = 12;
+
+type ResizeTarget = {
+	device: PreviewDevice;
+	/** The site's size, or null when it fills the preview (desktop). */
+	dimensions: PreviewDimensions | null;
+};
+
+/**
+ * The size a resized frame stands for: a preset it is within `snapDistance`
+ * of (desktop when it fills the space), otherwise a Custom size.
+ */
+const resolveResize = (
+	box: FrameSize,
+	space: FrameSize,
+	snapDistance: number,
+): ResizeTarget => {
+	const available = getAvailableSize(space);
+	const baseScale = getBaseScale(available);
+	if (
+		available.width - box.width <= snapDistance &&
+		available.height - box.height <= snapDistance
+	) {
+		return { device: "desktop", dimensions: null };
+	}
+
+	const site = {
+		width: Math.round(box.width / baseScale),
+		height: Math.round(box.height / baseScale),
+	};
+	const isNear = (preset: PreviewDimensions) =>
+		Math.abs(preset.width - site.width) * baseScale <= snapDistance &&
+		Math.abs(preset.height - site.height) * baseScale <= snapDistance;
+	for (const device of ["tablet", "mobile"] as const) {
+		const preset = PREVIEW_DEVICE_SIZES[device];
+		if (isNear(preset)) return { device, dimensions: preset };
+	}
+	return { device: "custom", dimensions: site };
 };
 
 type EditPreviewProps = {
@@ -124,20 +183,22 @@ export const EditPreview = ({
 /**
  * Fills the space it is given. Desktop lays the site out at the frame's
  * width, or at MIN_SITE_WIDTH scaled down when the frame is narrower. Other
- * sizes lay it out at their own dimensions, scaled down to fit, centered.
+ * sizes lay it out at their own dimensions at the same scale, shrinking
+ * further only to fit, centered.
  *
- * The grip on its bottom-right corner resizes it to a Custom size.
+ * The grip on its bottom-right corner resizes it; near a preset it snaps to
+ * that preset, elsewhere it sets a Custom size.
  */
 const PreviewFrame = ({ title, url }: { title: string; url: string }) => {
 	const viewport = useStore($editPreviewViewport);
 	const [space, setSpace] = useState<FrameSize | null>(null);
-	// The size being dragged to, shown unscaled until the drag ends.
-	const [dragSize, setDragSize] = useState<FrameSize | null>(null);
+	// The size being dragged to, until the drag ends.
+	const [drag, setDrag] = useState<ResizeTarget | null>(null);
 	// Each URL gets a new iframe, so a stale value means the current one is
 	// loading. Hiding the preview removes the iframe, so it resets this too.
 	const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
 	const isLoaded = loadedUrl === url;
-	const isDragging = dragSize !== null;
+	const isDragging = drag !== null;
 
 	const setStageRef = useCallback((stage: HTMLDivElement | null) => {
 		if (!stage) return;
@@ -153,12 +214,31 @@ const PreviewFrame = ({ title, url }: { title: string; url: string }) => {
 	// A hidden preview measures 0 wide: load nothing until it is shown.
 	const isShown = space !== null && space.width > 0;
 	const layout = isShown
-		? getFrameLayout(space, dragSize ?? getPreviewDimensions(viewport))
+		? getFrameLayout(
+				space,
+				drag ? drag.dimensions : getPreviewDimensions(viewport),
+			)
 		: null;
 
-	const handleResizeEnd = (size: FrameSize) => {
-		setCustomPreviewSize(size);
-		setDragSize(null);
+	const handleResize = (box: FrameSize) => {
+		if (!space) return;
+		const target = resolveResize(box, space, SNAP_DISTANCE);
+		setDrag(target);
+		$previewResizeDevice.set(target.device);
+	};
+
+	/** `snap` is off for arrow keys, so their small steps can leave a preset. */
+	const handleResizeEnd = (box: FrameSize, snap: boolean) => {
+		setDrag(null);
+		$previewResizeDevice.set(null);
+		if (!space) return;
+		const { device, dimensions } = resolveResize(
+			box,
+			space,
+			snap ? SNAP_DISTANCE : 0.5,
+		);
+		if (device === "custom" && dimensions) setCustomPreviewSize(dimensions);
+		else if (device !== "custom") setPreviewDevice(device);
 	};
 
 	return (
@@ -219,11 +299,12 @@ const PreviewFrame = ({ title, url }: { title: string; url: string }) => {
 				{layout && space && (
 					<FrameResizeGrip
 						size={layout.box}
-						maxSize={{
-							width: space.width - FRAME_BORDER * 2,
-							height: space.height - FRAME_BORDER * 2,
-						}}
-						onResize={setDragSize}
+						minSize={
+							CUSTOM_DIMENSION_LIMITS.min *
+							getBaseScale(getAvailableSize(space))
+						}
+						maxSize={getAvailableSize(space)}
+						onResize={handleResize}
 						onResizeEnd={handleResizeEnd}
 					/>
 				)}
@@ -240,9 +321,12 @@ const KEY_STEP_LARGE = 50;
 type FrameResizeGripProps = {
 	/** The frame's inner size on screen. */
 	size: FrameSize;
+	/** The smallest width and height on screen. */
+	minSize: number;
 	maxSize: FrameSize;
 	onResize: (size: FrameSize) => void;
-	onResizeEnd: (size: FrameSize) => void;
+	/** `snap` is true for drags, false for arrow keys. */
+	onResizeEnd: (size: FrameSize, snap: boolean) => void;
 };
 
 /**
@@ -251,6 +335,7 @@ type FrameResizeGripProps = {
  */
 const FrameResizeGrip = ({
 	size,
+	minSize,
 	maxSize,
 	onResize,
 	onResizeEnd,
@@ -261,12 +346,8 @@ const FrameResizeGrip = ({
 	const lastSizeRef = useRef(size);
 
 	const clampSize = ({ width, height }: FrameSize): FrameSize => ({
-		width: Math.round(
-			Math.min(maxSize.width, Math.max(CUSTOM_DIMENSION_LIMITS.min, width)),
-		),
-		height: Math.round(
-			Math.min(maxSize.height, Math.max(CUSTOM_DIMENSION_LIMITS.min, height)),
-		),
+		width: Math.min(maxSize.width, Math.max(minSize, width)),
+		height: Math.min(maxSize.height, Math.max(minSize, height)),
 	});
 
 	const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
@@ -291,7 +372,7 @@ const FrameResizeGrip = ({
 	const handleDragEnd = () => {
 		if (!dragRef.current) return;
 		dragRef.current = null;
-		onResizeEnd(lastSizeRef.current);
+		onResizeEnd(lastSizeRef.current, true);
 	};
 
 	const handleKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
@@ -310,13 +391,14 @@ const FrameResizeGrip = ({
 				width: size.width + delta[0],
 				height: size.height + delta[1],
 			}),
+			false,
 		);
 	};
 
 	return (
 		<button
 			type="button"
-			aria-label={`Resize preview, ${Math.round(size.width)} × ${Math.round(size.height)}. Use arrow keys to resize.`}
+			aria-label="Resize preview. Use arrow keys to resize."
 			title="Drag to resize"
 			onPointerDown={handlePointerDown}
 			onPointerMove={handlePointerMove}
