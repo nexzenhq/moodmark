@@ -71,6 +71,9 @@ type EditPreviewProps = {
 };
 
 /**
+ * Only its visible parts take clicks: empty space passes through to the
+ * overlay, so clicking it closes the drawer.
+ *
  * Live preview of the moodmark being edited, shown left of the edit form.
  * It renders inside the drawer content, so it slides up with the form and
  * using it never counts as a click outside.
@@ -90,17 +93,21 @@ export const EditPreview = ({
 }: EditPreviewProps) => (
 	<section
 		aria-label="Moodmark preview"
-		className="dark pointer-events-auto hidden min-w-0 flex-1 flex-col gap-3 overflow-hidden text-foreground @min-[864px]:flex"
+		className="dark pointer-events-none hidden min-w-0 flex-1 flex-col gap-3 overflow-hidden text-foreground @min-[864px]:flex"
 	>
 		<PreviewFrame title={title} url={siteUrl} />
 		<div className="flex shrink-0 items-center gap-4 px-1">
 			<div className="flex min-w-0 flex-1 flex-col gap-2">
-				<div className="flex min-w-0 items-center gap-2">
+				<div className="flex min-w-0 items-center gap-2 *:pointer-events-auto">
 					<BoardCardSummary title={title} url={url} favicon={favicon} />
 				</div>
-				{tags.length > 0 && <BoardCardTagList tags={tags} />}
+				{tags.length > 0 && (
+					<BoardCardTagList tags={tags} className="*:pointer-events-auto" />
+				)}
 			</div>
-			<PreviewSizeControls />
+			<div className="pointer-events-auto">
+				<PreviewSizeControls />
+			</div>
 		</div>
 	</section>
 );
@@ -143,7 +150,7 @@ const PreviewFrame = ({ title, url }: { title: string; url: string }) => {
 			<div
 				aria-busy={!isLoaded}
 				className={cn(
-					"relative size-full overflow-hidden rounded-md border-2 transition-[width,height,border-color,background-color] duration-300 ease-out",
+					"pointer-events-auto relative size-full overflow-hidden rounded-md border-2 transition-[width,height,border-color,background-color] duration-300 ease-out",
 					// While loading, the whole frame is the plain loading card.
 					isLoaded
 						? "border-[rgba(74,74,74,0.7)]"
