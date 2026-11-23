@@ -2,7 +2,7 @@ import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { motion } from "motion/react";
 import { Tabs } from "radix-ui";
-import { Palette, PenLine, Trash2 } from "lucide-react";
+import { Palette, PenLine, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
 	Drawer,
@@ -315,31 +315,45 @@ const EditPanelTabs = ({
 			{/* The tabs replace the visible header; the dialog still needs a name. */}
 			<DrawerTitle className="sr-only">Edit bookmark</DrawerTitle>
 			<DrawerDescription className="sr-only">{title}</DrawerDescription>
-			<Tabs.List
-				aria-label="Bookmark panels"
-				// The first tab sits flush with the panel's left edge.
-				className="flex shrink-0 gap-1"
-			>
-				{PANEL_TABS.map(({ value, label, icon: Icon }) => (
-					<Tabs.Trigger
-						key={value}
-						value={value}
-						className="group/tab relative isolate flex h-10 items-center gap-1.5 rounded-t-xl px-3.5 text-sm font-medium text-[#D1CFC0]/65 transition-colors outline-none select-none hover:text-[#D1CFC0] focus-visible:ring-2 focus-visible:ring-ring/30 data-[state=active]:text-foreground"
+			<div className="flex shrink-0 items-center justify-between gap-2">
+				<Tabs.List
+					aria-label="Bookmark panels"
+					// The first tab sits flush with the panel's left edge.
+					className="flex shrink-0 gap-1"
+				>
+					{PANEL_TABS.map(({ value, label, icon: Icon }) => (
+						<Tabs.Trigger
+							key={value}
+							value={value}
+							className="group/tab relative isolate flex h-10 items-center gap-1.5 rounded-t-xl px-3.5 text-sm font-medium text-[#D1CFC0]/65 transition-colors outline-none select-none hover:text-[#D1CFC0] focus-visible:ring-2 focus-visible:ring-ring/30 data-[state=active]:text-foreground"
+						>
+							{value === activeTab && (
+								<motion.span
+									aria-hidden
+									layoutId={`edit-panel-tab-${indicatorId}`}
+									transition={TAB_SPRING}
+									// Flares at the base curve the tab into the panel.
+									className="absolute inset-0 -bottom-px -z-10 rounded-t-xl bg-(--panel) before:absolute before:bottom-0 before:-left-3 before:size-3 before:bg-[radial-gradient(circle_at_0_0,transparent_11.5px,var(--panel)_12px)] group-first/tab:before:hidden after:absolute after:-right-3 after:bottom-0 after:size-3 after:bg-[radial-gradient(circle_at_100%_0,transparent_11.5px,var(--panel)_12px)]"
+								/>
+							)}
+							<Icon className="size-4 shrink-0" />
+							{label}
+						</Tabs.Trigger>
+					))}
+				</Tabs.List>
+				<DrawerClose asChild>
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon"
+						aria-label="Close"
+						// It sits on the near-black overlay, so it keeps light text in both themes.
+						className="text-[#D1CFC0]/65 hover:bg-[#D1CFC0]/10 hover:text-[#D1CFC0] dark:hover:bg-[#D1CFC0]/10"
 					>
-						{value === activeTab && (
-							<motion.span
-								aria-hidden
-								layoutId={`edit-panel-tab-${indicatorId}`}
-								transition={TAB_SPRING}
-								// Flares at the base curve the tab into the panel.
-								className="absolute inset-0 -bottom-px -z-10 rounded-t-xl bg-(--panel) before:absolute before:bottom-0 before:-left-3 before:size-3 before:bg-[radial-gradient(circle_at_0_0,transparent_11.5px,var(--panel)_12px)] group-first/tab:before:hidden after:absolute after:-right-3 after:bottom-0 after:size-3 after:bg-[radial-gradient(circle_at_100%_0,transparent_11.5px,var(--panel)_12px)]"
-							/>
-						)}
-						<Icon className="size-4 shrink-0" />
-						{label}
-					</Tabs.Trigger>
-				))}
-			</Tabs.List>
+						<X />
+					</Button>
+				</DrawerClose>
+			</div>
 
 			<div
 				className={cn(
