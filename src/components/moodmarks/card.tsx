@@ -153,7 +153,12 @@ export const BoardCard = memo(function BoardCard({
 						</div>
 					)}
 
-					{showTags && <BoardCardTags tags={bookmark.tags} />}
+					{showRow && showTags && (
+						<div className="h-px w-full bg-primary dark:bg-primary/25" />
+					)}
+					{showTags && (
+						<BoardCardTagList tags={bookmark.tags} className="mb-2" />
+					)}
 				</div>
 			)}
 		</div>
@@ -203,18 +208,6 @@ export const BoardCardSummary = ({
 		)}
 	</>
 );
-
-/** Divider and tag badges under the card's title row. */
-const BoardCardTags = ({ tags }: { tags: string[] }) => {
-	if (tags.length === 0) return null;
-
-	return (
-		<>
-			<div className="h-px w-full bg-primary dark:bg-primary/25" />
-			<BoardCardTagList tags={tags} className="mb-2" />
-		</>
-	);
-};
 
 type BoardCardTagListProps = {
 	tags: string[];
