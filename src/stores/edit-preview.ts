@@ -1,6 +1,8 @@
 import { atom } from "nanostores";
 import {
+	getEditPanelWidthPreference,
 	getEditPreviewViewportPreference,
+	setEditPanelWidthPreference,
 	setEditPreviewViewportPreference,
 } from "@/lib/preferences";
 
@@ -114,4 +116,39 @@ export const getPreviewDimensions = ({
 	if (device === "desktop") return null;
 	if (device === "custom") return custom;
 	return PREVIEW_DEVICE_SIZES[device];
+};
+
+/** The edit view's side panel width in px; the preview takes the rest. */
+export const EDIT_PANEL_WIDTH = { default: 448, min: 360, max: 960 } as const;
+
+export const clampEditPanelWidth = (width: number) =>
+	Math.round(
+		Math.min(EDIT_PANEL_WIDTH.max, Math.max(EDIT_PANEL_WIDTH.min, width)),
+	);
+
+export const $editPanelWidth = atom<number>(EDIT_PANEL_WIDTH.default);
+
+// Like the preview size: a drag before the saved width loads wins over it.
+let panelWidthLoaded = false;
+
+void getEditPanelWidthPreference()
+	.then((saved) => {
+		if (panelWidthLoaded || typeof saved !== "number") return;
+		if (!Number.isFinite(saved)) return;
+		$editPanelWidth.set(clampEditPanelWidth(saved));
+	})
+	.catch((cause) => console.error("Could not load the panel width.", cause))
+	.finally(() => {
+		panelWidthLoaded = true;
+	});
+
+$editPanelWidth.listen((width) => {
+	panelWidthLoaded = true;
+	void setEditPanelWidthPreference(width).catch((cause) =>
+		console.error("Could not save the panel width.", cause),
+	);
+});
+
+export const setEditPanelWidth = (width: number) => {
+	$editPanelWidth.set(clampEditPanelWidth(width));
 };

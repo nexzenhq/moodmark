@@ -1,4 +1,12 @@
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+	useId,
+	useRef,
+	useState,
+	type CSSProperties,
+	type FormEvent,
+	type ReactNode,
+} from "react";
+import { useStore } from "@nanostores/react";
 import { toast } from "sonner";
 import { motion } from "motion/react";
 import { Tabs } from "radix-ui";
@@ -25,7 +33,9 @@ import {
 } from "@/lib/bookmarks/storage";
 import { cn } from "@/lib/utils";
 import type { Bookmark } from "@/types";
+import { $editPanelWidth, setEditPanelWidth } from "@/stores/edit-preview";
 import { EditPreview } from "./edit-preview";
+import { PanelResizeHandle } from "./panel-resize-handle";
 import { TagEditor } from "./tag-editor";
 
 type EditBookmarkDrawerProps = {
@@ -181,6 +191,7 @@ const EditBookmarkForm = ({
 
 	return (
 		<form
+			data-slot="edit-layout"
 			className="@container flex min-h-0 flex-1 gap-4"
 			onSubmit={(event) => void handleSave(event)}
 		>
@@ -285,6 +296,10 @@ const EditPanelTabs = ({
 	editDetails: ReactNode;
 }) => {
 	const [activeTab, setActiveTab] = useState<PanelTab>(DEFAULT_PANEL_TAB);
+	const savedPanelWidth = useStore($editPanelWidth);
+	// The width being dragged to, saved when the drag ends.
+	const [dragWidth, setDragWidth] = useState<number | null>(null);
+	const panelWidth = dragWidth ?? savedPanelWidth;
 	const indicatorId = useId();
 	const activeIndex = PANEL_TABS.findIndex((tab) => tab.value === activeTab);
 	const panels: Record<PanelTab, ReactNode> = {
@@ -299,8 +314,24 @@ const EditPanelTabs = ({
 			onValueChange={(value) => {
 				if (isPanelTab(value)) setActiveTab(value);
 			}}
-			className="pointer-events-auto ml-auto flex w-3/4 shrink-0 flex-col [--panel:var(--background)] sm:max-w-md dark:[--panel:var(--popover)]"
+			className={cn(
+				"pointer-events-auto relative ml-auto flex w-3/4 shrink-0 flex-col [--panel:var(--background)] sm:max-w-md dark:[--panel:var(--popover)]",
+				// Beside the preview it takes the dragged width, but always leaves
+				// the preview its 400px.
+				"@min-[864px]:w-[min(var(--panel-width),calc(100cqw-416px))] @min-[864px]:max-w-none",
+			)}
+			style={{ "--panel-width": `${panelWidth}px` } as CSSProperties}
 		>
+			<PanelResizeHandle
+				width={panelWidth}
+				onResize={setDragWidth}
+				onResizeEnd={(width) => {
+					setEditPanelWidth(width);
+					setDragWidth(null);
+				}}
+				// Only beside the preview: alone, the panel keeps its default width.
+				className="hidden @min-[864px]:flex"
+			/>
 			{/* The tabs replace the visible header; the dialog still needs a name. */}
 			<DrawerTitle className="sr-only">Edit bookmark</DrawerTitle>
 			<DrawerDescription className="sr-only">{title}</DrawerDescription>

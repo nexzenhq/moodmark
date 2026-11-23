@@ -287,6 +287,8 @@ const PreviewFrame = ({ title, url }: { title: string; url: string }) => {
 								!isLoaded && "opacity-0",
 								// The drag must not lose the pointer to the site.
 								isDragging && "pointer-events-none transition-none",
+								// Nor to the side panel's resize drag.
+								"in-data-resizing:pointer-events-none",
 							)}
 							style={{
 								width: layout.site.width,

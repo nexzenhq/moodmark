@@ -169,3 +169,12 @@ export const getEditPreviewViewportPreference = async () =>
 export const setEditPreviewViewportPreference = async (
 	viewport: Record<string, unknown>,
 ) => storage.setItem(EDIT_PREVIEW_VIEWPORT_ITEM, viewport);
+
+const EDIT_PANEL_WIDTH_ITEM = "local:moodmark_edit_panel_width" as const;
+
+/** The edit view's side panel width in px, as the user last dragged it. */
+export const getEditPanelWidthPreference = async () =>
+	storage.getItem<number>(EDIT_PANEL_WIDTH_ITEM);
+
+export const setEditPanelWidthPreference = async (width: number) =>
+	storage.setItem(EDIT_PANEL_WIDTH_ITEM, width);
