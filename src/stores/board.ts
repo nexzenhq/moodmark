@@ -1,6 +1,12 @@
 import { atom } from "nanostores";
 import { keepKnownTagFilters } from "@/components/moodmarks/filters";
-import { DEFAULT_BOARD_LIVE, setBoardLivePreference } from "@/lib/preferences";
+import {
+	DEFAULT_BOARD_LIVE,
+	getBoardDisplayPreference,
+	setBoardDisplayPreference,
+	setBoardLivePreference,
+} from "@/lib/preferences";
+import { createPersistedDisplay, toggleDisplayOption } from "@/stores/display";
 import { $selectMenuOpen } from "@/stores/nav";
 
 export const BOARD_LAYOUTS = [
@@ -20,6 +26,32 @@ export const $boardSelectedIds = atom<string[]>([]);
 export const $boardVisibleIds = atom<string[]>([]);
 /** Live sites in every card, or screenshots that load the site on hover. */
 export const $boardLive = atom(DEFAULT_BOARD_LIVE);
+
+/** Which parts of each moodmark card the board shows. */
+export type BoardDisplay = {
+	title: boolean;
+	link: boolean;
+	buttons: boolean;
+	tags: boolean;
+};
+export type BoardDisplayKey = keyof BoardDisplay;
+
+const DEFAULT_BOARD_DISPLAY: BoardDisplay = {
+	title: true,
+	link: true,
+	buttons: true,
+	tags: true,
+};
+
+export const $boardDisplay = createPersistedDisplay<BoardDisplay>({
+	defaults: DEFAULT_BOARD_DISPLAY,
+	load: getBoardDisplayPreference,
+	save: setBoardDisplayPreference,
+});
+
+export const toggleBoardDisplay = (key: BoardDisplayKey) => {
+	toggleDisplayOption($boardDisplay, key);
+};
 
 /** Set false to leave Favourites on when Clear All runs. */
 export const CLEAR_ALL_INCLUDES_FAVOURITES = true;

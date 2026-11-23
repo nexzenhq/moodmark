@@ -148,3 +148,13 @@ export const getMediaDisplayPreference = async () =>
 export const setMediaDisplayPreference = async (
 	display: Record<string, boolean>,
 ) => storage.setItem(MEDIA_DISPLAY_ITEM, display);
+
+const BOARD_DISPLAY_ITEM = "local:moodmark_board_display" as const;
+
+/** The Moodmarks board's eye menu card-part choices, kept between visits. */
+export const getBoardDisplayPreference = async () =>
+	storage.getItem<Record<string, unknown>>(BOARD_DISPLAY_ITEM);
+
+export const setBoardDisplayPreference = async (
+	display: Record<string, boolean>,
+) => storage.setItem(BOARD_DISPLAY_ITEM, display);

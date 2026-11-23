@@ -1,9 +1,10 @@
-import { atom, map } from "nanostores";
+import { atom } from "nanostores";
 import { keepKnownTagFilters } from "@/components/moodmarks/filters";
 import {
 	getMediaDisplayPreference,
 	setMediaDisplayPreference,
 } from "@/lib/preferences";
+import { createPersistedDisplay, toggleDisplayOption } from "@/stores/display";
 import { $selectMenuOpen } from "@/stores/nav";
 
 export const $mediaQuery = atom("");
@@ -115,33 +116,14 @@ const DEFAULT_MEDIA_DISPLAY: MediaDisplay = {
 	tags: true,
 };
 
-/** One map: the options are read and shown together, as one unit. */
-export const $mediaDisplay = map<MediaDisplay>(DEFAULT_MEDIA_DISPLAY);
-
-// The choices persist between visits. A toggle made before the saved
-// choices load wins over them; every change after that is saved.
-let mediaDisplayLoaded = false;
-void getMediaDisplayPreference()
-	.then((saved) => {
-		if (mediaDisplayLoaded || !saved) return;
-		const next = { ...DEFAULT_MEDIA_DISPLAY };
-		for (const key of Object.keys(next) as MediaDisplayKey[])
-			if (typeof saved[key] === "boolean") next[key] = saved[key];
-		$mediaDisplay.set(next);
-	})
-	.catch((cause) => console.error("Could not load display options.", cause))
-	.finally(() => {
-		mediaDisplayLoaded = true;
-	});
-$mediaDisplay.listen((display) => {
-	if (!mediaDisplayLoaded) mediaDisplayLoaded = true;
-	void setMediaDisplayPreference(display).catch((cause) =>
-		console.error("Could not save display options.", cause),
-	);
+export const $mediaDisplay = createPersistedDisplay<MediaDisplay>({
+	defaults: DEFAULT_MEDIA_DISPLAY,
+	load: getMediaDisplayPreference,
+	save: setMediaDisplayPreference,
 });
 
 export const toggleMediaDisplay = (key: MediaDisplayKey) => {
-	$mediaDisplay.setKey(key, !$mediaDisplay.get()[key]);
+	toggleDisplayOption($mediaDisplay, key);
 };
 
 export const setMediaDisplay = (key: MediaDisplayKey, shown: boolean) => {
