@@ -1,7 +1,12 @@
 import { useMemo } from "react";
 import { useStore } from "@nanostores/react";
 import { cn } from "@/lib/utils";
-import { $boardLayout, $boardLive, $boardSelectedIds } from "@/stores/board";
+import {
+	$boardDisplay,
+	$boardLayout,
+	$boardLive,
+	$boardSelectedIds,
+} from "@/stores/board";
 import { $selectMenuOpen } from "@/stores/nav";
 import type { Bookmark } from "@/types";
 import { BoardCard } from "./card";
@@ -20,6 +25,7 @@ export const BoardGrid = ({
 }: BoardGridProps) => {
 	const layout = useStore($boardLayout);
 	const live = useStore($boardLive);
+	const display = useStore($boardDisplay);
 	const selectOpen = useStore($selectMenuOpen);
 	const selectedIds = useStore($boardSelectedIds);
 	const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
@@ -35,6 +41,7 @@ export const BoardGrid = ({
 					selectOpen={selectOpen}
 					layout={layout}
 					live={live}
+					display={display}
 					onEdit={onEdit}
 				/>
 			))}

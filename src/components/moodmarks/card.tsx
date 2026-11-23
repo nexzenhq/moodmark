@@ -13,7 +13,11 @@ import { trackLiveSite } from "@/lib/bookmarks/site-shot-capture";
 import { getSiteShotSrc } from "@/lib/bookmarks/site-shots";
 import { updateBookmark } from "@/lib/bookmarks/storage";
 import { cn } from "@/lib/utils";
-import { setBoardSelectedId, type BoardLayout } from "@/stores/board";
+import {
+	setBoardSelectedId,
+	type BoardDisplay,
+	type BoardLayout,
+} from "@/stores/board";
 import type { Bookmark } from "@/types";
 import { Checkbox as MoodmarkCheckbox } from "./moodmark-checkbox";
 import { SiteFavicon } from "./site-favicon";
@@ -27,6 +31,8 @@ type BoardCardProps = {
 	layout: BoardLayout;
 	/** Live sites in every card, or screenshots that load the site on hover. */
 	live: boolean;
+	/** Which card parts show under the site. */
+	display: BoardDisplay;
 	onEdit: (bookmark: Bookmark) => void;
 };
 
@@ -42,9 +48,13 @@ export const BoardCard = memo(function BoardCard({
 	selectOpen,
 	layout,
 	live,
+	display,
 	onEdit,
 }: BoardCardProps) {
 	const onDemand = useOnDemandSite(!live);
+	const showSummary = display.title || display.link;
+	const showRow = showSummary || display.buttons;
+	const showTags = display.tags && bookmark.tags.length > 0;
 
 	return (
 		<div
@@ -71,64 +81,86 @@ export const BoardCard = memo(function BoardCard({
 				siteLive={onDemand.live}
 			/>
 
-			<div
-				className={cn(
-					"moodmark-bookmark-content mt-1 flex flex-col gap-3 px-3",
-					layout === "moodmark-cs-fullscreen" && "mt-3",
-				)}
-			>
-				<div className="flex w-full flex-wrap items-center justify-between gap-4">
-					<div
-						className={cn(
-							"flex min-w-0 flex-col",
-							layout === "moodmark-cs-mobile" ? "max-w-81.25" : "max-w-100",
-						)}
-					>
-						<BoardCardSummary
-							title={bookmark.title}
-							url={bookmark.url}
-							favicon={bookmark.favicon}
-						/>
-					</div>
-					<div className="flex flex-wrap gap-0.5">
-						<Button
-							title="Edit bookmark"
-							variant="secondary"
-							className="size-8"
-							onClick={() => onEdit(bookmark)}
-						>
-							<PencilLine />
-						</Button>
-						<Button asChild variant="secondary" className="size-8">
-							<a
-								href={bookmark.url}
-								target="_blank"
-								rel="noopener noreferrer"
-								title="Go to website"
-							>
-								<SquareArrowOutUpRight />
-							</a>
-						</Button>
-						<Button
-							title="Add to favourites"
-							variant="secondary"
-							className={favouriteButtonClass(bookmark.favourite)}
-							onClick={() =>
-								void updateBookmark(bookmark.id, {
-									favourite: !bookmark.favourite,
-								})
-							}
-						>
-							<Heart
-								className={cn(bookmark.favourite && "fill-current")}
-								strokeWidth={2}
-							/>
-						</Button>
-					</div>
-				</div>
+			{(showRow || showTags) && (
+				<div
+					className={cn(
+						"moodmark-bookmark-content mt-1 flex flex-col gap-2 px-3",
+						layout === "moodmark-cs-fullscreen" && "mt-3",
+					)}
+				>
+					{showRow && (
+						<div className="flex w-full flex-wrap items-center justify-between gap-4">
+							{showSummary && (
+								<div
+									className={cn(
+										"flex min-w-0 flex-col",
+										layout === "moodmark-cs-mobile"
+											? "max-w-81.25"
+											: "max-w-100",
+									)}
+								>
+									<BoardCardSummary
+										title={bookmark.title}
+										url={bookmark.url}
+										favicon={bookmark.favicon}
+										showTitle={display.title}
+										showLink={display.link}
+									/>
+								</div>
+							)}
+							{display.buttons && (
+								<div
+									className={cn(
+										"flex flex-wrap gap-0.5",
+										!showSummary && "ml-auto",
+									)}
+								>
+									<Button
+										title="Edit bookmark"
+										variant="secondary"
+										className="size-8"
+										onClick={() => onEdit(bookmark)}
+									>
+										<PencilLine />
+									</Button>
+									<Button asChild variant="secondary" className="size-8">
+										<a
+											href={bookmark.url}
+											target="_blank"
+											rel="noopener noreferrer"
+											title="Go to website"
+										>
+											<SquareArrowOutUpRight />
+										</a>
+									</Button>
+									<Button
+										title="Add to favourites"
+										variant="secondary"
+										className={favouriteButtonClass(bookmark.favourite)}
+										onClick={() =>
+											void updateBookmark(bookmark.id, {
+												favourite: !bookmark.favourite,
+											})
+										}
+									>
+										<Heart
+											className={cn(bookmark.favourite && "fill-current")}
+											strokeWidth={2}
+										/>
+									</Button>
+								</div>
+							)}
+						</div>
+					)}
 
-				<BoardCardTags tags={bookmark.tags} />
-			</div>
+					{showRow && showTags && (
+						<div className="h-px w-full bg-primary dark:bg-primary/25" />
+					)}
+					{showTags && (
+						<BoardCardTagList tags={bookmark.tags} className="mb-2" />
+					)}
+				</div>
+			)}
 		</div>
 	);
 });
@@ -145,6 +177,8 @@ type BoardCardSummaryProps = {
 	title: string;
 	url: string;
 	favicon?: string;
+	showTitle?: boolean;
+	showLink?: boolean;
 };
 
 /** Favicon, title and link. Shared with the edit drawer's live preview. */
@@ -152,34 +186,28 @@ export const BoardCardSummary = ({
 	title,
 	url,
 	favicon,
+	showTitle = true,
+	showLink = true,
 }: BoardCardSummaryProps) => (
 	<>
-		<p className="flex min-w-0 items-center gap-1.5 text-base font-semibold text-foreground">
-			<SiteFavicon url={url} favicon={favicon} />
-			<span className="truncate">{title || url}</span>
-		</p>
-		<a
-			href={url}
-			target="_blank"
-			rel="noopener noreferrer"
-			className="truncate text-sm text-foreground/65 hover:underline"
-		>
-			{url}
-		</a>
+		{showTitle && (
+			<p className="flex min-w-0 items-center gap-1.5 text-base font-semibold text-foreground">
+				<SiteFavicon url={url} favicon={favicon} />
+				<span className="truncate">{title || url}</span>
+			</p>
+		)}
+		{showLink && (
+			<a
+				href={url}
+				target="_blank"
+				rel="noopener noreferrer"
+				className="truncate text-sm text-foreground/65 hover:underline"
+			>
+				{url}
+			</a>
+		)}
 	</>
 );
-
-/** Divider and tag badges under the card's title row. */
-const BoardCardTags = ({ tags }: { tags: string[] }) => {
-	if (tags.length === 0) return null;
-
-	return (
-		<>
-			<div className="h-px w-full bg-primary dark:bg-primary/25" />
-			<BoardCardTagList tags={tags} className="mb-2" />
-		</>
-	);
-};
 
 type BoardCardTagListProps = {
 	tags: string[];
