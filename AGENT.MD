@@ -39,3 +39,5 @@ Follow these rules when you write code:
 ### Worktree testing
 
 For testing work in worktrees, use WXT throwaway browsers with sample data if needed instead of tryiing to install pupeteer or something.
+
+# DO NOT MAKE CHANGES WHEN THE USER IS JUST ASKING QUESTIONS
