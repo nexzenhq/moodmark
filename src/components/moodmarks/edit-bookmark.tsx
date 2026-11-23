@@ -361,7 +361,7 @@ const EditPanelTabs = ({
 							)}
 							<Icon className="size-4 shrink-0" />
 							{/* A narrow panel shows only the icons; the label stays for screen readers. */}
-							<span className="@max-[22rem]/panel:sr-only">{label}</span>
+							<span className="@max-[348px]/panel:sr-only">{label}</span>
 						</Tabs.Trigger>
 					))}
 				</Tabs.List>
