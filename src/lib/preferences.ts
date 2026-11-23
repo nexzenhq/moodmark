@@ -158,3 +158,14 @@ export const getBoardDisplayPreference = async () =>
 export const setBoardDisplayPreference = async (
 	display: Record<string, boolean>,
 ) => storage.setItem(BOARD_DISPLAY_ITEM, display);
+
+const EDIT_PREVIEW_VIEWPORT_ITEM =
+	"local:moodmark_edit_preview_viewport" as const;
+
+/** The edit view's last preview size: a device, plus the Custom dimensions. */
+export const getEditPreviewViewportPreference = async () =>
+	storage.getItem<Record<string, unknown>>(EDIT_PREVIEW_VIEWPORT_ITEM);
+
+export const setEditPreviewViewportPreference = async (
+	viewport: Record<string, unknown>,
+) => storage.setItem(EDIT_PREVIEW_VIEWPORT_ITEM, viewport);

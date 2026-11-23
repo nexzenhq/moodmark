@@ -13,7 +13,11 @@ function NavRadioGroup({
 	...props
 }: React.ComponentProps<typeof RadioGroupPrimitive.Root>) {
 	const rootRef = React.useRef<HTMLDivElement>(null);
-	const [indicator, setIndicator] = React.useState({ x: 0, width: 0 });
+	const [indicator, setIndicator] = React.useState({
+		x: 0,
+		width: 0,
+		visible: true,
+	});
 
 	const syncIndicator = React.useCallback(() => {
 		const root = rootRef.current;
@@ -22,7 +26,13 @@ function NavRadioGroup({
 		const active = root.querySelector<HTMLElement>(
 			'[data-slot="nav-radio-group-item"][data-state="checked"]',
 		);
-		if (!active) return;
+		// No item checked (the value is set elsewhere): fade the indicator out where it is.
+		if (!active) {
+			setIndicator((prev) =>
+				prev.visible ? { ...prev, visible: false } : prev,
+			);
+			return;
+		}
 
 		// Layout offsets ignore ancestor transforms (e.g. bottom-nav enter animation).
 		const isLast = active.nextElementSibling == null;
@@ -30,7 +40,9 @@ function NavRadioGroup({
 		const width = isLast ? root.clientWidth - x : active.offsetWidth;
 
 		setIndicator((prev) =>
-			prev.x === x && prev.width === width ? prev : { x, width },
+			prev.visible && prev.x === x && prev.width === width
+				? prev
+				: { x, width, visible: true },
 		);
 	}, []);
 
@@ -88,7 +100,11 @@ function NavRadioGroup({
 			<motion.span
 				aria-hidden
 				initial={false}
-				animate={{ x: indicator.x, width: indicator.width }}
+				animate={{
+					x: indicator.x,
+					width: indicator.width,
+					opacity: indicator.visible ? 1 : 0,
+				}}
 				transition={{ type: "spring", bounce: 0.18, duration: 0.38 }}
 				className="pointer-events-none absolute inset-y-0 left-0 -z-10 rounded-[6px] bg-[#FF8B73]/30 group-has-[[data-state=checked]:hover]/nav-radio-group:bg-[#FF8B73]/35"
 			/>
