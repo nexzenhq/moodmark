@@ -17,6 +17,8 @@ This template should help get you started developing with React in WXT.
 - [x] add display options to moodmark boad
 - [ ] design analysis tab add
 - [ ] improve gallery viewer
+- [ ] excalidraw board
+- [ ] make setting a dialog
 - [ ] Free syncing across devices using GDrive
 - [ ] Design analysis
 - [ ] Arrow down to hide the bottom nav

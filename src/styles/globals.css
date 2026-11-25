@@ -377,3 +377,51 @@
 		@apply font-sans;
 	}
 }
+
+/* scroll fade: edge masks driven by scroll position (no JS) */
+@property --scroll-fade-top {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+@property --scroll-fade-bottom {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+@keyframes scroll-fade-top {
+	from {
+		--scroll-fade-top: 0px;
+	}
+	to {
+		--scroll-fade-top: var(--scroll-fade-reveal, 40px);
+	}
+}
+@keyframes scroll-fade-bottom {
+	from {
+		--scroll-fade-bottom: var(--scroll-fade-reveal, 40px);
+	}
+	to {
+		--scroll-fade-bottom: 0px;
+	}
+}
+@utility scroll-fade {
+	@supports (animation-timeline: scroll()) {
+		mask-image: linear-gradient(
+			to bottom,
+			transparent 0,
+			#000 var(--scroll-fade-top),
+			#000 calc(100% - var(--scroll-fade-bottom)),
+			transparent 100%
+		);
+		mask-size: 100% 100%;
+		mask-repeat: no-repeat;
+		animation:
+			scroll-fade-top 1 linear both,
+			scroll-fade-bottom 1 linear both;
+		animation-timeline: scroll(self), scroll(self);
+		animation-range:
+			0% 12%,
+			88% 100%;
+	}
+}
