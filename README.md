@@ -17,7 +17,7 @@ This template should help get you started developing with React in WXT.
 - [x] add display options to moodmark boad
 - [ ] design analysis tab add
 - [ ] improve gallery viewer
-- [ ] excalidraw board
+- [ ] excalidraw board (Canvas Mode) (should have ability to drag and drop a saved moodmark/img/video directly on to the canvas, live collab session like excalidraw.com)
 - [ ] make setting a dialog
 - [ ] Free syncing across devices using GDrive
 - [ ] Design analysis
