@@ -4,9 +4,14 @@ import { Drawer as DrawerPrimitive } from "vaul"
 import { cn } from "@/lib/utils/index"
 
 function Drawer({
+  // vaul defaults this to false, which leaves focus on the opener while the
+  // modal sets aria-hidden on #root, and Chrome blocks that.
+  autoFocus = true,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
-  return <DrawerPrimitive.Root data-slot="drawer" {...props} />
+  return (
+    <DrawerPrimitive.Root data-slot="drawer" autoFocus={autoFocus} {...props} />
+  )
 }
 
 function DrawerTrigger({
