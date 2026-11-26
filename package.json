@@ -2,6 +2,7 @@
 	"name": "Moodmark",
 	"description": "Bookmarks meets mood board. Save your favorite website inspirations in one place. No more lost tabs and screenshots.",
 	"author": "Ard Astroid <ardastroid@gmail.com>",
+	"license": "GPL-3.0-only",
 	"private": true,
 	"version": "0.3.0",
 	"type": "module",
