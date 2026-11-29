@@ -18,8 +18,12 @@ const FRAME_APPEAR_MS = 600;
 const FRAME_LOAD_TIMEOUT_MS = 15_000;
 /** Time for the site's intro animations after it loads. */
 const FRAME_SETTLE_MS = 1000;
-/** No reply this soon means the frame's content script isn't there. */
-const ACK_TIMEOUT_MS = 3000;
+/**
+ * No reply this soon means the frame's content script isn't there (e.g.
+ * Firefox, which lacks the `ancestorOrigins` check it needs). It loads with
+ * the page and acks within milliseconds, so this only pads a busy frame.
+ */
+const ACK_TIMEOUT_MS = 1000;
 const RESULT_TIMEOUT_MS = 60_000;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

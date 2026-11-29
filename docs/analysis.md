@@ -22,7 +22,7 @@ Stale means missing, older than 30 days, or made for a different URL (`isAnalysi
 
 ## Preview iframe protocol
 
-The panel posts `moodmark:analyze` to the preview iframe. `preview-frame.content.ts` accepts it only from the parent window at the extension's origin, acks, and sends `analysis:run-frame`; the background uses `sender.tab.id` and `sender.frameId`. No ack in 3s, or a failure, falls back to `analysis:run-url` (a muted, inactive tab that is always closed).
+The panel posts `moodmark:analyze` to the preview iframe. `preview-frame.content.ts` accepts it only from the parent window at the extension's origin, acks, and sends `analysis:run-frame`; the background uses `sender.tab.id` and `sender.frameId`. No ack in 1s (always the case in Firefox, which lacks `location.ancestorOrigins`), or a failure, falls back to `analysis:run-url` (a muted, inactive tab that is always closed).
 
 ## Stack data
 
