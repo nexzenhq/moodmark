@@ -16,7 +16,9 @@
 		"compile": "tsc --noEmit",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
-		"postinstall": "wxt prepare"
+		"postinstall": "wxt prepare",
+		"tech-data": "bun scripts/build-tech-data.ts",
+		"test": "bun test"
 	},
 	"dependencies": {
 		"@fontsource-variable/geist": "^5.3.0",
@@ -40,6 +42,7 @@
 		"vaul": "^1.1.2"
 	},
 	"devDependencies": {
+		"@types/bun": "^1.4.5",
 		"@types/node": "^26.2.0",
 		"@types/react": "^19.2.14",
 		"@types/react-dom": "^19.2.3",

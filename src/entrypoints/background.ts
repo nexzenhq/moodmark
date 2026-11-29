@@ -1,3 +1,14 @@
+import {
+	isAnalysisRequest,
+	type AnalysisRequest,
+	type AnalysisResponse,
+} from "@/lib/analysis/messages";
+import {
+	analyzeFrame,
+	analyzeInBackgroundTab,
+	analyzeTab,
+	analyzeVisitedTab,
+} from "@/lib/analysis/run";
 import { getBookmarks } from "@/lib/bookmarks/storage";
 import {
 	createMediaContextMenu,
@@ -227,6 +238,67 @@ export default defineBackground(() => {
 		} else if (tab.active && changeInfo.status === "complete" && tab.url) {
 			void tryUpdateExtensionIcon(tabId, tab.url);
 		}
+		if (changeInfo.status === "complete" && canTrackUrl(tab.url)) {
+			void tryAnalyzeVisitedTab(tabId, tab.url);
+		}
+	});
+
+	// A bookmarked page the user browses to refreshes its own stale analysis.
+	const tryAnalyzeVisitedTab = async (tabId: number, url: string) => {
+		try {
+			if (!(await getBookmarkedUrls()).has(url)) return;
+			await analyzeVisitedTab(tabId, url);
+		} catch (cause) {
+			console.warn("Could not analyse the visited page.", cause);
+		}
+	};
+
+	const extensionOrigin = new URL(browser.runtime.getURL("/")).origin;
+	const isFromExtensionPage = (url?: string) =>
+		Boolean(url && new URL(url).origin === extensionOrigin);
+
+	const runAnalysisRequest = async (
+		request: AnalysisRequest,
+		sender: Browser.runtime.MessageSender,
+	): Promise<AnalysisResponse> => {
+		if (request.type === "analysis:run-frame") {
+			// Only the edit preview's content script: a frame inside a moodmarks tab.
+			const tabId = sender.tab?.id;
+			const frameId = sender.frameId;
+			if (
+				tabId === undefined ||
+				frameId === undefined ||
+				frameId === 0 ||
+				!isFromExtensionPage(sender.tab?.url)
+			) {
+				return { ok: false, error: "Not the edit preview." };
+			}
+			await analyzeFrame(request.bookmarkId, tabId, frameId);
+			return { ok: true };
+		}
+		if (!isFromExtensionPage(sender.url)) {
+			return { ok: false, error: "Not a Moodmark page." };
+		}
+		if (request.type === "analysis:run-tab") {
+			await analyzeTab(request.bookmarkId, request.tabId);
+		} else {
+			await analyzeInBackgroundTab(request.bookmarkId);
+		}
+		return { ok: true };
+	};
+
+	browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
+		if (!isAnalysisRequest(message) || sender.id !== browser.runtime.id) {
+			return undefined;
+		}
+		void runAnalysisRequest(message, sender)
+			.catch((cause): AnalysisResponse => ({
+				ok: false,
+				error: cause instanceof Error ? cause.message : String(cause),
+			}))
+			.then(sendResponse);
+		// Keeps the channel open for the async response.
+		return true;
 	});
 
 	browser.storage.onChanged.addListener((changes, area) => {
