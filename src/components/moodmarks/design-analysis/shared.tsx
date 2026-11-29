@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { Check, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -7,11 +9,57 @@ export const copyText = async (text: string, label: string) => {
 	try {
 		await navigator.clipboard.writeText(text);
 		toast.success(`Copied ${label}`);
+		return true;
 	} catch (cause) {
 		console.error("Could not copy.", cause);
 		toast.error("Could not copy.");
+		return false;
 	}
 };
+
+const COPIED_MS = 1500;
+
+/** Copies, then reports `copied` for a moment so the icon can confirm it. */
+export const useCopyFeedback = () => {
+	const [copied, setCopied] = useState(false);
+	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+	const copy = async (text: string, label: string) => {
+		if (!(await copyText(text, label))) return;
+		clearTimeout(timer.current);
+		setCopied(true);
+		timer.current = setTimeout(() => setCopied(false), COPIED_MS);
+	};
+
+	return { copied, copy };
+};
+
+/** A copy icon that swaps to a check while `copied`. */
+export const CopyStateIcon = ({
+	copied,
+	className,
+}: {
+	copied: boolean;
+	className?: string;
+}) => (
+	<AnimatePresence initial={false} mode="popLayout">
+		<motion.span
+			key={copied ? "check" : "copy"}
+			aria-hidden
+			initial={{ opacity: 0, scale: 0.5, filter: "blur(2px)" }}
+			animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+			exit={{ opacity: 0, scale: 0.5, filter: "blur(2px)" }}
+			transition={{ type: "spring", bounce: 0.3, duration: 0.3 }}
+			className="flex"
+		>
+			{copied ? (
+				<Check className={className} strokeWidth={2.5} />
+			) : (
+				<Copy className={className} />
+			)}
+		</motion.span>
+	</AnimatePresence>
+);
 
 export const formatShare = (share: number) =>
 	share >= 0.1 ? `${Math.round(share * 100)}%` : `${(share * 100).toFixed(1)}%`;
@@ -37,9 +85,9 @@ export const AnalysisSection = ({
 }: AnalysisSectionProps) => (
 	<section className={cn("flex flex-col gap-3", className)}>
 		<header className="flex items-baseline gap-2">
-			<h3 className="font-instrument text-2xl leading-none italic">
+			<h3 className="text-base leading-none font-semibold">
 				{title}
-				<span className="font-extrabold text-primary not-italic">.</span>
+				<span className="text-primary">.</span>
 			</h3>
 			{count !== undefined && (
 				<span className="text-xs text-muted-foreground tabular-nums">

@@ -1,4 +1,5 @@
 import { storage } from "#imports";
+import { DEFAULT_FONT_SEARCH_TEMPLATE } from "@/lib/analysis/font-links";
 import { dedupeTags } from "@/lib/bookmarks/tags";
 
 export type BackgroundHorizontalPosition = "left" | "center" | "right";
@@ -18,6 +19,34 @@ export type BackgroundPreferences = {
 	lightOptions: BackgroundOptions;
 	darkOptions: BackgroundOptions;
 };
+
+export const FONT_SEARCH_TEMPLATE_KEY = "moodmark_font_search_template";
+const FONT_SEARCH_TEMPLATE_ITEM = `local:${FONT_SEARCH_TEMPLATE_KEY}` as const;
+
+/** The web search for a non-Google font; `{name}` is the family. */
+export const getFontSearchTemplate = async () =>
+	(await storage.getItem<string>(FONT_SEARCH_TEMPLATE_ITEM)) ??
+	DEFAULT_FONT_SEARCH_TEMPLATE;
+
+export const setFontSearchTemplate = async (template: string) =>
+	storage.setItem(FONT_SEARCH_TEMPLATE_ITEM, template);
+
+export const watchFontSearchTemplate = (onChange: (template: string) => void) =>
+	storage.watch<string>(FONT_SEARCH_TEMPLATE_ITEM, (value) =>
+		onChange(value ?? DEFAULT_FONT_SEARCH_TEMPLATE),
+	);
+
+const GROUP_STACK_ITEM = "local:moodmark_group_stack" as const;
+
+/** Whether the Stack section groups technologies by category. */
+export const getGroupStack = async () =>
+	(await storage.getItem<boolean>(GROUP_STACK_ITEM)) === true;
+
+export const setGroupStack = async (group: boolean) =>
+	storage.setItem(GROUP_STACK_ITEM, group);
+
+export const watchGroupStack = (onChange: (group: boolean) => void) =>
+	storage.watch<boolean>(GROUP_STACK_ITEM, (value) => onChange(value === true));
 
 const BACKGROUND_ITEM = "local:moodmark_background" as const;
 const DEFAULT_TAGS_ITEM = "local:moodmark_default_open_tags" as const;

@@ -1,16 +1,27 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useEffectEvent,
+	useRef,
+	useState,
+} from "react";
+import { motion } from "motion/react";
 import { useStore } from "@nanostores/react";
 import { toast } from "sonner";
 import { ChevronDown, Download, RotateCw, ScanSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+	Popover,
+	PopoverContent,
+	PopoverTrigger,
+} from "@/components/ui/popover";
 import { runEditViewAnalysis } from "@/lib/analysis/edit-view-runner";
-import { EXPORT_FORMATS, exportAnalysis } from "@/lib/analysis/export";
+import {
+	EXPORT_FORMATS,
+	exportAnalysis,
+	type ExportFormat,
+} from "@/lib/analysis/export";
 import { isAnalysisStale } from "@/lib/analysis/storage";
 import type { AnalysisSource, DesignAnalysis } from "@/lib/analysis/types";
 import { cn } from "@/lib/utils";
@@ -22,7 +33,7 @@ import {
 	TokensSection,
 	TypographySection,
 } from "./design-sections";
-import { copyText } from "./shared";
+import { CopyStateIcon, useCopyFeedback } from "./shared";
 import { StackSection } from "./stack-section";
 
 const SOURCE_LABELS: Record<AnalysisSource, string> = {
@@ -58,35 +69,135 @@ type RunState =
 	| { status: "running" }
 	| { status: "error"; message: string };
 
-const ExportMenu = ({ analysis }: { analysis: DesignAnalysis | null }) => (
-	<DropdownMenu modal={false}>
-		<DropdownMenuTrigger asChild>
-			<Button
-				type="button"
-				variant="secondary"
-				size="sm"
-				disabled={!analysis}
-				title="Copy the design as code"
-			>
-				<Download data-icon="inline-start" />
-				Export
-				<ChevronDown data-icon="inline-end" />
-			</Button>
-		</DropdownMenuTrigger>
-		<DropdownMenuContent align="end" className="w-44">
-			{EXPORT_FORMATS.map(({ value, label }) => (
-				<DropdownMenuItem
-					key={value}
-					onSelect={() => {
-						if (analysis) void copyText(exportAnalysis(analysis, value), label);
-					}}
+const FILE_EXTENSIONS: Record<ExportFormat, string> = {
+	css: "css",
+	tailwind: "css",
+	json: "json",
+};
+
+const fileSlug = (url: string) => {
+	try {
+		return new URL(url).hostname.replace(/^www\./, "").replace(/\W+/g, "-");
+	} catch {
+		return "design";
+	}
+};
+
+/** Previews each export format before it's copied or downloaded. */
+const ExportPreview = ({ analysis }: { analysis: DesignAnalysis }) => {
+	const [format, setFormat] = useState<ExportFormat>("css");
+	const { copied, copy } = useCopyFeedback();
+	const code = exportAnalysis(analysis, format);
+	const label =
+		EXPORT_FORMATS.find((item) => item.value === format)?.label ?? format;
+
+	const handleDownload = () => {
+		const blob = new Blob([code], {
+			type: format === "json" ? "application/json" : "text/css",
+		});
+		const href = URL.createObjectURL(blob);
+		const link = document.createElement("a");
+		link.href = href;
+		link.download = `${fileSlug(analysis.pageUrl)}-${format}.${FILE_EXTENSIONS[format]}`;
+		link.click();
+		setTimeout(() => URL.revokeObjectURL(href), 1000);
+	};
+
+	return (
+		<div className="flex flex-col gap-3">
+			<div role="tablist" className="flex gap-4 border-b border-border">
+				{EXPORT_FORMATS.map(({ value, label: tabLabel }) => (
+					<button
+						key={value}
+						type="button"
+						role="tab"
+						aria-selected={format === value}
+						onClick={() => setFormat(value)}
+						className={cn(
+							"relative pb-2 text-sm font-medium transition-colors outline-none focus-visible:text-foreground",
+							format === value
+								? "text-foreground"
+								: "text-muted-foreground hover:text-foreground",
+						)}
+					>
+						{tabLabel}
+						{format === value && (
+							<motion.span
+								layoutId="export-tab-underline"
+								transition={{ type: "spring", bounce: 0.15, duration: 0.35 }}
+								className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-foreground"
+							/>
+						)}
+					</button>
+				))}
+			</div>
+			<div className="relative">
+				<ScrollArea className="h-72 rounded-lg border border-border bg-foreground/5">
+					<pre className="p-3 pr-24 font-mono text-[0.7rem] leading-relaxed break-all whitespace-pre-wrap">
+						{code}
+					</pre>
+				</ScrollArea>
+				<Button
+					type="button"
+					variant="secondary"
+					size="sm"
+					onClick={() => void copy(code, label)}
+					className="absolute top-2 right-4"
 				>
-					{label}
-				</DropdownMenuItem>
-			))}
-		</DropdownMenuContent>
-	</DropdownMenu>
-);
+					<CopyStateIcon copied={copied} className="size-3.5" />
+					{copied ? "Copied" : "Copy"}
+				</Button>
+			</div>
+			<div className="flex justify-end">
+				<Button
+					type="button"
+					variant="ghost"
+					size="sm"
+					onClick={handleDownload}
+				>
+					<Download data-icon="inline-start" />
+					Download
+				</Button>
+			</div>
+		</div>
+	);
+};
+
+const ExportMenu = ({ analysis }: { analysis: DesignAnalysis | null }) => {
+	// Portaled into the edit dialog: outside it, the dialog's scroll lock
+	// swallows the wheel.
+	const [container, setContainer] = useState<HTMLElement | null>(null);
+	const handleTriggerRef = useCallback((node: HTMLButtonElement | null) => {
+		if (node) setContainer(node.closest<HTMLElement>("[role=dialog]"));
+	}, []);
+
+	return (
+		<Popover modal={false}>
+			<PopoverTrigger asChild>
+				<Button
+					type="button"
+					variant="secondary"
+					size="sm"
+					disabled={!analysis}
+					title="Preview and export the design as code"
+					ref={handleTriggerRef}
+				>
+					<Download data-icon="inline-start" />
+					Export
+					<ChevronDown data-icon="inline-end" />
+				</Button>
+			</PopoverTrigger>
+			<PopoverContent
+				align="end"
+				collisionPadding={12}
+				container={container}
+				className="w-[min(34rem,calc(100vw-2rem))] p-3"
+			>
+				{analysis && <ExportPreview analysis={analysis} />}
+			</PopoverContent>
+		</Popover>
+	);
+};
 
 const AnalysisSkeleton = () => (
 	<div aria-hidden className="flex animate-pulse flex-col gap-6">
@@ -191,33 +302,32 @@ export const DesignAnalysisPanel = ({
 
 	return (
 		<div className="flex min-h-0 flex-1 flex-col" data-vaul-no-drag>
-			<div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5">
-				<span
-					className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
-					aria-live="polite"
-					title={
-						analysis
-							? `Read from ${SOURCE_LABELS[analysis.source]} on ${new Date(analysis.analyzedAt).toLocaleString()}: ${analysis.pageUrl}`
-							: undefined
-					}
-				>
-					{status}
-				</span>
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon-sm"
-					aria-label="Analyse again"
-					title="Analyse again"
-					disabled={isRunning}
-					onClick={() => void handleRefresh()}
-				>
-					<RotateCw className={cn(isRunning && "animate-spin")} />
-				</Button>
-				<ExportMenu analysis={analysis} />
-			</div>
-
-			<div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-8">
+			<div className="min-h-0 flex-1 overflow-y-auto px-4 pb-8">
+				<div className="sticky top-0 z-10 -mx-4 mb-2 flex items-center gap-2 bg-(--panel)/70 px-4 py-2.5 backdrop-blur-md">
+					<span
+						className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
+						aria-live="polite"
+						title={
+							analysis
+								? `Read from ${SOURCE_LABELS[analysis.source]} on ${new Date(analysis.analyzedAt).toLocaleString()}: ${analysis.pageUrl}`
+								: undefined
+						}
+					>
+						{status}
+					</span>
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon-sm"
+						aria-label="Analyse again"
+						title="Analyse again"
+						disabled={isRunning}
+						onClick={() => void handleRefresh()}
+					>
+						<RotateCw className={cn(isRunning && "animate-spin")} />
+					</Button>
+					<ExportMenu analysis={analysis} />
+				</div>
 				{analysis ? (
 					<div className="flex flex-col gap-8">
 						<StackSection stack={analysis.stack} />

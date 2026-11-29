@@ -18,6 +18,7 @@
 		"format:check": "prettier --check .",
 		"postinstall": "wxt prepare",
 		"tech-data": "bun scripts/build-tech-data.ts",
+		"font-data": "bun scripts/build-google-fonts.ts",
 		"test": "bun test"
 	},
 	"dependencies": {

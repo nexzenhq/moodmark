@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { SettingsActions } from "@/components/bottom-nav/actions/settibgs-action";
 import { BackdropSettings } from "@/components/settings/backdrop-settings";
 import { DangerZoneSettings } from "@/components/settings/danger-zone-settings";
+import { DesignAnalysisSettings } from "@/components/settings/design-analysis-settings";
 import { DefaultTagsSettings } from "@/components/settings/default-tags-settings";
 import { LibrarySettings } from "@/components/settings/library-settings";
 import { MediaSettings } from "@/components/settings/media-settings";
@@ -77,6 +78,7 @@ const SettingsPage = () => {
 					onDefaultTagsChange={applyDefaultTags}
 				/>
 				<MediaSettings />
+				<DesignAnalysisSettings />
 				<LibrarySettings />
 				<DangerZoneSettings
 					defaultTags={defaultTags}

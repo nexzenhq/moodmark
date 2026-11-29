@@ -21,6 +21,8 @@ export type AnalysisFont = {
 	stack: string;
 	/** A loaded web font, or a font from the visitor's system. */
 	source: "webfont" | "system";
+	/** Its Google Fonts name, when the page loads it from Google Fonts. */
+	googleFamily?: string;
 	roles: FontRole[];
 	weights: number[];
 	/** Share of the page's text, 0-1. */

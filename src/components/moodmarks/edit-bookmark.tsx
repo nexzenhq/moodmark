@@ -413,7 +413,13 @@ const EditPanelTabs = ({
 								initial={false}
 								animate={
 									isActive
-										? { opacity: 1, x: 0, filter: "blur(0px)" }
+										? {
+												opacity: 1,
+												x: 0,
+												filter: "blur(0px)",
+												// A lingering filter stops nested backdrop blurs.
+												transitionEnd: { filter: "none" },
+											}
 										: { opacity: 0, x: shift, filter: "blur(2px)" }
 								}
 								transition={PANEL_FADE}

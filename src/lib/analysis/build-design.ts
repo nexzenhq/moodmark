@@ -1,4 +1,5 @@
 /** Turns what `collectPageData` read into the saved design sections. */
+import { googleFamiliesInPage, matchGoogleFamily } from "./font-links";
 import type { RawPageData } from "./collect-page";
 import { buildPalette, hexToRgb } from "./palette";
 import type {
@@ -26,12 +27,17 @@ const fontRole = (tag: string): FontRole => {
 };
 
 const buildFonts = (raw: RawPageData): AnalysisFont[] => {
+	const googleFamilies = googleFamiliesInPage(
+		raw.signals.html,
+		raw.signals.css,
+	);
 	const totalText = raw.fonts.reduce((sum, font) => sum + font.text, 0) || 1;
 	return raw.fonts
 		.map((font) => ({
 			family: font.family,
 			stack: font.stack,
 			source: font.source,
+			googleFamily: matchGoogleFamily(font.family, googleFamilies),
 			roles: [...new Set(font.tags.map(fontRole))],
 			weights: [...font.weights].sort((a, b) => a - b),
 			share: Math.round((font.text / totalText) * 1000) / 1000,

@@ -33,6 +33,10 @@ From [enthec/webappanalyzer](https://github.com/enthec/webappanalyzer) (GPL-3.0)
 
 Only the background loads them, while analysing. Each detected tech's metadata is saved with the analysis. Icons load from jsDelivr at the same commit, with a letter fallback.
 
+## Font links
+
+Each font gets one link button (`font-links.ts`): its Google Fonts page when the page loads it from Google's CSS API, or its name is in `public/analysis/google-fonts.json` (all Google families, rebuilt with `bun run font-data`), else a Google search from the Settings template (`{name}` is the family, default `{name} font family`).
+
 ## Storage
 
 `local:moodmark_analyses`, keyed by bookmark id, with its own write lock. Saving drops analyses of deleted bookmarks; clearing the library clears them. Not part of backups: an analysis can always be redone.
