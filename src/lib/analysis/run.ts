@@ -216,9 +216,11 @@ const analyzeTarget = async ({
 		stack: resolveTechnologies(hits, data.patterns, data.meta),
 	};
 
-	// Re-read: the library may have changed while the page was read.
-	const latest = await getBookmarks();
-	await saveAnalysis(analysis, new Set(latest.map((item) => item.id)));
+	// The library may have changed while the page was read.
+	await saveAnalysis(
+		analysis,
+		async () => new Set((await getBookmarks()).map((item) => item.id)),
+	);
 	return analysis;
 };
 

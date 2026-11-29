@@ -43,13 +43,16 @@ export const getAnalysis = async (
 
 /**
  * Saves an analysis and drops those of bookmarks that no longer exist.
- * `bookmarkIds` is the current library, read by the caller.
+ * The library is read inside the lock, so an analysis that finishes after
+ * its bookmark was deleted (or the library cleared) is not saved.
  */
 export const saveAnalysis = (
 	analysis: DesignAnalysis,
-	bookmarkIds: ReadonlySet<string>,
+	readBookmarkIds: () => Promise<ReadonlySet<string>>,
 ): Promise<void> =>
 	withAnalysisLock(async () => {
+		const bookmarkIds = await readBookmarkIds();
+		if (!bookmarkIds.has(analysis.bookmarkId)) return;
 		const current = await getAnalysisMap();
 		const next: AnalysisMap = {};
 		for (const [id, entry] of Object.entries(current)) {

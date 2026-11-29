@@ -142,18 +142,18 @@ export function collectPageData(): RawPageData {
 		entry[key] += amount;
 	};
 
-	// Families with a loaded face are web fonts; the rest come from the system.
+	// Families with a loaded (or loading) face are web fonts.
 	const loadedFamilies = new Set<string>();
 	try {
 		document.fonts.forEach((face) => {
-			if (face.status === "loaded") {
+			if (face.status === "loaded" || face.status === "loading") {
 				loadedFamilies.add(
 					face.family.replace(/["']/g, "").trim().toLowerCase(),
 				);
 			}
 		});
 	} catch {
-		// No FontFaceSet: every family counts as a system font.
+		// No FontFaceSet: only installed fonts can be detected.
 	}
 	const GENERIC_FAMILIES = new Set([
 		"serif",
@@ -161,32 +161,43 @@ export function collectPageData(): RawPageData {
 		"monospace",
 		"cursive",
 		"fantasy",
-		"system-ui",
-		"ui-serif",
-		"ui-sans-serif",
-		"ui-monospace",
-		"ui-rounded",
 		"math",
 		"emoji",
 		"fangsong",
 	]);
-	const SYSTEM_UI_ALIASES = new Set([
-		"-apple-system",
-		"blinkmacsystemfont",
-		"system-ui",
-		"ui-sans-serif",
-		"segoe ui",
+	/** Keywords for the platform's own fonts, by the name shown for them. */
+	const SYSTEM_KEYWORDS = new Map([
+		["-apple-system", "System UI"],
+		["blinkmacsystemfont", "System UI"],
+		["system-ui", "System UI"],
+		["ui-sans-serif", "System UI"],
+		["ui-serif", "System Serif"],
+		["ui-monospace", "System Mono"],
+		["ui-rounded", "System Rounded"],
 	]);
-	const SYSTEM_MONO_ALIASES = new Set([
-		"ui-monospace",
-		"sfmono-regular",
-		"sf mono",
-		"menlo",
-	]);
+	const installedCache = new Map<string, boolean>();
+	/** An installed font: text set in it measures unlike a generic fallback. */
+	const isInstalled = (family: string) => {
+		const key = family.toLowerCase();
+		const cached = installedCache.get(key);
+		if (cached !== undefined) return cached;
+		const sample = "mmmmmmmmmmwwwwwlli 0123456789";
+		const installed =
+			context !== null &&
+			["monospace", "serif", "sans-serif"].some((generic) => {
+				context.font = `72px ${generic}`;
+				const fallbackWidth = context.measureText(sample).width;
+				context.font = `72px "${family.replace(/"/g, "")}", ${generic}`;
+				return context.measureText(sample).width !== fallbackWidth;
+			});
+		installedCache.set(key, installed);
+		return installed;
+	};
 	const familyCache = new Map<
 		string,
 		{ family: string; source: "webfont" | "system" }
 	>();
+	/** The family that renders: the first in the stack the page can use. */
 	const resolveFamily = (stack: string) => {
 		const cached = familyCache.get(stack);
 		if (cached) return cached;
@@ -194,21 +205,22 @@ export function collectPageData(): RawPageData {
 			.split(",")
 			.map((part) => part.replace(/["']/g, "").trim())
 			.filter(Boolean);
-		const loaded = families.find((family) =>
-			loadedFamilies.has(family.toLowerCase()),
-		);
-		const first = families[0] ?? "";
-		let resolved: { family: string; source: "webfont" | "system" };
-		if (loaded) resolved = { family: loaded, source: "webfont" };
-		else if (SYSTEM_UI_ALIASES.has(first.toLowerCase()))
-			resolved = { family: "System UI", source: "system" };
-		else if (SYSTEM_MONO_ALIASES.has(first.toLowerCase()))
-			resolved = { family: "System Mono", source: "system" };
-		else if (first.toLowerCase() === "ui-serif")
-			resolved = { family: "System Serif", source: "system" };
-		else if (GENERIC_FAMILIES.has(first.toLowerCase()))
-			resolved = { family: first, source: "system" };
-		else resolved = { family: first || "Unknown", source: "system" };
+		let resolved: { family: string; source: "webfont" | "system" } = {
+			family: families.at(-1) ?? "Unknown",
+			source: "system",
+		};
+		for (const family of families) {
+			const lower = family.toLowerCase();
+			const keyword = SYSTEM_KEYWORDS.get(lower);
+			if (keyword) resolved = { family: keyword, source: "system" };
+			else if (GENERIC_FAMILIES.has(lower))
+				resolved = { family, source: "system" };
+			else if (loadedFamilies.has(lower))
+				resolved = { family, source: "webfont" };
+			else if (isInstalled(family)) resolved = { family, source: "system" };
+			else continue;
+			break;
+		}
 		familyCache.set(stack, resolved);
 		return resolved;
 	};
