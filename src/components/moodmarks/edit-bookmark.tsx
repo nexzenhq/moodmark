@@ -32,6 +32,7 @@ import {
 	updateBookmark,
 } from "@/lib/bookmarks/storage";
 import { cn } from "@/lib/utils";
+import { DesignAnalysisPanel } from "./design-analysis/design-analysis-panel";
 import type { Bookmark } from "@/types";
 import { $editPanelWidth, setEditPanelWidth } from "@/stores/edit-preview";
 import { EditPreview } from "./edit-preview";
@@ -214,6 +215,9 @@ const EditBookmarkForm = ({
 			<EditPanelTabs
 				initialTab={initialTab}
 				title={bookmark.title || bookmark.url}
+				designAnalysis={(active) => (
+					<DesignAnalysisPanel bookmark={bookmark} active={active} />
+				)}
 				editDetails={
 					<>
 						<div
@@ -299,11 +303,14 @@ const EditBookmarkForm = ({
 const EditPanelTabs = ({
 	initialTab,
 	title,
+	designAnalysis,
 	editDetails,
 }: {
 	initialTab: PanelTab;
 	/** The bookmark's saved title, for the dialog's accessible description. */
 	title: string;
+	/** Told whether its tab is showing, so it only starts work when seen. */
+	designAnalysis: (active: boolean) => ReactNode;
 	editDetails: ReactNode;
 }) => {
 	const [activeTab, setActiveTab] = useState<PanelTab>(initialTab);
@@ -314,8 +321,7 @@ const EditPanelTabs = ({
 	const indicatorId = useId();
 	const activeIndex = PANEL_TABS.findIndex((tab) => tab.value === activeTab);
 	const panels: Record<PanelTab, ReactNode> = {
-		// Empty for now: the analysis arrives in a later change.
-		"design-analysis": null,
+		"design-analysis": designAnalysis(activeTab === "design-analysis"),
 		"edit-details": editDetails,
 	};
 
@@ -407,7 +413,13 @@ const EditPanelTabs = ({
 								initial={false}
 								animate={
 									isActive
-										? { opacity: 1, x: 0, filter: "blur(0px)" }
+										? {
+												opacity: 1,
+												x: 0,
+												filter: "blur(0px)",
+												// A lingering filter stops nested backdrop blurs.
+												transitionEnd: { filter: "none" },
+											}
 										: { opacity: 0, x: shift, filter: "blur(2px)" }
 								}
 								transition={PANEL_FADE}

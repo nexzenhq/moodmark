@@ -5,3 +5,4 @@ dist
 bun.lock
 skills-lock.json
 .agents
+public/analysis

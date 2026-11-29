@@ -10,6 +10,7 @@ import {
 	sameTagList,
 	tagsMatch,
 } from "@/lib/bookmarks/tags";
+import { clearAnalyses } from "@/lib/analysis/storage";
 import { clearMediaBlobs } from "@/lib/media/blobs";
 import { mapMediaTagsUnlocked, setMediaItemsUnlocked } from "@/lib/media/items";
 import { downloadJson, fileDateStamp } from "@/lib/download";
@@ -232,11 +233,13 @@ export const clearAllData = (): Promise<void> =>
 		await storage.setItem(TAGS_ITEM, []);
 		await setMediaItemsUnlocked([]);
 		await clearMediaBlobs();
+		await clearAnalyses();
 	});
 
 export const resetBookmarks = (): Promise<void> =>
 	withWriteLock(async () => {
 		await storage.setItem(BOOKMARKS_ITEM, []);
+		await clearAnalyses();
 	});
 
 export const resetTagsToDefault = (): Promise<void> =>

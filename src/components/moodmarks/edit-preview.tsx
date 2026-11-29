@@ -9,6 +9,7 @@ import { useStore } from "@nanostores/react";
 import { motion } from "motion/react";
 import { PREVIEW_FRAME_NAME } from "@/lib/bookmarks/preview-frame";
 import { cn } from "@/lib/utils";
+import { $editPreviewFrame } from "@/stores/analysis";
 import {
 	$editPreviewViewport,
 	$previewDesktopSize,
@@ -222,6 +223,20 @@ const PreviewFrame = ({ title, url }: { title: string; url: string }) => {
 		setSizeChanged(true);
 	}
 
+	// Shares the frame with the analysis panel (see `$editPreviewFrame`).
+	// Stable per URL, so a re-render doesn't reset its loaded state.
+	const setFrameRef = useCallback(
+		(frame: HTMLIFrameElement | null) => {
+			if (!frame) return;
+			$editPreviewFrame.set({ frame, url, loaded: false });
+			return () => {
+				if ($editPreviewFrame.get()?.frame === frame)
+					$editPreviewFrame.set(null);
+			};
+		},
+		[url],
+	);
+
 	const setStageRef = useCallback((stage: HTMLDivElement | null) => {
 		if (!stage) return;
 		const observer = new ResizeObserver(() => {
@@ -303,7 +318,15 @@ const PreviewFrame = ({ title, url }: { title: string; url: string }) => {
 							// Lets the preview's content script find this frame.
 							name={PREVIEW_FRAME_NAME}
 							title={`Preview of ${title || url}`}
-							onLoad={() => setLoadedUrl(url)}
+							ref={setFrameRef}
+							onLoad={(event) => {
+								setLoadedUrl(url);
+								$editPreviewFrame.set({
+									frame: event.currentTarget,
+									url,
+									loaded: true,
+								});
+							}}
 							className={cn(
 								"absolute top-0 left-0 origin-top-left border-none transition-[opacity,transform] duration-300 ease-out",
 								!isLoaded && "opacity-0",

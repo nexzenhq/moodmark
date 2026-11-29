@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { PopupHeader } from "@/components/popup/popup-header";
 import { PopupShell } from "@/components/popup/popup-shell";
 import { TagPicker } from "@/components/popup/tag-picker";
+import { sendAnalysisRequest } from "@/lib/analysis/messages";
 import { extractPageMetadata } from "@/lib/bookmarks/extract-metadata";
 import { isUsableFaviconUrl } from "@/lib/bookmarks/favicon";
 import {
@@ -80,6 +81,7 @@ const App = () => {
 		null,
 	);
 	const [url, setUrl] = useState("");
+	const [activeTabId, setActiveTabId] = useState<number | null>(null);
 	const [totalBookmarks, setTotalBookmarks] = useState(0);
 	const syncRequestRef = useRef(0);
 
@@ -146,6 +148,7 @@ const App = () => {
 				const found = bookmarks.find((bookmark) => bookmark.url === currentUrl);
 
 				setUrl(currentUrl);
+				setActiveTabId(tab?.id ?? null);
 				setAllTags(tags);
 				setTotalBookmarks(bookmarks.length);
 				setExistingBookmark(found ?? null);
@@ -210,6 +213,15 @@ const App = () => {
 				favourite,
 			};
 			await addBookmark(bookmark);
+			// The background reads the live page while it is open; the popup
+			// may close before it finishes, so this isn't awaited.
+			if (activeTabId !== null) {
+				void sendAnalysisRequest({
+					type: "analysis:run-tab",
+					bookmarkId: bookmark.id,
+					tabId: activeTabId,
+				});
+			}
 			await syncBookmarkState(url);
 		} catch (cause) {
 			reportError("Could not save this bookmark.", cause);
