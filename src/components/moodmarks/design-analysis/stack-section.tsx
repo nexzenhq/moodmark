@@ -136,12 +136,10 @@ const TechCard = ({
 	tech,
 	scope,
 	anchor,
-	onClose,
 }: {
 	tech: DetectedTech;
 	scope: string;
 	anchor: Anchor;
-	onClose: () => void;
 }) => {
 	const ids = morphIds(scope, tech);
 	const morphKey = useContext(MorphKeyContext);
@@ -156,9 +154,6 @@ const TechCard = ({
 			aria-label={tech.name}
 			tabIndex={-1}
 			ref={(node) => node?.focus({ preventScroll: true })}
-			onKeyDown={(event) => {
-				if (event.key === "Escape") onClose();
-			}}
 			className={cn(
 				navPopoverContentClassName,
 				"absolute z-20 flex w-full max-w-80 flex-col gap-2.5 p-3 text-xs outline-none",
@@ -366,11 +361,11 @@ export const StackSection = ({ stack }: { stack: DetectedTech[] }) => {
 		? splitColumns(groupByCategory(stack))
 		: [[{ label: null, techs: stack }]];
 
-	const handleClose = () => setOpen(null);
-
 	// Like a popover: any press outside the card and its badges closes it,
-	// and that press still reaches what it hit. Document listeners have no
-	// React equivalent, hence the effect.
+	// and that press still reaches what it hit. Escape closes only the card:
+	// caught on window in capture, before the edit dialog's own document
+	// listener would close the whole dialog. Window and document listeners
+	// have no React equivalent, hence the effect.
 	useEffect(() => {
 		if (!isOpen) return;
 		const handlePointerDown = (event: PointerEvent) => {
@@ -378,9 +373,17 @@ export const StackSection = ({ stack }: { stack: DetectedTech[] }) => {
 			if (target?.closest("[data-tech-popover],[data-tech-badge]")) return;
 			setOpen(null);
 		};
+		const handleKeyDown = (event: KeyboardEvent) => {
+			if (event.key !== "Escape") return;
+			event.stopPropagation();
+			setOpen(null);
+		};
 		document.addEventListener("pointerdown", handlePointerDown, true);
-		return () =>
+		window.addEventListener("keydown", handleKeyDown, true);
+		return () => {
 			document.removeEventListener("pointerdown", handlePointerDown, true);
+			window.removeEventListener("keydown", handleKeyDown, true);
+		};
 	}, [isOpen]);
 
 	const handleToggle = (
@@ -444,7 +447,6 @@ export const StackSection = ({ stack }: { stack: DetectedTech[] }) => {
 										tech={openTech}
 										scope={open.scope}
 										anchor={open.anchor}
-										onClose={handleClose}
 									/>
 								)}
 							</AnimatePresence>
