@@ -1,6 +1,11 @@
 /**
  * Saved design analyses, one per bookmark, under their own key: the board
  * reads bookmarks on every change and never needs this much bigger data.
+ *
+ * Deleting a bookmark leaves its analysis, so undo brings both back; the
+ * next save prunes analyses whose bookmark is gone. Clearing the library
+ * clears bookmarks first, then waits on this lock to clear analyses, so a
+ * save in progress finishes before the clear and nothing survives it.
  */
 import { storage } from "#imports";
 import type { DesignAnalysis } from "./types";
