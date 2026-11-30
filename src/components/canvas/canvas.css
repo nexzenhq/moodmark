@@ -43,18 +43,30 @@
 .moodmark-canvas .excalidraw .context-menu hr {
 	border: 0;
 	border-top: 1px solid var(--button-gray-3);
+
+	/* Nothing is left between this one and the next. */
+	&:is(
+		:has(+ [data-testid="copyAsPng"] + [data-testid="copyAsSvg"] + hr),
+		:has(+ [data-testid="addToLibrary"] + hr)
+	) {
+		display: none;
+	}
 }
-/* An open menu goes over the nav, rather than under it. */
-.moodmark-canvas:has(.context-menu) {
+.moodmark-canvas[data-item-selected]
+	.excalidraw
+	.context-menu
+	hr:is(
+		:has(+ [data-testid="cropEditor"] + hr),
+		:has(+ [data-testid="flipHorizontal"] + [data-testid="flipVertical"] + hr)
+	) {
+	display: none;
+}
+/* Only the popups are raised, never the canvas itself, which would draw over
+   the nav (z 50) and the sites' links (z 10). */
+.moodmark-canvas .excalidraw .popover:has(.context-menu) {
 	z-index: 60;
 }
-/* Excalidraw's popups also go over the sites' links (z 10), which are
-   otherwise above the canvas so they can be clicked. */
-.moodmark-canvas-excalidraw:has(
-	.context-menu,
-	.excalidraw-hyperlinkContainer,
-	.sidebar
-) {
+.moodmark-canvas .excalidraw :is(.excalidraw-hyperlinkContainer, .sidebar) {
 	z-index: 20;
 }
 

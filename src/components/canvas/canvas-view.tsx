@@ -2,6 +2,7 @@ import "@/lib/canvas/asset-path";
 import "@/lib/canvas/cut-outs";
 import "@excalidraw/excalidraw/index.css";
 import "./canvas.css";
+import "./context-menu.css";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@nanostores/react";
 import { toast } from "sonner";
