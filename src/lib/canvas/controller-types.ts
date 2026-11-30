@@ -77,6 +77,11 @@ export type CanvasController = {
 		blobs: readonly Blob[],
 		point?: { clientX: number; clientY: number },
 	) => Promise<void>;
+	/** Adds an image dragged from a web page. */
+	addImageUrl: (
+		url: string,
+		point: { clientX: number; clientY: number },
+	) => Promise<void>;
 	updateSite: (
 		id: string,
 		change: Partial<Pick<CanvasSiteData, "mode" | "siteWidth">>,

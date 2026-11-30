@@ -26,6 +26,7 @@ import { getCanvasDrag, hasCanvasDrag } from "@/lib/canvas/drag";
 import { pickImages } from "@/lib/canvas/pick-images";
 import type { LoadedScene } from "@/lib/canvas/scene";
 import { createUnderlay, type UnderlayItem } from "@/lib/canvas/underlay";
+import { imageFiles, resolveTransfer } from "@/lib/media/transfer";
 import { isMac } from "@/lib/platform";
 import { openImportFile } from "@/stores/import";
 import {
@@ -55,6 +56,10 @@ const isImage = (file: File) => file.type.startsWith("image/");
 const isJson = (file: File) =>
 	file.type === "application/json" || /\.json$/i.test(file.name);
 
+/** Files, or an image dragged from a web page. Readable during the drag. */
+const hasDroppable = (types: readonly string[]) =>
+	["Files", "text/uri-list", "text/html"].some((type) => types.includes(type));
+
 type CanvasEditorProps = { boardId: string; scene: LoadedScene; dark: boolean };
 
 /** Excalidraw over the sites. Mounted afresh for each board. */
@@ -64,6 +69,7 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 	const interactiveId = useStore($canvasInteractiveId);
 	const nativeUi = useStore($canvasNativeUi);
 	const itemSelected = useStore($canvasSelection).item !== undefined;
+	const [dragging, setDragging] = useState(false);
 	const rootRef = useRef<HTMLDivElement>(null);
 	const sessionRef = useRef<CanvasSession | null>(null);
 	const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
@@ -185,10 +191,18 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 
 	const handleDragOver = (event: DragEvent) => {
 		const { types } = event.dataTransfer;
-		if (!hasCanvasDrag(event.dataTransfer) && !types.includes("Files")) return;
+		if (!hasCanvasDrag(event.dataTransfer) && !hasDroppable(types)) return;
 		// Also tells the app-wide import dropzone to stand aside.
 		event.preventDefault();
 		event.dataTransfer.dropEffect = "copy";
+		setDragging(true);
+	};
+
+	const handleDragLeave = (event: DragEvent) => {
+		// Moving between the canvas's own parts is not leaving it.
+		const next = event.relatedTarget;
+		if (next instanceof Node && event.currentTarget.contains(next)) return;
+		setDragging(false);
 	};
 
 	/** Ahead of Excalidraw, which opens a dropped scene over the whole board. */
@@ -198,7 +212,8 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 		const point = { clientX: event.clientX, clientY: event.clientY };
 		const drag = getCanvasDrag(event.dataTransfer);
 		const files = [...event.dataTransfer.files];
-		if (!drag && files.length === 0) return;
+		setDragging(false);
+		if (!drag && !hasDroppable(event.dataTransfer.types)) return;
 		event.preventDefault();
 		event.stopPropagation();
 
@@ -206,10 +221,14 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 			void session.addItems(drag.kind, drag.ids, point);
 			return;
 		}
-		const images = files.filter(isImage);
+		// Bytes in hand beat fetching the link that came with them.
+		const images = imageFiles(event.dataTransfer);
 		const json = files.find(isJson);
+		const source = resolveTransfer(event.dataTransfer);
 		if (images.length > 0) void session.addImages(images, point);
 		else if (json) void openImportFile(json);
+		else if (source?.kind === "url")
+			void session.addImageUrl(source.url, point);
 		else toast.error("Only images can be dropped on a canvas.");
 	};
 
@@ -223,6 +242,7 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 			onDoubleClickCapture={handleDoubleClick}
 			onKeyDownCapture={handleKeyDown}
 			onDragOverCapture={handleDragOver}
+			onDragLeave={handleDragLeave}
 			onDropCapture={handleDrop}
 		>
 			{/* Clicking beside a site that is being used leaves it. */}
@@ -277,6 +297,12 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 					}
 				/>
 			</div>
+			{dragging && (
+				<div
+					aria-hidden
+					className="pointer-events-none absolute inset-2 z-20 rounded-2xl border-2 border-dashed border-[#F76F53]/70"
+				/>
+			)}
 			{interactiveId && (
 				<Button
 					className="absolute top-5 left-1/2 z-50 h-9 -translate-x-1/2 bg-[#F76F53] px-3 text-sm text-black shadow-lg hover:bg-[#F76F53]/85 dark:bg-[#F76F53] dark:text-black dark:hover:bg-[#F76F53]/85"

@@ -41,7 +41,12 @@ export const toVideoItem = (item: MediaItem): NewItem => ({
 	},
 });
 
-export const toLinkedImageItem = (item: MediaItem): NewItem => ({
+type LinkedImage = Pick<
+	MediaItem,
+	"id" | "url" | "pageUrl" | "title" | "width" | "height"
+>;
+
+export const toLinkedImageItem = (item: LinkedImage): NewItem => ({
 	...newMediaSize(item.width, item.height),
 	fileId: PLACEHOLDER_FILE_ID,
 	data: {

@@ -9,9 +9,18 @@ import {
 import { storeImage } from "@/lib/canvas/files";
 import { newMediaSize } from "@/lib/canvas/geometry";
 import { getMediaBlob } from "@/lib/media/blobs";
-import { MAX_STORED_BYTES, prepareImageForStorage } from "@/lib/media/encode";
+import {
+	dataUrlToBlob,
+	MAX_STORED_BYTES,
+	prepareImageForStorage,
+} from "@/lib/media/encode";
 import { allowMediaOrigin } from "@/lib/media/referer-rules";
-import { fetchImageBlob, isHttpUrl, probeImageUrl } from "@/lib/media/save";
+import {
+	fetchImageBlob,
+	isDataUrl,
+	isHttpUrl,
+	probeImageUrl,
+} from "@/lib/media/save";
 import { getMediaItems } from "@/lib/media/storage";
 import type { MediaItem } from "@/types";
 
@@ -104,4 +113,23 @@ export const intakeImages = async (blobs: readonly Blob[]): Promise<Intake> => {
 		}
 	}
 	return intake;
+};
+
+/**
+ * An image dragged from a web page, kept as a copy. A site that won't share
+ * its bytes gets a linked image; a link that isn't an image is refused.
+ */
+export const intakeImageUrl = async (url: string): Promise<Intake> => {
+	if (isDataUrl(url)) return intakeImages([await dataUrlToBlob(url)]);
+	await allowMediaOrigin(url);
+	const blob = await fetchImageBlob(url).catch(() => undefined);
+	const copied = blob && (await intakeImages([blob]));
+	if (copied && copied.items.length > 0) return copied;
+	try {
+		const size = await probeImageUrl(url);
+		const item = toLinkedImageItem({ id: "", url, title: "", ...size });
+		return { items: [item], files: [], failed: 0 };
+	} catch {
+		return { items: [], files: [], failed: 1 };
+	}
 };

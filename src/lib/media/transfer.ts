@@ -26,7 +26,7 @@ const firstImageSrc = (html: string) => {
 	return src && isSavableUrl(src) ? src : undefined;
 };
 
-const imageFiles = (data: DataTransfer) =>
+export const imageFiles = (data: DataTransfer) =>
 	Array.from(data.files).filter((file) => file.type.startsWith("image/"));
 
 export const resolveTransfer = (

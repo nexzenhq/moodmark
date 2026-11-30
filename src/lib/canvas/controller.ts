@@ -29,6 +29,7 @@ import {
 import {
 	intakeFromLibrary,
 	intakeImages,
+	intakeImageUrl,
 	type Intake,
 } from "@/lib/canvas/intake";
 import { toCanvasItemData, toCustomData } from "@/lib/canvas/item-data";
@@ -520,6 +521,24 @@ export const createCanvasSession = ({
 		},
 		addImages: async (blobs, point) => {
 			place(await intakeImages(blobs), point);
+		},
+		addImageUrl: async (url, point) => {
+			// Placed where it was dropped, wherever the view is once it loads.
+			const { x, y } = toScene(point);
+			const toastId = toast.loading("Adding the image…");
+			try {
+				const intake = await intakeImageUrl(url);
+				toast.dismiss(toastId);
+				const { scrollX, scrollY, zoom, offsetLeft, offsetTop } =
+					api.getAppState();
+				place(intake, {
+					clientX: (x + scrollX) * zoom.value + offsetLeft,
+					clientY: (y + scrollY) * zoom.value + offsetTop,
+				});
+			} catch (cause) {
+				console.warn("Could not add a dragged image.", cause);
+				toast.error("That image couldn't be added.", { id: toastId });
+			}
 		},
 		updateSite: (id, change) => {
 			api.updateScene({
