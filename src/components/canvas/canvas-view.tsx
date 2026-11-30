@@ -1,4 +1,5 @@
 import "@/lib/canvas/asset-path";
+import "@/lib/canvas/cut-outs";
 import "@excalidraw/excalidraw/index.css";
 import "./canvas.css";
 import { useEffect, useRef, useState } from "react";

@@ -18,7 +18,7 @@ Each site, video or linked image is an Excalidraw **image element** showing one 
 
 `src/lib/canvas/underlay.ts` moves the nodes, outside React. Panning and zooming change one transform. Do not reorder the nodes in the DOM, which reloads their iframes; layers are a `z-index`.
 
-Known limit: anything layered _below_ a site still shows above it.
+Sites still take part in the layer order. `src/lib/canvas/cut-outs.ts` erases a site's area from the canvas when Excalidraw paints its placeholder, so drawings and images layered below it are hidden and those above are not.
 
 ## Live sites
 
@@ -30,7 +30,7 @@ Using a site (double-click, Enter, or Interact) turns off the canvas's pointer e
 
 Excalidraw's docs say its toolbar and properties panel can't be customized, and it has no undo method. `src/lib/canvas/bridge.ts` is the only file that reaches past the documented API. It checks what it needs at startup; if anything is missing, `$canvasNativeUi` is set and Excalidraw's own UI shows instead. `canvas.css` hides that UI otherwise.
 
-When upgrading Excalidraw, check the bridge, `canvas.css`, and `scripts/vite/excalidraw.ts`.
+When upgrading Excalidraw, check the bridge, `cut-outs.ts`, `canvas.css`, and `scripts/vite/excalidraw.ts`.
 
 ## Storage
 
