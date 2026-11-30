@@ -270,7 +270,7 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 				</div>
 			</div>
 			<div
-				className="absolute inset-0"
+				className="moodmark-canvas-excalidraw absolute inset-0"
 				style={{ pointerEvents: interactiveId ? "none" : undefined }}
 			>
 				<Excalidraw

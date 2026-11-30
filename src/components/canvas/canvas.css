@@ -48,6 +48,15 @@
 .moodmark-canvas:has(.context-menu) {
 	z-index: 60;
 }
+/* Excalidraw's popups also go over the sites' links (z 10), which are
+   otherwise above the canvas so they can be clicked. */
+.moodmark-canvas-excalidraw:has(
+	.context-menu,
+	.excalidraw-hyperlinkContainer,
+	.sidebar
+) {
+	z-index: 20;
+}
 
 .moodmark-canvas .excalidraw {
 	--color-primary: #f76f53;
