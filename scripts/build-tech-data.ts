@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import { TECH_DATA_SHA as UPSTREAM_SHA } from "../src/lib/analysis/tech-source";
 
 const RAW_BASE = `https://raw.githubusercontent.com/enthec/webappanalyzer/${UPSTREAM_SHA}/src`;
-const SHARDS = ["_", ..."abcdefghijklmnopqrstuvwxyz"];
+const SHARDS = ["_", ..."abcdefghijklmnopqrstuvwxyz".split("")];
 const OUT_DIR = fileURLToPath(new URL("../public/analysis/", import.meta.url));
 
 /** Signals we evaluate. dns, certIssuer, robots, probe, xhr, text and scripts need extra requests or are too costly. */

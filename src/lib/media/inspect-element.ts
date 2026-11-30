@@ -66,7 +66,7 @@ export const inspectMediaElement = async (
 		if (blob.size > maxBytes) return result;
 		result.dataUrl = await new Promise<string>((resolve, reject) => {
 			const reader = new FileReader();
-			reader.onload = () => resolve(String(reader.result));
+			reader.onload = () => resolve(reader.result as string);
 			reader.onerror = () => reject(reader.error);
 			reader.readAsDataURL(blob);
 		});

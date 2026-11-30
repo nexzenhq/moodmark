@@ -64,9 +64,9 @@ export const EditMediaDrawer = ({
 	onClose,
 }: EditMediaDrawerProps) => {
 	// Keeps the last item while the drawer animates closed.
-	const visibleItemRef = useRef(item);
-	if (item) visibleItemRef.current = item;
-	const visibleItem = item ?? visibleItemRef.current;
+	const [lastItem, setLastItem] = useState(item);
+	if (item && item !== lastItem) setLastItem(item);
+	const visibleItem = item ?? lastItem;
 
 	return (
 		<Drawer

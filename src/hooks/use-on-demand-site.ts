@@ -1,4 +1,10 @@
-import { useCallback, useRef, useState, type FocusEvent } from "react";
+import {
+	useCallback,
+	useLayoutEffect,
+	useRef,
+	useState,
+	type FocusEvent,
+} from "react";
 
 /** The pointer must rest on a card this long, so passing over it loads nothing. */
 const HOVER_DELAY_MS = 300;
@@ -63,7 +69,9 @@ export const useOnDemandSite = (enabled: boolean) => {
 		setWasEnabled(enabled);
 		if (!enabled) setLive(false);
 	}
-	liveRef.current = enabled && live;
+	useLayoutEffect(() => {
+		liveRef.current = enabled && live;
+	});
 
 	const clear = (name: keyof Timers) => {
 		clearTimeout(timers.current[name]);

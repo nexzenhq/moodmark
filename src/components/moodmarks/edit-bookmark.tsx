@@ -83,9 +83,9 @@ export const EditBookmarkDrawer = ({
 	allTags,
 	onClose,
 }: EditBookmarkDrawerProps) => {
-	const visibleBookmarkRef = useRef(bookmark);
-	if (bookmark) visibleBookmarkRef.current = bookmark;
-	const visibleBookmark = bookmark ?? visibleBookmarkRef.current;
+	const [lastBookmark, setLastBookmark] = useState(bookmark);
+	if (bookmark && bookmark !== lastBookmark) setLastBookmark(bookmark);
+	const visibleBookmark = bookmark ?? lastBookmark;
 
 	return (
 		<Drawer

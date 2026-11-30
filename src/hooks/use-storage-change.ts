@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 /**
  * Runs `onChange` when any of the given `storage.local` keys change, from
@@ -9,8 +9,7 @@ export const useStorageChange = (
 	keys: readonly string[],
 	onChange: () => void,
 ) => {
-	const onChangeRef = useRef(onChange);
-	onChangeRef.current = onChange;
+	const handleChange = useEffectEvent(onChange);
 
 	useEffect(() => {
 		const handleStorageChange = (
@@ -18,7 +17,7 @@ export const useStorageChange = (
 			area: string,
 		) => {
 			if (area !== "local") return;
-			if (keys.some((key) => key in changes)) onChangeRef.current();
+			if (keys.some((key) => key in changes)) handleChange();
 		};
 
 		browser.storage.onChanged.addListener(handleStorageChange);

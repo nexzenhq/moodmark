@@ -34,7 +34,7 @@ export const $page = atom<Page>("");
 
 export const setPage = (page: Page) => {
 	if (!isPage(page)) {
-		console.warn(`Ignoring unknown page "${page}".`);
+		console.warn(`Ignoring unknown page "${String(page)}".`);
 		return;
 	}
 

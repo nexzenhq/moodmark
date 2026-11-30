@@ -310,9 +310,8 @@ export function collectPageData(): RawPageData {
 	};
 
 	const isVisible = (element: Element) => {
-		const check = (element as HTMLElement).checkVisibility;
-		if (typeof check === "function") {
-			return check.call(element, {
+		if (typeof element.checkVisibility === "function") {
+			return element.checkVisibility({
 				opacityProperty: true,
 				visibilityProperty: true,
 			});

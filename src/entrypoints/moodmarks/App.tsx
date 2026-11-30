@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTheme } from "@/hooks/use-theme";
 import { usePage } from "@/hooks/use-pages";
 import { useDeleteUndoShortcut } from "@/hooks/use-delete-undo-shortcut";
@@ -15,12 +15,7 @@ const App = () => {
 	useDeleteUndoShortcut();
 	const [visitedPages, setVisitedPages] = useState(() => new Set([id]));
 
-	useEffect(() => {
-		setVisitedPages((visited) => {
-			if (visited.has(id)) return visited;
-			return new Set(visited).add(id);
-		});
-	}, [id]);
+	if (!visitedPages.has(id)) setVisitedPages(new Set(visitedPages).add(id));
 
 	return (
 		<>

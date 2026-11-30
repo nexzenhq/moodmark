@@ -7,6 +7,7 @@
 import { storage } from "#imports";
 import { dedupeTags } from "@/lib/bookmarks/tags";
 import type { MediaItem } from "@/types";
+import { toText } from "@/lib/utils/to-text";
 
 export const MEDIA_KEY = "moodmark_media";
 const MEDIA_ITEM = `local:${MEDIA_KEY}` as const;
@@ -31,7 +32,7 @@ export const toMediaItem = (value: unknown): MediaItem | null => {
 	if (value === null || typeof value !== "object") return null;
 	const item = value as Record<string, unknown>;
 
-	const id = String(item.id ?? "").trim();
+	const id = toText(item.id);
 	const kind =
 		item.kind === "video" ? "video" : item.kind === "image" ? "image" : null;
 	if (!id || !kind) return null;
