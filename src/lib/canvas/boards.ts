@@ -10,6 +10,7 @@ import {
 	type StoredElement,
 } from "@/lib/canvas/db";
 import { toCanvasItemData } from "@/lib/canvas/item-data";
+import { pruneSitePictures } from "@/lib/canvas/site-pictures";
 import type { CanvasBoard } from "@/types/canvas";
 
 export const DEFAULT_BOARD_BACKGROUND = "#ffffff";
@@ -148,13 +149,15 @@ export const clearBoards = async () => {
 		store("scenes").clear();
 		store("files").clear();
 	});
+	await pruneSitePictures([]);
 	await announceBoardsChange();
 };
 
 export const pruneCanvasFiles = () =>
-	pruneFiles().catch((cause) =>
-		console.error("Could not tidy canvas images.", cause),
-	);
+	Promise.all([
+		pruneFiles(),
+		getBoards().then((boards) => pruneSitePictures(boards.map(({ id }) => id))),
+	]).catch((cause) => console.error("Could not tidy canvas images.", cause));
 
 const isShown = (element: StoredElement) => element.isDeleted !== true;
 

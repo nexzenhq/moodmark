@@ -98,6 +98,7 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 		const session = createCanvasSession({
 			boardId,
 			api,
+			root,
 			container,
 			bridge,
 			underlay,
@@ -140,11 +141,13 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 			if (frame && event.source === frame.contentWindow)
 				session.stopInteracting();
 		};
+		root.addEventListener("load", session.handleSiteLoad, true);
 		root.addEventListener("pointermove", session.handlePointerMove);
 		root.addEventListener("pointerleave", session.handlePointerLeave);
 		window.addEventListener("paste", handlePaste, true);
 		window.addEventListener("message", handleMessage);
 		return () => {
+			root.removeEventListener("load", session.handleSiteLoad, true);
 			root.removeEventListener("pointermove", session.handlePointerMove);
 			root.removeEventListener("pointerleave", session.handlePointerLeave);
 			window.removeEventListener("paste", handlePaste, true);
@@ -315,6 +318,7 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 			)}
 			{interactiveId && (
 				<Button
+					data-canvas-exit
 					className="absolute top-5 left-1/2 z-50 h-9 -translate-x-1/2 bg-[#F76F53] px-3 text-sm text-black shadow-lg hover:bg-[#F76F53]/85 dark:bg-[#F76F53] dark:text-black dark:hover:bg-[#F76F53]/85"
 					onClick={() => sessionRef.current?.stopInteracting()}
 				>

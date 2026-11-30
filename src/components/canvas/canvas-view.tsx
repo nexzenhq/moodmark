@@ -13,6 +13,7 @@ import { useCanvasBoards } from "@/hooks/use-canvas-boards";
 import { useTheme } from "@/hooks/use-theme";
 import { loadSiteShots } from "@/lib/bookmarks/site-shots";
 import { loadScene, type LoadedScene } from "@/lib/canvas/scene";
+import { loadSitePictures } from "@/lib/canvas/site-pictures";
 import { cn } from "@/lib/utils";
 import {
 	$canvasBoardId,
@@ -23,6 +24,13 @@ import {
 } from "@/stores/canvas";
 
 type Loaded = { boardId: string; scene: LoadedScene };
+
+const loadBoard = async (boardId: string) => {
+	const scene = await loadScene(boardId);
+	const elementIds = new Set(scene.elements.map(({ id }) => id));
+	await loadSitePictures(boardId, elementIds);
+	return scene;
+};
 
 /** The open board, its tray and its context bar. */
 const CanvasView = () => {
@@ -36,7 +44,7 @@ const CanvasView = () => {
 	useEffect(() => {
 		latestBoardRef.current = boardId;
 		if (!boardId) return;
-		void Promise.all([loadScene(boardId), loadSiteShots()])
+		void Promise.all([loadBoard(boardId), loadSiteShots()])
 			.then(([scene]) => {
 				// Another board was opened while this one was read.
 				if (latestBoardRef.current === boardId) setLoaded({ boardId, scene });

@@ -3,9 +3,11 @@ import { useStore } from "@nanostores/react";
 import { ImageOff, Play } from "lucide-react";
 import { SiteFavicon } from "@/components/moodmarks/site-favicon";
 import { SiteLoading } from "@/components/moodmarks/site-loading";
+import { useSitePicture } from "@/hooks/use-site-picture";
 import { useSiteShot } from "@/hooks/use-site-shot";
 import { CANVAS_FRAME_NAME } from "@/lib/bookmarks/preview-frame";
 import { getSiteShotSrc } from "@/lib/bookmarks/site-shots";
+import { getSitePictureSrc } from "@/lib/canvas/site-pictures";
 import { siteShotLayout } from "@/lib/canvas/site-shot";
 import type { Underlay, UnderlayItem } from "@/lib/canvas/underlay";
 import { cn } from "@/lib/utils";
@@ -52,7 +54,7 @@ export const CanvasItem = memo(function CanvasItem({
 					: "pointer-events-none",
 			)}
 		>
-			{data.kind === "site" && <SiteItem data={data} live={live} />}
+			{data.kind === "site" && <SiteItem id={id} data={data} live={live} />}
 			{data.kind === "video" && <VideoItem data={data} playing={interactive} />}
 			{data.kind === "linked-image" && <LinkedImageItem data={data} />}
 		</div>
@@ -66,12 +68,16 @@ const hostOf = (url: string) =>
 const shortUrl = (url: string) =>
 	url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
 
-const SiteItem = ({ data, live }: { data: CanvasSiteData; live: boolean }) => {
+type SiteItemProps = { id: string; data: CanvasSiteData; live: boolean };
+
+const SiteItem = ({ id, data, live }: SiteItemProps) => {
 	const { url, title, siteWidth } = data;
-	const hasShot = useSiteShot(url, siteShotLayout(siteWidth)) !== undefined;
+	const picture = useSitePicture(id, data);
+	const shot = useSiteShot(url, siteShotLayout(siteWidth));
+	const hasShot = (picture ?? shot) !== undefined;
 	return (
 		<>
-			<SitePicture data={data} />
+			<SitePicture id={id} data={data} />
 			{/* Keyed by address: another site never shows through a used iframe. */}
 			{live && (
 				<LiveSite
@@ -86,16 +92,19 @@ const SiteItem = ({ data, live }: { data: CanvasSiteData; live: boolean }) => {
 	);
 };
 
-/** The site's screenshot, else its preview image, else its name. */
-const SitePicture = ({ data }: { data: CanvasSiteData }) => {
+/** How it last looked here, else its screenshot, preview image or name. */
+const SitePicture = ({ id, data }: Omit<SiteItemProps, "live">) => {
 	const { url, title, ogImage, siteWidth } = data;
 	const shot = useSiteShot(url, siteShotLayout(siteWidth));
+	const picture = useSitePicture(id, data);
 	const [failedImage, setFailedImage] = useState<string>();
 
-	if (shot)
+	if (picture ?? shot)
 		return (
 			<img
-				src={getSiteShotSrc(shot)}
+				src={
+					picture ? getSitePictureSrc(picture) : shot && getSiteShotSrc(shot)
+				}
 				alt=""
 				draggable={false}
 				className="absolute top-0 left-0 h-auto w-full max-w-none"
@@ -157,7 +166,11 @@ const LiveSite = ({ url, title, siteWidth, hasShot }: LiveSiteProps) => {
 				src={url}
 				title={title || url}
 				sandbox={SITE_SANDBOX}
-				onLoad={() => setStatus("loaded")}
+				onLoad={(event) => {
+					// Read by `site-capture.ts`.
+					event.currentTarget.dataset.loadedAt = String(Date.now());
+					setStatus("loaded");
+				}}
 				style={{ width: siteWidth }}
 				className={cn(
 					"absolute top-0 left-0 h-(--item-height) origin-top-left scale-(--item-scale) border-0 bg-white transition-opacity duration-300",

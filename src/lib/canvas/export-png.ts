@@ -15,6 +15,7 @@ import { getSiteShot, loadSiteShots } from "@/lib/bookmarks/site-shots";
 import { boundsOf } from "@/lib/canvas/geometry";
 import { toBinaryFile } from "@/lib/canvas/files";
 import { toCanvasItemData } from "@/lib/canvas/item-data";
+import { getSitePicture } from "@/lib/canvas/site-pictures";
 import { siteShotLayout } from "@/lib/canvas/site-shot";
 import { allowMediaOrigin } from "@/lib/media/referer-rules";
 import { fetchImageBlob } from "@/lib/media/save";
@@ -33,8 +34,10 @@ const fetchPicture = async (url: string) => {
 	return fetchImageBlob(url);
 };
 
-const findPicture = async (data: CanvasItemData) => {
+const findPicture = async (id: string, data: CanvasItemData) => {
 	if (data.kind === "site") {
+		const picture = getSitePicture(id, data);
+		if (picture) return picture.blob;
 		const shot = getSiteShot(data.url, siteShotLayout(data.siteWidth));
 		if (shot) return shot.blob;
 		return data.ogImage ? fetchPicture(data.ogImage) : undefined;
@@ -93,7 +96,7 @@ const drawItem = async (element: ExcalidrawElement, data: CanvasItemData) => {
 	if (!context) throw new Error("Could not draw the export.");
 
 	try {
-		const picture = await findPicture(data);
+		const picture = await findPicture(element.id, data);
 		if (!picture) throw new Error("No picture.");
 		const bitmap = await createImageBitmap(picture);
 		const fit =

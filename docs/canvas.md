@@ -26,6 +26,8 @@ Sites still take part in the layer order. `src/lib/canvas/cut-outs.ts` erases a 
 
 Using a site (double-click, Enter, or Interact) turns off the canvas's pointer events. Leave with Exit site, Escape, or a click beside it. Escape inside a site is sent up by `preview-frame.content.ts`. Every other site is `inert`, so it can't take the keyboard. The sandbox has no `allow-top-navigation`.
 
+A site that isn't live shows how it last looked on this board (`site-pictures.ts`), else its Moodmarks board screenshot, preview image or name. `site-capture.ts` takes these pictures after a site loads, when it is left, and just before it unloads, which waits for it. They stay in this browser and out of backups.
+
 ## The bridge
 
 Excalidraw's docs say its toolbar and properties panel can't be customized, and it has no undo method. `src/lib/canvas/bridge.ts` is the only file that reaches past the documented API. It checks what it needs at startup; if anything is missing, `$canvasNativeUi` is set and Excalidraw's own UI shows instead. `canvas.css` hides that UI otherwise.
@@ -44,6 +46,5 @@ Only `Canvas.tsx` loads with the app. It lazy-loads `canvas-view.tsx`; nav actio
 
 ## Not supported
 
-- Screenshots are taken on the Moodmarks board. A site never shown there uses its preview image, or its name.
 - Frames don't clip sites.
 - SVG export and `.excalidraw` files, which would lose the sites.

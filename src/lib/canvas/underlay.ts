@@ -22,6 +22,7 @@ type Placement = {
 	width: number;
 	height: number;
 	angle: number;
+	opacity: number;
 };
 
 type Size = { width: number; height: number };
@@ -44,7 +45,7 @@ const isPlacedLike = (
 
 /** Whether a scene point is inside an element, rotation included. */
 export const isInside = (
-	{ x, y, width, height, angle }: Placement,
+	{ x, y, width, height, angle }: Omit<Placement, "opacity">,
 	pointX: number,
 	pointY: number,
 ) => {
@@ -172,6 +173,15 @@ export const createUnderlay = () => {
 			next.sort((a, b) => (a.id < b.id ? -1 : 1));
 			items = new Map(next.map((item) => [item.id, item]));
 			return next;
+		},
+		/** A new object for every pan and zoom. */
+		getView: (): CanvasView => view,
+		/** Items layered over this one. */
+		getItemsAbove: (id: string): Placement[] => {
+			const layer = layers.get(id) ?? 0;
+			return [...placed]
+				.filter(([other]) => (layers.get(other) ?? 0) > layer)
+				.map(([, element]) => element);
 		},
 		getPlacement: (id: string): Placement | undefined => placed.get(id),
 		/** The topmost item at a scene point. Drawings above it don't count. */

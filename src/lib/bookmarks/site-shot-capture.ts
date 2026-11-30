@@ -165,7 +165,7 @@ const sameRect = (left: DOMRect, right: DOMRect) =>
 	Math.abs(left.left - right.left) < 1 &&
 	Math.abs(left.width - right.width) < 1;
 
-const encode = async (canvas: OffscreenCanvas) => {
+export const encode = async (canvas: OffscreenCanvas) => {
 	const webp = await canvas.convertToBlob({
 		type: "image/webp",
 		quality: WEBP_QUALITY,
@@ -206,7 +206,7 @@ const cropShot = async (image: ImageBitmap, crop: Crop, ratio: number) => {
 	return encode(canvas);
 };
 
-const captureTab = async () => {
+export const captureTab = async () => {
 	const tab = await browser.tabs.getCurrent();
 	if (!tab?.active || tab.windowId == null) return null;
 	const dataUrl = await browser.tabs.captureVisibleTab(tab.windowId, {

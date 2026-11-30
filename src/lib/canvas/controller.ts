@@ -41,6 +41,7 @@ import {
 	saveScene,
 	type SceneSnapshot,
 } from "@/lib/canvas/scene";
+import { captureSites } from "@/lib/canvas/site-capture";
 import { describeSelection, describeStyle } from "@/lib/canvas/selection";
 import type { Underlay, UnderlayItem } from "@/lib/canvas/underlay";
 import { fileDateStamp } from "@/lib/download";
@@ -49,6 +50,7 @@ import {
 	$canvasBoards,
 	$canvasInteractiveId,
 	$canvasLive,
+	$canvasLiveIds,
 	setCanvasInteractiveId,
 	setCanvasLiveIds,
 	syncCanvasEditor,
@@ -56,6 +58,9 @@ import {
 
 const SAVE_DELAY_MS = 500;
 const HOVER_DELAY_MS = 300;
+/** Time for a site to finish its intro animations. */
+const SETTLE_MS = 1_500;
+const LEAVE_CAPTURE_MS = 250;
 const LIVE_CHECK_MS = 5_000;
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 30;
@@ -64,6 +69,8 @@ const CHANNEL_NAME = "moodmark-canvas";
 type ControllerOptions = {
 	boardId: string;
 	api: ExcalidrawImperativeAPI;
+	/** The canvas with the sites under it. */
+	root: HTMLElement;
 	/** Excalidraw's root element. */
 	container: HTMLElement;
 	bridge: CanvasBridge | null;
@@ -87,6 +94,7 @@ export type CanvasSession = CanvasController & {
 	handleView: (scrollX: number, scrollY: number, zoom: number) => void;
 	handlePointerMove: (event: PointerEvent) => void;
 	handlePointerLeave: () => void;
+	handleSiteLoad: (event: Event) => void;
 	/** The single selected item, if that is all that's selected. */
 	getSelectedItemId: () => string | undefined;
 	destroy: () => void;
@@ -98,6 +106,7 @@ const plural = (count: number, word: string) =>
 export const createCanvasSession = ({
 	boardId,
 	api,
+	root,
 	container,
 	bridge,
 	underlay,
@@ -252,7 +261,51 @@ export const createCanvasSession = ({
 				priority: priorityOf(item, visible.has(item.id), selectedElementIds),
 			}));
 		live = chooseLiveSites(states, live, Date.now());
-		setCanvasLiveIds([...live.keys()].sort());
+		publishLive();
+	};
+
+	const getSites = (ids: Iterable<string>) => {
+		const wanted = new Set(ids);
+		return items.flatMap(({ id, data }) =>
+			data.kind === "site" && wanted.has(id) ? [{ id, data }] : [],
+		);
+	};
+
+	const capture = (ids: Iterable<string>) =>
+		captureSites({ boardId, root, underlay, sites: getSites(ids) });
+
+	/** Sites kept a moment longer, so their last state can be captured. */
+	const leaving = new Set<string>();
+
+	const showLive = () =>
+		setCanvasLiveIds([...new Set([...live.keys(), ...leaving])].sort());
+
+	/** Shows what is live. A site no longer live is captured, then unloaded. */
+	const publishLive = () => {
+		const going = $canvasLiveIds
+			.get()
+			.filter((id) => !live.has(id) && !leaving.has(id));
+		for (const id of going) leaving.add(id);
+		showLive();
+		if (going.length === 0) return;
+		void capture(going).finally(() => {
+			for (const id of going) leaving.delete(id);
+			if (!destroyed) showLive();
+		});
+	};
+
+	/** After a site loads or is left, once it has settled. */
+	const captureTimers = new Map<string, ReturnType<typeof setTimeout>>();
+	const captureLater = (id: string, delay: number) => {
+		clearTimeout(captureTimers.get(id));
+		captureTimers.set(
+			id,
+			setTimeout(() => {
+				captureTimers.delete(id);
+				// Being used: it is captured when it is left.
+				if ($canvasInteractiveId.get() !== id) void capture([id]);
+			}, delay),
+		);
 	};
 
 	/** At most once a frame, however many things changed. */
@@ -414,8 +467,10 @@ export const createCanvasSession = ({
 	};
 
 	const stopInteracting = () => {
-		if (!$canvasInteractiveId.get()) return;
+		const id = $canvasInteractiveId.get();
+		if (!id) return;
 		setCanvasInteractiveId("");
+		captureLater(id, LEAVE_CAPTURE_MS);
 		focus();
 		scheduleLive();
 	};
@@ -635,6 +690,12 @@ export const createCanvasSession = ({
 			const { x, y } = toScene(event);
 			setHoverCandidate(underlay.getItemAt(x, y));
 		},
+		handleSiteLoad: ({ target }) => {
+			if (!(target instanceof HTMLIFrameElement)) return;
+			const id =
+				target.closest<HTMLElement>("[data-canvas-item]")?.dataset.canvasItem;
+			if (id) captureLater(id, SETTLE_MS);
+		},
 		handlePointerLeave: () => setHoverCandidate(undefined),
 		getSelectedItemId,
 		destroy: () => {
@@ -642,6 +703,7 @@ export const createCanvasSession = ({
 			destroyed = true;
 			clearInterval(liveTimer);
 			clearTimeout(hoverTimer);
+			for (const timer of captureTimers.values()) clearTimeout(timer);
 			if (liveFrame !== undefined) cancelAnimationFrame(liveFrame);
 			stopLiveToggle();
 			document.removeEventListener("visibilitychange", handleVisibilityChange);
