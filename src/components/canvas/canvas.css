@@ -44,6 +44,11 @@
 	border: 0;
 	border-top: 1px solid var(--button-gray-3);
 
+	/* As in the app's other menus; the theme's own is darker than the menu. */
+	.dark & {
+		border-top-color: rgb(209 207 192 / 18%);
+	}
+
 	/* Nothing is left between this one and the next. */
 	&:is(
 		:has(+ [data-testid="copyAsPng"] + [data-testid="copyAsSvg"] + hr),
