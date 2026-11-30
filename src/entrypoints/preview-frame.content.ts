@@ -19,8 +19,8 @@ import {
 import { isMac } from "@/lib/platform";
 
 /**
- * Styles the site shown in the edit view's live preview, and passes its
- * design analysis requests to the background. Also lets Escape leave a live
+ * Thins the scrollbar of sites in the edit view's live preview and on a
+ * canvas. Passes the preview's design analysis requests on. Also lets Escape leave a live
  * site on a canvas, and reloads one when asked. Extension pages can't inject
  * into their own iframes without the webNavigation permission, so this runs
  * in every frame and returns at once unless it is one of those: a named
@@ -40,6 +40,10 @@ export default defineContentScript({
 		// the message from reaching anyone else.
 		const parentOrigin = location.ancestorOrigins?.[0];
 		if (parentOrigin !== undefined && parentOrigin !== extensionOrigin) return;
+
+		const style = document.createElement("style");
+		style.textContent = PREVIEW_FRAME_CSS;
+		document.documentElement.append(style);
 
 		if (isCanvasSite) {
 			// Keys pressed in a site never reach the canvas, so it is told.
@@ -72,10 +76,6 @@ export default defineContentScript({
 			return;
 		}
 		if (parentOrigin === undefined) return;
-
-		const style = document.createElement("style");
-		style.textContent = PREVIEW_FRAME_CSS;
-		document.documentElement.append(style);
 
 		const reply = (message: FrameAnalyzeReply) =>
 			window.parent.postMessage(message, extensionOrigin);

@@ -1,7 +1,7 @@
 /**
  * The only place that reaches past Excalidraw's documented API (pinned to
  * 0.18.1). The documented API has no undo, and no way to run a built-in
- * action such as "send to back", which the nav needs to replace Excalidraw's
+ * action such as "align left", which the nav needs to replace Excalidraw's
  * own toolbar.
  *
  * `registerAction` is public, and Excalidraw hands every action's `keyTest`
@@ -10,6 +10,7 @@
  * is really there; when it isn't, it returns `null` and the canvas shows
  * Excalidraw's own UI instead.
  */
+import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 
 type Action = Parameters<ExcalidrawImperativeAPI["registerAction"]>[0];
@@ -31,10 +32,6 @@ const REQUIRED_ACTIONS = [
 	"changeTextAlign",
 	"changeArrowType",
 	"changeArrowhead",
-	"sendToBack",
-	"sendBackward",
-	"bringForward",
-	"bringToFront",
 	"alignLeft",
 	"alignHorizontallyCentered",
 	"alignRight",
@@ -45,8 +42,6 @@ const REQUIRED_ACTIONS = [
 	"distributeVertically",
 	"group",
 	"ungroup",
-	"duplicateSelection",
-	"deleteSelectedElements",
 ] as const;
 
 export type CanvasActionName = (typeof REQUIRED_ACTIONS)[number];
@@ -58,6 +53,28 @@ export type CanvasBridge = {
 	getHistory: () => CanvasHistoryState;
 	/** Puts an item on top of the elements' right-click menu. */
 	addElementMenuItem: (item: CanvasMenuItem) => void;
+	/** Steps into every move of a resize. */
+	setResizeHandler: (handler: CanvasResizeHandler) => void;
+};
+
+export type CanvasResizeHandler = {
+	/** Whether a drag of this handle has Shift's meaning swapped. */
+	swapsShift: (handle: unknown) => boolean;
+	/** After each move. `originals` are the elements as the drag began. */
+	onResize: (originals: ResizeOriginals, shiftKey: boolean) => void;
+};
+
+type ResizeOriginals = ReadonlyMap<string, ExcalidrawElement>;
+
+/** What Excalidraw reads from the event while resizing. */
+type ModifierKeys = Pick<
+	KeyboardEvent,
+	"shiftKey" | "altKey" | "ctrlKey" | "metaKey"
+>;
+
+type PointerDownState = {
+	originalElements: ResizeOriginals;
+	resize: { handleType: unknown };
 };
 
 /**
@@ -77,6 +94,7 @@ type Internals = {
 	};
 	history: { isUndoStackEmpty: boolean; isRedoStackEmpty: boolean };
 	getContextMenuItems?: unknown;
+	maybeHandleResize?: unknown;
 };
 
 const BRIDGE_ACTION = "moodmarkBridge";
@@ -141,6 +159,7 @@ export const connectBridge = (
 		return null;
 	}
 	const { actionManager, history } = internals;
+	const resize = internals.maybeHandleResize;
 	return {
 		run: (name, value = null) =>
 			actionManager.executeAction(actionManager.actions[name], "ui", value),
@@ -148,6 +167,24 @@ export const connectBridge = (
 			canUndo: !history.isUndoStackEmpty,
 			canRedo: !history.isRedoStackEmpty,
 		}),
+		setResizeHandler: ({ swapsShift, onResize }) => {
+			if (typeof resize !== "function") {
+				console.error("Excalidraw's resizing changed.");
+				return;
+			}
+			internals.maybeHandleResize = (
+				state: PointerDownState,
+				event: ModifierKeys,
+			): unknown => {
+				if (!swapsShift(state.resize.handleType))
+					return resize.call(internals, state, event);
+				const { shiftKey, altKey, ctrlKey, metaKey } = event;
+				const keys = { shiftKey: !shiftKey, altKey, ctrlKey, metaKey };
+				const resized: unknown = resize.call(internals, state, keys);
+				if (resized) onResize(state.originalElements, shiftKey);
+				return resized;
+			};
+		},
 		addElementMenuItem: ({ name, isShown, onSelect }) => {
 			const getItems = internals.getContextMenuItems;
 			if (typeof getItems !== "function") {

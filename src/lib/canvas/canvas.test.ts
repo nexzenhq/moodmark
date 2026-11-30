@@ -15,6 +15,7 @@ import {
 	OFFSCREEN_UNLOAD_MS,
 } from "@/lib/canvas/live-sites";
 import { organizeElements } from "@/lib/canvas/organize";
+import { resizeSiteData } from "@/lib/canvas/site-resize";
 import { createUnderlay } from "@/lib/canvas/underlay";
 
 const site = (id: string, priority: number, visible = true) => ({
@@ -319,5 +320,43 @@ describe("underlay", () => {
 		expect(underlay.getItemAt(50, 50)).toBe("turned");
 		expect(underlay.getItemAt(2, 2)).toBe("under");
 		expect(underlay.getItemAt(500, 500)).toBeUndefined();
+	});
+});
+
+describe("resizeSiteData", () => {
+	const start = {
+		width: 640,
+		customData: {
+			other: true,
+			...toCustomData({
+				kind: "site",
+				bookmarkId: "",
+				url: "https://example.com/",
+				title: "",
+				siteWidth: 1440,
+				mode: "auto",
+			}),
+		},
+	};
+	const widthAt = (width: number, scaled = false) => {
+		const data = toCanvasItemData(resizeSiteData(start, width, scaled));
+		return data?.kind === "site" ? data.siteWidth : undefined;
+	};
+
+	test("lays the page out wider or narrower, at the same scale", () => {
+		expect(widthAt(320)).toBe(720);
+		expect(widthAt(1280)).toBe(2880);
+		expect(widthAt(640)).toBe(1440);
+	});
+
+	test("keeps the width when scaled, and within its limits", () => {
+		expect(widthAt(320, true)).toBe(1440);
+		expect(widthAt(1)).toBe(240);
+		expect(widthAt(10_000)).toBe(3840);
+	});
+
+	test("keeps other data, and leaves anything but sites alone", () => {
+		expect(resizeSiteData(start, 320, false)).toMatchObject({ other: true });
+		expect(resizeSiteData({ width: 1 }, 2, false)).toBeNull();
 	});
 });

@@ -7,18 +7,15 @@ import {
 	AlignStartHorizontal,
 	AlignStartVertical,
 	AlignVerticalSpaceAround,
-	ArrowDownToLine,
-	ArrowUpToLine,
-	ChevronDown,
-	ChevronUp,
-	Copy,
 	Group,
-	Layers,
 	LayoutGrid,
-	Trash2,
 	Ungroup,
 } from "lucide-react";
-import { BarButton, BarPopover } from "@/components/canvas/bar-button";
+import {
+	BarButton,
+	BarDivider,
+	BarPopover,
+} from "@/components/canvas/bar-button";
 import type { CanvasActionName } from "@/lib/canvas/bridge";
 import type {
 	CanvasController,
@@ -28,15 +25,8 @@ import type {
 type ArrangeAction = {
 	name: CanvasActionName;
 	label: string;
-	icon: typeof Copy;
+	icon: typeof Group;
 };
-
-const LAYERS: ArrangeAction[] = [
-	{ name: "bringForward", label: "Bring forward", icon: ChevronUp },
-	{ name: "sendBackward", label: "Send backward", icon: ChevronDown },
-	{ name: "bringToFront", label: "Bring to front", icon: ArrowUpToLine },
-	{ name: "sendToBack", label: "Send to back", icon: ArrowDownToLine },
-];
 
 const ALIGNMENTS: ArrangeAction[] = [
 	{ name: "alignLeft", label: "Align left", icon: AlignStartVertical },
@@ -73,11 +63,13 @@ type ContextBarArrangeProps = {
 	controller: CanvasController;
 };
 
-/** What every selection can do: layer, align, group, copy, delete. */
+/** What several things selected can do together: align, group, tidy up. */
 export const ContextBarArrange = ({
 	selection: { ids, grouped },
 	controller,
 }: ContextBarArrangeProps) => {
+	if (ids.length < 2) return null;
+
 	const renderAction = ({ name, label, icon: Icon }: ArrangeAction) => (
 		<BarButton key={name} label={label} onClick={() => controller.run(name)}>
 			<Icon />
@@ -86,7 +78,8 @@ export const ContextBarArrange = ({
 
 	return (
 		<>
-			{ids.length > 1 && !grouped && (
+			<BarDivider />
+			{!grouped && (
 				<BarPopover
 					label="Align"
 					trigger={<AlignStartVertical />}
@@ -96,33 +89,14 @@ export const ContextBarArrange = ({
 					{ids.length > 2 && DISTRIBUTIONS.map(renderAction)}
 				</BarPopover>
 			)}
-			<BarPopover label="Layer" trigger={<Layers />}>
-				{LAYERS.map(renderAction)}
-			</BarPopover>
-			{ids.length > 1 && (
-				<>
-					<BarButton
-						label={grouped ? "Ungroup" : "Group"}
-						onClick={() => controller.run(grouped ? "ungroup" : "group")}
-					>
-						{grouped ? <Ungroup /> : <Group />}
-					</BarButton>
-					<BarButton label="Tidy up" onClick={controller.organize}>
-						<LayoutGrid />
-					</BarButton>
-				</>
-			)}
 			<BarButton
-				label="Duplicate"
-				onClick={() => controller.run("duplicateSelection")}
+				label={grouped ? "Ungroup" : "Group"}
+				onClick={() => controller.run(grouped ? "ungroup" : "group")}
 			>
-				<Copy />
+				{grouped ? <Ungroup /> : <Group />}
 			</BarButton>
-			<BarButton
-				label="Remove from canvas"
-				onClick={() => controller.run("deleteSelectedElements")}
-			>
-				<Trash2 />
+			<BarButton label="Tidy up" onClick={controller.organize}>
+				<LayoutGrid />
 			</BarButton>
 		</>
 	);

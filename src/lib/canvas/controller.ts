@@ -4,6 +4,7 @@
  */
 import {
 	CaptureUpdateAction,
+	mutateElement,
 	newElementWith,
 	viewportCoordsToSceneCoords,
 } from "@excalidraw/excalidraw";
@@ -43,6 +44,7 @@ import {
 } from "@/lib/canvas/scene";
 import { captureSites } from "@/lib/canvas/site-capture";
 import { requestFrameReload } from "@/lib/canvas/site-reload";
+import { isSide, resizeSiteData } from "@/lib/canvas/site-resize";
 import { describeSelection, describeStyle } from "@/lib/canvas/selection";
 import type { Underlay, UnderlayItem } from "@/lib/canvas/underlay";
 import { fileDateStamp } from "@/lib/download";
@@ -402,6 +404,43 @@ export const createCanvasSession = ({
 		onSelect: () => {
 			const id = getSelectedItemId();
 			if (id) reloadSite(id);
+		},
+	});
+
+	/** Once the resizing settles. */
+	const resizeTimers = new Map<string, ReturnType<typeof setTimeout>>();
+	const recaptureResized = (id: string) => {
+		clearTimeout(resizeTimers.get(id));
+		resizeTimers.set(
+			id,
+			setTimeout(() => {
+				resizeTimers.delete(id);
+				if (getFrame(id)) captureLater(id, 0);
+				// Kept as a screenshot: live until a new one is taken.
+				else if (getSites([id])[0]?.data.mode === "static") reloadSite(id);
+			}, SETTLE_MS),
+		);
+	};
+
+	const getSelectedSite = () => {
+		const id = getSelectedItemId();
+		const element = api.getSceneElements().find((other) => other.id === id);
+		return toCanvasItemData(element?.customData)?.kind === "site"
+			? element
+			: undefined;
+	};
+
+	bridge?.setResizeHandler({
+		swapsShift: (handle) => isSide(handle) && getSelectedSite() !== undefined,
+		onResize: (originals, shiftKey) => {
+			const element = getSelectedSite();
+			const start = element && originals.get(element.id);
+			const customData =
+				start && resizeSiteData(start, element.width, shiftKey);
+			if (!customData) return;
+			// In place, like Excalidraw's own resize: one undo reverts both.
+			mutateElement(element, { customData });
+			recaptureResized(element.id);
 		},
 	});
 
@@ -804,6 +843,7 @@ export const createCanvasSession = ({
 			clearInterval(liveTimer);
 			clearTimeout(hoverTimer);
 			for (const timer of captureTimers.values()) clearTimeout(timer);
+			for (const timer of resizeTimers.values()) clearTimeout(timer);
 			for (const timer of reloads.values()) clearTimeout(timer);
 			if (liveFrame !== undefined) cancelAnimationFrame(liveFrame);
 			stopLiveToggle();

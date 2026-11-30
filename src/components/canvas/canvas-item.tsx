@@ -206,7 +206,7 @@ const LiveSite = ({
 				}}
 				style={{ width: siteWidth }}
 				className={cn(
-					"absolute top-0 left-0 h-(--item-height) origin-top-left scale-(--item-scale) border-0 bg-white transition-opacity duration-300",
+					"absolute top-0 left-0 h-(--item-height) origin-top-left scale-(--item-scale) border-0 bg-white transition-opacity duration-300 dark:bg-[#121212]",
 					status !== "loaded" && "opacity-0",
 				)}
 			/>

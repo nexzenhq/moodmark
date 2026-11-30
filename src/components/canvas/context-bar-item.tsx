@@ -2,7 +2,6 @@ import {
 	Camera,
 	CirclePlay,
 	Monitor,
-	MousePointerClick,
 	Play,
 	Smartphone,
 	SquareArrowOutUpRight,
@@ -30,12 +29,12 @@ export const ContextBarItem = ({
 	item,
 	controller,
 }: ContextBarItemProps) => {
-	const openUrl = item.kind === "site" ? item.url : (item.pageUrl ?? item.url);
+	if (item.kind === "site")
+		return <SiteControls id={id} site={item} controller={controller} />;
+
+	// A site has its own link, at its corner on the canvas.
 	return (
 		<>
-			{item.kind === "site" && (
-				<SiteControls id={id} site={item} controller={controller} />
-			)}
 			{item.kind === "video" && (item.url || item.pageUrl) && (
 				<BarButton
 					label="Play video (Enter)"
@@ -46,11 +45,14 @@ export const ContextBarItem = ({
 				</BarButton>
 			)}
 			<BarButton label="Open in a new tab" asChild>
-				<a href={openUrl} target="_blank" rel="noopener noreferrer">
+				<a
+					href={item.pageUrl ?? item.url}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
 					<SquareArrowOutUpRight />
 				</a>
 			</BarButton>
-			<BarDivider />
 		</>
 	);
 };
@@ -75,14 +77,6 @@ type SiteControlsProps = {
 
 const SiteControls = ({ id, site, controller }: SiteControlsProps) => (
 	<>
-		<BarButton
-			label="Use this site (Enter)"
-			onClick={() => controller.interact(id)}
-		>
-			<MousePointerClick />
-			Interact
-		</BarButton>
-		<BarDivider />
 		{MODES.map(({ mode, label, icon: Icon }) => (
 			<BarButton
 				key={mode}
@@ -104,6 +98,5 @@ const SiteControls = ({ id, site, controller }: SiteControlsProps) => (
 				<Icon />
 			</BarButton>
 		))}
-		<BarDivider />
 	</>
 );

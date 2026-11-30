@@ -69,7 +69,7 @@ type SiteLinkProps = {
 	underlay: Underlay;
 };
 
-/** The canvas keeps the keyboard; the context bar has the same link for it. */
+/** A click leaves the keyboard with the canvas. */
 const keepCanvasFocus = (event: SyntheticEvent) => event.preventDefault();
 
 const SiteLink = ({ id, url, title, clickable, underlay }: SiteLinkProps) => {
@@ -86,7 +86,6 @@ const SiteLink = ({ id, url, title, clickable, underlay }: SiteLinkProps) => {
 				href={url}
 				target="_blank"
 				rel="noopener noreferrer"
-				tabIndex={-1}
 				draggable={false}
 				aria-label={label}
 				title={label}

@@ -9,11 +9,7 @@ import {
 	Spline,
 	Type,
 } from "lucide-react";
-import {
-	BarButton,
-	BarDivider,
-	BarPopover,
-} from "@/components/canvas/bar-button";
+import { BarButton, BarPopover } from "@/components/canvas/bar-button";
 import { useTheme } from "@/hooks/use-theme";
 import { Slider } from "@/components/ui/slider";
 import type { CanvasActionName } from "@/lib/canvas/bridge";
@@ -297,7 +293,6 @@ export const ContextBarStyle = ({
 					/>
 				</Field>
 			</BarPopover>
-			<BarDivider />
 		</>
 	);
 };
