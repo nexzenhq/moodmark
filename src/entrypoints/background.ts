@@ -29,7 +29,9 @@ export default defineBackground(() => {
 	let iconsLoading: Promise<void> | null = null;
 
 	const setupHeaderRemovalRules = async () => {
-		const extensionId = browser.runtime.id;
+		// Requests name the extension by host: its id in Chrome, but a UUID that
+		// differs per install in Firefox.
+		const extensionHost = new URL(browser.runtime.getURL("/")).host;
 
 		// One call, so the rules are swapped atomically and never briefly absent.
 		await browser.declarativeNetRequest.updateDynamicRules({
@@ -49,7 +51,7 @@ export default defineBackground(() => {
 					},
 					condition: {
 						resourceTypes: ["sub_frame"],
-						initiatorDomains: [extensionId],
+						initiatorDomains: [extensionHost],
 					},
 				},
 				{
@@ -66,7 +68,7 @@ export default defineBackground(() => {
 					},
 					condition: {
 						resourceTypes: ["sub_frame"],
-						initiatorDomains: [extensionId],
+						initiatorDomains: [extensionHost],
 					},
 				},
 			],

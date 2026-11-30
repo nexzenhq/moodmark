@@ -6,6 +6,7 @@ import {
 	Menu,
 	Moon,
 	Settings,
+	Shapes,
 	Sparkles,
 	SquareArrowOutUpRight,
 	Sun,
@@ -29,6 +30,7 @@ import { NavButton } from "./base/nav-button";
 const PAGE_ICONS: Record<MoodmarkPageIconName, typeof LayoutGrid> = {
 	"layout-grid": LayoutGrid,
 	images: Images,
+	shapes: Shapes,
 	sparkles: Sparkles,
 	settings: Settings,
 };

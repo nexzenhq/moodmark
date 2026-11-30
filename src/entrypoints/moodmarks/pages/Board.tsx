@@ -21,6 +21,7 @@ import {
 import { reuseUnchangedBookmarks } from "@/lib/bookmarks/reuse";
 import { getBookmarks, getTags } from "@/lib/bookmarks/storage";
 import { loadSiteShots, pruneSiteShots } from "@/lib/bookmarks/site-shots";
+import { getCanvasSiteUrls } from "@/lib/canvas/boards";
 import {
 	BOARD_LIVE_KEY,
 	DEFAULT_BOARD_LIVE,
@@ -56,6 +57,16 @@ export const page = {
 // Lets the auto-discovered registry load this page's nav controls
 // without maintaining a separate page-to-actions map.
 export const PageActions = BoardActions;
+
+/** Screenshots of sites on a canvas stay, even once their moodmark is gone. */
+const pruneUnusedShots = async (bookmarks: readonly Bookmark[]) => {
+	try {
+		const canvasUrls = await getCanvasSiteUrls();
+		await pruneSiteShots([...bookmarks.map(({ url }) => url), ...canvasUrls]);
+	} catch (cause) {
+		console.error("Could not tidy site screenshots.", cause);
+	}
+};
 
 const BoardPage = () => {
 	const query = useStore($boardQuery);
@@ -179,7 +190,7 @@ const BoardPage = () => {
 			stopFilterWatch();
 			if (!liveTouched) syncBoardLive(live);
 			setBookmarks(nextBookmarks);
-			void pruneSiteShots(nextBookmarks.map((bookmark) => bookmark.url));
+			void pruneUnusedShots(nextBookmarks);
 			setTags(nextTags);
 			if (!filtersTouched) {
 				setBoardSelectedTags(keepKnownTagFilters(defaultTags, nextTags));
@@ -211,7 +222,7 @@ const BoardPage = () => {
 					setBookmarks((current) =>
 						reuseUnchangedBookmarks(current, nextBookmarks),
 					);
-					void pruneSiteShots(nextBookmarks.map((bookmark) => bookmark.url));
+					void pruneUnusedShots(nextBookmarks);
 					setTags(nextTags);
 					pruneBoardSelectedTags(nextTags);
 				},

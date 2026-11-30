@@ -1,0 +1,65 @@
+/* Excalidraw's own controls. The nav and the context bar replace them; the
+   dialogs, context menu and text editor stay. Its API can't turn these off in
+   0.18.1. Left alone when `bridge.ts` can't connect, so there is always a
+   way to work. */
+.moodmark-canvas:not([data-native-ui]) .excalidraw {
+	.FixedSideContainer,
+	.App-bottom-bar,
+	.mobile-misc-tools-container,
+	.layer-ui__wrapper__footer,
+	.HintViewer,
+	.welcome-screen-center {
+		display: none !important;
+	}
+	.scroll-back-to-content {
+		bottom: 8.5rem;
+	}
+}
+
+/* Not offered: these would leave sites out, or have no place here. */
+.moodmark-canvas .excalidraw .context-menu {
+	li:is(
+		[data-testid="copyAsPng"],
+		[data-testid="copyAsSvg"],
+		[data-testid="addToLibrary"],
+		[data-testid="zenMode"],
+		[data-testid="viewMode"],
+		[data-testid="stats"],
+		[data-testid="copyElementLink"]
+	) {
+		display: none;
+	}
+}
+.moodmark-canvas[data-item-selected] .excalidraw .context-menu {
+	li:is(
+		[data-testid="cropEditor"],
+		[data-testid="flipHorizontal"],
+		[data-testid="flipVertical"]
+	) {
+		display: none;
+	}
+}
+
+.moodmark-canvas .excalidraw .context-menu hr {
+	border: 0;
+	border-top: 1px solid var(--button-gray-3);
+}
+/* An open menu goes over the nav, rather than under it. */
+.moodmark-canvas:has(.context-menu) {
+	z-index: 60;
+}
+
+.moodmark-canvas .excalidraw {
+	--color-primary: #f76f53;
+	--color-primary-darker: #e85f43;
+	--color-primary-darkest: #d9512f;
+	--color-primary-light: #fde0d9;
+	--color-selection: #f76f53;
+	--ui-font: var(--font-sans);
+}
+
+/* A site is being used: the canvas above it lets the pointer through. */
+.moodmark-canvas[data-interacting] .excalidraw,
+.moodmark-canvas[data-interacting] .excalidraw * {
+	pointer-events: none !important;
+}

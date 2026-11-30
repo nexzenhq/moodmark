@@ -1,0 +1,300 @@
+import {
+	useEffect,
+	useRef,
+	useState,
+	type DragEvent,
+	type KeyboardEvent,
+	type MouseEvent,
+} from "react";
+import { Excalidraw } from "@excalidraw/excalidraw";
+import type {
+	ExcalidrawImperativeAPI,
+	UIOptions,
+} from "@excalidraw/excalidraw/types";
+import { useStore } from "@nanostores/react";
+import { LogOut } from "lucide-react";
+import { toast } from "sonner";
+import { CanvasItem } from "@/components/canvas/canvas-item";
+import { Button } from "@/components/ui/button";
+import { CANVAS_EXIT_MESSAGE } from "@/lib/bookmarks/preview-frame";
+import { connectBridge } from "@/lib/canvas/bridge";
+import {
+	createCanvasSession,
+	type CanvasSession,
+} from "@/lib/canvas/controller";
+import { getCanvasDrag, hasCanvasDrag } from "@/lib/canvas/drag";
+import { pickImages } from "@/lib/canvas/pick-images";
+import type { LoadedScene } from "@/lib/canvas/scene";
+import { createUnderlay, type UnderlayItem } from "@/lib/canvas/underlay";
+import { isMac } from "@/lib/platform";
+import { openImportFile } from "@/stores/import";
+import {
+	$canvasInteractiveId,
+	$canvasNativeUi,
+	$canvasSelection,
+	resetCanvasEditor,
+	setCanvasController,
+	setCanvasNativeUi,
+	takeCanvasFill,
+} from "@/stores/canvas";
+
+/** Saving, opening and exporting are ours; sites would be missing from theirs. */
+const UI_OPTIONS: Partial<UIOptions> = {
+	canvasActions: {
+		changeViewBackgroundColor: false,
+		clearCanvas: false,
+		export: false,
+		loadScene: false,
+		saveAsImage: false,
+		saveToActiveFile: false,
+		toggleTheme: false,
+	},
+};
+
+const isImage = (file: File) => file.type.startsWith("image/");
+const isJson = (file: File) =>
+	file.type === "application/json" || /\.json$/i.test(file.name);
+
+type CanvasEditorProps = { boardId: string; scene: LoadedScene; dark: boolean };
+
+/** Excalidraw over the sites. Mounted afresh for each board. */
+export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
+	const [underlay] = useState(createUnderlay);
+	const [items, setItems] = useState<UnderlayItem[]>([]);
+	const interactiveId = useStore($canvasInteractiveId);
+	const nativeUi = useStore($canvasNativeUi);
+	const itemSelected = useStore($canvasSelection).item !== undefined;
+	const rootRef = useRef<HTMLDivElement>(null);
+	const sessionRef = useRef<CanvasSession | null>(null);
+	const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
+	const darkRef = useRef(dark);
+
+	useEffect(() => {
+		darkRef.current = dark;
+	}, [dark]);
+
+	// The session owns timers, a channel and the store the nav reads, for as
+	// long as this Excalidraw instance lives.
+	useEffect(() => {
+		const root = rootRef.current;
+		const container = root?.querySelector<HTMLElement>(".excalidraw");
+		if (!api || !root || !container) return;
+
+		const bridge = connectBridge(api, container);
+		setCanvasNativeUi(bridge === null);
+		const session = createCanvasSession({
+			boardId,
+			api,
+			container,
+			bridge,
+			underlay,
+			savedFiles: new Set(scene.files.map(({ id }) => id)),
+			isDark: () => darkRef.current,
+			onItems: setItems,
+			onDeleted: () => toast("This board was deleted in another tab."),
+		});
+		sessionRef.current = session;
+		setCanvasController(session);
+		// Changes made before the session existed were not heard.
+		const { scrollX, scrollY, zoom } = api.getAppState();
+		session.handleView(scrollX, scrollY, zoom.value);
+		session.handleChange(
+			api.getSceneElementsIncludingDeleted(),
+			api.getAppState(),
+			api.getFiles(),
+		);
+		session.focus();
+		const fill = takeCanvasFill(boardId);
+		if (fill) void session.fill(fill.siteIds, fill.mediaIds);
+
+		// Ahead of Excalidraw, which would shrink pasted images.
+		const handlePaste = (event: ClipboardEvent) => {
+			if (!container.contains(document.activeElement)) return;
+			const target = event.target;
+			if (target instanceof HTMLTextAreaElement) return;
+			const images = [...(event.clipboardData?.files ?? [])].filter(isImage);
+			if (images.length === 0) return;
+			event.preventDefault();
+			event.stopPropagation();
+			void session.addImages(images);
+		};
+		// Escape pressed inside a site (see `preview-frame.content.ts`).
+		const handleMessage = (event: globalThis.MessageEvent<unknown>) => {
+			if (event.data !== CANVAS_EXIT_MESSAGE) return;
+			const frame = root.querySelector<HTMLIFrameElement>(
+				`[data-canvas-item="${CSS.escape($canvasInteractiveId.get())}"] iframe`,
+			);
+			if (frame && event.source === frame.contentWindow)
+				session.stopInteracting();
+		};
+		root.addEventListener("pointermove", session.handlePointerMove);
+		root.addEventListener("pointerleave", session.handlePointerLeave);
+		window.addEventListener("paste", handlePaste, true);
+		window.addEventListener("message", handleMessage);
+		return () => {
+			root.removeEventListener("pointermove", session.handlePointerMove);
+			root.removeEventListener("pointerleave", session.handlePointerLeave);
+			window.removeEventListener("paste", handlePaste, true);
+			window.removeEventListener("message", handleMessage);
+			session.destroy();
+			if (sessionRef.current === session) sessionRef.current = null;
+			setCanvasController(null);
+			resetCanvasEditor();
+		};
+	}, [api, boardId, scene, underlay]);
+
+	/** Excalidraw crops an image on these; a site is opened for use instead. */
+	const handleDoubleClick = (event: MouseEvent) => {
+		const session = sessionRef.current;
+		const itemId = session?.getSelectedItemId();
+		if (!session || !itemId) return;
+		event.stopPropagation();
+		session.interact(itemId);
+	};
+
+	const handleKeyDown = (event: KeyboardEvent) => {
+		const session = sessionRef.current;
+		if (!session) return;
+		const command = isMac ? event.metaKey : event.ctrlKey;
+		const key = event.key.toLowerCase();
+		const typing =
+			event.target instanceof HTMLTextAreaElement ||
+			event.target instanceof HTMLInputElement;
+
+		const intercept = (action?: () => void) => {
+			event.preventDefault();
+			event.stopPropagation();
+			action?.();
+		};
+		// Saving is automatic, and Excalidraw's own files would lose the sites.
+		if (command && (key === "s" || key === "o"))
+			return intercept(() => void session.flush());
+		if (command && event.shiftKey && key === "e")
+			return intercept(() => void session.exportPng());
+		if (typing) return;
+		if (event.shiftKey && event.altKey && event.code === "KeyC")
+			return intercept(() => void session.copyPng());
+		if (key === "9" && !command && !event.altKey)
+			return intercept(
+				() => void pickImages().then((files) => session.addImages(files)),
+			);
+		const itemId = session.getSelectedItemId();
+		if (event.key === "Enter" && !command && itemId)
+			intercept(() => session.interact(itemId));
+	};
+
+	const handleDragOver = (event: DragEvent) => {
+		const { types } = event.dataTransfer;
+		if (!hasCanvasDrag(event.dataTransfer) && !types.includes("Files")) return;
+		// Also tells the app-wide import dropzone to stand aside.
+		event.preventDefault();
+		event.dataTransfer.dropEffect = "copy";
+	};
+
+	/** Ahead of Excalidraw, which opens a dropped scene over the whole board. */
+	const handleDrop = (event: DragEvent) => {
+		const session = sessionRef.current;
+		if (!session) return;
+		const point = { clientX: event.clientX, clientY: event.clientY };
+		const drag = getCanvasDrag(event.dataTransfer);
+		const files = [...event.dataTransfer.files];
+		if (!drag && files.length === 0) return;
+		event.preventDefault();
+		event.stopPropagation();
+
+		if (drag) {
+			void session.addItems(drag.kind, drag.ids, point);
+			return;
+		}
+		const images = files.filter(isImage);
+		const json = files.find(isJson);
+		if (images.length > 0) void session.addImages(images, point);
+		else if (json) void openImportFile(json);
+		else toast.error("Only images can be dropped on a canvas.");
+	};
+
+	return (
+		<div
+			ref={rootRef}
+			className="moodmark-canvas absolute inset-0"
+			data-interacting={interactiveId || undefined}
+			data-native-ui={nativeUi || undefined}
+			data-item-selected={itemSelected || undefined}
+			onDoubleClickCapture={handleDoubleClick}
+			onKeyDownCapture={handleKeyDown}
+			onDragOverCapture={handleDragOver}
+			onDropCapture={handleDrop}
+		>
+			{/* Clicking beside a site that is being used leaves it. */}
+			<div
+				className="absolute inset-0 overflow-hidden"
+				onPointerDown={() => sessionRef.current?.stopInteracting()}
+			>
+				<div
+					ref={underlay.setWorld}
+					className="absolute top-0 left-0 size-0 origin-top-left"
+					onPointerDown={(event) => event.stopPropagation()}
+				>
+					{items.map((item) => (
+						<CanvasItem key={item.id} item={item} underlay={underlay} />
+					))}
+				</div>
+			</div>
+			<div
+				className="absolute inset-0"
+				style={{ pointerEvents: interactiveId ? "none" : undefined }}
+			>
+				<Excalidraw
+					excalidrawAPI={setApi}
+					initialData={{
+						elements: scene.elements,
+						files: Object.fromEntries(
+							scene.files.map((file) => [file.id, file]),
+						),
+						appState: {
+							// The board's color and the sites are painted beneath.
+							viewBackgroundColor: "transparent",
+							gridModeEnabled: scene.gridMode,
+							...(scene.view && {
+								scrollX: scene.view.scrollX,
+								scrollY: scene.view.scrollY,
+								zoom: { value: scene.view.zoom },
+							}),
+						} as ExcalidrawInitialAppState,
+						scrollToContent: !scene.view && scene.elements.length > 0,
+					}}
+					theme={dark ? "dark" : "light"}
+					UIOptions={UI_OPTIONS}
+					viewModeEnabled={false}
+					zenModeEnabled={false}
+					validateEmbeddable={false}
+					aiEnabled={false}
+					onChange={(elements, appState, files) =>
+						sessionRef.current?.handleChange(elements, appState, files)
+					}
+					onScrollChange={(scrollX, scrollY, zoom) =>
+						sessionRef.current?.handleView(scrollX, scrollY, zoom.value)
+					}
+				/>
+			</div>
+			{interactiveId && (
+				<Button
+					className="absolute top-5 left-1/2 z-50 h-9 -translate-x-1/2 bg-[#F76F53] px-3 text-sm text-black shadow-lg hover:bg-[#F76F53]/85 dark:bg-[#F76F53] dark:text-black dark:hover:bg-[#F76F53]/85"
+					onClick={() => sessionRef.current?.stopInteracting()}
+				>
+					<LogOut data-icon="inline-start" />
+					Exit site
+				</Button>
+			)}
+		</div>
+	);
+};
+
+type ExcalidrawInitialAppState = NonNullable<
+	Awaited<
+		Exclude<
+			React.ComponentProps<typeof Excalidraw>["initialData"],
+			(() => unknown) | undefined
+		>
+	>
+>["appState"];

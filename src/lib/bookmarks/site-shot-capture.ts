@@ -135,6 +135,8 @@ const getCrops = (due: Candidate[], layout: BoardLayout) =>
 		if (!iframe.isConnected) return [];
 		const rect = iframe.getBoundingClientRect();
 		const visibleHeight = getVisibleHeight(iframe, rect);
+		// Hidden behind another page: an empty box would count as fully shown.
+		if (visibleHeight === 0) return [];
 		const coverage =
 			visibleHeight >= rect.height - 1 ? 1 : visibleHeight / rect.height;
 		if (coverage < MIN_COVERAGE) return [];
