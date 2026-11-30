@@ -153,6 +153,15 @@ export const getBoardLive = async (): Promise<boolean> =>
 export const setBoardLivePreference = async (live: boolean) =>
 	storage.setItem(BOARD_LIVE_ITEM, live);
 
+const CANVAS_LIVE_ITEM = "local:moodmark_canvas_live" as const;
+
+/** Whether the canvas loads visible sites live, up to its limit. */
+export const getCanvasLive = async (): Promise<boolean> =>
+	(await storage.getItem<boolean>(CANVAS_LIVE_ITEM)) === true;
+
+export const setCanvasLivePreference = async (live: boolean) =>
+	storage.setItem(CANVAS_LIVE_ITEM, live);
+
 export type MediaSaveMode = "link" | "copy";
 export const MEDIA_SAVE_MODE_KEY = "moodmark_media_save_mode";
 const MEDIA_SAVE_MODE_ITEM = `local:${MEDIA_SAVE_MODE_KEY}` as const;
