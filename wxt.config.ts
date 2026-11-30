@@ -1,5 +1,6 @@
 import { defineConfig } from "wxt";
 import tailwindcss from "@tailwindcss/vite";
+import { excalidrawFontFiles, trimExcalidraw } from "./scripts/vite/excalidraw";
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
@@ -10,8 +11,13 @@ export default defineConfig({
 		developmentIndicator: false,
 	},
 	vite: () => ({
-		plugins: [tailwindcss()],
+		plugins: [tailwindcss(), trimExcalidraw()],
 	}),
+	hooks: {
+		"build:publicAssets": (_wxt, files) => {
+			files.push(...excalidrawFontFiles());
+		},
+	},
 	manifest: {
 		permissions: [
 			"storage",
