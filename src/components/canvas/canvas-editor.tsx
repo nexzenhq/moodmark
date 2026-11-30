@@ -1,4 +1,5 @@
 import {
+	useCallback,
 	useEffect,
 	useRef,
 	useState,
@@ -15,6 +16,7 @@ import { useStore } from "@nanostores/react";
 import { LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { CanvasItem } from "@/components/canvas/canvas-item";
+import { SiteLinks } from "@/components/canvas/site-links";
 import { Button } from "@/components/ui/button";
 import { CANVAS_EXIT_MESSAGE } from "@/lib/bookmarks/preview-frame";
 import { connectBridge } from "@/lib/canvas/bridge";
@@ -69,6 +71,11 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 	const interactiveId = useStore($canvasInteractiveId);
 	const nativeUi = useStore($canvasNativeUi);
 	const itemSelected = useStore($canvasSelection).item !== undefined;
+	const setSitesLayer = useCallback(
+		(layer: HTMLDivElement | null) =>
+			layer ? underlay.addLayer(layer) : undefined,
+		[underlay],
+	);
 	const [dragging, setDragging] = useState(false);
 	const rootRef = useRef<HTMLDivElement>(null);
 	const sessionRef = useRef<CanvasSession | null>(null);
@@ -154,6 +161,8 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 		const session = sessionRef.current;
 		const itemId = session?.getSelectedItemId();
 		if (!session || !itemId) return;
+		// A site's link is for opening it elsewhere.
+		if (event.target instanceof Element && event.target.closest("a")) return;
 		event.stopPropagation();
 		session.interact(itemId);
 	};
@@ -251,7 +260,7 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 				onPointerDown={() => sessionRef.current?.stopInteracting()}
 			>
 				<div
-					ref={underlay.setWorld}
+					ref={setSitesLayer}
 					className="absolute top-0 left-0 size-0 origin-top-left"
 					onPointerDown={(event) => event.stopPropagation()}
 				>
@@ -297,6 +306,7 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 					}
 				/>
 			</div>
+			<SiteLinks items={items} underlay={underlay} />
 			{dragging && (
 				<div
 					aria-hidden

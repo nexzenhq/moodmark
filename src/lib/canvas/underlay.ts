@@ -61,18 +61,22 @@ export const isInside = (
 };
 
 export const createUnderlay = () => {
-	const nodes = new Map<string, HTMLElement>();
+	/** Each item has a node per layer: itself, and its link above the canvas. */
+	const nodes = new Map<string, Set<HTMLElement>>();
+	const worlds = new Set<HTMLElement>();
 	/** Excalidraw mutates elements in place, so copies are compared. */
 	const placed = new Map<string, ExcalidrawElement>();
 	const layers = new Map<string, number>();
-	let world: HTMLElement | null = null;
 	let view: CanvasView = { scrollX: 0, scrollY: 0, zoom: 1 };
 	let items: ReadonlyMap<string, UnderlayItem> = new Map();
 
 	const placeNode = (id: string) => {
-		const node = nodes.get(id);
+		for (const node of nodes.get(id) ?? []) placeOne(id, node);
+	};
+
+	const placeOne = (id: string, node: HTMLElement) => {
 		const element = placed.get(id);
-		if (!node || !element) return;
+		if (!element) return;
 		const { x, y, width, height, angle, opacity } = element;
 		const data = toCanvasItemData(element.customData);
 		const scale = data?.kind === "site" ? width / data.siteWidth : 1;
@@ -88,27 +92,33 @@ export const createUnderlay = () => {
 	};
 
 	const placeLayer = (id: string) => {
-		const node = nodes.get(id);
-		if (node) node.style.zIndex = String(layers.get(id) ?? 0);
+		for (const node of nodes.get(id) ?? [])
+			node.style.zIndex = String(layers.get(id) ?? 0);
 	};
 
 	const placeWorld = () => {
-		if (!world) return;
 		const { scrollX, scrollY, zoom } = view;
-		world.style.transform = `scale(${zoom}) translate(${scrollX}px, ${scrollY}px)`;
+		for (const world of worlds)
+			world.style.transform = `scale(${zoom}) translate(${scrollX}px, ${scrollY}px)`;
 	};
 
 	return {
-		setWorld: (element: HTMLElement | null) => {
-			world = element;
+		/** A layer in scene coordinates, moved by every pan and zoom. */
+		addLayer: (element: HTMLElement) => {
+			worlds.add(element);
 			placeWorld();
+			return () => {
+				worlds.delete(element);
+			};
 		},
 		setNode: (id: string, node: HTMLElement) => {
-			nodes.set(id, node);
+			const own = nodes.get(id) ?? new Set();
+			nodes.set(id, own.add(node));
 			placeNode(id);
 			placeLayer(id);
 			return () => {
-				if (nodes.get(id) === node) nodes.delete(id);
+				own.delete(node);
+				if (own.size === 0 && nodes.get(id) === own) nodes.delete(id);
 			};
 		},
 		setView: (next: CanvasView) => {

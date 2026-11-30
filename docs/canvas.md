@@ -9,7 +9,8 @@ Bottom to top:
 1. The board's color, a plain `div`. Excalidraw's own background stays transparent.
 2. **The underlay**: live sites, screenshots, videos and linked images, as DOM nodes.
 3. Excalidraw's canvas, with everything drawn.
-4. The tray, the context bar and the nav.
+4. Each site's "open in a new tab" link, in scene coordinates like the underlay.
+5. The tray, the context bar and the nav.
 
 Sites are under the canvas so drawings can go on top of live ones. Excalidraw's own embeds can't do that: they sit above the canvas, never unload, and reload when their layer changes.
 
