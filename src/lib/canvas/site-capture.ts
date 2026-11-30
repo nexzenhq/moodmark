@@ -68,6 +68,24 @@ const isShowingSite = (root: HTMLElement, id: string) => {
 	return loadedAt > 0 && Date.now() - loadedAt > FADE_IN_MS;
 };
 
+/** Less of the site than this in view is not worth a picture. */
+const MIN_COVERAGE = 0.5;
+const SAMPLE_SIZE = 32;
+
+/** How much of a layer holds anything, from a small copy of it. */
+const getCoverage = (layer: OffscreenCanvas) => {
+	const context = new OffscreenCanvas(SAMPLE_SIZE, SAMPLE_SIZE).getContext(
+		"2d",
+	);
+	if (!context) return 0;
+	context.drawImage(layer, 0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
+	const { data } = context.getImageData(0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
+	let filled = 0;
+	for (let index = 3; index < data.length; index += 4)
+		if ((data[index] ?? 0) > 127) filled += 1;
+	return filled / (SAMPLE_SIZE * SAMPLE_SIZE);
+};
+
 type Placed = NonNullable<ReturnType<Underlay["getPlacement"]>>;
 
 const draw = async (
@@ -144,6 +162,9 @@ const draw = async (
 		fresh.restore();
 	}
 
+	// Out of view or covered: what there is already says more.
+	if (getCoverage(fresh.canvas) < MIN_COVERAGE) return undefined;
+
 	const picture = newLayer();
 	picture.drawImage(fresh.canvas, 0, 0);
 	picture.globalCompositeOperation = "destination-over";
@@ -200,8 +221,8 @@ const captureNow = async ({
 	const image = await captureTab();
 	if (!image) return;
 	try {
-		// One may have opened while the tab was captured.
-		if (!canCapture()) return;
+		// A dialog or another page may have opened while the tab was captured.
+		if (!canCapture() || !root.isConnected) return;
 		for (const { site, placed } of shown) {
 			// Moved meanwhile: the cut-out would be of the wrong place.
 			if (underlay.getView() !== view) return;

@@ -1,10 +1,10 @@
 import { memo, useCallback, useState } from "react";
 import { useStore } from "@nanostores/react";
-import { ImageOff, Play } from "lucide-react";
-import { SiteFavicon } from "@/components/moodmarks/site-favicon";
+import { Globe, ImageOff, Play } from "lucide-react";
 import { SiteLoading } from "@/components/moodmarks/site-loading";
 import { useSitePicture } from "@/hooks/use-site-picture";
 import { useSiteShot } from "@/hooks/use-site-shot";
+import { getFaviconUrl } from "@/lib/bookmarks/favicon";
 import { CANVAS_FRAME_NAME } from "@/lib/bookmarks/preview-frame";
 import { getSiteShotSrc } from "@/lib/bookmarks/site-shots";
 import { getSitePictureSrc } from "@/lib/canvas/site-pictures";
@@ -92,45 +92,64 @@ const SiteItem = ({ id, data, live }: SiteItemProps) => {
 	);
 };
 
-/** How it last looked here, else its screenshot, preview image or name. */
+/**
+ * How it last looked here, else its board screenshot, else its preview image,
+ * else its icon and link. One that fails to load gives way to the next.
+ */
 const SitePicture = ({ id, data }: Omit<SiteItemProps, "live">) => {
-	const { url, title, ogImage, siteWidth } = data;
+	const { url, ogImage, siteWidth } = data;
 	const shot = useSiteShot(url, siteShotLayout(siteWidth));
 	const picture = useSitePicture(id, data);
-	const [failedImage, setFailedImage] = useState<string>();
+	const [failed, setFailed] = useState<readonly string[]>([]);
 
-	if (picture ?? shot)
+	const still = [
+		picture && getSitePictureSrc(picture),
+		shot && getSiteShotSrc(shot),
+	].find((src) => src !== undefined && !failed.includes(src));
+	const preview = ogImage && !failed.includes(ogImage) ? ogImage : undefined;
+	const src = still ?? preview;
+
+	if (src)
 		return (
 			<img
-				src={
-					picture ? getSitePictureSrc(picture) : shot && getSiteShotSrc(shot)
-				}
+				key={src}
+				src={src}
 				alt=""
 				draggable={false}
-				className="absolute top-0 left-0 h-auto w-full max-w-none"
+				onError={() => setFailed((sources) => [...sources, src])}
+				className={cn(
+					"absolute top-0 left-0 w-full max-w-none",
+					still ? "h-auto" : "h-full object-cover",
+				)}
 			/>
 		);
 	return (
-		<div className="absolute inset-0 flex flex-col">
-			{ogImage && ogImage !== failedImage && (
-				<img
-					src={ogImage}
-					alt=""
-					draggable={false}
-					onError={() => setFailedImage(ogImage)}
-					className="min-h-0 w-full flex-1 object-cover"
-				/>
-			)}
-			<div
-				className={cn(
-					"flex min-w-0 items-center justify-center gap-2 p-4 text-sm font-medium text-foreground",
-					(!ogImage || ogImage === failedImage) && "flex-1 text-2xl",
-				)}
-			>
-				<SiteFavicon url={url} />
-				<span className="truncate">{title || hostOf(url)}</span>
-			</div>
+		<div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-4 text-center">
+			{/* Laid out like the loader that takes its place (`SiteLoading`). */}
+			<SiteIcon url={url} />
+			<p className="max-w-full truncate text-lg text-muted-foreground">
+				{shortUrl(url)}
+			</p>
 		</div>
+	);
+};
+
+const ICON_SIZE = 128;
+
+/** The site's icon, large; most sites have one bigger than a favicon. */
+const SiteIcon = ({ url }: { url: string }) => {
+	const [failed, setFailed] = useState(false);
+	const src = getFaviconUrl(url, undefined, ICON_SIZE);
+	if (!src || failed)
+		return <Globe className="size-16 text-muted-foreground" />;
+	return (
+		<img
+			src={src}
+			alt=""
+			draggable={false}
+			onError={() => setFailed(true)}
+			className="size-16 rounded-xl object-contain"
+		/>
 	);
 };
 

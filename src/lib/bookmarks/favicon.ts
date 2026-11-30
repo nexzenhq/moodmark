@@ -10,6 +10,7 @@ export const isUsableFaviconUrl = (value?: string): value is string => {
 export const getFaviconUrl = (
 	pageUrl: string,
 	storedFavicon?: string,
+	size = 32,
 ): string | null => {
 	if (isUsableFaviconUrl(storedFavicon)) return storedFavicon.trim();
 
@@ -18,7 +19,7 @@ export const getFaviconUrl = (
 		if ((protocol !== "http:" && protocol !== "https:") || !hostname) {
 			return null;
 		}
-		return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=32`;
+		return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=${size}`;
 	} catch {
 		return null;
 	}

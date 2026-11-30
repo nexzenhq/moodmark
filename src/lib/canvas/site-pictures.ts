@@ -9,6 +9,7 @@ import { requestToPromise } from "@/lib/canvas/db";
 import type { CanvasSiteData } from "@/types/canvas";
 
 const DB_NAME = "moodmark-canvas-pictures";
+const DB_VERSION = 2;
 const STORE_NAME = "pictures";
 
 type PictureRecord = {
@@ -30,8 +31,12 @@ let dbPromise: Promise<IDBDatabase> | undefined;
 
 const openDb = () => {
 	dbPromise ??= new Promise<IDBDatabase>((resolve, reject) => {
-		const request = indexedDB.open(DB_NAME, 1);
+		const request = indexedDB.open(DB_NAME, DB_VERSION);
 		request.onupgradeneeded = () => {
+			// Version 1 could hold empty pictures, and dead object URLs.
+			const { objectStoreNames } = request.result;
+			if (objectStoreNames.contains(STORE_NAME))
+				request.result.deleteObjectStore(STORE_NAME);
 			request.result.createObjectStore(STORE_NAME, { keyPath: "key" });
 		};
 		request.onsuccess = () => {
@@ -131,7 +136,8 @@ export const saveSitePicture = async (
 	const record: PictureRecord = { ...picture, key: `${boardId}/${elementId}` };
 	if (boardId === openBoardId) {
 		forget(record.key);
-		pictures.set(record.key, record);
+		// A copy: showing it adds an object URL, which must never be stored.
+		pictures.set(record.key, { ...record });
 		notify();
 	}
 	const store = await getStore("readwrite");
