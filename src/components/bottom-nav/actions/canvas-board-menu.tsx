@@ -58,6 +58,9 @@ import {
 } from "@/stores/canvas";
 import type { CanvasBoard } from "@/types/canvas";
 
+/** Submenus end level with their menu, clear of the nav under it. */
+const ABOVE_NAV = { top: 24, right: 24, bottom: 79, left: 24 };
+
 type TagGroup = { tag: string; siteIds: string[]; mediaIds: string[] };
 
 const getTagGroups = async (): Promise<TagGroup[]> => {
@@ -181,18 +184,21 @@ export const CanvasBoardMenu = () => {
 								New board from tag
 							</NavDropdownSubTrigger>
 							<NavDropdownPortal>
-								<NavDropdownSubContent className="max-h-[50svh] overflow-y-auto">
-									{tagGroups.map((group) => (
-										<NavDropdownItem
-											key={group.tag}
-											onSelect={() => handleFromTag(group)}
-										>
-											<span className="max-w-48 truncate">{group.tag}</span>
-											<span className="ml-auto pl-4 text-xs opacity-55">
-												{group.siteIds.length + group.mediaIds.length}
-											</span>
-										</NavDropdownItem>
-									))}
+								<NavDropdownSubContent collisionPadding={ABOVE_NAV}>
+									{/* Scrolls inside the padding, so the edges always keep their spacing. */}
+									<div className="max-h-[min(50svh,calc(var(--radix-dropdown-menu-content-available-height)-1.5rem))] overflow-y-auto">
+										{tagGroups.map((group) => (
+											<NavDropdownItem
+												key={group.tag}
+												onSelect={() => handleFromTag(group)}
+											>
+												<span className="max-w-48 truncate">{group.tag}</span>
+												<span className="ml-auto pl-4 text-xs opacity-55">
+													{group.siteIds.length + group.mediaIds.length}
+												</span>
+											</NavDropdownItem>
+										))}
+									</div>
 								</NavDropdownSubContent>
 							</NavDropdownPortal>
 						</NavDropdownSub>
