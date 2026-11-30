@@ -49,6 +49,8 @@
 		"@types/react-dom": "^19.2.3",
 		"@wxt-dev/auto-icons": "^1.1.2",
 		"@wxt-dev/module-react": "^1.1.5",
+		"oxlint": "^1.95.0",
+		"oxlint-tsgolint": "^7.0.2009",
 		"prettier": "^3.9.6",
 		"prettier-plugin-tailwindcss": "^0.8.1",
 		"tailwindcss-motion": "^1.1.1",

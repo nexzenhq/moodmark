@@ -15,10 +15,10 @@ This template should help get you started developing with React in WXT.
 - [x] Static image previews: with the live toggle off, cards show screenshots taken from the board and load the site on hover
 - [x] images & videos board (/media + right click context menu on imgs/videoes to save images or videos with optional tag and custom title) (cltr/cmd+v and drag and drop should work for imgs on image board)
 - [x] add display options to moodmark boad
-- [ ] design analysis tab add
+- [x] design analysis tab add
+- [x] Design analysis
 - [ ] improve gallery viewer
 - [ ] excalidraw board (Canvas Mode) (should have ability to drag and drop a saved moodmark/img/video directly on to the canvas, live collab session like excalidraw.com)
 - [ ] make setting a dialog
 - [ ] Free syncing across devices using GDrive
-- [ ] Design analysis
 - [ ] Arrow down to hide the bottom nav
