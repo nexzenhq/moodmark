@@ -15,6 +15,7 @@ import { clearMediaBlobs } from "@/lib/media/blobs";
 import { mapMediaTagsUnlocked, setMediaItemsUnlocked } from "@/lib/media/items";
 import { downloadJson, fileDateStamp } from "@/lib/download";
 import { withWriteLock } from "@/lib/write-lock";
+import { toText } from "@/lib/utils/to-text";
 
 const BOOKMARKS_KEY = "moodmark_bookmarks";
 const TAGS_KEY = "moodmark_tags";
@@ -291,12 +292,12 @@ export const parseBookmarkEntries = (
 				item !== null && typeof item === "object",
 		)
 		.map((item) => ({
-			id: String(item.id ?? "").trim(),
-			url: String(item.url ?? "").trim(),
-			title: String(item.title ?? "").trim(),
-			description: String(item.description ?? "").trim(),
-			ogImage: String(item.ogImage ?? "").trim(),
-			favicon: String(item.favicon ?? "").trim(),
+			id: toText(item.id),
+			url: toText(item.url),
+			title: toText(item.title),
+			description: toText(item.description),
+			ogImage: toText(item.ogImage),
+			favicon: toText(item.favicon),
 			tags: Array.isArray(item.tags)
 				? dedupeTags(item.tags.map((tag) => String(tag ?? "")))
 				: [],

@@ -26,7 +26,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 	useEffect(() => {
 		let alive = true;
 
-		themeItem.getValue().then((stored) => {
+		void themeItem.getValue().then((stored) => {
 			if (!alive) return;
 			const next = stored ?? readCachedDark();
 			applyDarkClass(next);

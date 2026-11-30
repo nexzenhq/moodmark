@@ -93,16 +93,14 @@ const BoardPage = () => {
 		pruneBoardSelectedIds(bookmarks.map((bookmark) => bookmark.id));
 	}, [bookmarks]);
 
-	useEffect(() => {
-		if (activePage !== "board") setEditing(null);
-	}, [activePage]);
-
-	useEffect(() => {
-		if (!editing) return;
-		if (!bookmarks.some((bookmark) => bookmark.id === editing.id)) {
-			setEditing(null);
-		}
-	}, [bookmarks, editing]);
+	// Leaving the board or deleting the bookmark closes its editor.
+	if (
+		editing &&
+		(activePage !== "board" ||
+			!bookmarks.some((bookmark) => bookmark.id === editing.id))
+	) {
+		setEditing(null);
+	}
 
 	useLayoutEffect(() => {
 		if (activePage !== "board" || isLoading || bookmarks.length === 0) return;

@@ -99,7 +99,7 @@ export const deleteMediaBlobs = async (ids: readonly string[]) => {
 export const clearMediaBlobs = async () => {
 	const store = await getStore("readwrite");
 	await requestToPromise(store.clear());
-	for (const id of [...urls.keys()]) forgetUrl(id);
+	for (const id of urls.keys()) forgetUrl(id);
 };
 
 /** Size and save time of every record, by id. Blobs stay on disk. */

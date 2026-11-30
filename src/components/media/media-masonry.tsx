@@ -38,8 +38,8 @@ const placeItems = (
 	columnCount: number,
 	columnWidth: number,
 ) => {
-	const estimatedHeights = new Array<number>(columnCount).fill(0);
-	const columnHeights = new Array<number>(columnCount).fill(0);
+	const estimatedHeights = Array.from({ length: columnCount }, () => 0);
+	const columnHeights = Array.from({ length: columnCount }, () => 0);
 	const placements = new Map<string, Placement>();
 	for (const item of items) {
 		const column = estimatedHeights.indexOf(Math.min(...estimatedHeights));

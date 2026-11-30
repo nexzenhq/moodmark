@@ -133,6 +133,8 @@ function Slider({
 	orientation = "horizontal",
 	variant = "primary",
 	children,
+	// Radix types this callback as a method, but it never uses `this`.
+	// oxlint-disable-next-line typescript/unbound-method
 	onValueChange,
 	style,
 	...props

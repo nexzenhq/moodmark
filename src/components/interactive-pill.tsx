@@ -59,10 +59,16 @@ export const InteractivePill = ({
 	const skipCloseFocusRef = useRef(false);
 	const ignoreBlurRef = useRef(false);
 
-	useEffect(() => {
+	const [previous, setPrevious] = useState({ tag, editing });
+
+	if (previous.tag !== tag || previous.editing !== editing) {
+		setPrevious({ tag, editing });
 		setDraft(tag);
-		ignoreBlurRef.current = false;
 		setMenuOpen(false);
+	}
+
+	useEffect(() => {
+		ignoreBlurRef.current = false;
 	}, [tag, editing]);
 
 	const commitRename = () => {

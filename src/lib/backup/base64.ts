@@ -5,7 +5,7 @@ export const blobToBase64 = (blob: Blob) =>
 	new Promise<string>((resolve, reject) => {
 		const reader = new FileReader();
 		reader.onload = () => {
-			const dataUrl = String(reader.result);
+			const dataUrl = reader.result as string;
 			resolve(dataUrl.slice(dataUrl.indexOf(",") + 1));
 		};
 		reader.onerror = () => reject(reader.error);

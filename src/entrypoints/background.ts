@@ -223,6 +223,8 @@ export default defineBackground(() => {
 		);
 	});
 
+	// The handler catches its own errors, so the ignored promise is safe.
+	// oxlint-disable-next-line typescript/no-misused-promises
 	browser.tabs.onActivated.addListener(async ({ tabId }) => {
 		try {
 			const tab = await browser.tabs.get(tabId);

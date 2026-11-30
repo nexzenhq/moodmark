@@ -303,6 +303,7 @@ export const resolveTechnologies = (
 	let changed = true;
 	while (changed) {
 		changed = false;
+		// oxlint-disable-next-line unicorn/no-useless-spread -- Snapshot: techs added below wait for the next pass.
 		for (const [name, hit] of [...detected]) {
 			for (const raw of toList(patterns[name]?.implies)) {
 				const implied = splitRelation(raw);
@@ -317,6 +318,7 @@ export const resolveTechnologies = (
 		}
 	}
 
+	// oxlint-disable-next-line unicorn/no-useless-spread -- Snapshot: excluded techs still apply their own excludes.
 	for (const name of [...detected.keys()]) {
 		for (const raw of toList(patterns[name]?.excludes)) {
 			detected.delete(splitRelation(raw).name);
@@ -329,7 +331,7 @@ export const resolveTechnologies = (
 	changed = true;
 	while (changed) {
 		changed = false;
-		for (const name of [...detected.keys()]) {
+		for (const name of detected.keys()) {
 			const tech = patterns[name];
 			const missingTech = toList(tech?.requires).some(
 				(raw) => !detected.has(splitRelation(raw).name),
