@@ -94,7 +94,7 @@ const SiteLink = ({ id, url, title, clickable, underlay }: SiteLinkProps) => {
 				onMouseDown={keepCanvasFocus}
 				onDoubleClick={(event) => event.stopPropagation()}
 				className={cn(
-					"absolute bottom-full left-full mb-1 ml-1 p-1.5 text-[#1c7ed6] transition-opacity hover:opacity-70 dark:text-[#4dabf7]",
+					"absolute bottom-full left-full p-1 text-neutral-500 transition-colors hover:text-[#F76F53]",
 					clickable && "pointer-events-auto",
 				)}
 			>
