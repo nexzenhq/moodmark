@@ -12,3 +12,17 @@ export const CANVAS_FRAME_NAME = "moodmark-canvas-site";
 
 /** Posted by a canvas site when Escape is pressed in it: stop using it. */
 export const CANVAS_EXIT_MESSAGE = "moodmark:canvas-exit";
+
+/** Posted to a canvas site: reload past the cache. It answers with the ack. */
+export const CANVAS_RELOAD_MESSAGE = "moodmark:canvas-reload";
+export const CANVAS_RELOAD_ACK = "moodmark:canvas-reload-ack";
+
+/** Posted by a canvas site when the reload shortcut is pressed in it. */
+export const CANVAS_RELOAD_REQUEST = "moodmark:canvas-reload-request";
+
+/** Cmd+Shift+R, or Ctrl+Shift+R elsewhere than on a Mac. */
+export const isReloadSiteShortcut = (event: KeyboardEvent, isMac: boolean) =>
+	event.shiftKey &&
+	!event.altKey &&
+	(isMac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey) &&
+	event.key.toLowerCase() === "r";

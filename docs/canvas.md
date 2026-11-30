@@ -28,6 +28,8 @@ Using a site (double-click, Enter, or Interact) turns off the canvas's pointer e
 
 A site that isn't live shows how it last looked on this board (`site-pictures.ts`), else its Moodmarks board screenshot, preview image or name. `site-capture.ts` takes these pictures after a site loads, when it is left, and just before it unloads, which waits for it. They stay in this browser and out of backups.
 
+Reload site (a site's right-click menu, or Cmd/Ctrl+Shift+R with it selected or in use) loads it past the browser's cache: its content script fetches the styles and scripts anew, then reloads (`hard-reload.ts`). Where none answers, the iframe is replaced. A site kept as a screenshot is live only until its new picture is taken.
+
 ## The bridge
 
 Excalidraw's docs say its toolbar and properties panel can't be customized, and it has no undo method. `src/lib/canvas/bridge.ts` is the only file that reaches past the documented API. It checks what it needs at startup; if anything is missing, `$canvasNativeUi` is set and Excalidraw's own UI shows instead. `canvas.css` hides that UI otherwise.

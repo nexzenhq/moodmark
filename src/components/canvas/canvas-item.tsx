@@ -11,7 +11,11 @@ import { getSitePictureSrc } from "@/lib/canvas/site-pictures";
 import { siteShotLayout } from "@/lib/canvas/site-shot";
 import type { Underlay, UnderlayItem } from "@/lib/canvas/underlay";
 import { cn } from "@/lib/utils";
-import { $canvasInteractiveId, $canvasLiveIds } from "@/stores/canvas";
+import {
+	$canvasInteractiveId,
+	$canvasLiveIds,
+	$canvasReloads,
+} from "@/stores/canvas";
 import type {
 	CanvasLinkedImageData,
 	CanvasSiteData,
@@ -74,6 +78,7 @@ const SiteItem = ({ id, data, live }: SiteItemProps) => {
 	const { url, title, siteWidth } = data;
 	const picture = useSitePicture(id, data);
 	const shot = useSiteShot(url, siteShotLayout(siteWidth));
+	const reload = useStore($canvasReloads, { keys: [id] })[id];
 	const hasShot = (picture ?? shot) !== undefined;
 	return (
 		<>
@@ -81,11 +86,12 @@ const SiteItem = ({ id, data, live }: SiteItemProps) => {
 			{/* Keyed by address: another site never shows through a used iframe. */}
 			{live && (
 				<LiveSite
-					key={url}
+					key={`${reload?.frameKey ?? 0} ${url}`}
 					url={url}
 					title={title}
 					siteWidth={siteWidth}
 					hasShot={hasShot}
+					reloading={reload?.loading ?? false}
 				/>
 			)}
 		</>
@@ -159,9 +165,17 @@ type LiveSiteProps = {
 	siteWidth: number;
 	/** Its screenshot stays in view while it loads. */
 	hasShot: boolean;
+	/** Its page is being loaded again, and stays in view meanwhile. */
+	reloading: boolean;
 };
 
-const LiveSite = ({ url, title, siteWidth, hasShot }: LiveSiteProps) => {
+const LiveSite = ({
+	url,
+	title,
+	siteWidth,
+	hasShot,
+	reloading,
+}: LiveSiteProps) => {
 	const [status, setStatus] = useState<"loading" | "loaded" | "failed">(
 		"loading",
 	);
@@ -202,7 +216,8 @@ const LiveSite = ({ url, title, siteWidth, hasShot }: LiveSiteProps) => {
 					className="absolute inset-0 bg-muted p-4"
 				/>
 			)}
-			{status === "loading" && hasShot && (
+			{((status === "loading" && hasShot) ||
+				(status === "loaded" && reloading)) && (
 				<span className="absolute inset-x-0 top-0 h-1 animate-pulse bg-[#F76F53]" />
 			)}
 			{status === "failed" && (

@@ -44,7 +44,7 @@ const OCCLUDERS = [
 ].join(",");
 
 /** Dialogs dim the whole page, so there is nothing to cut out. */
-const isPageCovered = () =>
+export const isPageCovered = () =>
 	document.querySelector(
 		"[data-slot='dialog-overlay'], [data-slot='drawer-overlay'], .excalidraw .Modal",
 	) !== null;

@@ -56,6 +56,18 @@ export type CanvasHistoryState = { canUndo: boolean; canRedo: boolean };
 export type CanvasBridge = {
 	run: (name: CanvasActionName, value?: unknown) => void;
 	getHistory: () => CanvasHistoryState;
+	/** Puts an item on top of the elements' right-click menu. */
+	addElementMenuItem: (item: CanvasMenuItem) => void;
+};
+
+/**
+ * Excalidraw only shows labels it can translate, so the item has none; its
+ * label and icon are in `context-menu.css`, by name.
+ */
+export type CanvasMenuItem = {
+	name: string;
+	isShown: () => boolean;
+	onSelect: () => void;
 };
 
 type Internals = {
@@ -64,6 +76,7 @@ type Internals = {
 		executeAction: (action: unknown, source: "ui", value: unknown) => void;
 	};
 	history: { isUndoStackEmpty: boolean; isRedoStackEmpty: boolean };
+	getContextMenuItems?: unknown;
 };
 
 const BRIDGE_ACTION = "moodmarkBridge";
@@ -135,5 +148,32 @@ export const connectBridge = (
 			canUndo: !history.isUndoStackEmpty,
 			canRedo: !history.isRedoStackEmpty,
 		}),
+		addElementMenuItem: ({ name, isShown, onSelect }) => {
+			const getItems = internals.getContextMenuItems;
+			if (typeof getItems !== "function") {
+				console.error("Excalidraw's right-click menu changed.");
+				return;
+			}
+			const item = {
+				name,
+				label: "",
+				trackEvent: false,
+				predicate: isShown,
+				perform: () => {
+					onSelect();
+					return false;
+				},
+			};
+			// The elements' menu starts with a separator.
+			internals.getContextMenuItems = (type: unknown) => {
+				const menu: unknown[] = getItems.call(internals, type);
+				if (type !== "element") return menu;
+				// An earlier session on the same Excalidraw may have added its own.
+				const others = menu.filter(
+					(other) => !isRecord(other) || other.name !== name,
+				);
+				return [item, ...others];
+			};
+		},
 	};
 };

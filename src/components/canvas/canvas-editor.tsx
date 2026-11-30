@@ -18,7 +18,11 @@ import { toast } from "sonner";
 import { CanvasItem } from "@/components/canvas/canvas-item";
 import { SiteLinks } from "@/components/canvas/site-links";
 import { Button } from "@/components/ui/button";
-import { CANVAS_EXIT_MESSAGE } from "@/lib/bookmarks/preview-frame";
+import {
+	CANVAS_EXIT_MESSAGE,
+	CANVAS_RELOAD_REQUEST,
+	isReloadSiteShortcut,
+} from "@/lib/bookmarks/preview-frame";
 import { connectBridge } from "@/lib/canvas/bridge";
 import {
 	createCanvasSession,
@@ -26,6 +30,7 @@ import {
 } from "@/lib/canvas/controller";
 import { getCanvasDrag, hasCanvasDrag } from "@/lib/canvas/drag";
 import { pickImages } from "@/lib/canvas/pick-images";
+import { isPageCovered } from "@/lib/canvas/site-capture";
 import type { LoadedScene } from "@/lib/canvas/scene";
 import { createUnderlay, type UnderlayItem } from "@/lib/canvas/underlay";
 import { imageFiles, resolveTransfer } from "@/lib/media/transfer";
@@ -132,26 +137,52 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 			event.stopPropagation();
 			void session.addImages(images);
 		};
-		// Escape pressed inside a site (see `preview-frame.content.ts`).
+		// Escape or the reload shortcut pressed inside a site (see `preview-frame.content.ts`).
 		const handleMessage = (event: globalThis.MessageEvent<unknown>) => {
-			if (event.data !== CANVAS_EXIT_MESSAGE) return;
+			const { data } = event;
+			if (data !== CANVAS_EXIT_MESSAGE && data !== CANVAS_RELOAD_REQUEST)
+				return;
+			const id = $canvasInteractiveId.get();
 			const frame = root.querySelector<HTMLIFrameElement>(
-				`[data-canvas-item="${CSS.escape($canvasInteractiveId.get())}"] iframe`,
+				`[data-canvas-item="${CSS.escape(id)}"] iframe`,
 			);
-			if (frame && event.source === frame.contentWindow)
-				session.stopInteracting();
+			if (!frame || event.source !== frame.contentWindow) return;
+			if (data === CANVAS_RELOAD_REQUEST) session.reloadSite(id);
+			else session.stopInteracting();
+		};
+		// On the window: the context bar's buttons keep the focus once clicked.
+		const handleReloadShortcut = (event: globalThis.KeyboardEvent) => {
+			if (!isReloadSiteShortcut(event, isMac)) return;
+			const { target } = event;
+			if (
+				target instanceof HTMLTextAreaElement ||
+				target instanceof HTMLInputElement
+			)
+				return;
+			// Another page or a dialog is open: the browser's own reload.
+			if (!root.checkVisibility() || isPageCovered()) return;
+			const { ids, item } = $canvasSelection.get();
+			const id =
+				$canvasInteractiveId.get() ||
+				(item?.kind === "site" ? ids[0] : undefined);
+			if (!id) return;
+			event.preventDefault();
+			event.stopPropagation();
+			if (!event.repeat) session.reloadSite(id);
 		};
 		root.addEventListener("load", session.handleSiteLoad, true);
 		root.addEventListener("pointermove", session.handlePointerMove);
 		root.addEventListener("pointerleave", session.handlePointerLeave);
 		window.addEventListener("paste", handlePaste, true);
 		window.addEventListener("message", handleMessage);
+		window.addEventListener("keydown", handleReloadShortcut, true);
 		return () => {
 			root.removeEventListener("load", session.handleSiteLoad, true);
 			root.removeEventListener("pointermove", session.handlePointerMove);
 			root.removeEventListener("pointerleave", session.handlePointerLeave);
 			window.removeEventListener("paste", handlePaste, true);
 			window.removeEventListener("message", handleMessage);
+			window.removeEventListener("keydown", handleReloadShortcut, true);
 			session.destroy();
 			if (sessionRef.current === session) sessionRef.current = null;
 			setCanvasController(null);
@@ -249,6 +280,7 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 			ref={rootRef}
 			className="moodmark-canvas absolute inset-0"
 			data-interacting={interactiveId || undefined}
+			data-mac={isMac || undefined}
 			data-native-ui={nativeUi || undefined}
 			data-item-selected={itemSelected || undefined}
 			onDoubleClickCapture={handleDoubleClick}

@@ -86,6 +86,8 @@ export type CanvasController = {
 		id: string,
 		change: Partial<Pick<CanvasSiteData, "mode" | "siteWidth">>,
 	) => void;
+	/** Loads a site again, past the browser's cache. */
+	reloadSite: (id: string) => void;
 	interact: (id: string) => void;
 	stopInteracting: () => void;
 	organize: () => void;

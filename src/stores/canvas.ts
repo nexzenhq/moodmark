@@ -82,6 +82,7 @@ export const resetCanvasEditor = () => {
 	$canvasSelection.set(EMPTY_SELECTION);
 	$canvasStyle.set(null);
 	$canvasLiveIds.set([]);
+	$canvasReloads.set({});
 	$canvasInteractiveId.set("");
 };
 
@@ -111,6 +112,15 @@ export const setCanvasLiveIds = (ids: readonly string[]) => {
 };
 export const setCanvasInteractiveId = (id: string) => {
 	$canvasInteractiveId.set(id);
+};
+
+/** Sites reloaded so far. A new `frameKey` starts over with a new iframe. */
+export type CanvasReload = { frameKey: number; loading: boolean };
+export const $canvasReloads = map<Record<string, CanvasReload>>({});
+
+export const setCanvasReload = (id: string, reload: Partial<CanvasReload>) => {
+	const current = $canvasReloads.get()[id] ?? { frameKey: 0, loading: false };
+	$canvasReloads.setKey(id, { ...current, ...reload });
 };
 
 export const $canvasTrayOpen = atom(false);

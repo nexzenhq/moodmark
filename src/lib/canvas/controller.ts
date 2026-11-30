@@ -42,6 +42,7 @@ import {
 	type SceneSnapshot,
 } from "@/lib/canvas/scene";
 import { captureSites } from "@/lib/canvas/site-capture";
+import { requestFrameReload } from "@/lib/canvas/site-reload";
 import { describeSelection, describeStyle } from "@/lib/canvas/selection";
 import type { Underlay, UnderlayItem } from "@/lib/canvas/underlay";
 import { fileDateStamp } from "@/lib/download";
@@ -51,8 +52,10 @@ import {
 	$canvasInteractiveId,
 	$canvasLive,
 	$canvasLiveIds,
+	$canvasReloads,
 	setCanvasInteractiveId,
 	setCanvasLiveIds,
+	setCanvasReload,
 	syncCanvasEditor,
 } from "@/stores/canvas";
 
@@ -61,6 +64,8 @@ const HOVER_DELAY_MS = 300;
 /** Time for a site to finish its intro animations. */
 const SETTLE_MS = 1_500;
 const LEAVE_CAPTURE_MS = 250;
+/** A site being reloaded is kept live no longer than this. */
+const RELOAD_TIMEOUT_MS = 20_000;
 const LIVE_CHECK_MS = 5_000;
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 30;
@@ -229,6 +234,11 @@ export const createCanvasSession = ({
 	let hoverCandidate: string | undefined;
 	let liveFrame: number | undefined;
 
+	/** Sites being reloaded, and when to give up on them. */
+	const reloads = new Map<string, ReturnType<typeof setTimeout>>();
+	/** Those that must load before they can be reloaded past the cache. */
+	const reloadsOnLoad = new Set<string>();
+
 	const priorityOf = (
 		{ id, data }: UnderlayItem,
 		visible: boolean,
@@ -236,6 +246,7 @@ export const createCanvasSession = ({
 	) => {
 		if (data.kind !== "site") return LIVE_PRIORITY.none;
 		if ($canvasInteractiveId.get() === id) return LIVE_PRIORITY.interactive;
+		if (reloads.has(id)) return LIVE_PRIORITY.selected;
 		if (!visible || data.mode === "static") return LIVE_PRIORITY.none;
 		if (selectedIds[id]) return LIVE_PRIORITY.selected;
 		if (hoveredId === id) return LIVE_PRIORITY.hovered;
@@ -253,7 +264,9 @@ export const createCanvasSession = ({
 			.filter(
 				({ id, data }) =>
 					data.kind === "site" &&
-					(data.mode !== "static" || $canvasInteractiveId.get() === id),
+					(data.mode !== "static" ||
+						reloads.has(id) ||
+						$canvasInteractiveId.get() === id),
 			)
 			.map((item) => ({
 				id: item.id,
@@ -307,6 +320,90 @@ export const createCanvasSession = ({
 			}, delay),
 		);
 	};
+
+	const endReload = (id: string) => {
+		clearTimeout(reloads.get(id));
+		reloads.delete(id);
+		reloadsOnLoad.delete(id);
+		setCanvasReload(id, { loading: false });
+		// Unloads a site that is kept as a screenshot.
+		scheduleLive();
+	};
+
+	const getFrame = (id: string) =>
+		root.querySelector<HTMLIFrameElement>(
+			`[data-canvas-item="${CSS.escape(id)}"] iframe`,
+		);
+
+	const replaceFrame = (id: string) =>
+		setCanvasReload(id, {
+			frameKey: ($canvasReloads.get()[id]?.frameKey ?? 0) + 1,
+		});
+
+	/** Whether it could. No picture is taken of the page on its way out. */
+	const reloadFrame = async (frame: HTMLIFrameElement) => {
+		const { loadedAt } = frame.dataset;
+		delete frame.dataset.loadedAt;
+		if (await requestFrameReload(frame)) return true;
+		if (loadedAt) frame.dataset.loadedAt ??= loadedAt;
+		return false;
+	};
+
+	const reloadSite = (id: string) => {
+		if (getSites([id]).length === 0) return;
+		clearTimeout(reloads.get(id));
+		reloads.set(
+			id,
+			setTimeout(() => endReload(id), RELOAD_TIMEOUT_MS),
+		);
+		setCanvasReload(id, { loading: true });
+		const frame = getFrame(id);
+		if (frame?.dataset.loadedAt) {
+			void reloadFrame(frame).then((reloading) => {
+				if (!reloading && !destroyed && reloads.has(id)) replaceFrame(id);
+			});
+			return;
+		}
+		reloadsOnLoad.add(id);
+		// Stuck, or still loading.
+		if (frame) replaceFrame(id);
+		updateLive();
+	};
+
+	/** Once it has settled, a site that isn't otherwise wanted is unloaded. */
+	const settleReload = (id: string) => {
+		setCanvasReload(id, { loading: false });
+		clearTimeout(reloads.get(id));
+		reloads.set(
+			id,
+			setTimeout(() => endReload(id), SETTLE_MS),
+		);
+	};
+
+	const continueReload = (id: string, frame: HTMLIFrameElement) => {
+		if (!reloads.has(id)) return;
+		if (!reloadsOnLoad.delete(id)) {
+			settleReload(id);
+			return;
+		}
+		// After the item's own load handler, which marks the page as loaded.
+		setTimeout(() => {
+			void reloadFrame(frame).then((reloading) => {
+				if (!reloading && !destroyed && reloads.has(id)) settleReload(id);
+			});
+		});
+	};
+
+	bridge?.addElementMenuItem({
+		name: "reloadSite",
+		isShown: () =>
+			describeSelection(api.getSceneElements(), api.getAppState()).item
+				?.kind === "site",
+		onSelect: () => {
+			const id = getSelectedItemId();
+			if (id) reloadSite(id);
+		},
+	});
 
 	/** At most once a frame, however many things changed. */
 	const scheduleLive = () => {
@@ -611,6 +708,7 @@ export const createCanvasSession = ({
 				captureUpdate: CaptureUpdateAction.IMMEDIATELY,
 			});
 		},
+		reloadSite,
 		interact,
 		stopInteracting,
 		organize: () => {
@@ -694,7 +792,9 @@ export const createCanvasSession = ({
 			if (!(target instanceof HTMLIFrameElement)) return;
 			const id =
 				target.closest<HTMLElement>("[data-canvas-item]")?.dataset.canvasItem;
-			if (id) captureLater(id, SETTLE_MS);
+			if (!id) return;
+			captureLater(id, SETTLE_MS);
+			continueReload(id, target);
 		},
 		handlePointerLeave: () => setHoverCandidate(undefined),
 		getSelectedItemId,
@@ -704,6 +804,7 @@ export const createCanvasSession = ({
 			clearInterval(liveTimer);
 			clearTimeout(hoverTimer);
 			for (const timer of captureTimers.values()) clearTimeout(timer);
+			for (const timer of reloads.values()) clearTimeout(timer);
 			if (liveFrame !== undefined) cancelAnimationFrame(liveFrame);
 			stopLiveToggle();
 			document.removeEventListener("visibilitychange", handleVisibilityChange);
