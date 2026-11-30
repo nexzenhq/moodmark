@@ -4,7 +4,6 @@ import {
 	Grid2x2Check,
 	Images,
 	RotateCcw,
-	Sparkles,
 	Trash,
 	Bookmark as BookmarkIcon,
 } from "lucide-react";
@@ -286,7 +285,7 @@ const App = () => {
 				</p>
 			) : null}
 
-			<div className="mb-6 flex gap-1">
+			<div className="mb-5.5 flex gap-1">
 				{existingBookmark ? (
 					<>
 						<Button
@@ -348,36 +347,24 @@ const App = () => {
 				)}
 			</div>
 
-			<div className="flex flex-col gap-2">
-				<div className="grid grid-cols-2 gap-1">
-					<Button
-						variant="popupSecondary"
-						size="lg"
-						onClick={() => void openMoodmarks("board")}
-						title="Browse all your saved pages"
-					>
-						<FolderOpen data-icon="inline-start" />
-						Open Moodmarks
-					</Button>
-					<Button
-						variant="popupSecondary"
-						size="lg"
-						onClick={() => void openMoodmarks("media")}
-						title="Browse saved images and videos"
-					>
-						<Images data-icon="inline-start" />
-						Open Media
-					</Button>
-				</div>
+			<div className="flex flex-col gap-1">
 				<Button
 					variant="popupSecondary"
 					size="lg"
-					onClick={() => void openMoodmarks("explore")}
-					title="Discover sites to get inspired by"
-					type="button"
+					onClick={() => void openMoodmarks("board")}
+					title="Browse all your saved pages"
 				>
-					<Sparkles data-icon="inline-start" />
-					Find Inspiration
+					<FolderOpen data-icon="inline-start" />
+					Open Moodmarks
+				</Button>
+				<Button
+					variant="popupSecondary"
+					size="lg"
+					onClick={() => void openMoodmarks("media")}
+					title="Browse saved images and videos"
+				>
+					<Images data-icon="inline-start" />
+					Open Imgs & Videos
 				</Button>
 			</div>
 		</PopupShell>

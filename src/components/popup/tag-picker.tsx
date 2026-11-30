@@ -32,6 +32,7 @@ type TagPickerProps = {
 	/** Hide the favourite toggle until the saved state is known. */
 	showFavourite?: boolean;
 	onError: (message: string, cause: unknown) => void;
+	className?: string;
 };
 
 /**
@@ -47,6 +48,7 @@ export const TagPicker = ({
 	onFavouriteChange,
 	showFavourite = true,
 	onError,
+	className,
 }: TagPickerProps) => {
 	const [customTag, setCustomTag] = useState("");
 	const [editingTag, setEditingTag] = useState<string | null>(null);
@@ -121,9 +123,9 @@ export const TagPicker = ({
 	};
 
 	return (
-		<>
-			<ScrollArea className="mb-2 w-full shrink-0 **:data-[slot=scroll-area-viewport]:max-h-34 **:data-[slot=scroll-area-viewport]:scroll-fade **:data-[slot=scroll-area-viewport]:[--scroll-fade-reveal:--spacing(6)]">
-				<div ref={pillsRef} className="flex flex-wrap gap-1 pr-3">
+		<div className={cn("mb-2 flex flex-col gap-0.5", className)}>
+			<ScrollArea className="w-full shrink-0 **:data-[slot=scroll-area-viewport]:max-h-34 **:data-[slot=scroll-area-viewport]:scroll-fade **:data-[slot=scroll-area-viewport]:[--scroll-fade-reveal:--spacing(6)]">
+				<div ref={pillsRef} className="flex flex-wrap gap-1 pr-3 pb-2">
 					{showFavourite ? (
 						<button
 							type="button"
@@ -157,7 +159,7 @@ export const TagPicker = ({
 					))}
 				</div>
 			</ScrollArea>
-			<div className="mb-6 flex gap-1">
+			<div className="flex gap-1">
 				<div className="relative flex-1">
 					<Search
 						aria-hidden
@@ -200,6 +202,6 @@ export const TagPicker = ({
 					<Plus />
 				</Button>
 			</div>
-		</>
+		</div>
 	);
 };
