@@ -33,6 +33,7 @@ import {
 import type { StoredElement } from "@/lib/canvas/db";
 import { getCanvasDrag, hasCanvasDrag } from "@/lib/canvas/drag";
 import { pickImages } from "@/lib/canvas/pick-images";
+import { getItemPlayer } from "@/lib/canvas/players";
 import { isPageCovered } from "@/lib/canvas/site-capture";
 import type { LoadedScene } from "@/lib/canvas/scene";
 import { createUnderlay, type UnderlayItem } from "@/lib/canvas/underlay";
@@ -101,6 +102,9 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 	const [underlay] = useState(createUnderlay);
 	const [items, setItems] = useState<UnderlayItem[]>([]);
 	const interactiveId = useStore($canvasInteractiveId);
+	// Left with a click beside it, or Escape, as in Excalidraw.
+	const usingPlayer =
+		getItemPlayer(items.find(({ id }) => id === interactiveId)?.data) !== null;
 	const nativeUi = useStore($canvasNativeUi);
 	const itemSelected = useStore($canvasSelection).item !== undefined;
 	const setSitesLayer = useCallback(
@@ -256,7 +260,7 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 			);
 		const itemId = session.getSelectedItemId();
 		if (event.key === "Enter" && !command && itemId)
-			intercept(() => session.interact(itemId));
+			intercept(() => session.activate(itemId));
 	};
 
 	const handleDragOver = (event: DragEvent) => {
@@ -377,7 +381,7 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 					className="pointer-events-none absolute inset-2 z-20 rounded-2xl border-2 border-dashed border-[#F76F53]/70"
 				/>
 			)}
-			{interactiveId && (
+			{interactiveId && !usingPlayer && (
 				<Button
 					data-canvas-exit
 					className="absolute top-5 left-1/2 z-50 h-9 -translate-x-1/2 bg-[#F76F53] px-3 text-sm text-black shadow-lg hover:bg-[#F76F53]/85 dark:bg-[#F76F53] dark:text-black dark:hover:bg-[#F76F53]/85"

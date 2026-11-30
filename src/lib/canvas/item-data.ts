@@ -1,3 +1,4 @@
+import { getPlayer } from "@/lib/canvas/players";
 import type { CanvasItemData, CanvasSiteMode } from "@/types/canvas";
 
 const SITE_MODES: readonly CanvasSiteMode[] = ["auto", "live", "static"];
@@ -116,7 +117,11 @@ export const toCanvasItem = ({
 		siteWidth: toSiteWidth(width),
 		mode: "auto",
 	};
-	if (data && toItemLink(data) === toLink(url)) return data;
+	if (data && toItemLink(data) === toLink(url)) {
+		// A video whose file can't be had, but that its site has a player for.
+		if (data.kind !== "video" || data.url || !getPlayer(url)) return data;
+		return { ...site, title: data.title, ogImage: data.posterUrl };
+	}
 	if (data?.kind !== "site") return site;
 	return { ...site, siteWidth: data.siteWidth, mode: data.mode };
 };

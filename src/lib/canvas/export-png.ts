@@ -14,6 +14,7 @@ import type { BinaryFiles } from "@excalidraw/excalidraw/types";
 import { getSiteShot, loadSiteShots } from "@/lib/bookmarks/site-shots";
 import { boundsOf } from "@/lib/canvas/geometry";
 import { toBinaryFile } from "@/lib/canvas/files";
+import { getItemPlayer } from "@/lib/canvas/players";
 import { toCanvasItem } from "@/lib/canvas/item-data";
 import { getSitePicture } from "@/lib/canvas/site-pictures";
 import { siteShotLayout } from "@/lib/canvas/site-shot";
@@ -36,6 +37,11 @@ const fetchPicture = async (url: string) => {
 
 const findPicture = async (id: string, data: CanvasItemData) => {
 	if (data.kind === "site") {
+		const player = getItemPlayer(data);
+		if (player) {
+			const url = player.thumbnail ?? data.ogImage;
+			return url ? fetchPicture(url) : undefined;
+		}
 		const picture = getSitePicture(id, data);
 		if (picture) return picture.blob;
 		const shot = getSiteShot(data.url, siteShotLayout(data.siteWidth));
@@ -99,7 +105,7 @@ const drawItem = async (element: ExcalidrawElement, data: CanvasItemData) => {
 		const picture = await findPicture(element.id, data);
 		if (!picture) throw new Error("No picture.");
 		const bitmap = await createImageBitmap(picture);
-		const isPage = data.kind === "site";
+		const isPage = data.kind === "site" && !getItemPlayer(data);
 		const fit = isPage
 			? width / bitmap.width
 			: Math.max(width / bitmap.width, height / bitmap.height);

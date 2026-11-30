@@ -3,6 +3,7 @@ import { useStore } from "@nanostores/react";
 import { ContextBarItem } from "@/components/canvas/context-bar-item";
 import { ContextBarStyle } from "@/components/canvas/context-bar-style";
 import { ContextBarArrange } from "@/components/canvas/context-bar-arrange";
+import { getItemPlayer } from "@/lib/canvas/players";
 import { Noise } from "@/components/bottom-nav/base/noise";
 import {
 	$canvasController,
@@ -23,6 +24,8 @@ export const ContextBar = () => {
 
 	if (!controller || interactive || nativeUi) return null;
 	if (!id && !style) return null;
+	// A player has no modes or widths to choose from.
+	if (getItemPlayer(selection.item)) return null;
 
 	return (
 		<div className="pointer-events-none fixed inset-x-4 bottom-20 z-40 flex justify-center">

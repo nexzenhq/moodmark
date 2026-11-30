@@ -57,6 +57,8 @@ export type CanvasBridge = {
 	getHistory: () => CanvasHistoryState;
 	/** Puts an item on top of the elements' right-click menu. */
 	addElementMenuItem: (item: CanvasMenuItem) => void;
+	/** The topmost element at a scene point, as Excalidraw sees it. */
+	getElementAt: (x: number, y: number) => ExcalidrawElement | null;
 	/** The next change, with any not yet captured, is an undo step. */
 	captureNextChange: () => void;
 	/**
@@ -70,6 +72,9 @@ export type CanvasBridge = {
 
 export type CanvasItemDisplay = {
 	isItem: (element: ExcalidrawElement) => boolean;
+	/** Whether a click on an item's middle uses it. */
+	isPlayer: (element: ExcalidrawElement) => boolean;
+	onPlayerClick: (id: string) => void;
 	toView: (element: ExcalidrawElement) => ExcalidrawElement;
 };
 
@@ -121,10 +126,12 @@ type Internals = {
 	getElementLinkAtPosition: (
 		...args: unknown[]
 	) => ExcalidrawElement | undefined;
+	getElementAtPosition: (x: number, y: number) => ExcalidrawElement | null;
 	isIframeLikeElementCenter: (
 		element: ExcalidrawElement | null,
 		...args: unknown[]
 	) => boolean;
+	handleEmbeddableCenterClick: (element: ExcalidrawElement) => void;
 	renderEmbeddables: () => unknown;
 };
 
@@ -153,8 +160,10 @@ const replaceMethod = <Owner extends object, Name extends keyof Owner & string>(
 };
 
 const ITEM_METHODS = [
+	"getElementAtPosition",
 	"getElementLinkAtPosition",
 	"isIframeLikeElementCenter",
+	"handleEmbeddableCenterClick",
 	"renderEmbeddables",
 ] as const;
 
@@ -255,13 +264,14 @@ export const connectBridge = (
 				},
 			);
 		},
+		getElementAt: (x, y) => internals.getElementAtPosition(x, y),
 		captureNextChange: () => {
 			const { store } = internals;
 			if (isRecord(store) && typeof store.shouldCaptureIncrement === "function")
 				store.shouldCaptureIncrement();
 			else console.error("Excalidraw's undo changed.");
 		},
-		takeOverItems: ({ isItem, toView }) => {
+		takeOverItems: ({ isItem, isPlayer, onPlayerClick, toView }) => {
 			const { renderer, imageCache } = internals;
 			// What `toView` shows in place of an item.
 			const image = createPlaceholderImage();
@@ -292,16 +302,24 @@ export const connectBridge = (
 						return element && isItem(element) ? undefined : element;
 					},
 			);
-			// Excalidraw would offer to use the embed from its middle.
+			// Excalidraw uses an embed at a click on its middle. A page has to be
+			// opened for that; a player works as it does there.
 			replaceMethod(
 				internals,
 				"isIframeLikeElementCenter",
 				(isCenter) =>
 					(element, ...args) =>
-						!(element && isItem(element)) &&
+						(!element || !isItem(element) || isPlayer(element)) &&
 						isCenter.call(internals, element, ...args),
 			);
-
+			replaceMethod(
+				internals,
+				"handleEmbeddableCenterClick",
+				(handleClick) => (element) =>
+					isItem(element)
+						? onPlayerClick(element.id)
+						: handleClick.call(internals, element),
+			);
 			internals.renderEmbeddables = () => null;
 		},
 		addElementMenuItem: ({ name, isShown, onSelect }) => {

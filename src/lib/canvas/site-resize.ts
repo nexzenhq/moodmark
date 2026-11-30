@@ -8,6 +8,8 @@ import {
 	toCanvasItemData,
 	toCustomData,
 } from "@/lib/canvas/item-data";
+import { getItemPlayer } from "@/lib/canvas/players";
+
 const SIDES: readonly unknown[] = ["n", "e", "s", "w"];
 
 export const isSide = (handle: unknown) => SIDES.includes(handle);
@@ -29,6 +31,8 @@ export const resizeSiteData = (
 ) => {
 	const data = toCanvasItem(start);
 	if (data?.kind !== "site") return null;
+	// A player is as wide as it is drawn.
+	if (getItemPlayer(data)) return null;
 	const ratio = scaled || start.width <= 0 ? 1 : width / start.width;
 	const customData = {
 		...start.customData,

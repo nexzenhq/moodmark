@@ -6,6 +6,8 @@ import { useSitePicture } from "@/hooks/use-site-picture";
 import { useSiteShot } from "@/hooks/use-site-shot";
 import { getFaviconUrl } from "@/lib/bookmarks/favicon";
 import { CANVAS_FRAME_NAME } from "@/lib/bookmarks/preview-frame";
+import { useTheme } from "@/hooks/use-theme";
+import { getItemPlayer, type Player } from "@/lib/canvas/players";
 import { getSiteShotSrc } from "@/lib/bookmarks/site-shots";
 import { getSitePictureSrc } from "@/lib/canvas/site-pictures";
 import { siteShotLayout } from "@/lib/canvas/site-shot";
@@ -14,6 +16,7 @@ import { cn } from "@/lib/utils";
 import {
 	$canvasInteractiveId,
 	$canvasLiveIds,
+	$canvasPlayerHintId,
 	$canvasReloads,
 } from "@/stores/canvas";
 import type {
@@ -40,6 +43,8 @@ export const CanvasItem = memo(function CanvasItem({
 	const interactive = useStore($canvasInteractiveId) === id;
 	const live = useStore($canvasLiveIds).includes(id);
 
+	const player = getItemPlayer(data);
+
 	const setNode = useCallback(
 		(node: HTMLDivElement | null) =>
 			node ? underlay.setNode(id, node) : undefined,
@@ -58,12 +63,96 @@ export const CanvasItem = memo(function CanvasItem({
 					: "pointer-events-none",
 			)}
 		>
-			{data.kind === "site" && <SiteItem id={id} data={data} live={live} />}
+			{data.kind === "site" &&
+				(player ? (
+					<PlayerItem id={id} data={data} player={player} live={live} />
+				) : (
+					<SiteItem id={id} data={data} live={live} />
+				))}
 			{data.kind === "video" && <VideoItem data={data} playing={interactive} />}
 			{data.kind === "linked-image" && <LinkedImageItem data={data} />}
 		</div>
 	);
 });
+
+const PLAYER_SANDBOX = `${SITE_SANDBOX} allow-presentation`;
+
+type PlayerItemProps = {
+	id: string;
+	data: CanvasSiteData;
+	player: Player;
+	live: boolean;
+};
+
+/** A YouTube video or X post: its thumbnail, then its site's own embed. */
+const PlayerItem = ({ id, data, player, live }: PlayerItemProps) => {
+	const { dark } = useTheme();
+	const hinted = useStore($canvasPlayerHintId) === id;
+	const reload = useStore($canvasReloads, { keys: [id] })[id];
+	const src = player.src(dark);
+	const [thumbnail, handleError] = useFirstLoading([
+		player.thumbnail,
+		data.ogImage,
+	]);
+	const isX = player.provider === "x";
+
+	return (
+		<>
+			{thumbnail ? (
+				<img
+					key={thumbnail}
+					src={thumbnail}
+					alt=""
+					draggable={false}
+					onError={handleError}
+					className="absolute inset-0 size-full object-cover"
+				/>
+			) : (
+				<SiteFallback url={data.url} />
+			)}
+			{!live && thumbnail && <PlayBadge />}
+			{live && (
+				<PlayerFrame
+					key={`${reload?.frameKey ?? 0} ${src}`}
+					src={src}
+					title={data.title || data.url}
+					isX={isX}
+				/>
+			)}
+			{hinted && (
+				<span className="absolute top-1/2 left-1/2 -translate-1/2 rounded-md bg-black/60 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-white">
+					Click to interact
+				</span>
+			)}
+		</>
+	);
+};
+
+type PlayerFrameProps = { src: string; title: string; isX: boolean };
+
+const PlayerFrame = ({ src, title, isX }: PlayerFrameProps) => {
+	const [loaded, setLoaded] = useState(false);
+	return (
+		<iframe
+			name={CANVAS_FRAME_NAME}
+			src={src}
+			title={title}
+			sandbox={PLAYER_SANDBOX}
+			allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+			onLoad={(event) => {
+				event.currentTarget.dataset.loadedAt = String(Date.now());
+				setLoaded(true);
+			}}
+			className={cn(
+				"absolute inset-0 size-full border-0 transition-opacity duration-300",
+				// A post is see-through, and shorter than its frame: it goes on in
+				// its own color. In another color scheme it would be opaque white.
+				isX && "bg-white scheme-light dark:bg-[#15202b]",
+				!loaded && "opacity-0",
+			)}
+		/>
+	);
+};
 
 const hostOf = (url: string) =>
 	URL.canParse(url) ? new URL(url).hostname : url;
@@ -106,14 +195,11 @@ const SitePicture = ({ id, data }: Omit<SiteItemProps, "live">) => {
 	const { url, ogImage, siteWidth } = data;
 	const shot = useSiteShot(url, siteShotLayout(siteWidth));
 	const picture = useSitePicture(id, data);
-	const [failed, setFailed] = useState<readonly string[]>([]);
-
-	const still = [
+	const [src, handleError] = useFirstLoading([
 		picture && getSitePictureSrc(picture),
 		shot && getSiteShotSrc(shot),
-	].find((src) => src !== undefined && !failed.includes(src));
-	const preview = ogImage && !failed.includes(ogImage) ? ogImage : undefined;
-	const src = still ?? preview;
+		ogImage,
+	]);
 
 	if (src)
 		return (
@@ -122,22 +208,38 @@ const SitePicture = ({ id, data }: Omit<SiteItemProps, "live">) => {
 				src={src}
 				alt=""
 				draggable={false}
-				onError={() => setFailed((sources) => [...sources, src])}
+				onError={handleError}
 				className={cn(
 					"absolute top-0 left-0 w-full max-w-none",
-					still ? "h-auto" : "h-full object-cover",
+					src === ogImage ? "h-full object-cover" : "h-auto",
 				)}
 			/>
 		);
-	return (
-		<div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-4 text-center">
-			{/* Laid out like the loader that takes its place (`SiteLoading`). */}
-			<SiteIcon url={url} />
-			<p className="max-w-full truncate text-lg text-muted-foreground">
-				{shortUrl(url)}
-			</p>
-		</div>
-	);
+	return <SiteFallback url={url} />;
+};
+
+/** Laid out like the loader that takes its place (`SiteLoading`). */
+const SiteFallback = ({ url }: { url: string }) => (
+	<div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-4 text-center">
+		<SiteIcon url={url} />
+		<p className="max-w-full truncate text-lg text-muted-foreground">
+			{shortUrl(url)}
+		</p>
+	</div>
+);
+
+const PlayBadge = () => (
+	<span className="absolute top-1/2 left-1/2 flex size-12 -translate-1/2 items-center justify-center rounded-full bg-black/60 text-white">
+		<Play className="size-5 fill-current" />
+	</span>
+);
+
+/** The first picture that loads, trying them in order. */
+const useFirstLoading = (sources: readonly (string | undefined)[]) => {
+	const [failed, setFailed] = useState<readonly string[]>([]);
+	const src = sources.find((source) => source && !failed.includes(source));
+	const handleError = () => src && setFailed((known) => [...known, src]);
+	return [src, handleError] as const;
 };
 
 const ICON_SIZE = 128;
@@ -265,11 +367,7 @@ const VideoItem = ({
 					{title || hostOf(pageUrl ?? "")}
 				</p>
 			)}
-			{!playing && (
-				<span className="absolute top-1/2 left-1/2 flex size-12 -translate-1/2 items-center justify-center rounded-full bg-black/60 text-white">
-					<Play className="size-5 fill-current" />
-				</span>
-			)}
+			{!playing && <PlayBadge />}
 		</>
 	);
 };

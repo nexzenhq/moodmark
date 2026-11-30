@@ -30,6 +30,10 @@ A site that isn't live shows how it last looked on this board (`site-pictures.ts
 
 Reload site (a site's right-click menu, or Cmd/Ctrl+Shift+R with it selected or in use) loads it past the browser's cache: its content script fetches the styles and scripts anew, then reloads (`hard-reload.ts`). Where none answers, the iframe is replaced. A site kept as a screenshot is live only until its new picture is taken.
 
+## Players
+
+A site that is a YouTube video or an X post shows with its site's own embed (`players.ts`, `player-session.ts`), laid out at the size it is drawn. Its data is an ordinary site's. It works as on excalidraw.com: live whenever it is in view, and a click on its middle plays it and lets it be used. It plays on after it is left, and one that was played keeps its place among the live sites. When it isn't live it shows its thumbnail, so no pictures of it are taken. YouTube's player needs a Referer, which the background adds.
+
 ## Compatibility with Excalidraw
 
 The scene itself is what excalidraw.com understands, so copying, saving, backups and a future `.excalidraw` export need no conversion of elements. Nothing Moodmark adds may need one: use a built-in element type, and keep extra data in `customData`, which Excalidraw hands back untouched. It drops element types it doesn't know. The board's color is outside the scene, and an export must add it as `appState.viewBackgroundColor`.

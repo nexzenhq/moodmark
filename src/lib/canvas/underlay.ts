@@ -10,6 +10,7 @@
  */
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import { toCanvasItem } from "@/lib/canvas/item-data";
+import { getItemPlayer } from "@/lib/canvas/players";
 import type { CanvasItemData } from "@/types/canvas";
 
 export type CanvasView = { scrollX: number; scrollY: number; zoom: number };
@@ -85,7 +86,10 @@ export const createUnderlay = () => {
 		if (!element) return;
 		const { x, y, width, height, angle, opacity } = element;
 		const data = toCanvasItem(element);
-		const scale = data?.kind === "site" ? width / data.siteWidth : 1;
+		const scale =
+			data?.kind === "site" && !getItemPlayer(data)
+				? width / data.siteWidth
+				: 1;
 		const { style } = node;
 		style.left = `${x}px`;
 		style.top = `${y}px`;

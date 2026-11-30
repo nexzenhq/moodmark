@@ -49,6 +49,8 @@ import {
 	type SceneSnapshot,
 } from "@/lib/canvas/scene";
 import { captureSites } from "@/lib/canvas/site-capture";
+import { createPlayerSession } from "@/lib/canvas/player-session";
+import { getItemPlayer } from "@/lib/canvas/players";
 import { requestFrameReload } from "@/lib/canvas/site-reload";
 import { isSide, resizeSiteData } from "@/lib/canvas/site-resize";
 import { describeSelection, describeStyle } from "@/lib/canvas/selection";
@@ -255,6 +257,8 @@ export const createCanvasSession = ({
 		if (data.kind !== "site") return LIVE_PRIORITY.none;
 		if ($canvasInteractiveId.get() === id) return LIVE_PRIORITY.interactive;
 		if (reloads.has(id)) return LIVE_PRIORITY.selected;
+		if (getItemPlayer(data))
+			return players.getPriority(id, visible, selectedIds[id] === true);
 		if (!visible || data.mode === "static") return LIVE_PRIORITY.none;
 		if (selectedIds[id]) return LIVE_PRIORITY.selected;
 		if (hoveredId === id) return LIVE_PRIORITY.hovered;
@@ -273,6 +277,7 @@ export const createCanvasSession = ({
 				({ id, data }) =>
 					data.kind === "site" &&
 					(data.mode !== "static" ||
+						getItemPlayer(data) ||
 						reloads.has(id) ||
 						$canvasInteractiveId.get() === id),
 			)
@@ -292,8 +297,14 @@ export const createCanvasSession = ({
 		);
 	};
 
+	/** A player shows its thumbnail when it isn't live, as it does at first. */
 	const capture = (ids: Iterable<string>) =>
-		captureSites({ boardId, root, underlay, sites: getSites(ids) });
+		captureSites({
+			boardId,
+			root,
+			underlay,
+			sites: getSites(ids).filter(({ data }) => !getItemPlayer(data)),
+		});
 
 	/** Sites kept a moment longer, so their last state can be captured. */
 	const leaving = new Set<string>();
@@ -310,7 +321,10 @@ export const createCanvasSession = ({
 		showLive();
 		if (going.length === 0) return;
 		void capture(going).finally(() => {
-			for (const id of going) leaving.delete(id);
+			for (const id of going) {
+				leaving.delete(id);
+				if (!live.has(id)) players.forget(id);
+			}
 			if (!destroyed) showLive();
 		});
 	};
@@ -441,6 +455,8 @@ export const createCanvasSession = ({
 
 	bridge?.takeOverItems({
 		isItem,
+		isPlayer: (element) => getItemPlayer(toCanvasItem(element)) !== null,
+		onPlayerClick: (id) => players.handleClick(id),
 		toView: createItemViews(),
 	});
 
@@ -648,12 +664,36 @@ export const createCanvasSession = ({
 			if (data.pageUrl) window.open(data.pageUrl, "_blank", "noopener");
 			return;
 		}
+		players.cancelOpening();
 		setHoverCandidate(undefined);
+		players.hideHint();
 		setCanvasInteractiveId(id);
 		updateLive();
 	};
 
+	const activate = (id: string) => {
+		players.toggle(id);
+		interact(id);
+	};
+
+	const players = createPlayerSession({
+		root,
+		getItems: () => items,
+		getFrame,
+		getPointed: (event) => {
+			const { activeTool } = api.getAppState();
+			const onCanvas = event.target instanceof HTMLCanvasElement;
+			if (activeTool.type !== "selection" || !onCanvas) return null;
+			const { x, y } = toScene(event);
+			const element = bridge?.getElementAt(x, y);
+			return element ? { element, x, y } : null;
+		},
+		interact,
+		scheduleLive,
+	});
+
 	const stopInteracting = () => {
+		players.cancelOpening();
 		const id = $canvasInteractiveId.get();
 		if (!id) return;
 		setCanvasInteractiveId("");
@@ -800,6 +840,7 @@ export const createCanvasSession = ({
 		},
 		reloadSite,
 		interact,
+		activate,
 		stopInteracting,
 		organize: () => {
 			const { selectedElementIds } = api.getAppState();
@@ -844,6 +885,7 @@ export const createCanvasSession = ({
 		flush,
 		handleChange: (elements, appState, files) => {
 			latest = { elements, appState, files, savedFiles };
+			if (appState.activeTool.type !== "selection") players.hideHint();
 			const changed = underlay.setElements(elements);
 			if (changed) {
 				items = changed;
@@ -867,10 +909,13 @@ export const createCanvasSession = ({
 			adoptEmbeds(elements);
 		},
 		handleView: (scrollX, scrollY, zoom) => {
+			// Whatever is under the pointer now, it was not moved there.
+			players.hideHint();
 			underlay.setView({ scrollX, scrollY, zoom });
 			scheduleLive();
 		},
 		handlePointerMove: (event) => {
+			players.handlePointerMove(event);
 			// Dragging or drawing over a site is not a wish to see it live.
 			if (event.buttons !== 0) {
 				setHoverCandidate(undefined);
@@ -884,16 +929,21 @@ export const createCanvasSession = ({
 			const id =
 				target.closest<HTMLElement>("[data-canvas-item]")?.dataset.canvasItem;
 			if (!id) return;
+			players.handleLoad(id, target);
 			captureLater(id, SETTLE_MS);
 			continueReload(id, target);
 		},
-		handlePointerLeave: () => setHoverCandidate(undefined),
+		handlePointerLeave: () => {
+			setHoverCandidate(undefined);
+			players.hideHint();
+		},
 		getSelectedItemId,
 		destroy: () => {
 			void flush().finally(() => channel.close());
 			destroyed = true;
 			clearInterval(liveTimer);
 			clearTimeout(hoverTimer);
+			players.destroy();
 			for (const timer of captureTimers.values()) clearTimeout(timer);
 			for (const timer of resizeTimers.values()) clearTimeout(timer);
 			for (const timer of reloads.values()) clearTimeout(timer);

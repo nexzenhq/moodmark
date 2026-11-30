@@ -16,6 +16,7 @@ import {
 	toCustomData,
 	toItemLink,
 } from "@/lib/canvas/item-data";
+import { getPlayer } from "@/lib/canvas/players";
 import type { Bookmark, MediaItem } from "@/types";
 import type { CanvasItemData } from "@/types/canvas";
 
@@ -24,7 +25,7 @@ export type NewItem = BoxSize &
 	({ fileId: FileId; data?: undefined } | { data: CanvasItemData });
 
 export const toSiteItem = (bookmark: Bookmark): NewItem => ({
-	...newSiteSize(),
+	...(getPlayer(bookmark.url)?.size ?? newSiteSize()),
 	data: {
 		kind: "site",
 		bookmarkId: bookmark.id,

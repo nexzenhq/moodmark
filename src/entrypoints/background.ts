@@ -35,7 +35,7 @@ export default defineBackground(() => {
 
 		// One call, so the rules are swapped atomically and never briefly absent.
 		await browser.declarativeNetRequest.updateDynamicRules({
-			removeRuleIds: [1, 2],
+			removeRuleIds: [1, 2, 3],
 			addRules: [
 				{
 					id: 1,
@@ -67,6 +67,28 @@ export default defineBackground(() => {
 						],
 					},
 					condition: {
+						resourceTypes: ["sub_frame"],
+						initiatorDomains: [extensionHost],
+					},
+				},
+				// YouTube's player refuses pages that send no Referer (error 153),
+				// and extension pages never do. Its own address is refused too; this
+				// one is nobody's, and the same for every user.
+				{
+					id: 3,
+					priority: 1,
+					action: {
+						type: "modifyHeaders",
+						requestHeaders: [
+							{
+								header: "Referer",
+								operation: "set",
+								value: "https://browser-extension.invalid/",
+							},
+						],
+					},
+					condition: {
+						urlFilter: "|https://www.youtube.com/embed/",
 						resourceTypes: ["sub_frame"],
 						initiatorDomains: [extensionHost],
 					},

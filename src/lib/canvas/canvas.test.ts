@@ -285,8 +285,10 @@ describe("toInternals", () => {
 			history: { isUndoStackEmpty: true, isRedoStackEmpty: true },
 			renderer: { getRenderableElements: () => undefined },
 			imageCache: new Map(),
+			getElementAtPosition: () => null,
 			getElementLinkAtPosition: () => undefined,
 			isIframeLikeElementCenter: () => false,
+			handleEmbeddableCenterClick: () => undefined,
 			renderEmbeddables: () => null,
 		};
 		expect(toInternals(app)).not.toBeNull();
