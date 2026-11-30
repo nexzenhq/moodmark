@@ -19,6 +19,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useMediaSrc } from "@/hooks/use-media-src";
 import { useNearViewport } from "@/hooks/use-near-viewport";
 import { useSiteShot } from "@/hooks/use-site-shot";
+import { useTrayShortcut } from "@/hooks/use-tray-shortcut";
 import { useStorageChange } from "@/hooks/use-storage-change";
 import { getSiteShotSrc } from "@/lib/bookmarks/site-shots";
 import { getBookmarks, getTags } from "@/lib/bookmarks/storage";
@@ -44,6 +45,7 @@ const LIBRARY_KEYS = ["moodmark_bookmarks", "moodmark_tags", MEDIA_KEY];
 /** Saved moodmarks and media, to drag or click onto the canvas. */
 export const CanvasTray = () => {
 	const open = useStore($canvasTrayOpen);
+	useTrayShortcut();
 	return open ? <TrayPanel /> : null;
 };
 

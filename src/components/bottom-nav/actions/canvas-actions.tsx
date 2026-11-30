@@ -198,7 +198,9 @@ const TrayButton = () => {
 	const open = useStore($canvasTrayOpen);
 	return (
 		<BarButton
-			label={open ? "Close the tray" : "Add moodmarks and media"}
+			label={
+				open ? "Close the tray (Shift+I)" : "Add moodmarks and media (Shift+I)"
+			}
 			active={open}
 			onPointerDown={keepCanvasFocus}
 			onMouseDown={keepCanvasFocus}

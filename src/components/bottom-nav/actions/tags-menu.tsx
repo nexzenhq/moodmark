@@ -122,7 +122,7 @@ export function TagFilterMenu({
 			<NavPopoverContent
 				side={side}
 				align="end"
-				sideOffset={15}
+				sideOffset={side === "top" ? 15 : 6}
 				className="-mr-1.5 w-[280px]"
 			>
 				<NavSearch
