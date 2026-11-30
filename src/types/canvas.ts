@@ -4,7 +4,8 @@ export type CanvasSiteMode = "auto" | "live" | "static";
 /**
  * What a canvas element stands for, kept in its Excalidraw `customData`
  * under `moodmark`. It carries its own link and title, so it still shows
- * after the moodmark or media item it came from is deleted.
+ * after the moodmark or media item it came from is deleted. The element is a
+ * web embed whose `link` has the last word on the address (`toCanvasItem`).
  */
 export type CanvasSiteData = {
 	kind: "site";

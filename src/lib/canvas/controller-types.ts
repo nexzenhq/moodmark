@@ -89,6 +89,8 @@ export type CanvasController = {
 	/** Loads a site again, past the browser's cache. */
 	reloadSite: (id: string) => void;
 	interact: (id: string) => void;
+	/** Interacts, and plays or pauses a YouTube video. */
+	activate: (id: string) => void;
 	stopInteracting: () => void;
 	organize: () => void;
 	saveImageToMedia: (fileId: string) => Promise<void>;

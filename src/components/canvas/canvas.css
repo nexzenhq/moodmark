@@ -40,6 +40,15 @@
 	}
 }
 
+/* A site has its own link; Excalidraw's popup shows for editing it only. */
+.moodmark-canvas[data-item-selected]
+	.excalidraw
+	.excalidraw-hyperlinkContainer:not(
+		:has(.excalidraw-hyperlinkContainer-input)
+	) {
+	display: none;
+}
+
 .moodmark-canvas .excalidraw .context-menu hr {
 	border: 0;
 	border-top: 1px solid var(--button-gray-3);

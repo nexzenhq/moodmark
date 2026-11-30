@@ -12,6 +12,10 @@
  */
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
+import {
+	createPlaceholderImage,
+	PLACEHOLDER_FILE_ID,
+} from "@/lib/canvas/files";
 
 type Action = Parameters<ExcalidrawImperativeAPI["registerAction"]>[0];
 
@@ -53,15 +57,36 @@ export type CanvasBridge = {
 	getHistory: () => CanvasHistoryState;
 	/** Puts an item on top of the elements' right-click menu. */
 	addElementMenuItem: (item: CanvasMenuItem) => void;
+	/** The topmost element at a scene point, as Excalidraw sees it. */
+	getElementAt: (x: number, y: number) => ExcalidrawElement | null;
+	/** The next change, with any not yet captured, is an undo step. */
+	captureNextChange: () => void;
+	/**
+	 * Takes over how items are shown: Excalidraw paints what `toView` makes of
+	 * an element, and leaves its own embed iframes and links out.
+	 */
+	takeOverItems: (options: CanvasItemDisplay) => void;
 	/** Steps into every move of a resize. */
 	setResizeHandler: (handler: CanvasResizeHandler) => void;
+};
+
+export type CanvasItemDisplay = {
+	isItem: (element: ExcalidrawElement) => boolean;
+	/** Whether a click on an item's middle uses it. */
+	isPlayer: (element: ExcalidrawElement) => boolean;
+	onPlayerClick: (id: string) => void;
+	toView: (element: ExcalidrawElement) => ExcalidrawElement;
 };
 
 export type CanvasResizeHandler = {
 	/** Whether a drag of this handle has Shift's meaning swapped. */
 	swapsShift: (handle: unknown) => boolean;
 	/** After each move. `originals` are the elements as the drag began. */
-	onResize: (originals: ResizeOriginals, shiftKey: boolean) => void;
+	onResize: (
+		originals: ResizeOriginals,
+		handle: unknown,
+		shiftKey: boolean,
+	) => void;
 };
 
 type ResizeOriginals = ReadonlyMap<string, ExcalidrawElement>;
@@ -93,9 +118,54 @@ type Internals = {
 		executeAction: (action: unknown, source: "ui", value: unknown) => void;
 	};
 	history: { isUndoStackEmpty: boolean; isRedoStackEmpty: boolean };
-	getContextMenuItems?: unknown;
-	maybeHandleResize?: unknown;
+	getContextMenuItems?: (type: unknown) => unknown[];
+	maybeHandleResize?: (state: PointerDownState, event: ModifierKeys) => unknown;
+	store?: unknown;
+	renderer: { getRenderableElements: GetRenderableElements };
+	imageCache: Map<string, unknown>;
+	getElementLinkAtPosition: (
+		...args: unknown[]
+	) => ExcalidrawElement | undefined;
+	getElementAtPosition: (x: number, y: number) => ExcalidrawElement | null;
+	isIframeLikeElementCenter: (
+		element: ExcalidrawElement | null,
+		...args: unknown[]
+	) => boolean;
+	handleEmbeddableCenterClick: (element: ExcalidrawElement) => void;
+	renderEmbeddables: () => unknown;
 };
+
+type Renderable = { visibleElements: readonly ExcalidrawElement[] };
+
+type GetRenderableElements = ((options: unknown) => Renderable) & {
+	clear: () => void;
+};
+
+/** Excalidraw's own methods, by owner, from before the bridge replaced them. */
+const originals = new WeakMap<object, Record<string, unknown>>();
+
+/**
+ * Replaces one of Excalidraw's methods. An earlier session on the same
+ * Excalidraw may have: what is wrapped is always the original.
+ */
+const replaceMethod = <Owner extends object, Name extends keyof Owner & string>(
+	owner: Owner,
+	name: Name,
+	wrap: (original: Owner[Name]) => Owner[Name],
+) => {
+	const own = originals.get(owner) ?? {};
+	originals.set(owner, own);
+	own[name] ??= owner[name];
+	owner[name] = wrap(own[name] as Owner[Name]);
+};
+
+const ITEM_METHODS = [
+	"getElementAtPosition",
+	"getElementLinkAtPosition",
+	"isIframeLikeElementCenter",
+	"handleEmbeddableCenterClick",
+	"renderEmbeddables",
+] as const;
 
 const BRIDGE_ACTION = "moodmarkBridge";
 /** A key no browser or Excalidraw shortcut uses. */
@@ -114,6 +184,14 @@ export const toInternals = (app: unknown): Internals | null => {
 	if (
 		typeof history.isUndoStackEmpty !== "boolean" ||
 		typeof history.isRedoStackEmpty !== "boolean"
+	)
+		return null;
+	const { renderer, imageCache } = app;
+	if (
+		!isRecord(renderer) ||
+		typeof renderer.getRenderableElements !== "function" ||
+		!(imageCache instanceof Map) ||
+		!ITEM_METHODS.every((name) => typeof app[name] === "function")
 	)
 		return null;
 	return app as unknown as Internals;
@@ -159,7 +237,6 @@ export const connectBridge = (
 		return null;
 	}
 	const { actionManager, history } = internals;
-	const resize = internals.maybeHandleResize;
 	return {
 		run: (name, value = null) =>
 			actionManager.executeAction(actionManager.actions[name], "ui", value),
@@ -168,26 +245,85 @@ export const connectBridge = (
 			canRedo: !history.isRedoStackEmpty,
 		}),
 		setResizeHandler: ({ swapsShift, onResize }) => {
-			if (typeof resize !== "function") {
+			if (typeof internals.maybeHandleResize !== "function") {
 				console.error("Excalidraw's resizing changed.");
 				return;
 			}
-			internals.maybeHandleResize = (
-				state: PointerDownState,
-				event: ModifierKeys,
-			): unknown => {
-				if (!swapsShift(state.resize.handleType))
-					return resize.call(internals, state, event);
-				const { shiftKey, altKey, ctrlKey, metaKey } = event;
-				const keys = { shiftKey: !shiftKey, altKey, ctrlKey, metaKey };
-				const resized: unknown = resize.call(internals, state, keys);
-				if (resized) onResize(state.originalElements, shiftKey);
-				return resized;
-			};
+			replaceMethod(
+				internals,
+				"maybeHandleResize",
+				(resize) => (state, event) => {
+					const handle = state.resize.handleType;
+					const { shiftKey, altKey, ctrlKey, metaKey } = event;
+					const keys = swapsShift(handle)
+						? { shiftKey: !shiftKey, altKey, ctrlKey, metaKey }
+						: event;
+					const resized = resize?.call(internals, state, keys);
+					if (resized) onResize(state.originalElements, handle, shiftKey);
+					return resized;
+				},
+			);
+		},
+		getElementAt: (x, y) => internals.getElementAtPosition(x, y),
+		captureNextChange: () => {
+			const { store } = internals;
+			if (isRecord(store) && typeof store.shouldCaptureIncrement === "function")
+				store.shouldCaptureIncrement();
+			else console.error("Excalidraw's undo changed.");
+		},
+		takeOverItems: ({ isItem, isPlayer, onPlayerClick, toView }) => {
+			const { renderer, imageCache } = internals;
+			// What `toView` shows in place of an item.
+			const image = createPlaceholderImage();
+			imageCache.set(PLACEHOLDER_FILE_ID, { image });
+
+			replaceMethod(renderer, "getRenderableElements", (getRenderable) => {
+				// Excalidraw repaints when it gets another list.
+				let from: Renderable | undefined;
+				let shown: Renderable | undefined;
+				const getShown = (options: unknown) => {
+					const next = getRenderable(options);
+					if (!shown || from !== next)
+						shown = {
+							...next,
+							visibleElements: next.visibleElements.map(toView),
+						};
+					from = next;
+					return shown;
+				};
+				return Object.assign(getShown, { clear: () => getRenderable.clear() });
+			});
+			replaceMethod(
+				internals,
+				"getElementLinkAtPosition",
+				(getLink) =>
+					(...args) => {
+						const element = getLink.apply(internals, args);
+						return element && isItem(element) ? undefined : element;
+					},
+			);
+			// Excalidraw uses an embed at a click on its middle. A page has to be
+			// opened for that; a player works as it does there.
+			replaceMethod(
+				internals,
+				"isIframeLikeElementCenter",
+				(isCenter) =>
+					(element, ...args) =>
+						(!element || !isItem(element) || isPlayer(element)) &&
+						isCenter.call(internals, element, ...args),
+			);
+			replaceMethod(
+				internals,
+				"handleEmbeddableCenterClick",
+				(handleClick) => (element) =>
+					isItem(element)
+						? onPlayerClick(element.id)
+						: handleClick.call(internals, element),
+			);
+			internals.renderEmbeddables = () => null;
 		},
 		addElementMenuItem: ({ name, isShown, onSelect }) => {
-			const getItems = internals.getContextMenuItems;
-			if (typeof getItems !== "function") {
+			if (typeof internals.getContextMenuItems !== "function") {
 				console.error("Excalidraw's right-click menu changed.");
 				return;
 			}
@@ -202,15 +338,10 @@ export const connectBridge = (
 				},
 			};
 			// The elements' menu starts with a separator.
-			internals.getContextMenuItems = (type: unknown) => {
-				const menu: unknown[] = getItems.call(internals, type);
-				if (type !== "element") return menu;
-				// An earlier session on the same Excalidraw may have added its own.
-				const others = menu.filter(
-					(other) => !isRecord(other) || other.name !== name,
-				);
-				return [item, ...others];
-			};
+			replaceMethod(internals, "getContextMenuItems", (getItems) => (type) => {
+				const menu = getItems?.call(internals, type) ?? [];
+				return type === "element" ? [item, ...menu] : menu;
+			});
 		},
 	};
 };

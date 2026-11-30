@@ -12,6 +12,7 @@ import type {
 	BinaryFileData,
 	BinaryFiles,
 } from "@excalidraw/excalidraw/types";
+import { toKnownElements } from "@/lib/canvas/compat";
 import {
 	readScene,
 	requestToPromise,
@@ -22,35 +23,37 @@ import {
 } from "@/lib/canvas/db";
 import {
 	loadFiles,
-	PLACEHOLDER_FILE,
 	PLACEHOLDER_FILE_ID,
 	saveNewFiles,
 } from "@/lib/canvas/files";
-import { toCanvasItemData } from "@/lib/canvas/item-data";
+import { toAdoptedData } from "@/lib/canvas/item-data";
 
 /** How long a deleted element is remembered, so other tabs drop it too. */
 const DELETED_KEEP_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Not offered on a canvas, and unsafe from an imported file. */
-const BLOCKED_TYPES = new Set(["iframe", "embeddable", "magicframe"]);
+const BLOCKED_TYPES = new Set(["iframe", "magicframe"]);
 
 type RemoteElements = Parameters<typeof reconcileElements>[1];
 
+/** One whose data was unusable: nothing to show. */
 const isPlaceholder = (element: OrderedExcalidrawElement) =>
 	element.type === "image" && element.fileId === PLACEHOLDER_FILE_ID;
 
 /** Stored or imported elements, repaired by Excalidraw and checked by us. */
 export const toSceneElements = (elements: readonly StoredElement[]) =>
 	restoreElements(
-		elements.filter(
+		toKnownElements(elements).filter(
 			({ type }) => !BLOCKED_TYPES.has(type),
 		) as unknown as Parameters<typeof restoreElements>[0],
 		null,
 		{ repairBindings: true },
-	).filter(
-		(element) =>
-			!isPlaceholder(element) || toCanvasItemData(element.customData) !== null,
-	);
+	)
+		.filter((element) => !isPlaceholder(element))
+		.map((element) => {
+			const customData = toAdoptedData(element);
+			return customData ? { ...element, customData } : element;
+		});
 
 export type LoadedScene = {
 	elements: OrderedExcalidrawElement[];
@@ -63,10 +66,7 @@ export const loadScene = async (boardId: string): Promise<LoadedScene> => {
 	const scene = await readScene(boardId);
 	return {
 		elements: toSceneElements(scene?.elements ?? []),
-		files: [
-			PLACEHOLDER_FILE,
-			...(scene ? await loadFiles(sceneFileIds([scene])) : []),
-		],
+		files: [...(scene ? await loadFiles(sceneFileIds([scene])) : [])],
 		view: scene?.view,
 		gridMode: scene?.gridMode === true,
 	};

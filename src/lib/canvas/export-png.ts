@@ -14,7 +14,8 @@ import type { BinaryFiles } from "@excalidraw/excalidraw/types";
 import { getSiteShot, loadSiteShots } from "@/lib/bookmarks/site-shots";
 import { boundsOf } from "@/lib/canvas/geometry";
 import { toBinaryFile } from "@/lib/canvas/files";
-import { toCanvasItemData } from "@/lib/canvas/item-data";
+import { getItemPlayer } from "@/lib/canvas/players";
+import { toCanvasItem } from "@/lib/canvas/item-data";
 import { getSitePicture } from "@/lib/canvas/site-pictures";
 import { siteShotLayout } from "@/lib/canvas/site-shot";
 import { allowMediaOrigin } from "@/lib/media/referer-rules";
@@ -36,6 +37,11 @@ const fetchPicture = async (url: string) => {
 
 const findPicture = async (id: string, data: CanvasItemData) => {
 	if (data.kind === "site") {
+		const player = getItemPlayer(data);
+		if (player) {
+			const url = player.thumbnail ?? data.ogImage;
+			return url ? fetchPicture(url) : undefined;
+		}
 		const picture = getSitePicture(id, data);
 		if (picture) return picture.blob;
 		const shot = getSiteShot(data.url, siteShotLayout(data.siteWidth));
@@ -99,10 +105,10 @@ const drawItem = async (element: ExcalidrawElement, data: CanvasItemData) => {
 		const picture = await findPicture(element.id, data);
 		if (!picture) throw new Error("No picture.");
 		const bitmap = await createImageBitmap(picture);
-		const fit =
-			data.kind === "site"
-				? width / bitmap.width
-				: Math.max(width / bitmap.width, height / bitmap.height);
+		const isPage = data.kind === "site" && !getItemPlayer(data);
+		const fit = isPage
+			? width / bitmap.width
+			: Math.max(width / bitmap.width, height / bitmap.height);
 		const drawnWidth = bitmap.width * fit;
 		const drawnHeight = bitmap.height * fit;
 		context.fillStyle = "#ffffff";
@@ -110,7 +116,7 @@ const drawItem = async (element: ExcalidrawElement, data: CanvasItemData) => {
 		context.drawImage(
 			bitmap,
 			(width - drawnWidth) / 2,
-			data.kind === "site" ? 0 : (height - drawnHeight) / 2,
+			isPage ? 0 : (height - drawnHeight) / 2,
 			drawnWidth,
 			drawnHeight,
 		);
@@ -138,8 +144,8 @@ export const renderPng = async ({
 	const pictures: BinaryFiles = { ...files };
 	const drawn: NonDeleted<ExcalidrawElement>[] = [];
 	for (const element of elements) {
-		const data = toCanvasItemData(element.customData);
-		if (!data || element.type !== "image") {
+		const data = toCanvasItem(element);
+		if (!data) {
 			drawn.push(element);
 			continue;
 		}
@@ -148,7 +154,15 @@ export const renderPng = async ({
 			fileId,
 			await drawItem(element, data),
 		);
-		drawn.push({ ...element, fileId, crop: null });
+		drawn.push({
+			...element,
+			type: "image",
+			fileId,
+			status: "saved",
+			scale: [1, 1],
+			crop: null,
+			roundness: null,
+		});
 	}
 
 	const bounds = boundsOf(drawn);

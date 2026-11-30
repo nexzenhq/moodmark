@@ -8,6 +8,7 @@ import {
 	type MouseEvent,
 } from "react";
 import { Excalidraw } from "@excalidraw/excalidraw";
+import type { ClipboardData } from "@excalidraw/excalidraw/clipboard";
 import type {
 	ExcalidrawImperativeAPI,
 	UIOptions,
@@ -23,13 +24,16 @@ import {
 	CANVAS_RELOAD_REQUEST,
 	isReloadSiteShortcut,
 } from "@/lib/bookmarks/preview-frame";
+import { toKnownElements } from "@/lib/canvas/compat";
 import { connectBridge } from "@/lib/canvas/bridge";
 import {
 	createCanvasSession,
 	type CanvasSession,
 } from "@/lib/canvas/controller";
+import type { StoredElement } from "@/lib/canvas/db";
 import { getCanvasDrag, hasCanvasDrag } from "@/lib/canvas/drag";
 import { pickImages } from "@/lib/canvas/pick-images";
+import { getItemPlayer } from "@/lib/canvas/players";
 import { isPageCovered } from "@/lib/canvas/site-capture";
 import type { LoadedScene } from "@/lib/canvas/scene";
 import { createUnderlay, type UnderlayItem } from "@/lib/canvas/underlay";
@@ -67,6 +71,30 @@ const isJson = (file: File) =>
 const hasDroppable = (types: readonly string[]) =>
 	["Files", "text/uri-list", "text/html"].some((type) => types.includes(type));
 
+/** Set while pasted text is handled, which happens right after `onPaste`. */
+let pastingText = false;
+
+/**
+ * Elements from another Excalidraw, made ones this version knows. Changed in
+ * place: Excalidraw goes on to paste this same object.
+ */
+const handleElementsPaste = (data: ClipboardData) => {
+	if (data.elements)
+		data.elements = toKnownElements(
+			data.elements as unknown as StoredElement[],
+		) as unknown as typeof data.elements;
+	pastingText = data.elements === undefined;
+	setTimeout(() => (pastingText = false));
+	return true;
+};
+
+/** Any link can be embedded, but a pasted address stays text. */
+const validateEmbeddable = (link: string) =>
+	!pastingText && /^https?:\/\//i.test(link);
+
+/** Sites are in the underlay; Excalidraw must never load one itself. */
+const renderEmbeddable = () => <></>;
+
 type CanvasEditorProps = { boardId: string; scene: LoadedScene; dark: boolean };
 
 /** Excalidraw over the sites. Mounted afresh for each board. */
@@ -74,6 +102,9 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 	const [underlay] = useState(createUnderlay);
 	const [items, setItems] = useState<UnderlayItem[]>([]);
 	const interactiveId = useStore($canvasInteractiveId);
+	// Left with a click beside it, or Escape, as in Excalidraw.
+	const usingPlayer =
+		getItemPlayer(items.find(({ id }) => id === interactiveId)?.data) !== null;
 	const nativeUi = useStore($canvasNativeUi);
 	const itemSelected = useStore($canvasSelection).item !== undefined;
 	const setSitesLayer = useCallback(
@@ -229,7 +260,7 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 			);
 		const itemId = session.getSelectedItemId();
 		if (event.key === "Enter" && !command && itemId)
-			intercept(() => session.interact(itemId));
+			intercept(() => session.activate(itemId));
 	};
 
 	const handleDragOver = (event: DragEvent) => {
@@ -331,7 +362,9 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 					UIOptions={UI_OPTIONS}
 					viewModeEnabled={false}
 					zenModeEnabled={false}
-					validateEmbeddable={false}
+					validateEmbeddable={validateEmbeddable}
+					renderEmbeddable={renderEmbeddable}
+					onPaste={handleElementsPaste}
 					aiEnabled={false}
 					onChange={(elements, appState, files) =>
 						sessionRef.current?.handleChange(elements, appState, files)
@@ -348,7 +381,7 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 					className="pointer-events-none absolute inset-2 z-20 rounded-2xl border-2 border-dashed border-[#F76F53]/70"
 				/>
 			)}
-			{interactiveId && (
+			{interactiveId && !usingPlayer && (
 				<Button
 					data-canvas-exit
 					className="absolute top-5 left-1/2 z-50 h-9 -translate-x-1/2 bg-[#F76F53] px-3 text-sm text-black shadow-lg hover:bg-[#F76F53]/85 dark:bg-[#F76F53] dark:text-black dark:hover:bg-[#F76F53]/85"

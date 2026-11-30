@@ -84,6 +84,7 @@ export const resetCanvasEditor = () => {
 	$canvasLiveIds.set([]);
 	$canvasReloads.set({});
 	$canvasInteractiveId.set("");
+	$canvasPlayerHintId.set("");
 };
 
 /** Excalidraw's internals changed: it shows its own toolbar (see `bridge.ts`). */
@@ -109,6 +110,11 @@ export const $canvasInteractiveId = atom("");
 
 export const setCanvasLiveIds = (ids: readonly string[]) => {
 	setIfChanged($canvasLiveIds, ids);
+};
+/** The player whose middle is hovered: a click there uses it. */
+export const $canvasPlayerHintId = atom("");
+export const setCanvasPlayerHintId = (id: string) => {
+	$canvasPlayerHintId.set(id);
 };
 export const setCanvasInteractiveId = (id: string) => {
 	$canvasInteractiveId.set(id);

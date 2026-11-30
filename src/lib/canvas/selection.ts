@@ -5,7 +5,7 @@ import type {
 	CanvasStyle,
 } from "@/lib/canvas/controller-types";
 import { PLACEHOLDER_FILE_ID } from "@/lib/canvas/files";
-import { toCanvasItemData } from "@/lib/canvas/item-data";
+import { toCanvasItem } from "@/lib/canvas/item-data";
 
 const DRAWING_TOOLS = new Set([
 	"rectangle",
@@ -44,7 +44,7 @@ export const describeSelection = (
 	const { selected, styled } = getSelected(elements, appState);
 	const [first] = selected;
 	const single = selected.length === 1 ? first : undefined;
-	const item = single && toCanvasItemData(single.customData);
+	const item = single && toCanvasItem(single);
 	const image = single?.type === "image" && !item ? single.fileId : null;
 	const groupId = first?.groupIds.at(-1);
 	return {

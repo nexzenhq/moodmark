@@ -33,7 +33,13 @@ import {
 	intakeImageUrl,
 	type Intake,
 } from "@/lib/canvas/intake";
-import { toCanvasItemData, toCustomData } from "@/lib/canvas/item-data";
+import {
+	isItem,
+	toAdoptedData,
+	toCanvasItem,
+	toCustomData,
+} from "@/lib/canvas/item-data";
+import { createItemViews } from "@/lib/canvas/item-view";
 import { chooseLiveSites, LIVE_PRIORITY } from "@/lib/canvas/live-sites";
 import { organizeElements } from "@/lib/canvas/organize";
 import {
@@ -43,6 +49,8 @@ import {
 	type SceneSnapshot,
 } from "@/lib/canvas/scene";
 import { captureSites } from "@/lib/canvas/site-capture";
+import { createPlayerSession } from "@/lib/canvas/player-session";
+import { getItemPlayer } from "@/lib/canvas/players";
 import { requestFrameReload } from "@/lib/canvas/site-reload";
 import { isSide, resizeSiteData } from "@/lib/canvas/site-resize";
 import { describeSelection, describeStyle } from "@/lib/canvas/selection";
@@ -249,6 +257,8 @@ export const createCanvasSession = ({
 		if (data.kind !== "site") return LIVE_PRIORITY.none;
 		if ($canvasInteractiveId.get() === id) return LIVE_PRIORITY.interactive;
 		if (reloads.has(id)) return LIVE_PRIORITY.selected;
+		if (getItemPlayer(data))
+			return players.getPriority(id, visible, selectedIds[id] === true);
 		if (!visible || data.mode === "static") return LIVE_PRIORITY.none;
 		if (selectedIds[id]) return LIVE_PRIORITY.selected;
 		if (hoveredId === id) return LIVE_PRIORITY.hovered;
@@ -267,6 +277,7 @@ export const createCanvasSession = ({
 				({ id, data }) =>
 					data.kind === "site" &&
 					(data.mode !== "static" ||
+						getItemPlayer(data) ||
 						reloads.has(id) ||
 						$canvasInteractiveId.get() === id),
 			)
@@ -286,8 +297,14 @@ export const createCanvasSession = ({
 		);
 	};
 
+	/** A player shows its thumbnail when it isn't live, as it does at first. */
 	const capture = (ids: Iterable<string>) =>
-		captureSites({ boardId, root, underlay, sites: getSites(ids) });
+		captureSites({
+			boardId,
+			root,
+			underlay,
+			sites: getSites(ids).filter(({ data }) => !getItemPlayer(data)),
+		});
 
 	/** Sites kept a moment longer, so their last state can be captured. */
 	const leaving = new Set<string>();
@@ -304,7 +321,10 @@ export const createCanvasSession = ({
 		showLive();
 		if (going.length === 0) return;
 		void capture(going).finally(() => {
-			for (const id of going) leaving.delete(id);
+			for (const id of going) {
+				leaving.delete(id);
+				if (!live.has(id)) players.forget(id);
+			}
 			if (!destroyed) showLive();
 		});
 	};
@@ -422,18 +442,37 @@ export const createCanvasSession = ({
 		);
 	};
 
-	const getSelectedSite = () => {
-		const id = getSelectedItemId();
-		const element = api.getSceneElements().find((other) => other.id === id);
-		return toCanvasItemData(element?.customData)?.kind === "site"
-			? element
-			: undefined;
+	const getSelectedElements = () => {
+		const { selectedElementIds } = api.getAppState();
+		return api.getSceneElements().filter(({ id }) => selectedElementIds[id]);
 	};
 
+	const getSelectedSite = () => {
+		const [element, ...others] = getSelectedElements();
+		if (!element || others.length > 0) return undefined;
+		return toCanvasItem(element)?.kind === "site" ? element : undefined;
+	};
+
+	bridge?.takeOverItems({
+		isItem,
+		isPlayer: (element) => getItemPlayer(toCanvasItem(element)) !== null,
+		onPlayerClick: (id) => players.handleClick(id),
+		toView: createItemViews(),
+	});
+
 	bridge?.setResizeHandler({
-		swapsShift: (handle) => isSide(handle) && getSelectedSite() !== undefined,
-		onResize: (originals, shiftKey) => {
-			const element = getSelectedSite();
+		// Excalidraw stretches embeds and keeps an image's shape. Items keep
+		// theirs too, but for a site's sides.
+		swapsShift: (handle) => {
+			if (!handle || handle === "rotation") return false;
+			if (getSelectedSite()) return !isSide(handle);
+			const elements = getSelectedElements();
+			return (
+				elements.some(isItem) && !elements.some(({ type }) => type === "image")
+			);
+		},
+		onResize: (originals, handle, shiftKey) => {
+			const element = isSide(handle) ? getSelectedSite() : undefined;
 			const start = element && originals.get(element.id);
 			const customData =
 				start && resizeSiteData(start, element.width, shiftKey);
@@ -474,6 +513,40 @@ export const createCanvasSession = ({
 
 	const toScene = ({ clientX, clientY }: Point) =>
 		viewportCoordsToSceneCoords({ clientX, clientY }, api.getAppState());
+
+	/** Embeds looked at: only ones that changed are looked at again. */
+	const seenEmbeds = new Map<string, { link: unknown; customData: unknown }>();
+
+	/**
+	 * Makes pasted embeds, and ones whose link was edited, the sites they
+	 * stand for. A pasted one's data is part of its paste; an edited link and
+	 * its data are one undo step.
+	 */
+	const adoptEmbeds = (elements: readonly OrderedExcalidrawElement[]) => {
+		const adopted = new Map<string, Record<string, unknown>>();
+		for (const element of elements) {
+			if (element.type !== "embeddable" || element.isDeleted) continue;
+			const { id, link, customData } = element;
+			const seen = seenEmbeds.get(id);
+			if (seen?.link === link && seen.customData === customData) continue;
+			seenEmbeds.set(id, { link, customData });
+			const data = toAdoptedData(element);
+			if (!data) continue;
+			// Excalidraw changes a link in place, not captured yet: this joins it.
+			if (seen && seen.link !== link) {
+				bridge?.captureNextChange();
+				mutateElement(element, { customData: data });
+			} else adopted.set(id, data);
+		}
+		if (adopted.size === 0) return;
+		api.updateScene({
+			elements: api.getSceneElementsIncludingDeleted().map((element) => {
+				const customData = adopted.get(element.id);
+				return customData ? newElementWith(element, { customData }) : element;
+			}),
+			captureUpdate: CaptureUpdateAction.NEVER,
+		});
+	};
 
 	// Editing
 
@@ -520,16 +593,10 @@ export const createCanvasSession = ({
 			})),
 		);
 		// Sites go under everything, so drawings stay on top of them.
-		const under = elements.filter(
-			({ customData }) => toCanvasItemData(customData) !== null,
-		);
-		const over = elements.filter(
-			({ customData }) => toCanvasItemData(customData) === null,
-		);
+		const under = elements.filter(isItem);
+		const over = elements.filter((element) => !isItem(element));
 		const current = api.getSceneElementsIncludingDeleted();
-		const lastItem = current.findLastIndex(
-			({ customData }) => toCanvasItemData(customData) !== null,
-		);
+		const lastItem = current.findLastIndex(isItem);
 		api.updateScene({
 			elements: [
 				...current.slice(0, lastItem + 1),
@@ -597,12 +664,36 @@ export const createCanvasSession = ({
 			if (data.pageUrl) window.open(data.pageUrl, "_blank", "noopener");
 			return;
 		}
+		players.cancelOpening();
 		setHoverCandidate(undefined);
+		players.hideHint();
 		setCanvasInteractiveId(id);
 		updateLive();
 	};
 
+	const activate = (id: string) => {
+		players.toggle(id);
+		interact(id);
+	};
+
+	const players = createPlayerSession({
+		root,
+		getItems: () => items,
+		getFrame,
+		getPointed: (event) => {
+			const { activeTool } = api.getAppState();
+			const onCanvas = event.target instanceof HTMLCanvasElement;
+			if (activeTool.type !== "selection" || !onCanvas) return null;
+			const { x, y } = toScene(event);
+			const element = bridge?.getElementAt(x, y);
+			return element ? { element, x, y } : null;
+		},
+		interact,
+		scheduleLive,
+	});
+
 	const stopInteracting = () => {
+		players.cancelOpening();
 		const id = $canvasInteractiveId.get();
 		if (!id) return;
 		setCanvasInteractiveId("");
@@ -735,7 +826,7 @@ export const createCanvasSession = ({
 			api.updateScene({
 				elements: api.getSceneElementsIncludingDeleted().map((element) => {
 					if (element.id !== id) return element;
-					const data = toCanvasItemData(element.customData);
+					const data = toCanvasItem(element);
 					if (data?.kind !== "site") return element;
 					return newElementWith(element, {
 						customData: {
@@ -749,6 +840,7 @@ export const createCanvasSession = ({
 		},
 		reloadSite,
 		interact,
+		activate,
 		stopInteracting,
 		organize: () => {
 			const { selectedElementIds } = api.getAppState();
@@ -793,6 +885,7 @@ export const createCanvasSession = ({
 		flush,
 		handleChange: (elements, appState, files) => {
 			latest = { elements, appState, files, savedFiles };
+			if (appState.activeTool.type !== "selection") players.hideHint();
 			const changed = underlay.setElements(elements);
 			if (changed) {
 				items = changed;
@@ -813,12 +906,16 @@ export const createCanvasSession = ({
 			});
 			scheduleLive();
 			scheduleSave();
+			adoptEmbeds(elements);
 		},
 		handleView: (scrollX, scrollY, zoom) => {
+			// Whatever is under the pointer now, it was not moved there.
+			players.hideHint();
 			underlay.setView({ scrollX, scrollY, zoom });
 			scheduleLive();
 		},
 		handlePointerMove: (event) => {
+			players.handlePointerMove(event);
 			// Dragging or drawing over a site is not a wish to see it live.
 			if (event.buttons !== 0) {
 				setHoverCandidate(undefined);
@@ -832,16 +929,21 @@ export const createCanvasSession = ({
 			const id =
 				target.closest<HTMLElement>("[data-canvas-item]")?.dataset.canvasItem;
 			if (!id) return;
+			players.handleLoad(id, target);
 			captureLater(id, SETTLE_MS);
 			continueReload(id, target);
 		},
-		handlePointerLeave: () => setHoverCandidate(undefined),
+		handlePointerLeave: () => {
+			setHoverCandidate(undefined);
+			players.hideHint();
+		},
 		getSelectedItemId,
 		destroy: () => {
 			void flush().finally(() => channel.close());
 			destroyed = true;
 			clearInterval(liveTimer);
 			clearTimeout(hoverTimer);
+			players.destroy();
 			for (const timer of captureTimers.values()) clearTimeout(timer);
 			for (const timer of resizeTimers.values()) clearTimeout(timer);
 			for (const timer of reloads.values()) clearTimeout(timer);
