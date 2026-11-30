@@ -35,7 +35,8 @@ import { toCanvasItemData, toCustomData } from "@/lib/canvas/item-data";
 import { chooseLiveSites, LIVE_PRIORITY } from "@/lib/canvas/live-sites";
 import { organizeElements } from "@/lib/canvas/organize";
 import {
-	mergeStoredScene,
+	mergeElements,
+	readStoredScene,
 	saveScene,
 	type SceneSnapshot,
 } from "@/lib/canvas/scene";
@@ -115,9 +116,17 @@ export const createCanvasSession = ({
 	let lastSaved = "";
 	let saveFailed = false;
 
-	const applyMerged = (elements: readonly OrderedExcalidrawElement[]) => {
+	/** Merged only now: things may have been drawn while those were read. */
+	const applyStored = (stored: readonly OrderedExcalidrawElement[]) => {
 		if (destroyed) return;
-		api.updateScene({ elements, captureUpdate: CaptureUpdateAction.NEVER });
+		api.updateScene({
+			elements: mergeElements(
+				api.getSceneElementsIncludingDeleted(),
+				stored,
+				api.getAppState(),
+			),
+			captureUpdate: CaptureUpdateAction.NEVER,
+		});
 	};
 
 	/** Changes when there is something to save: elements, view or grid. */
@@ -157,8 +166,7 @@ export const createCanvasSession = ({
 			lastSaved = state;
 			saveFailed = false;
 			channel.postMessage(boardId);
-			// Something was drawn meanwhile: its own save merges again.
-			if (result && latest === snapshot) applyMerged(result);
+			if (result) applyStored(result);
 		} catch (cause) {
 			console.error("Could not save the board.", cause);
 			if (!saveFailed) toast.error("Could not save this board.");
@@ -180,18 +188,13 @@ export const createCanvasSession = ({
 	};
 
 	const mergeFromOtherTab = async () => {
-		const merged = await mergeStoredScene(
-			boardId,
-			api.getSceneElementsIncludingDeleted(),
-			api.getAppState(),
-			savedFiles,
-		);
-		if (!merged || destroyed) return;
-		if (merged.files.length > 0) {
-			for (const { id } of merged.files) savedFiles.add(id);
-			api.addFiles(merged.files);
+		const stored = await readStoredScene(boardId, savedFiles);
+		if (!stored || destroyed) return;
+		if (stored.files.length > 0) {
+			for (const { id } of stored.files) savedFiles.add(id);
+			api.addFiles(stored.files);
 		}
-		applyMerged(merged.elements);
+		applyStored(stored.elements);
 	};
 
 	channel.onmessage = (event: MessageEvent<unknown>) => {

@@ -111,9 +111,9 @@ export const saveScene = (
 			const stored = await requestToPromise<CanvasScene | undefined>(
 				store("scenes").get(boardId),
 			);
-			const merged = reconcileElements(
+			const merged = mergeElements(
 				elements,
-				toSceneElements(stored?.elements ?? []) as unknown as RemoteElements,
+				toSceneElements(stored?.elements ?? []),
 				appState,
 			);
 			const now = Date.now();
@@ -143,22 +143,25 @@ export const saveScene = (
 		});
 	});
 
-/** The stored elements merged into ours, after another tab saved. */
-export const mergeStoredScene = async (
+/** What another tab saved, with the images we don't have yet. */
+export const readStoredScene = async (
 	boardId: string,
-	elements: readonly OrderedExcalidrawElement[],
-	appState: AppState,
 	savedFiles: ReadonlySet<string>,
 ) => {
 	const scene = await readScene(boardId);
 	if (!scene) return null;
-	const merged = reconcileElements(
-		elements,
-		toSceneElements(scene.elements) as unknown as RemoteElements,
-		appState,
-	);
 	const missing = [...sceneFileIds([scene])].filter(
 		(id) => !savedFiles.has(id),
 	);
-	return { elements: merged, files: await loadFiles(missing) };
+	return {
+		elements: toSceneElements(scene.elements),
+		files: await loadFiles(missing),
+	};
 };
+
+/** Synchronous, so nothing can be drawn between the merge and its use. */
+export const mergeElements = (
+	local: readonly OrderedExcalidrawElement[],
+	stored: readonly OrderedExcalidrawElement[],
+	appState: AppState,
+) => reconcileElements(local, stored as unknown as RemoteElements, appState);
