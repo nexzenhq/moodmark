@@ -21,9 +21,11 @@ import {
 	setMediaItemsUnlocked,
 	toMediaItem,
 } from "@/lib/media/items";
+import { getBoards } from "@/lib/canvas/boards";
 import { withWriteLock } from "@/lib/write-lock";
 import type { Bookmark, MediaItem } from "@/types";
 import { base64ToBlob } from "./base64";
+import { importCanvases, parseCanvases, type CanvasExport } from "./canvases";
 import { BACKUP_EXPORT_TYPE, MEDIA_EXPORT_TYPE } from "./export";
 
 export type ImportKind = "bookmarks" | "media" | "backup";
@@ -35,6 +37,9 @@ export type ParsedImport = {
 	/** Base64 bytes of stored media items, by id. */
 	files: Record<string, string>;
 	tags: string[];
+	canvases: CanvasExport[];
+	/** Base64 bytes of images on canvas boards, by id. */
+	canvasFiles: Record<string, string>;
 	/** Entries that couldn't be used and will be skipped. */
 	broken: number;
 };
@@ -81,6 +86,11 @@ const parseFiles = (value: unknown): Record<string, string> => {
 	);
 };
 
+const NO_CANVASES: Pick<ParsedImport, "canvases" | "canvasFiles"> = {
+	canvases: [],
+	canvasFiles: {},
+};
+
 /** Throws when the file is none of the three kinds, or holds nothing usable. */
 export const parseImportFile = (value: unknown): ParsedImport => {
 	if (Array.isArray(value)) {
@@ -92,6 +102,7 @@ export const parseImportFile = (value: unknown): ParsedImport => {
 			media: [],
 			files: {},
 			tags: [],
+			...NO_CANVASES,
 			broken,
 		};
 	}
@@ -102,7 +113,15 @@ export const parseImportFile = (value: unknown): ParsedImport => {
 		const files = parseFiles(value.files);
 		const { media, broken } = parseMediaEntries(value.items, files);
 		if (media.length === 0) throw new Error("No valid images or videos found.");
-		return { kind: "media", bookmarks: [], media, files, tags: [], broken };
+		return {
+			kind: "media",
+			bookmarks: [],
+			media,
+			files,
+			tags: [],
+			...NO_CANVASES,
+			broken,
+		};
 	}
 
 	if (value.type === BACKUP_EXPORT_TYPE) {
@@ -114,18 +133,23 @@ export const parseImportFile = (value: unknown): ParsedImport => {
 		const tags = Array.isArray(value.tags)
 			? dedupeTags(value.tags.map((tag) => String(tag ?? "")))
 			: [];
+		const parsedCanvases = parseCanvases(value.canvases);
 		if (
 			parsedBookmarks.bookmarks.length === 0 &&
-			parsedMedia.media.length === 0
+			parsedMedia.media.length === 0 &&
+			parsedCanvases.canvases.length === 0
 		)
-			throw new Error("The backup holds no moodmarks or media.");
+			throw new Error("The backup holds no moodmarks, media or canvases.");
 		return {
 			kind: "backup",
 			bookmarks: parsedBookmarks.bookmarks,
 			media: parsedMedia.media,
 			files,
 			tags,
-			broken: parsedBookmarks.broken + parsedMedia.broken,
+			canvases: parsedCanvases.canvases,
+			canvasFiles: parseFiles(value.canvasFiles),
+			broken:
+				parsedBookmarks.broken + parsedMedia.broken + parsedCanvases.broken,
 		};
 	}
 
@@ -195,11 +219,13 @@ export const importTags = (tags: readonly string[]) =>
 export type ImportSelection = {
 	bookmarkIds: ReadonlySet<string>;
 	mediaIds: ReadonlySet<string>;
+	canvasIds: ReadonlySet<string>;
 };
 
 export type ImportSummary = {
 	bookmarks: number;
 	media: number;
+	canvases: number;
 	duplicates: number;
 	broken: number;
 };
@@ -209,18 +235,21 @@ export const applyImport = async (
 	parsed: ParsedImport,
 	selection: ImportSelection,
 ): Promise<ImportSummary> => {
-	const [existingBookmarks, existingMedia] = await Promise.all([
+	const [existingBookmarks, existingMedia, existingBoards] = await Promise.all([
 		getBookmarks(),
 		getMediaItems(),
+		getBoards(),
 	]);
 	const bookmarkIds = new Set(existingBookmarks.map(({ id }) => id));
 	const mediaIds = new Set(existingMedia.map(({ id }) => id));
+	const boardIds = new Set(existingBoards.map(({ id }) => id));
 	const duplicates =
 		parsed.bookmarks.filter(({ id }) => bookmarkIds.has(id)).length +
-		parsed.media.filter(({ id }) => mediaIds.has(id)).length;
+		parsed.media.filter(({ id }) => mediaIds.has(id)).length +
+		parsed.canvases.filter(({ board }) => boardIds.has(board.id)).length;
 
-	const anything = selection.bookmarkIds.size + selection.mediaIds.size > 0;
-	if (anything) await importTags(parsed.tags);
+	const anyTagged = selection.bookmarkIds.size + selection.mediaIds.size > 0;
+	if (anyTagged) await importTags(parsed.tags);
 
 	const bookmarks =
 		selection.bookmarkIds.size > 0
@@ -231,10 +260,19 @@ export const applyImport = async (
 		selection.mediaIds.size > 0
 			? await importMedia(parsed.media, parsed.files, selection.mediaIds)
 			: { imported: 0, broken: 0 };
+	const canvases =
+		selection.canvasIds.size > 0
+			? await importCanvases(
+					parsed.canvases,
+					parsed.canvasFiles,
+					selection.canvasIds,
+				)
+			: 0;
 
 	return {
 		bookmarks,
 		media: media.imported,
+		canvases,
 		duplicates,
 		broken: parsed.broken + media.broken,
 	};
@@ -243,12 +281,16 @@ export const applyImport = async (
 const plural = (count: number, one: string, many: string) =>
 	`${count} ${count === 1 ? one : many}`;
 
+const joinWords = (words: (string | false)[]) =>
+	[words.slice(0, -1).join(", "), words.at(-1)].filter(Boolean).join(" and ");
+
 /** "Imported 3 moodmarks and 2 images or videos. Skipped 1 duplicate." */
 export const describeImport = (summary: ImportSummary) => {
 	const added = [
 		summary.bookmarks > 0 && plural(summary.bookmarks, "moodmark", "moodmarks"),
 		summary.media > 0 &&
 			plural(summary.media, "image or video", "images & videos"),
+		summary.canvases > 0 && plural(summary.canvases, "canvas", "canvases"),
 	].filter(Boolean);
 	const skipped = [
 		summary.duplicates > 0 &&
@@ -259,7 +301,7 @@ export const describeImport = (summary: ImportSummary) => {
 
 	const first =
 		added.length > 0
-			? `Imported ${added.join(" and ")}.`
+			? `Imported ${joinWords(added)}.`
 			: "Nothing new imported.";
 	return skipped.length > 0
 		? `${first} Skipped ${skipped.join(" and ")}.`

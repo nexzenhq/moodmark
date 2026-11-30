@@ -9,11 +9,12 @@ import {
 	resetTagsToDefault,
 } from "@/lib/bookmarks/storage";
 import { keepKnownTagFilters } from "@/components/moodmarks/filters";
+import { clearBoards } from "@/lib/canvas/boards";
 import { clearMedia } from "@/lib/media/storage";
 import { setDefaultOpenTags } from "@/lib/preferences";
 import { SettingsSection } from "./settings-section";
 
-type PendingReset = "bookmarks" | "tags" | "media" | null;
+type PendingReset = "bookmarks" | "tags" | "media" | "canvases" | null;
 
 type DangerZoneSettingsProps = {
 	defaultTags: string[];
@@ -30,7 +31,7 @@ export const DangerZoneSettings = ({
 	return (
 		<SettingsSection
 			title="Start over"
-			description="Danger zone - Reset your moodmarks, media or tags back to a clean slate."
+			description="Danger zone - Reset your moodmarks, media, canvases or tags back to a clean slate."
 			note="These actions cannot be undone. Export first if you need a backup"
 			className="border-b-0"
 		>
@@ -87,6 +88,24 @@ export const DangerZoneSettings = ({
 							async () => {
 								await clearMedia();
 								toast.success("All images & videos deleted.");
+							},
+							setBusy,
+							setPendingReset,
+						)
+					}
+				/>
+				<ResetRow
+					title="Clear canvases"
+					description="Delete every canvas board. Your moodmarks and media stay."
+					armed={pendingReset === "canvases"}
+					busy={busy}
+					onArm={() => setPendingReset("canvases")}
+					onCancel={() => setPendingReset(null)}
+					onConfirm={() =>
+						void runReset(
+							async () => {
+								await clearBoards();
+								toast.success("All canvases deleted.");
 							},
 							setBusy,
 							setPendingReset,

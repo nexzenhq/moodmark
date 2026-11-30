@@ -10,12 +10,18 @@ import {
 	estimateExportSizes,
 } from "@/lib/backup/export";
 import { downloadBookmarksJson, getBookmarks } from "@/lib/bookmarks/storage";
+import { CANVAS_REVISION_KEY } from "@/lib/canvas/boards";
 import { formatBytes } from "@/lib/media/encode";
 import { MEDIA_KEY } from "@/lib/media/storage";
 import { openImportFile } from "@/stores/import";
 import { SettingsSection } from "./settings-section";
 
-const LIBRARY_STORAGE_KEYS = ["moodmark_bookmarks", "moodmark_tags", MEDIA_KEY];
+const LIBRARY_STORAGE_KEYS = [
+	"moodmark_bookmarks",
+	"moodmark_tags",
+	MEDIA_KEY,
+	CANVAS_REVISION_KEY,
+];
 
 type Busy = "media" | "backup" | null;
 type Sizes = { media: number; backup: number };
@@ -74,7 +80,7 @@ export const LibrarySettings = () => {
 	const handleExportBackup = () =>
 		void runExport("backup", async () => {
 			const counts = await downloadBackupExport();
-			return `Exported ${counts.bookmarks} moodmarks and ${counts.media} images & videos.`;
+			return `Exported ${counts.bookmarks} moodmarks, ${counts.media} images & videos and ${counts.canvases} canvases.`;
 		});
 
 	return (
@@ -121,7 +127,7 @@ export const LibrarySettings = () => {
 				<SettingsActionCard
 					icon={<Archive />}
 					title="Export everything"
-					description={`Moodmarks, media and tags. ${sizeNote(sizes?.backup)}`}
+					description={`Moodmarks, media, canvases and tags. ${sizeNote(sizes?.backup)}`}
 				>
 					<SettingsButton
 						raised

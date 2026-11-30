@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useStore } from "@nanostores/react";
-import { Film, ImageIcon } from "lucide-react";
+import { Film, ImageIcon, Shapes } from "lucide-react";
 import { toast } from "sonner";
 import { hostOf, mediaLabel } from "@/components/media/filters";
 import { SiteFavicon } from "@/components/moodmarks/site-favicon";
@@ -46,7 +46,14 @@ const toggleId = (current: Set<string>, id: string, checked: boolean) => {
 
 const ImportDialogContent = ({ draft }: { draft: ImportDraft }) => {
 	const open = useStore($importOpen);
-	const { bookmarks, media, existingIds, existingMediaIds } = draft;
+	const {
+		bookmarks,
+		media,
+		canvases,
+		existingIds,
+		existingMediaIds,
+		existingCanvasIds,
+	} = draft;
 	const isBackup = draft.kind === "backup";
 	const [busy, setBusy] = useState(false);
 
@@ -60,32 +67,52 @@ const ImportDialogContent = ({ draft }: { draft: ImportDraft }) => {
 			media.filter(({ id }) => !existingMediaIds.has(id)).map(({ id }) => id),
 		[media, existingMediaIds],
 	);
+	const availableCanvasIds = useMemo(
+		() =>
+			canvases
+				.map(({ board }) => board.id)
+				.filter((id) => !existingCanvasIds.has(id)),
+		[canvases, existingCanvasIds],
+	);
 	const [selectedBookmarkIds, setSelectedBookmarkIds] = useState(
 		() => new Set(availableBookmarkIds),
 	);
 	const [selectedMediaIds, setSelectedMediaIds] = useState(
 		() => new Set(availableMediaIds),
 	);
+	const [selectedCanvasIds, setSelectedCanvasIds] = useState(
+		() => new Set(availableCanvasIds),
+	);
 	// Backup files: whole sections can be left out.
 	const [includeBookmarks, setIncludeBookmarks] = useState(true);
 	const [includeMedia, setIncludeMedia] = useState(true);
+	const [includeCanvases, setIncludeCanvases] = useState(true);
 
 	const bookmarkSelection = includeBookmarks
 		? selectedBookmarkIds
 		: new Set<string>();
 	const mediaSelection = includeMedia ? selectedMediaIds : new Set<string>();
-	const selectedCount = bookmarkSelection.size + mediaSelection.size;
-	const availableCount = availableBookmarkIds.length + availableMediaIds.length;
-	const total = bookmarks.length + media.length;
+	const canvasSelection = includeCanvases
+		? selectedCanvasIds
+		: new Set<string>();
+	const selectedCount =
+		bookmarkSelection.size + mediaSelection.size + canvasSelection.size;
+	const availableCount =
+		availableBookmarkIds.length +
+		availableMediaIds.length +
+		availableCanvasIds.length;
+	const total = bookmarks.length + media.length + canvases.length;
 
 	const handleSelectAll = () => {
 		setSelectedBookmarkIds(new Set(availableBookmarkIds));
 		setSelectedMediaIds(new Set(availableMediaIds));
+		setSelectedCanvasIds(new Set(availableCanvasIds));
 	};
 
 	const handleClear = () => {
 		setSelectedBookmarkIds(new Set());
 		setSelectedMediaIds(new Set());
+		setSelectedCanvasIds(new Set());
 	};
 
 	const handleImport = async () => {
@@ -94,6 +121,7 @@ const ImportDialogContent = ({ draft }: { draft: ImportDraft }) => {
 			const summary = await applyImport(draft, {
 				bookmarkIds: bookmarkSelection,
 				mediaIds: mediaSelection,
+				canvasIds: canvasSelection,
 			});
 			setImportOpen(false);
 			toast.success(describeImport(summary));
@@ -133,6 +161,15 @@ const ImportDialogContent = ({ draft }: { draft: ImportDraft }) => {
 							disabled={media.length === 0}
 							onCheckedChange={setIncludeMedia}
 						/>
+						{canvases.length > 0 && (
+							<SectionToggle
+								label="Canvases"
+								count={availableCanvasIds.length}
+								checked={includeCanvases}
+								disabled={false}
+								onCheckedChange={setIncludeCanvases}
+							/>
+						)}
 					</div>
 				)}
 				<div className="flex items-center gap-2">
@@ -200,6 +237,28 @@ const ImportDialogContent = ({ draft }: { draft: ImportDraft }) => {
 										: hostOf(item.url) || hostOf(item.pageUrl) || item.url
 								}
 								tags={item.tags}
+							/>
+						))}
+						{canvases.length > 0 && (
+							<SectionHeading off={!includeCanvases}>Canvases</SectionHeading>
+						)}
+						{canvases.map(({ board, scene }) => (
+							<ImportRow
+								key={board.id}
+								duplicate={existingCanvasIds.has(board.id)}
+								sectionOff={!includeCanvases}
+								checked={selectedCanvasIds.has(board.id)}
+								onCheckedChange={(checked) =>
+									setSelectedCanvasIds((current) =>
+										toggleId(current, board.id, checked),
+									)
+								}
+								icon={
+									<Shapes className="size-4 shrink-0 text-muted-foreground" />
+								}
+								title={board.name}
+								subtitle={`${scene.elements.length} ${scene.elements.length === 1 ? "element" : "elements"}`}
+								tags={[]}
 							/>
 						))}
 					</div>
