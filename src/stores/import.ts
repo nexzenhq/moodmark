@@ -2,6 +2,7 @@ import { atom } from "nanostores";
 import { toast } from "sonner";
 import { parseImportFile, type ParsedImport } from "@/lib/backup/import";
 import { getBookmarks } from "@/lib/bookmarks/storage";
+import { getBoards } from "@/lib/canvas/boards";
 import { getMediaItems } from "@/lib/media/storage";
 
 export type ImportDraft = ParsedImport & {
@@ -9,6 +10,7 @@ export type ImportDraft = ParsedImport & {
 	id: number;
 	existingIds: Set<string>;
 	existingMediaIds: Set<string>;
+	existingCanvasIds: Set<string>;
 };
 
 /** Last parsed import file. Kept after closing so the dialog can animate out. */
@@ -32,15 +34,17 @@ export const openImportFile = async (file: File) => {
 
 	try {
 		const parsed = parseImportFile(JSON.parse(await file.text()));
-		const [bookmarks, media] = await Promise.all([
+		const [bookmarks, media, boards] = await Promise.all([
 			getBookmarks(),
 			getMediaItems(),
+			getBoards(),
 		]);
 		$importDraft.set({
 			...parsed,
 			id: ++lastDraftId,
 			existingIds: new Set(bookmarks.map(({ id }) => id)),
 			existingMediaIds: new Set(media.map(({ id }) => id)),
+			existingCanvasIds: new Set(boards.map(({ id }) => id)),
 		});
 		$importOpen.set(true);
 	} catch {

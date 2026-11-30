@@ -1,0 +1,99 @@
+/* Excalidraw's own controls. The nav and the context bar replace them; the
+   dialogs, context menu and text editor stay. Its API can't turn these off in
+   0.18.1. Left alone when `bridge.ts` can't connect, so there is always a
+   way to work. */
+.moodmark-canvas:not([data-native-ui]) .excalidraw {
+	.FixedSideContainer,
+	.App-bottom-bar,
+	.mobile-misc-tools-container,
+	.layer-ui__wrapper__footer,
+	.HintViewer,
+	.welcome-screen-center {
+		display: none !important;
+	}
+	.scroll-back-to-content {
+		bottom: 8.5rem;
+	}
+}
+
+/* Not offered: these would leave sites out, or have no place here. */
+.moodmark-canvas .excalidraw .context-menu {
+	li:is(
+		[data-testid="copyAsPng"],
+		[data-testid="copyAsSvg"],
+		[data-testid="addToLibrary"],
+		[data-testid="zenMode"],
+		[data-testid="viewMode"],
+		[data-testid="stats"],
+		[data-testid="copyElementLink"]
+	) {
+		display: none;
+	}
+}
+.moodmark-canvas[data-item-selected] .excalidraw .context-menu {
+	li:is(
+		[data-testid="cropEditor"],
+		[data-testid="flipHorizontal"],
+		[data-testid="flipVertical"]
+	) {
+		display: none;
+	}
+}
+
+.moodmark-canvas .excalidraw .context-menu hr {
+	border: 0;
+	border-top: 1px solid var(--button-gray-3);
+
+	/* As in the app's other menus; the theme's own is darker than the menu. */
+	.dark & {
+		border-top-color: rgb(209 207 192 / 18%);
+	}
+
+	/* Nothing is left between this one and the next. */
+	&:is(
+		:has(+ [data-testid="copyAsPng"] + [data-testid="copyAsSvg"] + hr),
+		:has(+ [data-testid="addToLibrary"] + hr)
+	) {
+		display: none;
+	}
+}
+.moodmark-canvas[data-item-selected]
+	.excalidraw
+	.context-menu
+	hr:is(
+		:has(+ [data-testid="cropEditor"] + hr),
+		:has(+ [data-testid="flipHorizontal"] + [data-testid="flipVertical"] + hr)
+	) {
+	display: none;
+}
+/* Only the popups are raised, never the canvas itself, which would draw over
+   the nav (z 50) and the sites' links (z 10). */
+.moodmark-canvas .excalidraw .popover:has(.context-menu) {
+	z-index: 60;
+}
+.moodmark-canvas .excalidraw :is(.excalidraw-hyperlinkContainer, .sidebar) {
+	z-index: 20;
+}
+
+.moodmark-canvas .excalidraw {
+	--color-primary: #f76f53;
+	--color-primary-darker: #e85f43;
+	--color-primary-darkest: #d9512f;
+	--color-primary-light: #fde0d9;
+	--color-selection: #f76f53;
+	--ui-font: var(--font-sans);
+}
+
+/* A site is being used: the canvas above it lets the pointer through. */
+.moodmark-canvas[data-interacting] .excalidraw,
+.moodmark-canvas[data-interacting] .excalidraw * {
+	pointer-events: none !important;
+}
+
+/* Excalidraw inverts its text editor in dark mode, which turned the app's
+   white selection black. A translucent color shows either way, and the text
+   keeps its own color. */
+.moodmark-canvas .excalidraw .excalidraw-wysiwyg::selection {
+	background-color: rgb(247 111 83 / 45%);
+	color: currentcolor;
+}

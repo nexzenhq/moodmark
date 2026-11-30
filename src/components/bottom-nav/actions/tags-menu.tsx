@@ -54,6 +54,8 @@ type TagFilterMenuProps = {
 	onToggleTag: (tag: string) => void;
 	onToggleFavouriteOnly: () => void;
 	onClear: () => void;
+	/** Which side of the button it opens on. */
+	side?: "top" | "bottom";
 };
 
 /** Tag and favourite filters in a nav popover. Each board passes its stores. */
@@ -65,6 +67,7 @@ export function TagFilterMenu({
 	onToggleTag,
 	onToggleFavouriteOnly,
 	onClear,
+	side = "top",
 }: TagFilterMenuProps) {
 	const [tags, setTags] = useState<string[]>([]);
 	const [tagQuery, setTagQuery] = useState("");
@@ -117,9 +120,9 @@ export function TagFilterMenu({
 				</NavButton>
 			</NavPopoverTrigger>
 			<NavPopoverContent
-				side="top"
+				side={side}
 				align="end"
-				sideOffset={15}
+				sideOffset={side === "top" ? 15 : 6}
 				className="-mr-1.5 w-[280px]"
 			>
 				<NavSearch

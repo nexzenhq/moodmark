@@ -1,0 +1,713 @@
+/**
+ * Runs one open board: joins Excalidraw, the layer under it, and storage.
+ * The nav, context bar and tray only see the `CanvasController` it returns.
+ */
+import {
+	CaptureUpdateAction,
+	newElementWith,
+	viewportCoordsToSceneCoords,
+} from "@excalidraw/excalidraw";
+import type { OrderedExcalidrawElement } from "@excalidraw/excalidraw/element/types";
+import type {
+	AppState,
+	BinaryFiles,
+	ExcalidrawImperativeAPI,
+	NormalizedZoomValue,
+} from "@excalidraw/excalidraw/types";
+import { toast } from "sonner";
+import type { CanvasBridge } from "@/lib/canvas/bridge";
+import type { CanvasController } from "@/lib/canvas/controller-types";
+import { readFile } from "@/lib/canvas/db";
+import { toElements } from "@/lib/canvas/elements";
+import { renderPng } from "@/lib/canvas/export-png";
+import {
+	boundsOf,
+	findFreeCenter,
+	layoutAround,
+	type Box,
+} from "@/lib/canvas/geometry";
+import {
+	intakeFromLibrary,
+	intakeImages,
+	intakeImageUrl,
+	type Intake,
+} from "@/lib/canvas/intake";
+import { toCanvasItemData, toCustomData } from "@/lib/canvas/item-data";
+import { chooseLiveSites, LIVE_PRIORITY } from "@/lib/canvas/live-sites";
+import { organizeElements } from "@/lib/canvas/organize";
+import {
+	mergeElements,
+	readStoredScene,
+	saveScene,
+	type SceneSnapshot,
+} from "@/lib/canvas/scene";
+import { captureSites } from "@/lib/canvas/site-capture";
+import { describeSelection, describeStyle } from "@/lib/canvas/selection";
+import type { Underlay, UnderlayItem } from "@/lib/canvas/underlay";
+import { fileDateStamp } from "@/lib/download";
+import { saveImageBlob } from "@/lib/media/save";
+import {
+	$canvasBoards,
+	$canvasInteractiveId,
+	$canvasLive,
+	$canvasLiveIds,
+	setCanvasInteractiveId,
+	setCanvasLiveIds,
+	syncCanvasEditor,
+} from "@/stores/canvas";
+
+const SAVE_DELAY_MS = 500;
+const HOVER_DELAY_MS = 300;
+/** Time for a site to finish its intro animations. */
+const SETTLE_MS = 1_500;
+const LEAVE_CAPTURE_MS = 250;
+const LIVE_CHECK_MS = 5_000;
+const MIN_ZOOM = 0.1;
+const MAX_ZOOM = 30;
+const CHANNEL_NAME = "moodmark-canvas";
+
+type ControllerOptions = {
+	boardId: string;
+	api: ExcalidrawImperativeAPI;
+	/** The canvas with the sites under it. */
+	root: HTMLElement;
+	/** Excalidraw's root element. */
+	container: HTMLElement;
+	bridge: CanvasBridge | null;
+	underlay: Underlay;
+	/** Files already stored, by id. */
+	savedFiles: Set<string>;
+	isDark: () => boolean;
+	onItems: (items: UnderlayItem[]) => void;
+	/** The board was deleted in another tab. */
+	onDeleted: () => void;
+};
+
+type Point = { clientX: number; clientY: number };
+
+export type CanvasSession = CanvasController & {
+	handleChange: (
+		elements: readonly OrderedExcalidrawElement[],
+		appState: AppState,
+		files: BinaryFiles,
+	) => void;
+	handleView: (scrollX: number, scrollY: number, zoom: number) => void;
+	handlePointerMove: (event: PointerEvent) => void;
+	handlePointerLeave: () => void;
+	handleSiteLoad: (event: Event) => void;
+	/** The single selected item, if that is all that's selected. */
+	getSelectedItemId: () => string | undefined;
+	destroy: () => void;
+};
+
+const plural = (count: number, word: string) =>
+	`${count} ${word}${count === 1 ? "" : "s"}`;
+
+export const createCanvasSession = ({
+	boardId,
+	api,
+	root,
+	container,
+	bridge,
+	underlay,
+	savedFiles,
+	isDark,
+	onItems,
+	onDeleted,
+}: ControllerOptions): CanvasSession => {
+	let destroyed = false;
+	let items: UnderlayItem[] = [];
+
+	// Saving
+
+	const channel = new BroadcastChannel(CHANNEL_NAME);
+	let saveTimer: ReturnType<typeof setTimeout> | undefined;
+	let saving: Promise<void> = Promise.resolve();
+	let lastSaved = "";
+	let saveFailed = false;
+
+	/** Merged only now: things may have been drawn while those were read. */
+	const applyStored = (stored: readonly OrderedExcalidrawElement[]) => {
+		if (destroyed) return;
+		api.updateScene({
+			elements: mergeElements(
+				api.getSceneElementsIncludingDeleted(),
+				stored,
+				api.getAppState(),
+			),
+			captureUpdate: CaptureUpdateAction.NEVER,
+		});
+	};
+
+	/** Changes when there is something to save: elements, view or grid. */
+	const fingerprint = (
+		elements: readonly OrderedExcalidrawElement[],
+		{ scrollX, scrollY, zoom, gridModeEnabled }: AppState,
+	) => {
+		let hash = 0;
+		for (const { version, versionNonce } of elements)
+			hash = (hash * 31 + version * 17 + versionNonce) | 0;
+		return [
+			elements.length,
+			hash,
+			scrollX,
+			scrollY,
+			zoom.value,
+			gridModeEnabled,
+		].join(" ");
+	};
+
+	/**
+	 * What to save, as of the last change. Excalidraw drops its scene when it
+	 * unmounts, so the save on leaving can't read it from there.
+	 */
+	let latest: SceneSnapshot | undefined;
+
+	const save = async (snapshot: SceneSnapshot) => {
+		const { elements, appState } = snapshot;
+		const state = fingerprint(elements, appState);
+		if (state === lastSaved) return;
+		try {
+			const result = await saveScene(boardId, snapshot);
+			if (result === "deleted") {
+				if (!destroyed) onDeleted();
+				return;
+			}
+			lastSaved = state;
+			saveFailed = false;
+			channel.postMessage(boardId);
+			if (result) applyStored(result);
+		} catch (cause) {
+			console.error("Could not save the board.", cause);
+			if (!saveFailed) toast.error("Could not save this board.");
+			saveFailed = true;
+		}
+	};
+
+	/** One save at a time; a newer one waits for the one running. */
+	const flush = () => {
+		clearTimeout(saveTimer);
+		saveTimer = undefined;
+		const snapshot = latest;
+		if (snapshot) saving = saving.then(() => save(snapshot));
+		return saving;
+	};
+
+	const scheduleSave = () => {
+		saveTimer ??= setTimeout(() => void flush(), SAVE_DELAY_MS);
+	};
+
+	const mergeFromOtherTab = async () => {
+		const stored = await readStoredScene(boardId, savedFiles);
+		if (!stored || destroyed) return;
+		if (stored.files.length > 0) {
+			for (const { id } of stored.files) savedFiles.add(id);
+			api.addFiles(stored.files);
+		}
+		applyStored(stored.elements);
+	};
+
+	channel.onmessage = (event: MessageEvent<unknown>) => {
+		if (event.data !== boardId) return;
+		void mergeFromOtherTab().catch((cause) =>
+			console.error("Could not read another tab's changes.", cause),
+		);
+	};
+
+	const handleVisibilityChange = () => {
+		if (document.hidden) void flush();
+	};
+	document.addEventListener("visibilitychange", handleVisibilityChange);
+	const handlePageHide = () => void flush();
+	window.addEventListener("pagehide", handlePageHide);
+
+	// Live sites
+
+	let live: ReadonlyMap<string, number> = new Map();
+	let hoveredId: string | undefined;
+	let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+	let hoverCandidate: string | undefined;
+	let liveFrame: number | undefined;
+
+	const priorityOf = (
+		{ id, data }: UnderlayItem,
+		visible: boolean,
+		selectedIds: AppState["selectedElementIds"],
+	) => {
+		if (data.kind !== "site") return LIVE_PRIORITY.none;
+		if ($canvasInteractiveId.get() === id) return LIVE_PRIORITY.interactive;
+		if (!visible || data.mode === "static") return LIVE_PRIORITY.none;
+		if (selectedIds[id]) return LIVE_PRIORITY.selected;
+		if (hoveredId === id) return LIVE_PRIORITY.hovered;
+		if (data.mode === "live") return LIVE_PRIORITY.pinned;
+		return $canvasLive.get() ? LIVE_PRIORITY.toggle : LIVE_PRIORITY.none;
+	};
+
+	const updateLive = () => {
+		liveFrame = undefined;
+		if (destroyed || document.hidden) return;
+		const { width, height, selectedElementIds } = api.getAppState();
+		const visible = underlay.getVisibleIds({ width, height });
+		// A site set to static unloads at once, rather than staying warm.
+		const states = items
+			.filter(
+				({ id, data }) =>
+					data.kind === "site" &&
+					(data.mode !== "static" || $canvasInteractiveId.get() === id),
+			)
+			.map((item) => ({
+				id: item.id,
+				visible: visible.has(item.id),
+				priority: priorityOf(item, visible.has(item.id), selectedElementIds),
+			}));
+		live = chooseLiveSites(states, live, Date.now());
+		publishLive();
+	};
+
+	const getSites = (ids: Iterable<string>) => {
+		const wanted = new Set(ids);
+		return items.flatMap(({ id, data }) =>
+			data.kind === "site" && wanted.has(id) ? [{ id, data }] : [],
+		);
+	};
+
+	const capture = (ids: Iterable<string>) =>
+		captureSites({ boardId, root, underlay, sites: getSites(ids) });
+
+	/** Sites kept a moment longer, so their last state can be captured. */
+	const leaving = new Set<string>();
+
+	const showLive = () =>
+		setCanvasLiveIds([...new Set([...live.keys(), ...leaving])].sort());
+
+	/** Shows what is live. A site no longer live is captured, then unloaded. */
+	const publishLive = () => {
+		const going = $canvasLiveIds
+			.get()
+			.filter((id) => !live.has(id) && !leaving.has(id));
+		for (const id of going) leaving.add(id);
+		showLive();
+		if (going.length === 0) return;
+		void capture(going).finally(() => {
+			for (const id of going) leaving.delete(id);
+			if (!destroyed) showLive();
+		});
+	};
+
+	/** After a site loads or is left, once it has settled. */
+	const captureTimers = new Map<string, ReturnType<typeof setTimeout>>();
+	const captureLater = (id: string, delay: number) => {
+		clearTimeout(captureTimers.get(id));
+		captureTimers.set(
+			id,
+			setTimeout(() => {
+				captureTimers.delete(id);
+				// Being used: it is captured when it is left.
+				if ($canvasInteractiveId.get() !== id) void capture([id]);
+			}, delay),
+		);
+	};
+
+	/** At most once a frame, however many things changed. */
+	const scheduleLive = () => {
+		liveFrame ??= requestAnimationFrame(updateLive);
+	};
+
+	const liveTimer = setInterval(scheduleLive, LIVE_CHECK_MS);
+	const stopLiveToggle = $canvasLive.listen((on) => {
+		// Turning it off unloads what only the toggle kept alive.
+		if (!on) live = new Map();
+		scheduleLive();
+	});
+
+	const setHoverCandidate = (id: string | undefined) => {
+		if (id === hoverCandidate) return;
+		hoverCandidate = id;
+		clearTimeout(hoverTimer);
+		hoverTimer = undefined;
+		if (hoveredId !== undefined) {
+			hoveredId = undefined;
+			scheduleLive();
+		}
+		if (id === undefined) return;
+		hoverTimer = setTimeout(() => {
+			hoveredId = id;
+			scheduleLive();
+		}, HOVER_DELAY_MS);
+	};
+
+	const toScene = ({ clientX, clientY }: Point) =>
+		viewportCoordsToSceneCoords({ clientX, clientY }, api.getAppState());
+
+	// Editing
+
+	const focus = () => container.focus({ preventScroll: true });
+
+	const viewCenter = (): Point => {
+		const { offsetLeft, offsetTop, width, height } = api.getAppState();
+		return { clientX: offsetLeft + width / 2, clientY: offsetTop + height / 2 };
+	};
+
+	const isInView = (box: Box) => {
+		const { scrollX, scrollY, zoom, width, height } = api.getAppState();
+		return (
+			box.x + scrollX >= 0 &&
+			box.y + scrollY >= 0 &&
+			(box.x + box.width + scrollX) * zoom.value <= width &&
+			(box.y + box.height + scrollY) * zoom.value <= height
+		);
+	};
+
+	const place = ({ items: added, files, failed }: Intake, point?: Point) => {
+		if (destroyed) return;
+		if (failed > 0)
+			toast.error(
+				`${plural(failed, "image")} couldn't be added to the canvas.`,
+			);
+		if (added.length === 0) return;
+		if (files.length > 0) {
+			for (const { id } of files) savedFiles.add(id);
+			api.addFiles(files);
+		}
+		const boxes = layoutAround(added, 0, 0);
+		const size = boundsOf(boxes) ?? { width: 0, height: 0 };
+		// Dropped things go where they were dropped; the rest find free space.
+		const center = point
+			? toScene(point)
+			: findFreeCenter(size, toScene(viewCenter()), api.getSceneElements());
+		const elements = toElements(
+			added,
+			boxes.map((box) => ({
+				...box,
+				x: box.x + center.x,
+				y: box.y + center.y,
+			})),
+		);
+		// Sites go under everything, so drawings stay on top of them.
+		const under = elements.filter(
+			({ customData }) => toCanvasItemData(customData) !== null,
+		);
+		const over = elements.filter(
+			({ customData }) => toCanvasItemData(customData) === null,
+		);
+		const current = api.getSceneElementsIncludingDeleted();
+		const lastItem = current.findLastIndex(
+			({ customData }) => toCanvasItemData(customData) !== null,
+		);
+		api.updateScene({
+			elements: [
+				...current.slice(0, lastItem + 1),
+				...under,
+				...current.slice(lastItem + 1),
+				...over,
+			],
+			appState: {
+				selectedElementIds: Object.fromEntries(
+					elements.map(({ id }) => [id, true as const]),
+				),
+			},
+			captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+		});
+		api.setActiveTool({ type: "selection" });
+		const block = {
+			...size,
+			x: center.x - size.width / 2,
+			y: center.y - size.height / 2,
+		};
+		if (point) focus();
+		else if (!isInView(block))
+			api.scrollToContent(elements, { animate: true, duration: 250 });
+	};
+
+	const setZoom = (value: number) => {
+		const appState = api.getAppState();
+		const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value));
+		// Keeps the middle of the view where it is.
+		const centerX = appState.width / 2;
+		const centerY = appState.height / 2;
+		const shift = 1 / zoom - 1 / appState.zoom.value;
+		api.updateScene({
+			appState: {
+				zoom: { value: zoom as NormalizedZoomValue },
+				scrollX: appState.scrollX + centerX * shift,
+				scrollY: appState.scrollY + centerY * shift,
+			},
+			captureUpdate: CaptureUpdateAction.NEVER,
+		});
+	};
+
+	const zoomToFit = () =>
+		api.scrollToContent(api.getSceneElements(), {
+			fitToViewport: true,
+			viewportZoomFactor: 0.8,
+			maxZoom: 1,
+			animate: true,
+			duration: 250,
+		});
+
+	const getSelectedItemId = () => {
+		const { ids, item } = describeSelection(
+			api.getSceneElements(),
+			api.getAppState(),
+		);
+		return item ? ids[0] : undefined;
+	};
+
+	const interact = (id: string) => {
+		const item = items.find((candidate) => candidate.id === id);
+		if (!item || item.data.kind === "linked-image") return;
+		const { data } = item;
+		if (data.kind === "video" && !data.url) {
+			if (data.pageUrl) window.open(data.pageUrl, "_blank", "noopener");
+			return;
+		}
+		setHoverCandidate(undefined);
+		setCanvasInteractiveId(id);
+		updateLive();
+	};
+
+	const stopInteracting = () => {
+		const id = $canvasInteractiveId.get();
+		if (!id) return;
+		setCanvasInteractiveId("");
+		captureLater(id, LEAVE_CAPTURE_MS);
+		focus();
+		scheduleLive();
+	};
+
+	// Export
+
+	const renderExport = () => {
+		const appState = api.getAppState();
+		const all = api.getSceneElements();
+		const selected = all.filter(
+			(element) =>
+				appState.selectedElementIds[element.id] ||
+				(element.type === "text" &&
+					element.containerId !== null &&
+					appState.selectedElementIds[element.containerId]) ||
+				(element.frameId !== null &&
+					appState.selectedElementIds[element.frameId]),
+		);
+		const elements = selected.length > 0 ? selected : all;
+		if (elements.length === 0) return null;
+		const board = $canvasBoards.get().find(({ id }) => id === boardId);
+		return renderPng({
+			elements,
+			files: api.getFiles(),
+			background: board?.background ?? "#ffffff",
+			dark: isDark(),
+		});
+	};
+
+	const withExport = async (
+		task: (png: Promise<Blob>) => Promise<void>,
+		done: string,
+	) => {
+		const png = renderExport();
+		if (!png) {
+			toast.error("There is nothing on this board yet.");
+			return;
+		}
+		const toastId = toast.loading("Drawing the picture…");
+		try {
+			await task(png);
+			toast.success(done, { id: toastId });
+		} catch (cause) {
+			console.error("Could not export the board.", cause);
+			toast.error("Could not export the board.", { id: toastId });
+		}
+	};
+
+	const downloadPng = async (png: Blob) => {
+		const board = $canvasBoards.get().find(({ id }) => id === boardId);
+		const name = (board?.name ?? "board").replace(/[^\p{L}\p{N}]+/gu, "_");
+		const url = URL.createObjectURL(png);
+		const anchor = document.createElement("a");
+		anchor.href = url;
+		anchor.download = `moodmark_${fileDateStamp()}_${name}.png`;
+		anchor.click();
+		setTimeout(() => URL.revokeObjectURL(url), 0);
+	};
+
+	return {
+		boardId,
+		focus,
+		setTool: (type) => {
+			api.setActiveTool({ type, locked: api.getAppState().activeTool.locked });
+			focus();
+		},
+		toggleToolLock: () => {
+			const { activeTool } = api.getAppState();
+			if (activeTool.type === "custom") return;
+			api.setActiveTool({ type: activeTool.type, locked: !activeTool.locked });
+			focus();
+		},
+		run: (name, value) => {
+			bridge?.run(name, value);
+		},
+		zoomBy: (factor) => setZoom(api.getAppState().zoom.value * factor),
+		resetZoom: () => setZoom(1),
+		zoomToFit: () => {
+			zoomToFit();
+			focus();
+		},
+		toggleGrid: () => {
+			api.updateScene({
+				appState: { gridModeEnabled: !api.getAppState().gridModeEnabled },
+				captureUpdate: CaptureUpdateAction.NEVER,
+			});
+		},
+		openHelp: () => {
+			api.updateScene({ appState: { openDialog: { name: "help" } } });
+		},
+		addItems: async (kind, ids, point) => {
+			place(await intakeFromLibrary(kind, ids), point);
+		},
+		fill: async (siteIds, mediaIds) => {
+			const sites = await intakeFromLibrary("site", siteIds);
+			const media = await intakeFromLibrary("media", mediaIds);
+			place({
+				items: [...sites.items, ...media.items],
+				files: media.files,
+				failed: media.failed,
+			});
+			zoomToFit();
+		},
+		addImages: async (blobs, point) => {
+			place(await intakeImages(blobs), point);
+		},
+		addImageUrl: async (url, point) => {
+			// Placed where it was dropped, wherever the view is once it loads.
+			const { x, y } = toScene(point);
+			const toastId = toast.loading("Adding the image…");
+			try {
+				const intake = await intakeImageUrl(url);
+				toast.dismiss(toastId);
+				const { scrollX, scrollY, zoom, offsetLeft, offsetTop } =
+					api.getAppState();
+				place(intake, {
+					clientX: (x + scrollX) * zoom.value + offsetLeft,
+					clientY: (y + scrollY) * zoom.value + offsetTop,
+				});
+			} catch (cause) {
+				console.warn("Could not add a dragged image.", cause);
+				toast.error("That image couldn't be added.", { id: toastId });
+			}
+		},
+		updateSite: (id, change) => {
+			api.updateScene({
+				elements: api.getSceneElementsIncludingDeleted().map((element) => {
+					if (element.id !== id) return element;
+					const data = toCanvasItemData(element.customData);
+					if (data?.kind !== "site") return element;
+					return newElementWith(element, {
+						customData: {
+							...element.customData,
+							...toCustomData({ ...data, ...change }),
+						},
+					});
+				}),
+				captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+			});
+		},
+		interact,
+		stopInteracting,
+		organize: () => {
+			const { selectedElementIds } = api.getAppState();
+			const selectedIds = new Set(
+				Object.keys(selectedElementIds).filter((id) => selectedElementIds[id]),
+			);
+			const elements = api.getSceneElementsIncludingDeleted();
+			// One selected thing has nothing to line up with: tidy the board.
+			const moves = organizeElements(
+				elements,
+				selectedIds.size > 1 ? selectedIds : new Set(),
+			);
+			if (moves.size > 0)
+				api.updateScene({
+					elements: elements.map((element) => {
+						const move = moves.get(element.id);
+						return move ? newElementWith(element, move) : element;
+					}),
+					captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+				});
+		},
+		saveImageToMedia: async (fileId) => {
+			try {
+				const file = await readFile(fileId);
+				if (!file) throw new Error("The image's bytes are missing.");
+				await saveImageBlob(file.blob, {});
+				toast.success("Saved to Images & Videos.");
+			} catch (cause) {
+				console.error("Could not save the image.", cause);
+				toast.error("Could not save the image.");
+			}
+		},
+		exportPng: () =>
+			withExport(async (png) => downloadPng(await png), "Board exported."),
+		copyPng: () =>
+			withExport(
+				// The promise goes straight in, while the click still counts.
+				(png) =>
+					navigator.clipboard.write([new ClipboardItem({ "image/png": png })]),
+				"Board copied as an image.",
+			),
+		flush,
+		handleChange: (elements, appState, files) => {
+			latest = { elements, appState, files, savedFiles };
+			const changed = underlay.setElements(elements);
+			if (changed) {
+				items = changed;
+				onItems(changed);
+				const interactiveId = $canvasInteractiveId.get();
+				if (interactiveId && !changed.some(({ id }) => id === interactiveId))
+					stopInteracting();
+			}
+			syncCanvasEditor({
+				tool: appState.activeTool.type,
+				toolLocked: appState.activeTool.locked,
+				zoom: appState.zoom.value,
+				grid: appState.gridModeEnabled,
+				empty: elements.every(({ isDeleted }) => isDeleted),
+				history: bridge?.getHistory() ?? { canUndo: false, canRedo: false },
+				selection: describeSelection(elements, appState),
+				style: describeStyle(elements, appState),
+			});
+			scheduleLive();
+			scheduleSave();
+		},
+		handleView: (scrollX, scrollY, zoom) => {
+			underlay.setView({ scrollX, scrollY, zoom });
+			scheduleLive();
+		},
+		handlePointerMove: (event) => {
+			// Dragging or drawing over a site is not a wish to see it live.
+			if (event.buttons !== 0) {
+				setHoverCandidate(undefined);
+				return;
+			}
+			const { x, y } = toScene(event);
+			setHoverCandidate(underlay.getItemAt(x, y));
+		},
+		handleSiteLoad: ({ target }) => {
+			if (!(target instanceof HTMLIFrameElement)) return;
+			const id =
+				target.closest<HTMLElement>("[data-canvas-item]")?.dataset.canvasItem;
+			if (id) captureLater(id, SETTLE_MS);
+		},
+		handlePointerLeave: () => setHoverCandidate(undefined),
+		getSelectedItemId,
+		destroy: () => {
+			void flush().finally(() => channel.close());
+			destroyed = true;
+			clearInterval(liveTimer);
+			clearTimeout(hoverTimer);
+			for (const timer of captureTimers.values()) clearTimeout(timer);
+			if (liveFrame !== undefined) cancelAnimationFrame(liveFrame);
+			stopLiveToggle();
+			document.removeEventListener("visibilitychange", handleVisibilityChange);
+			window.removeEventListener("pagehide", handlePageHide);
+		},
+	};
+};

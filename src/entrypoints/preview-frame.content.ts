@@ -6,15 +6,18 @@ import {
 	type FrameAnalyzeReply,
 } from "@/lib/analysis/messages";
 import {
+	CANVAS_EXIT_MESSAGE,
+	CANVAS_FRAME_NAME,
 	PREVIEW_FRAME_CSS,
 	PREVIEW_FRAME_NAME,
 } from "@/lib/bookmarks/preview-frame";
 
 /**
  * Styles the site shown in the edit view's live preview, and passes its
- * design analysis requests to the background. Extension pages can't inject
+ * design analysis requests to the background. Also lets Escape leave a live
+ * site on a canvas. Extension pages can't inject
  * into their own iframes without the webNavigation permission, so this runs
- * in every frame and returns at once unless it is that preview: the named
+ * in every frame and returns at once unless it is one of those: a named
  * iframe, directly inside this extension's page.
  */
 export default defineContentScript({
@@ -22,9 +25,25 @@ export default defineContentScript({
 	allFrames: true,
 	runAt: "document_start",
 	main() {
-		if (window.top === window || window.name !== PREVIEW_FRAME_NAME) return;
+		if (window.top === window) return;
+		const isPreview = window.name === PREVIEW_FRAME_NAME;
+		const isCanvasSite = window.name === CANVAS_FRAME_NAME;
+		if (!isPreview && !isCanvasSite) return;
 		const extensionOrigin = new URL(browser.runtime.getURL("/")).origin;
-		if (location.ancestorOrigins?.[0] !== extensionOrigin) return;
+		// Firefox has no `ancestorOrigins`; the target origin below still keeps
+		// the message from reaching anyone else.
+		const parentOrigin = location.ancestorOrigins?.[0];
+		if (parentOrigin !== undefined && parentOrigin !== extensionOrigin) return;
+
+		if (isCanvasSite) {
+			// Keys pressed in a site never reach the canvas, so it is told.
+			window.addEventListener("keydown", (event) => {
+				if (event.key !== "Escape" || event.defaultPrevented) return;
+				window.parent.postMessage(CANVAS_EXIT_MESSAGE, extensionOrigin);
+			});
+			return;
+		}
+		if (parentOrigin === undefined) return;
 
 		const style = document.createElement("style");
 		style.textContent = PREVIEW_FRAME_CSS;

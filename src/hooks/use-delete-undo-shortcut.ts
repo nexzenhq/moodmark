@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { hasPendingDeleteUndo, undoLastDelete } from "@/lib/undo";
 import { isMac } from "@/lib/platform";
 
-const isEditableTarget = (target: EventTarget | null) => {
+export const isEditableTarget = (target: EventTarget | null) => {
 	if (!(target instanceof HTMLElement)) return false;
 	if (target.isContentEditable) return true;
 	const tag = target.tagName;
@@ -16,6 +16,8 @@ export const useDeleteUndoShortcut = () => {
 			const modifier = isMac ? event.metaKey : event.ctrlKey;
 			if (event.key !== "z" && event.key !== "Z") return;
 			if (!modifier || event.shiftKey || event.altKey) return;
+			// The canvas undoes its own edits; one press must not undo both.
+			if (event.defaultPrevented) return;
 			if (
 				isEditableTarget(event.target) ||
 				isEditableTarget(document.activeElement)
