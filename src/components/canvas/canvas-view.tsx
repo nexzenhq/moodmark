@@ -25,10 +25,10 @@ import {
 
 type Loaded = { boardId: string; scene: LoadedScene };
 
-const loadBoard = async (boardId: string) => {
+const loadBoard = async (boardId: string, isCurrent: () => boolean) => {
 	const scene = await loadScene(boardId);
 	const elementIds = new Set(scene.elements.map(({ id }) => id));
-	await loadSitePictures(boardId, elementIds);
+	await loadSitePictures(boardId, elementIds, isCurrent);
 	return scene;
 };
 
@@ -44,10 +44,11 @@ const CanvasView = () => {
 	useEffect(() => {
 		latestBoardRef.current = boardId;
 		if (!boardId) return;
-		void Promise.all([loadBoard(boardId), loadSiteShots()])
+		const isCurrent = () => latestBoardRef.current === boardId;
+		void Promise.all([loadBoard(boardId, isCurrent), loadSiteShots()])
 			.then(([scene]) => {
 				// Another board was opened while this one was read.
-				if (latestBoardRef.current === boardId) setLoaded({ boardId, scene });
+				if (isCurrent()) setLoaded({ boardId, scene });
 			})
 			.catch((cause) => {
 				console.error("Could not load the board.", cause);

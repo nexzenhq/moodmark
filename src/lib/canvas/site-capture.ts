@@ -43,6 +43,14 @@ const OCCLUDERS = [
 	"[data-canvas-exit]",
 ].join(",");
 
+/** Dialogs dim the whole page, so there is nothing to cut out. */
+const isPageCovered = () =>
+	document.querySelector(
+		"[data-slot='dialog-overlay'], [data-slot='drawer-overlay'], .excalidraw .Modal",
+	) !== null;
+
+const canCapture = () => !document.hidden && !isPageCovered();
+
 export type CapturableSite = { id: string; data: CanvasSiteData };
 
 let lastCaptureAt = 0;
@@ -178,20 +186,22 @@ const captureNow = async ({
 				isShowingSite(root, id)
 			);
 		});
-	if (document.hidden || getShown().length === 0) return;
+	if (!canCapture() || getShown().length === 0) return;
 	const gap = MIN_CAPTURE_GAP_MS - (Date.now() - lastCaptureAt);
 	if (gap > 0) await wait(gap);
 	const shown = getShown().flatMap((site) => {
 		const placed = underlay.getPlacement(site.id);
 		return placed ? [{ site, placed }] : [];
 	});
-	if (document.hidden || !root.isConnected || shown.length === 0) return;
+	if (!canCapture() || !root.isConnected || shown.length === 0) return;
 
 	const view = underlay.getView();
 	lastCaptureAt = Date.now();
 	const image = await captureTab();
 	if (!image) return;
 	try {
+		// One may have opened while the tab was captured.
+		if (!canCapture()) return;
 		for (const { site, placed } of shown) {
 			// Moved meanwhile: the cut-out would be of the wrong place.
 			if (underlay.getView() !== view) return;

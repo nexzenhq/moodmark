@@ -72,6 +72,8 @@ const notify = () => {
 export const loadSitePictures = async (
 	boardId: string,
 	elementIds: ReadonlySet<string>,
+	/** False once another board was opened; its pictures stay as they are. */
+	isCurrent: () => boolean,
 ) => {
 	try {
 		const store = await getStore("readwrite");
@@ -79,6 +81,7 @@ export const loadSitePictures = async (
 		const records = await requestToPromise<PictureRecord[]>(
 			store.getAll(IDBKeyRange.bound(prefix, `${prefix}￿`)),
 		);
+		if (!isCurrent()) return;
 		for (const key of pictures.keys()) forget(key);
 		openBoardId = boardId;
 		for (const record of records) {
@@ -88,7 +91,7 @@ export const loadSitePictures = async (
 		}
 		notify();
 	} catch (cause) {
-		openBoardId = boardId;
+		if (isCurrent()) openBoardId = boardId;
 		console.error("Could not read the sites' pictures.", cause);
 	}
 };
