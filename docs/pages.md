@@ -39,6 +39,7 @@ export default IdeasPage;
 | `default`     | no       | Startup page. Only one page may set this.                            |
 | `keepMounted` | no       | Keep mounted after first visit. Use only if unmounting is expensive. |
 | `showInMenu`  | no       | Defaults to `true`.                                                  |
+| `layout`      | no       | `"full"` fills the window, with no padding or scrolling.             |
 
 A new icon name also needs a mapping in `PAGE_ICONS` in `src/components/bottom-nav/page-menu.tsx`.
 
