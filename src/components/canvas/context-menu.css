@@ -11,6 +11,25 @@
 	);
 	backdrop-filter: blur(32px);
 
+	/* Excalidraw lists these the other way round, and takes no order. */
+	display: flex;
+	flex-direction: column;
+	[data-testid="bringForward"] {
+		order: 1;
+	}
+	[data-testid="sendBackward"] {
+		order: 2;
+	}
+	[data-testid="bringToFront"] {
+		order: 3;
+	}
+	[data-testid="sendToBack"] {
+		order: 4;
+	}
+	[data-testid="bringToFront"] ~ * {
+		order: 5;
+	}
+
 	.context-menu-item {
 		display: grid;
 		grid-template-columns: auto 1fr auto;

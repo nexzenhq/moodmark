@@ -32,10 +32,10 @@ type ArrangeAction = {
 };
 
 const LAYERS: ArrangeAction[] = [
-	{ name: "sendToBack", label: "Send to back", icon: ArrowDownToLine },
-	{ name: "sendBackward", label: "Send backward", icon: ChevronDown },
 	{ name: "bringForward", label: "Bring forward", icon: ChevronUp },
+	{ name: "sendBackward", label: "Send backward", icon: ChevronDown },
 	{ name: "bringToFront", label: "Bring to front", icon: ArrowUpToLine },
+	{ name: "sendToBack", label: "Send to back", icon: ArrowDownToLine },
 ];
 
 const ALIGNMENTS: ArrangeAction[] = [
