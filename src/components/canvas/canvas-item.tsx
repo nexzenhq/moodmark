@@ -62,14 +62,25 @@ export const CanvasItem = memo(function CanvasItem({
 const hostOf = (url: string) =>
 	URL.canParse(url) ? new URL(url).hostname : url;
 
+/** The address as people write it: no protocol, no closing slash. */
+const shortUrl = (url: string) =>
+	url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
+
 const SiteItem = ({ data, live }: { data: CanvasSiteData; live: boolean }) => {
 	const { url, title, siteWidth } = data;
+	const hasShot = useSiteShot(url, siteShotLayout(siteWidth)) !== undefined;
 	return (
 		<>
 			<SitePicture data={data} />
 			{/* Keyed by address: another site never shows through a used iframe. */}
 			{live && (
-				<LiveSite key={url} url={url} title={title} siteWidth={siteWidth} />
+				<LiveSite
+					key={url}
+					url={url}
+					title={title}
+					siteWidth={siteWidth}
+					hasShot={hasShot}
+				/>
 			)}
 		</>
 	);
@@ -114,9 +125,15 @@ const SitePicture = ({ data }: { data: CanvasSiteData }) => {
 	);
 };
 
-type LiveSiteProps = { url: string; title: string; siteWidth: number };
+type LiveSiteProps = {
+	url: string;
+	title: string;
+	siteWidth: number;
+	/** Its screenshot stays in view while it loads. */
+	hasShot: boolean;
+};
 
-const LiveSite = ({ url, title, siteWidth }: LiveSiteProps) => {
+const LiveSite = ({ url, title, siteWidth, hasShot }: LiveSiteProps) => {
 	const [status, setStatus] = useState<"loading" | "loaded" | "failed">(
 		"loading",
 	);
@@ -147,7 +164,13 @@ const LiveSite = ({ url, title, siteWidth }: LiveSiteProps) => {
 					status !== "loaded" && "opacity-0",
 				)}
 			/>
-			{status === "loading" && (
+			{status === "loading" && !hasShot && (
+				<SiteLoading
+					caption={shortUrl(url)}
+					className="absolute inset-0 bg-muted p-4"
+				/>
+			)}
+			{status === "loading" && hasShot && (
 				<span className="absolute inset-x-0 top-0 h-1 animate-pulse bg-[#F76F53]" />
 			)}
 			{status === "failed" && (

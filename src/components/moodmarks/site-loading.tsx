@@ -7,6 +7,8 @@ type SiteLoadingProps = {
 	/** The site never loaded: show the error and, with `onRetry`, a retry button. */
 	failed?: boolean;
 	onRetry?: () => void;
+	/** The shimmering text under Moody. */
+	caption?: string;
 	className?: string;
 };
 
@@ -20,6 +22,7 @@ type SiteLoadingProps = {
 export const SiteLoading = ({
 	failed = false,
 	onRetry,
+	caption = "grabbing the site for you...",
 	className,
 }: SiteLoadingProps) => (
 	<div
@@ -51,8 +54,8 @@ export const SiteLoading = ({
 			</>
 		) : (
 			// A light band in a wider gradient, swept left to right across the text.
-			<p className="bg-[linear-gradient(110deg,var(--muted-foreground)_40%,var(--foreground)_50%,var(--muted-foreground)_60%)] bg-[length:250%_100%] bg-clip-text text-sm text-transparent motion-safe:animate-caption-sweep">
-				grabbing the site for you...
+			<p className="max-w-full truncate bg-[linear-gradient(110deg,var(--muted-foreground)_40%,var(--foreground)_50%,var(--muted-foreground)_60%)] bg-[length:250%_100%] bg-clip-text text-sm text-transparent motion-safe:animate-caption-sweep">
+				{caption}
 			</p>
 		)}
 	</div>
