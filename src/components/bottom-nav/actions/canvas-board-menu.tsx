@@ -61,6 +61,10 @@ import type { CanvasBoard } from "@/types/canvas";
 /** Submenus end level with their menu, clear of the nav under it. */
 const ABOVE_NAV = { top: 24, right: 24, bottom: 79, left: 24 };
 
+/** 4px, with no track. Firefox can't size one, so it gets its own thin one. */
+const THIN_SCROLLBAR =
+	"[&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#D1CFC0]/25 [&::-webkit-scrollbar-track]:bg-transparent supports-[-moz-appearance:none]:[scrollbar-width:thin]";
+
 type TagGroup = { tag: string; siteIds: string[]; mediaIds: string[] };
 
 const getTagGroups = async (): Promise<TagGroup[]> => {
@@ -160,7 +164,7 @@ export const CanvasBoardMenu = () => {
 					onCloseAutoFocus={handleCanvasMenuClose}
 					className="w-60"
 				>
-					<div className="max-h-[40svh] overflow-y-auto">
+					<div className={cn("max-h-[40svh] overflow-y-auto", THIN_SCROLLBAR)}>
 						<NavDropdownAnimatedRadioGroup
 							value={boardId}
 							onValueChange={openCanvasBoard}
@@ -186,7 +190,12 @@ export const CanvasBoardMenu = () => {
 							<NavDropdownPortal>
 								<NavDropdownSubContent collisionPadding={ABOVE_NAV}>
 									{/* Scrolls inside the padding, so the edges always keep their spacing. */}
-									<div className="max-h-[min(50svh,calc(var(--radix-dropdown-menu-content-available-height)-1.5rem))] overflow-y-auto">
+									<div
+										className={cn(
+											"max-h-[min(50svh,calc(var(--radix-dropdown-menu-content-available-height)-1.5rem))] overflow-y-auto",
+											THIN_SCROLLBAR,
+										)}
+									>
 										{tagGroups.map((group) => (
 											<NavDropdownItem
 												key={group.tag}
