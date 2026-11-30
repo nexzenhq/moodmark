@@ -63,3 +63,11 @@
 .moodmark-canvas[data-interacting] .excalidraw * {
 	pointer-events: none !important;
 }
+
+/* Excalidraw inverts its text editor in dark mode, which turned the app's
+   white selection black. A translucent color shows either way, and the text
+   keeps its own color. */
+.moodmark-canvas .excalidraw .excalidraw-wysiwyg::selection {
+	background-color: rgb(247 111 83 / 45%);
+	color: currentcolor;
+}
