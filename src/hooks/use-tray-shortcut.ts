@@ -6,10 +6,14 @@ import {
 	setCanvasTrayOpen,
 } from "@/stores/canvas";
 
-/** Menus and dialogs use letters themselves, e.g. to jump to an item. */
+/**
+ * Menus and dialogs use letters themselves, e.g. to jump to an item.
+ * Excalidraw's right-click menu leaves the focus on the canvas.
+ */
 const isInOverlay = (target: EventTarget | null) =>
-	target instanceof Element &&
-	target.closest("[role='menu'], [role='dialog']") !== null;
+	document.querySelector(".moodmark-canvas .context-menu") !== null ||
+	(target instanceof Element &&
+		target.closest("[role='menu'], [role='dialog']") !== null);
 
 /** Shift+I opens and closes the tray, except while typing. */
 export const useTrayShortcut = () => {
