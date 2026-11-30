@@ -1,6 +1,7 @@
 import { useEffect, useState, type DragEvent } from "react";
 import { useStore } from "@nanostores/react";
 import { Film, ImagePlus, Plus, X } from "lucide-react";
+import { TagFilterMenu } from "@/components/bottom-nav/actions/tags-menu";
 import { Noise } from "@/components/bottom-nav/base/noise";
 import { NavButton } from "@/components/bottom-nav/base/nav-button";
 import {
@@ -9,6 +10,10 @@ import {
 } from "@/components/bottom-nav/base/nav-radio-group";
 import { NavSearch } from "@/components/bottom-nav/base/nav-search";
 import { BarButton } from "@/components/canvas/bar-button";
+import {
+	keepKnownTagFilters,
+	matchesSelectedTags,
+} from "@/components/moodmarks/filters";
 import { SiteFavicon } from "@/components/moodmarks/site-favicon";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useMediaSrc } from "@/hooks/use-media-src";
@@ -16,7 +21,7 @@ import { useNearViewport } from "@/hooks/use-near-viewport";
 import { useSiteShot } from "@/hooks/use-site-shot";
 import { useStorageChange } from "@/hooks/use-storage-change";
 import { getSiteShotSrc } from "@/lib/bookmarks/site-shots";
-import { getBookmarks } from "@/lib/bookmarks/storage";
+import { getBookmarks, getTags } from "@/lib/bookmarks/storage";
 import { setCanvasDrag } from "@/lib/canvas/drag";
 import {
 	matchesTraySearch,
@@ -34,7 +39,7 @@ import {
 } from "@/stores/canvas";
 import type { Bookmark, MediaItem } from "@/types";
 
-const LIBRARY_KEYS = ["moodmark_bookmarks", MEDIA_KEY];
+const LIBRARY_KEYS = ["moodmark_bookmarks", "moodmark_tags", MEDIA_KEY];
 
 /** Saved moodmarks and media, to drag or click onto the canvas. */
 export const CanvasTray = () => {
@@ -47,21 +52,42 @@ const TrayPanel = () => {
 	const [entries, setEntries] = useState<TrayEntry[]>([]);
 	const [tab, setTab] = useState<TrayTab>("site");
 	const [query, setQuery] = useState("");
+	const [selectedTags, setSelectedTags] = useState<string[]>([]);
+	const [favouriteOnly, setFavouriteOnly] = useState(false);
 
 	const refresh = () => {
-		void Promise.all([getBookmarks(), getMediaItems()])
-			.then(([bookmarks, media]) =>
-				setEntries([...bookmarks.map(toSiteEntry), ...media.map(toMediaEntry)]),
-			)
+		void Promise.all([getBookmarks(), getMediaItems(), getTags()])
+			.then(([bookmarks, media, tags]) => {
+				setEntries([...bookmarks.map(toSiteEntry), ...media.map(toMediaEntry)]);
+				// A renamed or deleted tag must not stay on as a filter.
+				setSelectedTags((current) => keepKnownTagFilters(current, tags));
+			})
 			.catch((cause) => console.error("Could not read the library.", cause));
 	};
 	useEffect(refresh, []);
 	useStorageChange(LIBRARY_KEYS, refresh);
 
 	const shown = entries.filter(
-		(entry) => entry.kind === tab && matchesTraySearch(entry, query),
+		(entry) =>
+			entry.kind === tab &&
+			(!favouriteOnly || entry.favourite) &&
+			matchesSelectedTags(entry, selectedTags) &&
+			matchesTraySearch(entry, query),
 	);
+	const filtered =
+		query.trim() !== "" || selectedTags.length > 0 || favouriteOnly;
 	const noun = tab === "site" ? "moodmarks" : "images & videos";
+
+	const handleToggleTag = (tag: string) =>
+		setSelectedTags((current) =>
+			current.includes(tag)
+				? current.filter((item) => item !== tag)
+				: [...current, tag],
+		);
+	const handleClearFilters = () => {
+		setSelectedTags([]);
+		setFavouriteOnly(false);
+	};
 
 	const handleClose = () => {
 		setCanvasTrayOpen(false);
@@ -100,18 +126,28 @@ const TrayPanel = () => {
 					<NavRadioGroupItem value="media">Media</NavRadioGroupItem>
 				</NavRadioGroup>
 			</div>
-			<div className="flex h-8 shrink-0">
+			<div className="flex h-8 shrink-0 gap-2">
 				<NavSearch
 					value={query}
 					onChange={setQuery}
-					placeholder="Search titles and tags..."
+					placeholder="Search..."
 					className="max-w-full min-w-0"
+				/>
+				<TagFilterMenu
+					side="bottom"
+					itemsLabel={noun}
+					selectedTags={selectedTags}
+					favouriteOnly={favouriteOnly}
+					clearIncludesFavourites
+					onToggleTag={handleToggleTag}
+					onToggleFavouriteOnly={() => setFavouriteOnly((only) => !only)}
+					onClear={handleClearFilters}
 				/>
 			</div>
 			<ScrollArea className="min-h-0 flex-1">
 				{shown.length === 0 ? (
 					<p className="py-8 text-center text-xs text-[#D1CFC0]/55">
-						{query ? `No ${noun} match.` : `No ${noun} saved yet.`}
+						{filtered ? `No ${noun} match.` : `No ${noun} saved yet.`}
 					</p>
 				) : (
 					<ul className="grid grid-cols-2 gap-2 pr-2">
@@ -131,7 +167,7 @@ const TrayPanel = () => {
 				onClick={handleAddAll}
 			>
 				<Plus />
-				Add {query ? "these" : "all"} {shown.length || ""}
+				Add {filtered ? "these" : "all"} {shown.length || ""}
 			</NavButton>
 		</aside>
 	);

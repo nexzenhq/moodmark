@@ -10,6 +10,7 @@ export type TrayEntry = {
 	title: string;
 	subtitle: string;
 	tags: string[];
+	favourite: boolean;
 	bookmark?: Bookmark;
 	media?: MediaItem;
 };
@@ -20,6 +21,7 @@ export const toSiteEntry = (bookmark: Bookmark): TrayEntry => ({
 	title: bookmark.title || hostOf(bookmark.url) || bookmark.url,
 	subtitle: hostOf(bookmark.url) || bookmark.url,
 	tags: bookmark.tags,
+	favourite: bookmark.favourite,
 	bookmark,
 });
 
@@ -31,6 +33,7 @@ export const toMediaEntry = (media: MediaItem): TrayEntry => {
 		title: media.title || host || (media.kind === "video" ? "Video" : "Image"),
 		subtitle: host || "Kept copy",
 		tags: media.tags,
+		favourite: media.favourite,
 		media,
 	};
 };
