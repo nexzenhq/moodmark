@@ -85,10 +85,10 @@ export const CanvasActions = () => {
 					<NarrowTools disabled={disabled} />
 				</>
 			)}
-			<TrayButton />
 			<LiveButton />
 			{!nativeUi && <HistoryButtons disabled={disabled} />}
 			<CanvasMoreMenu />
+			<TrayButton />
 		</>
 	);
 };
