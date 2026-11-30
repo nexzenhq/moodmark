@@ -3,7 +3,7 @@ import type { FileId } from "@excalidraw/excalidraw/element/types";
 import { readFile, writeFile } from "@/lib/canvas/db";
 import { dataUrlToBlob, sniffImageType } from "@/lib/media/encode";
 
-/** Every item drawn by our own layer uses this file: one clear pixel. */
+/** What Excalidraw's canvas shows for an item (`item-view.ts`): one clear pixel. */
 export const PLACEHOLDER_FILE_ID = "moodmark-placeholder" as FileId;
 
 const PLACEHOLDER_DATA_URL =
@@ -14,6 +14,12 @@ export const PLACEHOLDER_FILE: BinaryFileData = {
 	mimeType: "image/gif",
 	dataURL: PLACEHOLDER_DATA_URL as BinaryFileData["dataURL"],
 	created: 0,
+};
+
+export const createPlaceholderImage = () => {
+	const image = new Image();
+	image.src = PLACEHOLDER_DATA_URL;
+	return image;
 };
 
 const IMAGE_TYPES: readonly BinaryFileData["mimeType"][] = [

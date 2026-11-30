@@ -9,7 +9,8 @@ import {
 	type CanvasScene,
 	type StoredElement,
 } from "@/lib/canvas/db";
-import { toCanvasItemData } from "@/lib/canvas/item-data";
+import { toKnownElements } from "@/lib/canvas/compat";
+import { toCanvasItem } from "@/lib/canvas/item-data";
 import { pruneSitePictures } from "@/lib/canvas/site-pictures";
 import type { CanvasBoard } from "@/types/canvas";
 
@@ -165,8 +166,8 @@ const isShown = (element: StoredElement) => element.isDeleted !== true;
 export const getCanvasSiteUrls = async () => {
 	const urls = new Set<string>();
 	for (const { elements } of await readScenes()) {
-		for (const element of elements.filter(isShown)) {
-			const data = toCanvasItemData(element.customData);
+		for (const element of toKnownElements(elements).filter(isShown)) {
+			const data = toCanvasItem({ ...element, width: Number(element.width) });
 			if (data?.kind === "site") urls.add(data.url);
 		}
 	}

@@ -8,6 +8,7 @@ import {
 	type MouseEvent,
 } from "react";
 import { Excalidraw } from "@excalidraw/excalidraw";
+import type { ClipboardData } from "@excalidraw/excalidraw/clipboard";
 import type {
 	ExcalidrawImperativeAPI,
 	UIOptions,
@@ -23,11 +24,13 @@ import {
 	CANVAS_RELOAD_REQUEST,
 	isReloadSiteShortcut,
 } from "@/lib/bookmarks/preview-frame";
+import { toKnownElements } from "@/lib/canvas/compat";
 import { connectBridge } from "@/lib/canvas/bridge";
 import {
 	createCanvasSession,
 	type CanvasSession,
 } from "@/lib/canvas/controller";
+import type { StoredElement } from "@/lib/canvas/db";
 import { getCanvasDrag, hasCanvasDrag } from "@/lib/canvas/drag";
 import { pickImages } from "@/lib/canvas/pick-images";
 import { isPageCovered } from "@/lib/canvas/site-capture";
@@ -66,6 +69,30 @@ const isJson = (file: File) =>
 /** Files, or an image dragged from a web page. Readable during the drag. */
 const hasDroppable = (types: readonly string[]) =>
 	["Files", "text/uri-list", "text/html"].some((type) => types.includes(type));
+
+/** Set while pasted text is handled, which happens right after `onPaste`. */
+let pastingText = false;
+
+/**
+ * Elements from another Excalidraw, made ones this version knows. Changed in
+ * place: Excalidraw goes on to paste this same object.
+ */
+const handleElementsPaste = (data: ClipboardData) => {
+	if (data.elements)
+		data.elements = toKnownElements(
+			data.elements as unknown as StoredElement[],
+		) as unknown as typeof data.elements;
+	pastingText = data.elements === undefined;
+	setTimeout(() => (pastingText = false));
+	return true;
+};
+
+/** Any link can be embedded, but a pasted address stays text. */
+const validateEmbeddable = (link: string) =>
+	!pastingText && /^https?:\/\//i.test(link);
+
+/** Sites are in the underlay; Excalidraw must never load one itself. */
+const renderEmbeddable = () => <></>;
 
 type CanvasEditorProps = { boardId: string; scene: LoadedScene; dark: boolean };
 
@@ -331,7 +358,9 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 					UIOptions={UI_OPTIONS}
 					viewModeEnabled={false}
 					zenModeEnabled={false}
-					validateEmbeddable={false}
+					validateEmbeddable={validateEmbeddable}
+					renderEmbeddable={renderEmbeddable}
+					onPaste={handleElementsPaste}
 					aiEnabled={false}
 					onChange={(elements, appState, files) =>
 						sessionRef.current?.handleChange(elements, appState, files)

@@ -33,7 +33,13 @@ import {
 	intakeImageUrl,
 	type Intake,
 } from "@/lib/canvas/intake";
-import { toCanvasItemData, toCustomData } from "@/lib/canvas/item-data";
+import {
+	isItem,
+	toAdoptedData,
+	toCanvasItem,
+	toCustomData,
+} from "@/lib/canvas/item-data";
+import { createItemViews } from "@/lib/canvas/item-view";
 import { chooseLiveSites, LIVE_PRIORITY } from "@/lib/canvas/live-sites";
 import { organizeElements } from "@/lib/canvas/organize";
 import {
@@ -422,18 +428,35 @@ export const createCanvasSession = ({
 		);
 	};
 
-	const getSelectedSite = () => {
-		const id = getSelectedItemId();
-		const element = api.getSceneElements().find((other) => other.id === id);
-		return toCanvasItemData(element?.customData)?.kind === "site"
-			? element
-			: undefined;
+	const getSelectedElements = () => {
+		const { selectedElementIds } = api.getAppState();
+		return api.getSceneElements().filter(({ id }) => selectedElementIds[id]);
 	};
 
+	const getSelectedSite = () => {
+		const [element, ...others] = getSelectedElements();
+		if (!element || others.length > 0) return undefined;
+		return toCanvasItem(element)?.kind === "site" ? element : undefined;
+	};
+
+	bridge?.takeOverItems({
+		isItem,
+		toView: createItemViews(),
+	});
+
 	bridge?.setResizeHandler({
-		swapsShift: (handle) => isSide(handle) && getSelectedSite() !== undefined,
-		onResize: (originals, shiftKey) => {
-			const element = getSelectedSite();
+		// Excalidraw stretches embeds and keeps an image's shape. Items keep
+		// theirs too, but for a site's sides.
+		swapsShift: (handle) => {
+			if (!handle || handle === "rotation") return false;
+			if (getSelectedSite()) return !isSide(handle);
+			const elements = getSelectedElements();
+			return (
+				elements.some(isItem) && !elements.some(({ type }) => type === "image")
+			);
+		},
+		onResize: (originals, handle, shiftKey) => {
+			const element = isSide(handle) ? getSelectedSite() : undefined;
 			const start = element && originals.get(element.id);
 			const customData =
 				start && resizeSiteData(start, element.width, shiftKey);
@@ -474,6 +497,40 @@ export const createCanvasSession = ({
 
 	const toScene = ({ clientX, clientY }: Point) =>
 		viewportCoordsToSceneCoords({ clientX, clientY }, api.getAppState());
+
+	/** Embeds looked at: only ones that changed are looked at again. */
+	const seenEmbeds = new Map<string, { link: unknown; customData: unknown }>();
+
+	/**
+	 * Makes pasted embeds, and ones whose link was edited, the sites they
+	 * stand for. A pasted one's data is part of its paste; an edited link and
+	 * its data are one undo step.
+	 */
+	const adoptEmbeds = (elements: readonly OrderedExcalidrawElement[]) => {
+		const adopted = new Map<string, Record<string, unknown>>();
+		for (const element of elements) {
+			if (element.type !== "embeddable" || element.isDeleted) continue;
+			const { id, link, customData } = element;
+			const seen = seenEmbeds.get(id);
+			if (seen?.link === link && seen.customData === customData) continue;
+			seenEmbeds.set(id, { link, customData });
+			const data = toAdoptedData(element);
+			if (!data) continue;
+			// Excalidraw changes a link in place, not captured yet: this joins it.
+			if (seen && seen.link !== link) {
+				bridge?.captureNextChange();
+				mutateElement(element, { customData: data });
+			} else adopted.set(id, data);
+		}
+		if (adopted.size === 0) return;
+		api.updateScene({
+			elements: api.getSceneElementsIncludingDeleted().map((element) => {
+				const customData = adopted.get(element.id);
+				return customData ? newElementWith(element, { customData }) : element;
+			}),
+			captureUpdate: CaptureUpdateAction.NEVER,
+		});
+	};
 
 	// Editing
 
@@ -520,16 +577,10 @@ export const createCanvasSession = ({
 			})),
 		);
 		// Sites go under everything, so drawings stay on top of them.
-		const under = elements.filter(
-			({ customData }) => toCanvasItemData(customData) !== null,
-		);
-		const over = elements.filter(
-			({ customData }) => toCanvasItemData(customData) === null,
-		);
+		const under = elements.filter(isItem);
+		const over = elements.filter((element) => !isItem(element));
 		const current = api.getSceneElementsIncludingDeleted();
-		const lastItem = current.findLastIndex(
-			({ customData }) => toCanvasItemData(customData) !== null,
-		);
+		const lastItem = current.findLastIndex(isItem);
 		api.updateScene({
 			elements: [
 				...current.slice(0, lastItem + 1),
@@ -735,7 +786,7 @@ export const createCanvasSession = ({
 			api.updateScene({
 				elements: api.getSceneElementsIncludingDeleted().map((element) => {
 					if (element.id !== id) return element;
-					const data = toCanvasItemData(element.customData);
+					const data = toCanvasItem(element);
 					if (data?.kind !== "site") return element;
 					return newElementWith(element, {
 						customData: {
@@ -813,6 +864,7 @@ export const createCanvasSession = ({
 			});
 			scheduleLive();
 			scheduleSave();
+			adoptEmbeds(elements);
 		},
 		handleView: (scrollX, scrollY, zoom) => {
 			underlay.setView({ scrollX, scrollY, zoom });

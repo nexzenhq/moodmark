@@ -93,7 +93,8 @@ const SiteLink = ({ id, url, title, clickable, underlay }: SiteLinkProps) => {
 				onMouseDown={keepCanvasFocus}
 				onDoubleClick={(event) => event.stopPropagation()}
 				className={cn(
-					"absolute bottom-full left-full p-1 text-neutral-500 transition-colors hover:text-[#F76F53]",
+					// Clear of the corner's resize handle, whose size is the same at any zoom.
+					"absolute bottom-full left-full mb-[calc(8px/var(--zoom))] ml-[calc(8px/var(--zoom))] p-1 text-neutral-500 transition-colors hover:text-[#F76F53]",
 					clickable && "pointer-events-auto",
 				)}
 			>

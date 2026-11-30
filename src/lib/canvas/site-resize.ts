@@ -3,13 +3,19 @@
  * same scale. Dragging a corner scales the whole site. Shift swaps the two.
  */
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
-import { toCanvasItemData, toCustomData } from "@/lib/canvas/item-data";
-
+import {
+	toCanvasItem,
+	toCanvasItemData,
+	toCustomData,
+} from "@/lib/canvas/item-data";
 const SIDES: readonly unknown[] = ["n", "e", "s", "w"];
 
 export const isSide = (handle: unknown) => SIDES.includes(handle);
 
-type ResizeStart = Pick<ExcalidrawElement, "width" | "customData">;
+type ResizeStart = Pick<
+	ExcalidrawElement,
+	"type" | "link" | "width" | "customData"
+>;
 
 /**
  * The `customData` of a site resized by a side, from how it was when the drag
@@ -21,7 +27,7 @@ export const resizeSiteData = (
 	width: number,
 	scaled: boolean,
 ) => {
-	const data = toCanvasItemData(start.customData);
+	const data = toCanvasItem(start);
 	if (data?.kind !== "site") return null;
 	const ratio = scaled || start.width <= 0 ? 1 : width / start.width;
 	const customData = {

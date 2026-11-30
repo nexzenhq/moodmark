@@ -9,7 +9,7 @@
  * are a `z-index`.
  */
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
-import { toCanvasItemData } from "@/lib/canvas/item-data";
+import { toCanvasItem } from "@/lib/canvas/item-data";
 import type { CanvasItemData } from "@/types/canvas";
 
 export type CanvasView = { scrollX: number; scrollY: number; zoom: number };
@@ -30,6 +30,11 @@ type Size = { width: number; height: number };
 /** Smaller than this on screen, a site is not worth loading. */
 const MIN_LIVE_SCREEN_WIDTH = 120;
 
+const isSameItem = (
+	previous: ExcalidrawElement | undefined,
+	next: ExcalidrawElement,
+) => previous?.customData === next.customData && previous?.link === next.link;
+
 const isPlacedLike = (
 	previous: ExcalidrawElement | undefined,
 	next: ExcalidrawElement,
@@ -41,7 +46,7 @@ const isPlacedLike = (
 	previous.height === next.height &&
 	previous.angle === next.angle &&
 	previous.opacity === next.opacity &&
-	previous.customData === next.customData;
+	isSameItem(previous, next);
 
 /** Whether a scene point is inside an element, rotation included. */
 export const isInside = (
@@ -79,7 +84,7 @@ export const createUnderlay = () => {
 		const element = placed.get(id);
 		if (!element) return;
 		const { x, y, width, height, angle, opacity } = element;
-		const data = toCanvasItemData(element.customData);
+		const data = toCanvasItem(element);
 		const scale = data?.kind === "site" ? width / data.siteWidth : 1;
 		const { style } = node;
 		style.left = `${x}px`;
@@ -99,8 +104,10 @@ export const createUnderlay = () => {
 
 	const placeWorld = () => {
 		const { scrollX, scrollY, zoom } = view;
-		for (const world of worlds)
-			world.style.transform = `scale(${zoom}) translate(${scrollX}px, ${scrollY}px)`;
+		for (const { style } of worlds) {
+			style.transform = `scale(${zoom}) translate(${scrollX}px, ${scrollY}px)`;
+			style.setProperty("--zoom", String(zoom));
+		}
 	};
 
 	return {
@@ -135,7 +142,7 @@ export const createUnderlay = () => {
 			const seen = new Set<string>();
 			let changed = false;
 			for (const element of elements) {
-				if (element.isDeleted || element.type !== "image") continue;
+				if (element.isDeleted || element.type !== "embeddable") continue;
 				const previous = placed.get(element.id);
 				const moved = !isPlacedLike(previous, element);
 				if (!moved) {
@@ -144,12 +151,11 @@ export const createUnderlay = () => {
 					seen.add(element.id);
 					next.push(item);
 				} else {
-					const data = toCanvasItemData(element.customData);
+					const data = toCanvasItem(element);
 					if (!data) continue;
-					const item =
-						previous?.customData === element.customData
-							? items.get(element.id)
-							: undefined;
+					const item = isSameItem(previous, element)
+						? items.get(element.id)
+						: undefined;
 					if (!item) changed = true;
 					seen.add(element.id);
 					next.push(item ?? { id: element.id, data });

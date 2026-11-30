@@ -14,11 +14,11 @@ Bottom to top:
 
 Sites are under the canvas so drawings can go on top of live ones. Excalidraw's own embeds can't do that: they sit above the canvas, never unload, and reload when their layer changes.
 
-Each site, video or linked image is an Excalidraw **image element** showing one clear pixel (`PLACEHOLDER_FILE`). Excalidraw selects, moves, resizes, groups and undoes it like any image. What it stands for is in `customData.moodmark` (`src/types/canvas.ts`), read through `toCanvasItemData`, which rejects anything but web links: the data can come from an imported file.
+Each site, video or linked image is an Excalidraw **embed** (`embeddable`) with its address in `link`. What else it stands for is in `customData.moodmark` (`src/types/canvas.ts`), read through `toCanvasItem`, which rejects anything but web links: the data can come from an imported file.
 
 `src/lib/canvas/underlay.ts` moves the nodes, outside React. Panning and zooming change one transform. Do not reorder the nodes in the DOM, which reloads their iframes; layers are a `z-index`.
 
-Sites still take part in the layer order. `src/lib/canvas/cut-outs.ts` erases a site's area from the canvas when Excalidraw paints its placeholder, so drawings and images layered below it are hidden and those above are not.
+Sites still take part in the layer order, though Excalidraw paints embeds last. The bridge hands its canvas an image of one clear pixel in place of each item (`item-view.ts`); the scene keeps the embed. `src/lib/canvas/cut-outs.ts` erases a site's area from the canvas when Excalidraw paints its placeholder, so drawings and images layered below it are hidden and those above are not.
 
 ## Live sites
 
@@ -30,6 +30,15 @@ A site that isn't live shows how it last looked on this board (`site-pictures.ts
 
 Reload site (a site's right-click menu, or Cmd/Ctrl+Shift+R with it selected or in use) loads it past the browser's cache: its content script fetches the styles and scripts anew, then reloads (`hard-reload.ts`). Where none answers, the iframe is replaced. A site kept as a screenshot is live only until its new picture is taken.
 
+## Compatibility with Excalidraw
+
+The scene itself is what excalidraw.com understands, so copying, saving, backups and a future `.excalidraw` export need no conversion of elements. Nothing Moodmark adds may need one: use a built-in element type, and keep extra data in `customData`, which Excalidraw hands back untouched. It drops element types it doesn't know. The board's color is outside the scene, and an export must add it as `appState.viewBackgroundColor`.
+
+- There, an item shows as a web embed: playing if its site is on Excalidraw's list, else a gray card with its address. Embeds cover drawings there, whatever their layer.
+- An embed made elsewhere becomes a site, laid out as wide as it is drawn. A link edited elsewhere moves the site to that address. `adoptEmbeds` in the controller and `toSceneElements` write that down in `customData`.
+- A pasted address stays text.
+- What comes in goes through `compat.ts` first. It converts boards from before items were embeds, and sticky notes, which become rectangles. **Delete the sticky note part once a stable Excalidraw has them**; a test fails when it does.
+
 ## Resizing a site
 
 Dragging a corner scales a site. Dragging a side resizes the window its page is laid out in (`siteWidth`, or the height), at the same scale (`site-resize.ts`). Shift swaps the two. With several things selected, everything scales.
@@ -38,7 +47,7 @@ Dragging a corner scales a site. Dragging a side resizes the window its page is 
 
 Excalidraw's docs say its toolbar and properties panel can't be customized, and it has no undo method. `src/lib/canvas/bridge.ts` is the only file that reaches past the documented API. It checks what it needs at startup; if anything is missing, `$canvasNativeUi` is set and Excalidraw's own UI shows instead. `canvas.css` hides that UI otherwise.
 
-When upgrading Excalidraw, check the bridge, `cut-outs.ts`, `canvas.css`, and `scripts/vite/excalidraw.ts`.
+When upgrading Excalidraw, check the bridge, `item-view.ts`, `cut-outs.ts`, `compat.ts`, `canvas.css`, and `scripts/vite/excalidraw.ts`.
 
 ## Storage
 

@@ -60,3 +60,77 @@ export const toCanvasItemData = (
 
 /** The `customData` to store on an element for an item. */
 export const toCustomData = (data: CanvasItemData) => ({ moodmark: data });
+
+/**
+ * What an item is to Excalidraw: a web embed, with no look of its own. Other
+ * Excalidraws show it as one, and hand its `customData` back untouched.
+ */
+export const EMBED_PROPS = {
+	type: "embeddable",
+	strokeColor: "transparent",
+	backgroundColor: "transparent",
+	roundness: { type: 3 },
+} as const;
+
+/**
+ * A web address in the form Excalidraw stores unchanged: it escapes quotes,
+ * and reads the `&#` before an anchor as a character code.
+ */
+const toLink = (url: string) => new URL(url).href.replace(/&+#/g, "#");
+
+/** The address an item has in its element's `link`, for other Excalidraws. */
+export const toItemLink = (data: CanvasItemData) => {
+	if (data.kind === "site") return toLink(data.url);
+	const url =
+		data.pageUrl || data.url || ("posterUrl" in data && data.posterUrl);
+	return url ? toLink(url) : "";
+};
+
+type ItemElement = {
+	type: string;
+	width: number;
+	link?: unknown;
+	customData?: unknown;
+};
+
+/**
+ * The item an element stands for, if it is one. Its `link` decides the
+ * address: an embed made elsewhere, or whose link was edited there, is a site
+ * at that address, laid out as wide as it is drawn.
+ */
+export const toCanvasItem = ({
+	type,
+	width,
+	link,
+	customData,
+}: ItemElement): CanvasItemData | null => {
+	const url = toWebUrl(link);
+	if (type !== "embeddable" || !url) return null;
+	const data = toCanvasItemData(customData);
+	const site: CanvasItemData = {
+		kind: "site",
+		bookmarkId: "",
+		url: toLink(url),
+		title: "",
+		ogImage: undefined,
+		siteWidth: toSiteWidth(width),
+		mode: "auto",
+	};
+	if (data && toItemLink(data) === toLink(url)) return data;
+	if (data?.kind !== "site") return site;
+	return { ...site, siteWidth: data.siteWidth, mode: data.mode };
+};
+
+/** Whether our own layer draws this element. */
+export const isItem = (element: ItemElement) => toCanvasItem(element) !== null;
+
+/**
+ * The `customData` an embed needs to be the item it stands for, or `null`
+ * when it has it, or isn't one.
+ */
+export const toAdoptedData = (element: ItemElement) => {
+	const item = toCanvasItem(element);
+	const data = toCanvasItemData(element.customData);
+	if (!item || (data && toItemLink(data) === toItemLink(item))) return null;
+	return { ...(element.customData as object), ...toCustomData(item) };
+};

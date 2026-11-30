@@ -7,7 +7,18 @@ import {
 	newMediaSize,
 	type Box,
 } from "@/lib/canvas/geometry";
-import { toCanvasItemData, toCustomData } from "@/lib/canvas/item-data";
+import { toKnownElements } from "@/lib/canvas/compat";
+import type { StoredElement } from "@/lib/canvas/db";
+import { PLACEHOLDER_FILE_ID } from "@/lib/canvas/files";
+import {
+	EMBED_PROPS,
+	toAdoptedData,
+	toCanvasItem,
+	toCanvasItemData,
+	toCustomData,
+	toItemLink,
+} from "@/lib/canvas/item-data";
+import { createItemViews } from "@/lib/canvas/item-view";
 import {
 	chooseLiveSites,
 	IDLE_UNLOAD_MS,
@@ -17,6 +28,7 @@ import {
 import { organizeElements } from "@/lib/canvas/organize";
 import { resizeSiteData } from "@/lib/canvas/site-resize";
 import { createUnderlay } from "@/lib/canvas/underlay";
+import type { CanvasItemData, CanvasSiteData } from "@/types/canvas";
 
 const site = (id: string, priority: number, visible = true) => ({
 	id,
@@ -271,10 +283,17 @@ describe("toInternals", () => {
 		const app = {
 			actionManager: { actions, executeAction: () => undefined },
 			history: { isUndoStackEmpty: true, isRedoStackEmpty: true },
+			renderer: { getRenderableElements: () => undefined },
+			imageCache: new Map(),
+			getElementLinkAtPosition: () => undefined,
+			isIframeLikeElementCenter: () => false,
+			renderEmbeddables: () => null,
 		};
 		expect(toInternals(app)).not.toBeNull();
 		expect(toInternals(undefined)).toBeNull();
 		expect(toInternals({ ...app, history: {} })).toBeNull();
+		expect(toInternals({ ...app, renderer: {} })).toBeNull();
+		expect(toInternals({ ...app, renderEmbeddables: null })).toBeNull();
 		expect(
 			toInternals({
 				...app,
@@ -287,7 +306,8 @@ describe("toInternals", () => {
 describe("underlay", () => {
 	const item = (id: string, x: number, index = 0) =>
 		element(id, x, 0, {
-			type: "image",
+			type: "embeddable",
+			link: "https://example.com/",
 			opacity: 100,
 			index,
 			customData: SITE,
@@ -325,6 +345,8 @@ describe("underlay", () => {
 
 describe("resizeSiteData", () => {
 	const start = {
+		type: "embeddable" as const,
+		link: "https://example.com/",
 		width: 640,
 		customData: {
 			other: true,
@@ -357,6 +379,164 @@ describe("resizeSiteData", () => {
 
 	test("keeps other data, and leaves anything but sites alone", () => {
 		expect(resizeSiteData(start, 320, false)).toMatchObject({ other: true });
-		expect(resizeSiteData({ width: 1 }, 2, false)).toBeNull();
+		expect(
+			resizeSiteData({ ...start, type: "rectangle" }, 2, false),
+		).toBeNull();
+	});
+});
+
+describe("items as embeds", () => {
+	const SITE: CanvasSiteData = {
+		kind: "site",
+		bookmarkId: "b1",
+		url: "https://example.com",
+		title: "Example",
+		ogImage: undefined,
+		siteWidth: 390,
+		mode: "live",
+	};
+	const embed = (data: CanvasItemData) => ({
+		type: "embeddable",
+		width: 300,
+		link: toItemLink(data),
+		customData: toCustomData(data),
+	});
+
+	test("are read back as they were", () => {
+		expect(toCanvasItem(embed(SITE))).toEqual(SITE);
+		expect(toAdoptedData(embed(SITE))).toBeNull();
+		const video: CanvasItemData = {
+			kind: "video",
+			mediaId: "m1",
+			url: "https://cdn.example.com/a.mp4",
+			posterUrl: undefined,
+			pageUrl: "https://youtube.com/watch?v=1",
+			title: "",
+		};
+		expect(toItemLink(video)).toBe(video.pageUrl!);
+		expect(toCanvasItem(embed(video))).toEqual(video);
+	});
+
+	test("have a link Excalidraw stores unchanged", () => {
+		expect(
+			toItemLink({ ...SITE, url: 'https://example.com/?q="a"&#section' }),
+		).toBe("https://example.com/?q=%22a%22#section");
+	});
+
+	test("made elsewhere are sites, as wide as they are drawn", () => {
+		const made = {
+			type: "embeddable",
+			width: 560,
+			link: "https://a.com/x",
+			customData: { theirs: 1 },
+		};
+		expect(toCanvasItem(made)).toMatchObject({
+			kind: "site",
+			url: "https://a.com/x",
+			siteWidth: 560,
+		});
+		const customData = toAdoptedData(made);
+		expect(customData).toMatchObject({ theirs: 1 });
+		// Scaled from then on, rather than laid out anew.
+		expect(toCanvasItem({ ...made, width: 1000, customData })).toMatchObject({
+			siteWidth: 560,
+		});
+	});
+
+	test("whose link was edited are the site it now leads to", () => {
+		const edited = { ...embed(SITE), link: "https://other.com/" };
+		expect(toCanvasItem(edited)).toEqual({
+			...SITE,
+			bookmarkId: "",
+			title: "",
+			url: "https://other.com/",
+		});
+		expect(toAdoptedData(edited)).not.toBeNull();
+	});
+
+	test("need a web link", () => {
+		for (const link of [null, "", "javascript:alert(1)", "/a", "file:///a"])
+			expect(toCanvasItem({ ...embed(SITE), link })).toBeNull();
+		expect(toCanvasItem({ ...embed(SITE), type: "image" })).toBeNull();
+	});
+
+	test("are shown to Excalidraw's canvas as images, in place", () => {
+		const toView = createItemViews();
+		const own = element("a", 0, 0, {
+			...embed(SITE),
+			width: 300,
+			version: 1,
+		} as unknown as Partial<ExcalidrawElement>);
+		const view = toView(own);
+		expect(view).toMatchObject({ type: "image", id: "a", link: null });
+		expect(toView(own)).toBe(view);
+		Object.assign(own, { x: 50, version: 2 });
+		expect(toView(own)).toBe(view);
+		expect(view.x).toBe(50);
+		Object.assign(own, { width: 400, version: 3 });
+		expect(toView(own)).not.toBe(view);
+		expect(own.type).toBe("embeddable");
+		Object.assign(own, { link: null, version: 4 });
+		expect(toView(own)).toBe(own);
+	});
+});
+
+describe("toKnownElements", () => {
+	const only = (stored: StoredElement) => toKnownElements([stored])[0];
+
+	test("turns the old placeholder images into embeds", () => {
+		const customData = toCustomData({
+			kind: "site",
+			bookmarkId: "",
+			url: "https://example.com/",
+			title: "",
+			siteWidth: 1440,
+			mode: "auto",
+		});
+		const old = {
+			id: "a",
+			type: "image",
+			version: 7,
+			x: 5,
+			fileId: PLACEHOLDER_FILE_ID,
+			status: "saved",
+			scale: [1, 1],
+			crop: null,
+			customData,
+		};
+		const { fileId, ...embed } = only(old) as Record<string, unknown>;
+		expect(fileId).toBeUndefined();
+		expect(embed).toEqual({
+			...EMBED_PROPS,
+			id: "a",
+			version: 7,
+			x: 5,
+			link: "https://example.com/",
+			customData,
+		});
+		const image = { ...old, fileId: "abc" };
+		expect(only(image)).toBe(image);
+	});
+
+	test("turns sticky notes into rectangles with their text", () => {
+		const note = { id: "n", type: "stickynote", baseHeight: 10, height: 90 };
+		expect(only(note)).toEqual({
+			id: "n",
+			type: "rectangle",
+			height: 90,
+			fillStyle: "solid",
+		});
+		const label = { id: "t", type: "text", baseFontSize: 20, text: "Hi" };
+		expect(only(label)).toEqual({ id: "t", type: "text", text: "Hi" });
+	});
+
+	// Fails once Excalidraw has sticky notes of its own: then delete
+	// `fromStickyNote` in `compat.ts`, and this.
+	test("is still needed for sticky notes", async () => {
+		const types = new URL(
+			"../../../node_modules/@excalidraw/excalidraw/dist/types/excalidraw/element/types.d.ts",
+			import.meta.url,
+		);
+		expect(await Bun.file(types).text()).not.toContain("stickynote");
 	});
 });
