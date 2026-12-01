@@ -28,7 +28,7 @@ type Placement = {
 
 type Size = { width: number; height: number };
 
-/** Smaller than this on screen, a site is not worth loading. */
+/** Smaller than this on screen, a site is not worth loading. Players always are. */
 const MIN_LIVE_SCREEN_WIDTH = 120;
 
 const isSameItem = (
@@ -206,12 +206,13 @@ export const createUnderlay = () => {
 			}
 			return found;
 		},
-		/** Items on screen and big enough to be worth loading. */
+		/** Items on screen and, unless they are players, big enough to be worth loading. */
 		getVisibleIds: ({ width, height }: Size) => {
 			const { scrollX, scrollY, zoom } = view;
 			const visible = new Set<string>();
 			for (const [id, element] of placed) {
-				if (element.width * zoom < MIN_LIVE_SCREEN_WIDTH) continue;
+				const small = element.width * zoom < MIN_LIVE_SCREEN_WIDTH;
+				if (small && !getItemPlayer(toCanvasItem(element))) continue;
 				const left = (element.x + scrollX) * zoom;
 				const top = (element.y + scrollY) * zoom;
 				if (left > width || left + element.width * zoom < 0) continue;

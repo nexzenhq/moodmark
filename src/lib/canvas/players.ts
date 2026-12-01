@@ -14,6 +14,7 @@ export type Player = {
 };
 
 const YOUTUBE_ORIGIN = "https://www.youtube.com";
+const X_EMBED_ORIGIN = "https://platform.twitter.com";
 const YOUTUBE_HOST = /^(?:(?:www|m|music)\.)?youtube\.com$/;
 const X_HOST = /^(?:(?:www|mobile)\.)?(?:x|twitter)\.com$/;
 
@@ -76,7 +77,7 @@ export const getPlayer = (address: string): Player | null => {
 	return {
 		provider: "x",
 		src: (dark) =>
-			`https://platform.twitter.com/embed/Tweet.html?id=${post}&dnt=true&theme=${dark ? "dark" : "light"}`,
+			`${X_EMBED_ORIGIN}/embed/Tweet.html?id=${post}&dnt=true&theme=${dark ? "dark" : "light"}`,
 		size: { width: 480, height: 480 },
 	};
 };
@@ -118,4 +119,17 @@ export const readPlayerMessage = ({ origin, data }: MessageEvent<unknown>) => {
 	} catch {
 		return null;
 	}
+};
+
+/** The height of its card that an X post reported, at its frame's width. */
+export const readPostHeight = ({ origin, data }: MessageEvent<unknown>) => {
+	if (origin !== X_EMBED_ORIGIN || !data || typeof data !== "object")
+		return null;
+	const message = (data as Record<string, unknown>)["twttr.embed"] as
+		{ method?: unknown; params?: { height?: unknown }[] } | undefined;
+	if (message?.method !== "twttr.private.resize") return null;
+	const height = message.params?.[0]?.height;
+	return typeof height === "number" && height > 0 && height < Infinity
+		? height
+		: null;
 };

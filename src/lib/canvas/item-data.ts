@@ -79,6 +79,12 @@ export const EMBED_PROPS = {
  */
 const toLink = (url: string) => new URL(url).href.replace(/&+#/g, "#");
 
+/** The addresses in pasted text, if there is nothing else in it. */
+export const toPastedLinks = (text: string) => {
+	const lines = text.split(/\s+/).filter(Boolean);
+	return lines.every(toWebUrl) ? lines : [];
+};
+
 /** The address an item has in its element's `link`, for other Excalidraws. */
 export const toItemLink = (data: CanvasItemData) => {
 	if (data.kind === "site") return toLink(data.url);

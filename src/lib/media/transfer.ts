@@ -4,12 +4,11 @@
  * 2. the `<img src>` in `text/html`,
  * 3. image files (saved locally, since they have no URL).
  */
+import { IMAGE_EXTENSION } from "@/lib/media/image-link";
 import { isDataUrl, isHttpUrl } from "./save";
 
 export type TransferSource =
 	{ kind: "url"; url: string } | { kind: "files"; files: File[] };
-
-const IMAGE_EXTENSION = /\.(avif|bmp|gif|jpe?g|png|svg|webp)(?:[?#]|$)/i;
 
 const isSavableUrl = (url: string) => isHttpUrl(url) || isDataUrl(url);
 

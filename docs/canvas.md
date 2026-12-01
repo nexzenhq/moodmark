@@ -32,7 +32,7 @@ Reload site (a site's right-click menu, or Cmd/Ctrl+Shift+R with it selected or 
 
 ## Players
 
-A site that is a YouTube video or an X post shows with its site's own embed (`players.ts`, `player-session.ts`), laid out at the size it is drawn. Its data is an ordinary site's. It works as on excalidraw.com: live whenever it is in view, and a click on its middle plays it and lets it be used. It plays on after it is left, and one that was played keeps its place among the live sites. When it isn't live it shows its thumbnail, so no pictures of it are taken. YouTube's player needs a Referer, which the background adds.
+A site that is a YouTube video or an X post shows with its site's own embed (`players.ts`, `player-session.ts`), laid out at the size it is drawn. Its data is an ordinary site's. It works as on excalidraw.com: live from when it is first in view, however small, and a click on its middle plays it and lets it be used. It plays on after it is left. When it isn't live yet it shows its thumbnail, so no pictures of it are taken. Players don't count toward `LIVE_SITE_LIMIT` and are never unloaded: all of YouTube's run in one process, and all of X's in another. An X post is as big as its card (`post-size.ts`): the card reports its height, and its width is X's 250 to 550. YouTube's player needs a Referer, which the background adds.
 
 ## Compatibility with Excalidraw
 
@@ -40,7 +40,7 @@ The scene itself is what excalidraw.com understands, so copying, saving, backups
 
 - There, an item shows as a web embed: playing if its site is on Excalidraw's list, else a gray card with its address. Embeds cover drawings there, whatever their layer.
 - An embed made elsewhere becomes a site, laid out as wide as it is drawn. A link edited elsewhere moves the site to that address. `adoptEmbeds` in the controller and `toSceneElements` write that down in `customData`.
-- A pasted address stays text.
+- Pasted addresses become sites, players, or images when they lead to one, and nothing is added to the library. Cmd/Ctrl+Shift+V, "Paste as plain text" in the right-click menu, or other text among them, keeps them text.
 - What comes in goes through `compat.ts` first. It converts boards from before items were embeds, and sticky notes, which become rectangles. **Delete the sticky note part once a stable Excalidraw has them**; a test fails when it does.
 
 ## Resizing a site

@@ -1,13 +1,13 @@
 /** The players of one open board: what is playing, and how they are used. */
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import { toCanvasItem } from "@/lib/canvas/item-data";
-import { LIVE_PRIORITY } from "@/lib/canvas/live-sites";
 import {
 	commandPlayer,
 	getItemPlayer,
 	isPlaying,
 	listenToPlayer,
 	readPlayerMessage,
+	readPostHeight,
 } from "@/lib/canvas/players";
 import type { UnderlayItem } from "@/lib/canvas/underlay";
 import { $canvasInteractiveId, setCanvasPlayerHintId } from "@/stores/canvas";
@@ -26,6 +26,7 @@ type PlayerSessionOptions = {
 	) => { element: ExcalidrawElement; x: number; y: number } | null;
 	interact: (id: string) => void;
 	scheduleLive: () => void;
+	onPostHeight: (id: string, height: number) => void;
 };
 
 export const createPlayerSession = ({
@@ -35,9 +36,14 @@ export const createPlayerSession = ({
 	getPointed,
 	interact,
 	scheduleLive,
+	onPostHeight,
 }: PlayerSessionOptions) => {
 	const states = new Map<string, number>();
-	const used = new Set<string>();
+	/**
+	 * Not limited like sites are, as Excalidraw's aren't: a site's embeds all
+	 * run in one process, however many there are.
+	 */
+	const live = new Set<string>();
 	/** Players to play as soon as they are ready. */
 	const playWhenReady = new Set<string>();
 
@@ -51,26 +57,26 @@ export const createPlayerSession = ({
 
 	const handleMessage = (event: MessageEvent<unknown>) => {
 		const message = readPlayerMessage(event);
-		if (!message) return;
+		const postHeight = readPostHeight(event);
+		if (!message && postHeight === null) return;
 		const id = getItems().find(
 			(item) => getFrame(item.id)?.contentWindow === event.source,
 		)?.id;
 		const frame = id && getFrame(id);
-		if (!id || !frame || getPlayer(id)?.provider !== "youtube") return;
+		if (!id || !frame) return;
+		const { provider } = getPlayer(id) ?? {};
+		if (provider === "x" && postHeight !== null) onPostHeight(id, postHeight);
+		if (provider !== "youtube" || !message) return;
 		if (message.ready && playWhenReady.delete(id))
 			commandPlayer(frame, "playVideo");
 		if (message.state === undefined) return;
-		const wasPlaying = isPlaying(states.get(id));
 		states.set(id, message.state);
-		if (isPlaying(message.state) === wasPlaying) return;
-		used.add(id);
-		scheduleLive();
 	};
 
 	const toggle = (id: string) => {
 		const player = getPlayer(id);
 		if (!player) return;
-		used.add(id);
+		live.add(id);
 		if (player.provider !== "youtube") return;
 		const state = states.get(id);
 		const frame = getFrame(id);
@@ -119,12 +125,11 @@ export const createPlayerSession = ({
 		toggle,
 		hideHint,
 		cancelOpening,
-		getPriority: (id: string, visible: boolean, selected: boolean) => {
-			// Plays on out of view, and keeps its place once it was played.
-			if (isPlaying(states.get(id))) return LIVE_PRIORITY.selected;
-			if (used.has(id)) return LIVE_PRIORITY.pinned;
-			if (!visible) return LIVE_PRIORITY.none;
-			return selected ? LIVE_PRIORITY.selected : LIVE_PRIORITY.toggle;
+		/** Whether it is live: from when it is first wanted, for good. */
+		isLive: (id: string, wanted: boolean) => {
+			if (!getPlayer(id)) return false;
+			if (wanted) live.add(id);
+			return live.has(id);
 		},
 		/** A click on a player's middle. */
 		handleClick: (id: string) => {
@@ -154,12 +159,6 @@ export const createPlayerSession = ({
 		handleLoad: (id: string, frame: HTMLIFrameElement) => {
 			states.delete(id);
 			if (getPlayer(id)?.provider === "youtube") listenToPlayer(frame, id);
-		},
-		/** It was unloaded: next time it starts over. */
-		forget: (id: string) => {
-			states.delete(id);
-			used.delete(id);
-			playWhenReady.delete(id);
 		},
 		destroy: () => {
 			cancelOpening();

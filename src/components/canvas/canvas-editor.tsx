@@ -33,6 +33,7 @@ import {
 import type { StoredElement } from "@/lib/canvas/db";
 import { getCanvasDrag, hasCanvasDrag } from "@/lib/canvas/drag";
 import { pickImages } from "@/lib/canvas/pick-images";
+import { toPastedLinks } from "@/lib/canvas/item-data";
 import { getItemPlayer } from "@/lib/canvas/players";
 import { isPageCovered } from "@/lib/canvas/site-capture";
 import type { LoadedScene } from "@/lib/canvas/scene";
@@ -71,24 +72,14 @@ const isJson = (file: File) =>
 const hasDroppable = (types: readonly string[]) =>
 	["Files", "text/uri-list", "text/html"].some((type) => types.includes(type));
 
+/** Cmd/Ctrl+Shift+V was just pressed. Excalidraw waits as long for its paste. */
+const PLAIN_PASTE_MS = 100;
+let plainPasteAt = 0;
+
 /** Set while pasted text is handled, which happens right after `onPaste`. */
 let pastingText = false;
 
-/**
- * Elements from another Excalidraw, made ones this version knows. Changed in
- * place: Excalidraw goes on to paste this same object.
- */
-const handleElementsPaste = (data: ClipboardData) => {
-	if (data.elements)
-		data.elements = toKnownElements(
-			data.elements as unknown as StoredElement[],
-		) as unknown as typeof data.elements;
-	pastingText = data.elements === undefined;
-	setTimeout(() => (pastingText = false));
-	return true;
-};
-
-/** Any link can be embedded, but a pasted address stays text. */
+/** A link edited in Excalidraw can be any; pasted ones never get this far. */
 const validateEmbeddable = (link: string) =>
 	!pastingText && /^https?:\/\//i.test(link);
 
@@ -221,6 +212,24 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 		};
 	}, [api, boardId, scene, underlay]);
 
+	/** Whether Excalidraw should go on with it. */
+	const handleExcalidrawPaste = (data: ClipboardData) => {
+		// Elements from another Excalidraw, made ones this version knows. Changed
+		// in place: Excalidraw goes on to paste this same object.
+		if (data.elements)
+			data.elements = toKnownElements(
+				data.elements as unknown as StoredElement[],
+			) as unknown as typeof data.elements;
+		pastingText = data.elements === undefined;
+		setTimeout(() => (pastingText = false));
+
+		const plain = Date.now() - plainPasteAt < PLAIN_PASTE_MS;
+		const links = plain || data.elements ? [] : toPastedLinks(data.text ?? "");
+		if (links.length === 0) return true;
+		void sessionRef.current?.addLinks(links);
+		return false;
+	};
+
 	/** Excalidraw crops an image on these; a site is opened for use instead. */
 	const handleDoubleClick = (event: MouseEvent) => {
 		const session = sessionRef.current;
@@ -246,6 +255,7 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 			event.stopPropagation();
 			action?.();
 		};
+		if (command && key === "v") plainPasteAt = event.shiftKey ? Date.now() : 0;
 		// Saving is automatic, and Excalidraw's own files would lose the sites.
 		if (command && (key === "s" || key === "o"))
 			return intercept(() => void session.flush());
@@ -364,7 +374,7 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
 					zenModeEnabled={false}
 					validateEmbeddable={validateEmbeddable}
 					renderEmbeddable={renderEmbeddable}
-					onPaste={handleElementsPaste}
+					onPaste={handleExcalidrawPaste}
 					aiEnabled={false}
 					onChange={(elements, appState, files) =>
 						sessionRef.current?.handleChange(elements, appState, files)

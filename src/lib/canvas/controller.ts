@@ -8,7 +8,10 @@ import {
 	newElementWith,
 	viewportCoordsToSceneCoords,
 } from "@excalidraw/excalidraw";
-import type { OrderedExcalidrawElement } from "@excalidraw/excalidraw/element/types";
+import type {
+	ExcalidrawElement,
+	OrderedExcalidrawElement,
+} from "@excalidraw/excalidraw/element/types";
 import type {
 	AppState,
 	BinaryFiles,
@@ -31,6 +34,7 @@ import {
 	intakeFromLibrary,
 	intakeImages,
 	intakeImageUrl,
+	intakeLinks,
 	type Intake,
 } from "@/lib/canvas/intake";
 import {
@@ -51,11 +55,13 @@ import {
 import { captureSites } from "@/lib/canvas/site-capture";
 import { createPlayerSession } from "@/lib/canvas/player-session";
 import { getItemPlayer } from "@/lib/canvas/players";
+import { fitPost } from "@/lib/canvas/post-size";
 import { requestFrameReload } from "@/lib/canvas/site-reload";
 import { isSide, resizeSiteData } from "@/lib/canvas/site-resize";
 import { describeSelection, describeStyle } from "@/lib/canvas/selection";
 import type { Underlay, UnderlayItem } from "@/lib/canvas/underlay";
 import { fileDateStamp } from "@/lib/download";
+import { isImageLink } from "@/lib/media/image-link";
 import { saveImageBlob } from "@/lib/media/save";
 import {
 	$canvasBoards,
@@ -257,8 +263,6 @@ export const createCanvasSession = ({
 		if (data.kind !== "site") return LIVE_PRIORITY.none;
 		if ($canvasInteractiveId.get() === id) return LIVE_PRIORITY.interactive;
 		if (reloads.has(id)) return LIVE_PRIORITY.selected;
-		if (getItemPlayer(data))
-			return players.getPriority(id, visible, selectedIds[id] === true);
 		if (!visible || data.mode === "static") return LIVE_PRIORITY.none;
 		if (selectedIds[id]) return LIVE_PRIORITY.selected;
 		if (hoveredId === id) return LIVE_PRIORITY.hovered;
@@ -271,13 +275,18 @@ export const createCanvasSession = ({
 		if (destroyed || document.hidden) return;
 		const { width, height, selectedElementIds } = api.getAppState();
 		const visible = underlay.getVisibleIds({ width, height });
+		const wanted = (id: string) =>
+			visible.has(id) || reloads.has(id) || $canvasInteractiveId.get() === id;
+		const livePlayers = items
+			.map(({ id }) => id)
+			.filter((id) => players.isLive(id, wanted(id)));
 		// A site set to static unloads at once, rather than staying warm.
 		const states = items
 			.filter(
 				({ id, data }) =>
 					data.kind === "site" &&
+					!getItemPlayer(data) &&
 					(data.mode !== "static" ||
-						getItemPlayer(data) ||
 						reloads.has(id) ||
 						$canvasInteractiveId.get() === id),
 			)
@@ -286,7 +295,9 @@ export const createCanvasSession = ({
 				visible: visible.has(item.id),
 				priority: priorityOf(item, visible.has(item.id), selectedElementIds),
 			}));
-		live = chooseLiveSites(states, live, Date.now());
+		const now = Date.now();
+		const chosen = chooseLiveSites(states, live, now);
+		live = new Map([...chosen, ...livePlayers.map((id) => [id, now] as const)]);
 		publishLive();
 	};
 
@@ -321,10 +332,7 @@ export const createCanvasSession = ({
 		showLive();
 		if (going.length === 0) return;
 		void capture(going).finally(() => {
-			for (const id of going) {
-				leaving.delete(id);
-				if (!live.has(id)) players.forget(id);
-			}
+			for (const id of going) leaving.delete(id);
 			if (!destroyed) showLive();
 		});
 	};
@@ -416,16 +424,32 @@ export const createCanvasSession = ({
 		});
 	};
 
-	bridge?.addElementMenuItem({
-		name: "reloadSite",
-		isShown: () =>
-			describeSelection(api.getSceneElements(), api.getAppState()).item
-				?.kind === "site",
-		onSelect: () => {
-			const id = getSelectedItemId();
-			if (id) reloadSite(id);
+	const pastePlainText = async () => {
+		try {
+			bridge?.pasteText(await navigator.clipboard.readText());
+		} catch (cause) {
+			console.warn("Could not read the clipboard.", cause);
+			toast.error("The clipboard couldn't be read.");
+		}
+	};
+
+	bridge?.addMenuItems([
+		{
+			name: "reloadSite",
+			isShown: () =>
+				describeSelection(api.getSceneElements(), api.getAppState()).item
+					?.kind === "site",
+			onSelect: () => {
+				const id = getSelectedItemId();
+				if (id) reloadSite(id);
+			},
 		},
-	});
+		{
+			name: "pastePlainText",
+			after: "paste",
+			onSelect: () => void pastePlainText(),
+		},
+	]);
 
 	/** Once the resizing settles. */
 	const resizeTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -453,6 +477,33 @@ export const createCanvasSession = ({
 		return toCanvasItem(element)?.kind === "site" ? element : undefined;
 	};
 
+	/** How tall each X post's card is, as it last reported. */
+	const cardHeights = new Map<string, number>();
+	/** Posts whose card changed, to be made as big. */
+	const unfitted = new Set<string>();
+
+	const isPost = (element: ExcalidrawElement) =>
+		getItemPlayer(toCanvasItem(element))?.provider === "x";
+
+	const fitPosts = () => {
+		// A drag in progress would be left out of its own undo step.
+		if (unfitted.size === 0 || api.getAppState().cursorButton === "down")
+			return;
+		let changed = false;
+		const elements = api.getSceneElementsIncludingDeleted().map((element) => {
+			if (!unfitted.has(element.id) || element.isDeleted || !isPost(element))
+				return element;
+			const box = fitPost(element, cardHeights.get(element.id));
+			if (box.width === element.width && box.height === element.height)
+				return element;
+			changed = true;
+			return newElementWith(element, box);
+		});
+		unfitted.clear();
+		if (changed)
+			api.updateScene({ elements, captureUpdate: CaptureUpdateAction.NEVER });
+	};
+
 	bridge?.takeOverItems({
 		isItem,
 		isPlayer: (element) => getItemPlayer(toCanvasItem(element)) !== null,
@@ -472,6 +523,18 @@ export const createCanvasSession = ({
 			);
 		},
 		onResize: (originals, handle, shiftKey) => {
+			const selected = getSelectedElements();
+			for (const post of selected.filter(isPost)) {
+				const start = originals.get(post.id);
+				const { width } = fitPost(post, undefined);
+				// As wide as before, it keeps its height: undone, its card wouldn't
+				// report again. One that changed meanwhile is fitted afterwards.
+				const height =
+					start?.width === width ? start.height : cardHeights.get(post.id);
+				// Several scale as one, each from its own corner.
+				const from = selected.length === 1 ? start : undefined;
+				mutateElement(post, fitPost(post, height, from, from && handle));
+			}
 			const element = isSide(handle) ? getSelectedSite() : undefined;
 			const start = element && originals.get(element.id);
 			const customData =
@@ -550,7 +613,22 @@ export const createCanvasSession = ({
 
 	// Editing
 
+	let lastPoint: Point | undefined;
+
 	const focus = () => container.focus({ preventScroll: true });
+
+	/** The same place on the board, wherever the view is by then. */
+	const holdPoint = (point: Point) => {
+		const { x, y } = toScene(point);
+		return (): Point => {
+			const { scrollX, scrollY, zoom, offsetLeft, offsetTop } =
+				api.getAppState();
+			return {
+				clientX: (x + scrollX) * zoom.value + offsetLeft,
+				clientY: (y + scrollY) * zoom.value + offsetTop,
+			};
+		};
+	};
 
 	const viewCenter = (): Point => {
 		const { offsetLeft, offsetTop, width, height } = api.getAppState();
@@ -690,6 +768,11 @@ export const createCanvasSession = ({
 		},
 		interact,
 		scheduleLive,
+		onPostHeight: (id, height) => {
+			cardHeights.set(id, height);
+			unfitted.add(id);
+			fitPosts();
+		},
 	});
 
 	const stopInteracting = () => {
@@ -804,19 +887,22 @@ export const createCanvasSession = ({
 		addImages: async (blobs, point) => {
 			place(await intakeImages(blobs), point);
 		},
+		addLinks: async (urls) => {
+			const getPoint = holdPoint(lastPoint ?? viewCenter());
+			const toastId = urls.some(isImageLink)
+				? toast.loading("Adding the image…")
+				: undefined;
+			const intake = await intakeLinks(urls);
+			if (toastId !== undefined) toast.dismiss(toastId);
+			place(intake, getPoint());
+		},
 		addImageUrl: async (url, point) => {
-			// Placed where it was dropped, wherever the view is once it loads.
-			const { x, y } = toScene(point);
+			const getPoint = holdPoint(point);
 			const toastId = toast.loading("Adding the image…");
 			try {
 				const intake = await intakeImageUrl(url);
 				toast.dismiss(toastId);
-				const { scrollX, scrollY, zoom, offsetLeft, offsetTop } =
-					api.getAppState();
-				place(intake, {
-					clientX: (x + scrollX) * zoom.value + offsetLeft,
-					clientY: (y + scrollY) * zoom.value + offsetTop,
-				});
+				place(intake, getPoint());
 			} catch (cause) {
 				console.warn("Could not add a dragged image.", cause);
 				toast.error("That image couldn't be added.", { id: toastId });
@@ -907,6 +993,7 @@ export const createCanvasSession = ({
 			scheduleLive();
 			scheduleSave();
 			adoptEmbeds(elements);
+			fitPosts();
 		},
 		handleView: (scrollX, scrollY, zoom) => {
 			// Whatever is under the pointer now, it was not moved there.
@@ -915,6 +1002,7 @@ export const createCanvasSession = ({
 			scheduleLive();
 		},
 		handlePointerMove: (event) => {
+			lastPoint = { clientX: event.clientX, clientY: event.clientY };
 			players.handlePointerMove(event);
 			// Dragging or drawing over a site is not a wish to see it live.
 			if (event.buttons !== 0) {
