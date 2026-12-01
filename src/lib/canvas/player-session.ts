@@ -7,6 +7,7 @@ import {
 	isPlaying,
 	listenToPlayer,
 	readPlayerMessage,
+	readPostHeight,
 } from "@/lib/canvas/players";
 import type { UnderlayItem } from "@/lib/canvas/underlay";
 import { $canvasInteractiveId, setCanvasPlayerHintId } from "@/stores/canvas";
@@ -25,6 +26,7 @@ type PlayerSessionOptions = {
 	) => { element: ExcalidrawElement; x: number; y: number } | null;
 	interact: (id: string) => void;
 	scheduleLive: () => void;
+	onPostHeight: (id: string, height: number) => void;
 };
 
 export const createPlayerSession = ({
@@ -34,6 +36,7 @@ export const createPlayerSession = ({
 	getPointed,
 	interact,
 	scheduleLive,
+	onPostHeight,
 }: PlayerSessionOptions) => {
 	const states = new Map<string, number>();
 	/**
@@ -54,12 +57,16 @@ export const createPlayerSession = ({
 
 	const handleMessage = (event: MessageEvent<unknown>) => {
 		const message = readPlayerMessage(event);
-		if (!message) return;
+		const postHeight = readPostHeight(event);
+		if (!message && postHeight === null) return;
 		const id = getItems().find(
 			(item) => getFrame(item.id)?.contentWindow === event.source,
 		)?.id;
 		const frame = id && getFrame(id);
-		if (!id || !frame || getPlayer(id)?.provider !== "youtube") return;
+		if (!id || !frame) return;
+		const { provider } = getPlayer(id) ?? {};
+		if (provider === "x" && postHeight !== null) onPostHeight(id, postHeight);
+		if (provider !== "youtube" || !message) return;
 		if (message.ready && playWhenReady.delete(id))
 			commandPlayer(frame, "playVideo");
 		if (message.state === undefined) return;

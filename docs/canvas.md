@@ -32,7 +32,7 @@ Reload site (a site's right-click menu, or Cmd/Ctrl+Shift+R with it selected or 
 
 ## Players
 
-A site that is a YouTube video or an X post shows with its site's own embed (`players.ts`, `player-session.ts`), laid out at the size it is drawn. Its data is an ordinary site's. It works as on excalidraw.com: live from when it is first in view, however small, and a click on its middle plays it and lets it be used. It plays on after it is left. When it isn't live yet it shows its thumbnail, so no pictures of it are taken. Players don't count toward `LIVE_SITE_LIMIT` and are never unloaded: all of YouTube's run in one process, and all of X's in another. YouTube's player needs a Referer, which the background adds.
+A site that is a YouTube video or an X post shows with its site's own embed (`players.ts`, `player-session.ts`), laid out at the size it is drawn. Its data is an ordinary site's. It works as on excalidraw.com: live from when it is first in view, however small, and a click on its middle plays it and lets it be used. It plays on after it is left. When it isn't live yet it shows its thumbnail, so no pictures of it are taken. Players don't count toward `LIVE_SITE_LIMIT` and are never unloaded: all of YouTube's run in one process, and all of X's in another. An X post is as big as its card (`post-size.ts`): the card reports its height, and its width is X's 250 to 550. YouTube's player needs a Referer, which the background adds.
 
 ## Compatibility with Excalidraw
 

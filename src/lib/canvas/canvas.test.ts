@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { fitPost } from "@/lib/canvas/post-size";
+import { readPostHeight } from "@/lib/canvas/players";
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import { toInternals } from "@/lib/canvas/bridge";
 import {
@@ -482,6 +484,46 @@ describe("items as embeds", () => {
 		expect(own.type).toBe("embeddable");
 		Object.assign(own, { link: null, version: 4 });
 		expect(toView(own)).toBe(own);
+	});
+});
+
+describe("fitPost", () => {
+	const box = { x: 10, y: 20, width: 480, height: 480, angle: 0 };
+
+	test("is as tall as the card, and within X's widths", () => {
+		const fit = { x: 10, y: 20, width: 480, height: 225 };
+		expect(fitPost(box, 225)).toEqual(fit);
+		expect(fitPost({ ...box, width: 900 }, 225).width).toBe(550);
+		expect(fitPost({ ...box, width: 90 }, 225).width).toBe(250);
+		expect(fitPost(box, undefined).height).toBe(480);
+	});
+
+	test("keeps what is across from the handle in place", () => {
+		const dragged = { ...box, x: -500, width: 990 };
+		const fit = fitPost(dragged, 225, box, "nw");
+		expect(fit.x + fit.width).toBe(490);
+		expect(fit.y + fit.height).toBe(500);
+		// Turned by a quarter, its top left corner is at the top right.
+		const turned = fitPost({ ...box, angle: Math.PI / 2 }, 225);
+		expect(turned.x + turned.width / 2 + turned.height / 2).toBeCloseTo(490);
+		expect(turned.y + turned.height / 2 - turned.width / 2).toBeCloseTo(20);
+	});
+});
+
+describe("readPostHeight", () => {
+	const read = (origin: string, method: string, height: unknown) =>
+		readPostHeight({
+			origin,
+			data: { "twttr.embed": { method, params: [{ height }] } },
+		} as MessageEvent<unknown>);
+
+	test("only reads what X's card reports", () => {
+		const x = "https://platform.twitter.com";
+		expect(read(x, "twttr.private.resize", 225)).toBe(225);
+		expect(read(x, "twttr.private.resize", "225")).toBeNull();
+		expect(read(x, "twttr.private.resize", 0)).toBeNull();
+		expect(read(x, "twttr.private.rendered", 225)).toBeNull();
+		expect(read("https://a.com", "twttr.private.resize", 225)).toBeNull();
 	});
 });
 

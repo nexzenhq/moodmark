@@ -57,7 +57,9 @@ export const CanvasItem = memo(function CanvasItem({
 			data-canvas-item={id}
 			inert={!interactive}
 			className={cn(
-				"absolute overflow-hidden rounded-[6px] bg-muted shadow-[0_4px_24px_-8px_rgb(0_0_0/45%)]",
+				"absolute overflow-hidden bg-muted shadow-[0_4px_24px_-8px_rgb(0_0_0/45%)]",
+				// A post's card is as round.
+				player?.provider === "x" ? "rounded-[12px]" : "rounded-[6px]",
 				interactive
 					? "pointer-events-auto outline-3 outline-[#F76F53]"
 					: "pointer-events-none",
@@ -145,8 +147,8 @@ const PlayerFrame = ({ src, title, isX }: PlayerFrameProps) => {
 			}}
 			className={cn(
 				"absolute inset-0 size-full border-0 transition-opacity duration-300",
-				// A post is see-through, and shorter than its frame: it goes on in
-				// its own color. In another color scheme it would be opaque white.
+				// A post is see-through: it gets its own color. In another color
+				// scheme it would be opaque white.
 				isX && "bg-white scheme-light dark:bg-[#15202b]",
 				!loaded && "opacity-0",
 			)}

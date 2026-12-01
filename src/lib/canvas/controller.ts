@@ -8,7 +8,10 @@ import {
 	newElementWith,
 	viewportCoordsToSceneCoords,
 } from "@excalidraw/excalidraw";
-import type { OrderedExcalidrawElement } from "@excalidraw/excalidraw/element/types";
+import type {
+	ExcalidrawElement,
+	OrderedExcalidrawElement,
+} from "@excalidraw/excalidraw/element/types";
 import type {
 	AppState,
 	BinaryFiles,
@@ -52,6 +55,7 @@ import {
 import { captureSites } from "@/lib/canvas/site-capture";
 import { createPlayerSession } from "@/lib/canvas/player-session";
 import { getItemPlayer } from "@/lib/canvas/players";
+import { fitPost } from "@/lib/canvas/post-size";
 import { requestFrameReload } from "@/lib/canvas/site-reload";
 import { isSide, resizeSiteData } from "@/lib/canvas/site-resize";
 import { describeSelection, describeStyle } from "@/lib/canvas/selection";
@@ -473,6 +477,33 @@ export const createCanvasSession = ({
 		return toCanvasItem(element)?.kind === "site" ? element : undefined;
 	};
 
+	/** How tall each X post's card is, as it last reported. */
+	const cardHeights = new Map<string, number>();
+	/** Posts whose card changed, to be made as big. */
+	const unfitted = new Set<string>();
+
+	const isPost = (element: ExcalidrawElement) =>
+		getItemPlayer(toCanvasItem(element))?.provider === "x";
+
+	const fitPosts = () => {
+		// A drag in progress would be left out of its own undo step.
+		if (unfitted.size === 0 || api.getAppState().cursorButton === "down")
+			return;
+		let changed = false;
+		const elements = api.getSceneElementsIncludingDeleted().map((element) => {
+			if (!unfitted.has(element.id) || element.isDeleted || !isPost(element))
+				return element;
+			const box = fitPost(element, cardHeights.get(element.id));
+			if (box.width === element.width && box.height === element.height)
+				return element;
+			changed = true;
+			return newElementWith(element, box);
+		});
+		unfitted.clear();
+		if (changed)
+			api.updateScene({ elements, captureUpdate: CaptureUpdateAction.NEVER });
+	};
+
 	bridge?.takeOverItems({
 		isItem,
 		isPlayer: (element) => getItemPlayer(toCanvasItem(element)) !== null,
@@ -492,6 +523,13 @@ export const createCanvasSession = ({
 			);
 		},
 		onResize: (originals, handle, shiftKey) => {
+			const selected = getSelectedElements();
+			for (const post of selected.filter(isPost)) {
+				// Several scale as one, each from its own corner.
+				const from = selected.length === 1 ? originals.get(post.id) : undefined;
+				const height = cardHeights.get(post.id);
+				mutateElement(post, fitPost(post, height, from, from && handle));
+			}
 			const element = isSide(handle) ? getSelectedSite() : undefined;
 			const start = element && originals.get(element.id);
 			const customData =
@@ -725,6 +763,11 @@ export const createCanvasSession = ({
 		},
 		interact,
 		scheduleLive,
+		onPostHeight: (id, height) => {
+			cardHeights.set(id, height);
+			unfitted.add(id);
+			fitPosts();
+		},
 	});
 
 	const stopInteracting = () => {
@@ -945,6 +988,7 @@ export const createCanvasSession = ({
 			scheduleLive();
 			scheduleSave();
 			adoptEmbeds(elements);
+			fitPosts();
 		},
 		handleView: (scrollX, scrollY, zoom) => {
 			// Whatever is under the pointer now, it was not moved there.
