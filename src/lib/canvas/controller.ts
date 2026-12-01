@@ -525,9 +525,14 @@ export const createCanvasSession = ({
 		onResize: (originals, handle, shiftKey) => {
 			const selected = getSelectedElements();
 			for (const post of selected.filter(isPost)) {
+				const start = originals.get(post.id);
+				const { width } = fitPost(post, undefined);
+				// As wide as before, it keeps its height: undone, its card wouldn't
+				// report again. One that changed meanwhile is fitted afterwards.
+				const height =
+					start?.width === width ? start.height : cardHeights.get(post.id);
 				// Several scale as one, each from its own corner.
-				const from = selected.length === 1 ? originals.get(post.id) : undefined;
-				const height = cardHeights.get(post.id);
+				const from = selected.length === 1 ? start : undefined;
 				mutateElement(post, fitPost(post, height, from, from && handle));
 			}
 			const element = isSide(handle) ? getSelectedSite() : undefined;
