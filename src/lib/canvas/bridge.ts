@@ -55,8 +55,10 @@ export type CanvasHistoryState = { canUndo: boolean; canRedo: boolean };
 export type CanvasBridge = {
 	run: (name: CanvasActionName, value?: unknown) => void;
 	getHistory: () => CanvasHistoryState;
-	/** Puts an item on top of the elements' right-click menu. */
-	addElementMenuItem: (item: CanvasMenuItem) => void;
+	/** Puts items in the right-click menus, replacing those put there before. */
+	addMenuItems: (items: readonly CanvasMenuItem[]) => void;
+	/** Adds text under the pointer, as one element. */
+	pasteText: (text: string) => void;
 	/** The topmost element at a scene point, as Excalidraw sees it. */
 	getElementAt: (x: number, y: number) => ExcalidrawElement | null;
 	/** The next change, with any not yet captured, is an undo step. */
@@ -108,7 +110,9 @@ type PointerDownState = {
  */
 export type CanvasMenuItem = {
 	name: string;
-	isShown: () => boolean;
+	/** Excalidraw's item it goes under; on top of the elements' menu if none. */
+	after?: string;
+	isShown?: () => boolean;
 	onSelect: () => void;
 };
 
@@ -120,6 +124,7 @@ type Internals = {
 	history: { isUndoStackEmpty: boolean; isRedoStackEmpty: boolean };
 	getContextMenuItems?: (type: unknown) => unknown[];
 	maybeHandleResize?: (state: PointerDownState, event: ModifierKeys) => unknown;
+	addTextFromPaste?: (text: string, plain: boolean) => void;
 	store?: unknown;
 	renderer: { getRenderableElements: GetRenderableElements };
 	imageCache: Map<string, unknown>;
@@ -322,12 +327,12 @@ export const connectBridge = (
 			);
 			internals.renderEmbeddables = () => null;
 		},
-		addElementMenuItem: ({ name, isShown, onSelect }) => {
+		addMenuItems: (items) => {
 			if (typeof internals.getContextMenuItems !== "function") {
 				console.error("Excalidraw's right-click menu changed.");
 				return;
 			}
-			const item = {
+			const toAction = ({ name, isShown, onSelect }: CanvasMenuItem) => ({
 				name,
 				label: "",
 				trackEvent: false,
@@ -336,12 +341,18 @@ export const connectBridge = (
 					onSelect();
 					return false;
 				},
-			};
-			// The elements' menu starts with a separator.
+			});
+			const top = items.filter(({ after }) => !after).map(toAction);
 			replaceMethod(internals, "getContextMenuItems", (getItems) => (type) => {
-				const menu = getItems?.call(internals, type) ?? [];
-				return type === "element" ? [item, ...menu] : menu;
+				const menu = (getItems?.call(internals, type) ?? []).flatMap((own) => {
+					const name = isRecord(own) ? own.name : undefined;
+					const added = items.filter(({ after }) => after && after === name);
+					return [own, ...added.map(toAction)];
+				});
+				// The elements' menu starts with a separator.
+				return type === "element" ? [...top, ...menu] : menu;
 			});
 		},
+		pasteText: (text) => internals.addTextFromPaste?.(text, true),
 	};
 };

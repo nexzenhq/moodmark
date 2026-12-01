@@ -17,6 +17,7 @@ import {
 	toCanvasItemData,
 	toCustomData,
 	toItemLink,
+	toPastedLinks,
 } from "@/lib/canvas/item-data";
 import { createItemViews } from "@/lib/canvas/item-view";
 import {
@@ -28,6 +29,7 @@ import {
 import { organizeElements } from "@/lib/canvas/organize";
 import { resizeSiteData } from "@/lib/canvas/site-resize";
 import { createUnderlay } from "@/lib/canvas/underlay";
+import { isImageLink } from "@/lib/media/image-link";
 import type { CanvasItemData, CanvasSiteData } from "@/types/canvas";
 
 const site = (id: string, priority: number, visible = true) => ({
@@ -541,4 +543,24 @@ describe("toKnownElements", () => {
 		);
 		expect(await Bun.file(types).text()).not.toContain("stickynote");
 	});
+});
+
+test("pasted text is links only when there is nothing else in it", () => {
+	const links = ["https://a.com/x?y=1", "http://b.com"];
+	expect(toPastedLinks(` ${links.join("\n\n")}\n`)).toEqual(links);
+	for (const text of [
+		"",
+		"see https://a.com",
+		"a.com",
+		"javascript:alert(1)",
+		"https://",
+	])
+		expect(toPastedLinks(text)).toEqual([]);
+});
+
+test("links named like an image are told from pages", () => {
+	for (const url of ["https://a.com/x.PNG?w=1#a", "https://a.com/x.webp"])
+		expect(isImageLink(url)).toBe(true);
+	for (const url of ["https://a.com/?f=x.png", "https://a.com/png", "x.png"])
+		expect(isImageLink(url)).toBe(false);
 });

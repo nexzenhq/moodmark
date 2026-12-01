@@ -24,7 +24,9 @@ import type { CanvasItemData } from "@/types/canvas";
 export type NewItem = BoxSize &
 	({ fileId: FileId; data?: undefined } | { data: CanvasItemData });
 
-export const toSiteItem = (bookmark: Bookmark): NewItem => ({
+type SiteSource = Pick<Bookmark, "id" | "url" | "title" | "ogImage">;
+
+export const toSiteItem = (bookmark: SiteSource): NewItem => ({
 	...(getPlayer(bookmark.url)?.size ?? newSiteSize()),
 	data: {
 		kind: "site",

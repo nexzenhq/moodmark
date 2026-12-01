@@ -1,6 +1,7 @@
 /**
  * Which sites on the canvas are live. Every live site is its own renderer
- * process, so at most `LIVE_SITE_LIMIT` are, whatever the Live toggle says.
+ * process, so at most `LIVE_SITE_LIMIT` are, whatever the Live toggle says. Players aren't
+ * limited (`player-session.ts`).
  */
 export const LIVE_SITE_LIMIT = 4;
 /** A live site unloads once nothing has wanted it for this long. */

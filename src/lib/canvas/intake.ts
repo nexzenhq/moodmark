@@ -22,6 +22,7 @@ import {
 	probeImageUrl,
 } from "@/lib/media/save";
 import { getMediaItems } from "@/lib/media/storage";
+import { isImageLink } from "@/lib/media/image-link";
 import type { MediaItem } from "@/types";
 
 export type Intake = {
@@ -132,4 +133,31 @@ export const intakeImageUrl = async (url: string): Promise<Intake> => {
 	} catch {
 		return { items: [], files: [], failed: 1 };
 	}
+};
+
+/**
+ * Pasted addresses. An image's becomes the image, and any other a site: one
+ * that is saved comes with its title and picture.
+ */
+export const intakeLinks = async (urls: readonly string[]): Promise<Intake> => {
+	const bookmarks = await getBookmarks();
+	const intakes = await Promise.all(
+		urls.map(async (url): Promise<Intake> => {
+			// A page can be named like an image, as on GitHub: it is a site.
+			const image = isImageLink(url) && (await intakeImageUrl(url));
+			if (image && image.items.length > 0) return image;
+			const saved = bookmarks.find(
+				(bookmark) =>
+					URL.canParse(bookmark.url) &&
+					new URL(bookmark.url).href === new URL(url).href,
+			);
+			const site = toSiteItem(saved ?? { id: "", url, title: "", ogImage: "" });
+			return { items: [site], files: [], failed: 0 };
+		}),
+	);
+	return {
+		items: intakes.flatMap(({ items }) => items),
+		files: intakes.flatMap(({ files }) => files),
+		failed: 0,
+	};
 };
