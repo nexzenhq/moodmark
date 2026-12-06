@@ -380,7 +380,8 @@ export const createCanvasSession = ({
 	};
 
 	const reloadSite = (id: string) => {
-		if (getSites([id]).length === 0) return;
+		const [site] = getSites([id]);
+		if (!site) return;
 		clearTimeout(reloads.get(id));
 		reloads.set(
 			id,
@@ -388,6 +389,13 @@ export const createCanvasSession = ({
 		);
 		setCanvasReload(id, { loading: true });
 		const frame = getFrame(id);
+		// A player reloading itself is asked for by its own page, so the
+		// background's Referer rule passes it by and YouTube refuses it
+		// (error 152). A new iframe is requested by Moodmark.
+		if (getItemPlayer(site.data)) {
+			if (frame) replaceFrame(id);
+			return;
+		}
 		if (frame?.dataset.loadedAt) {
 			void reloadFrame(frame).then((reloading) => {
 				if (!reloading && !destroyed && reloads.has(id)) replaceFrame(id);

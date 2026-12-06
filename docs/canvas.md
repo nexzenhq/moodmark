@@ -28,7 +28,7 @@ Using a site (double-click or Enter) turns off the canvas's pointer events. Leav
 
 A site that isn't live shows how it last looked on this board (`site-pictures.ts`), else its Moodmarks board screenshot, preview image or name. `site-capture.ts` takes these pictures after a site loads, when it is left, and just before it unloads, which waits for it. They stay in this browser and out of backups.
 
-Reload site (a site's right-click menu, or Cmd/Ctrl+Shift+R with it selected or in use) loads it past the browser's cache: its content script fetches the styles and scripts anew, then reloads (`hard-reload.ts`). Where none answers, the iframe is replaced. A site kept as a screenshot is live only until its new picture is taken.
+Reload site (a site's right-click menu, or Cmd/Ctrl+Shift+R with it selected or in use) loads it past the browser's cache: its content script fetches the styles and scripts anew, then reloads (`hard-reload.ts`). Where none answers, the iframe is replaced. A player's always is: reloading itself, it would send YouTube no Referer. A site kept as a screenshot is live only until its new picture is taken.
 
 ## Players
 
