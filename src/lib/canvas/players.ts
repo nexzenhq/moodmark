@@ -130,6 +130,6 @@ export const readPostHeight = ({ origin, data }: MessageEvent<unknown>) => {
 	if (message?.method !== "twttr.private.resize") return null;
 	const height = message.params?.[0]?.height;
 	return typeof height === "number" && height > 0 && height < Infinity
-		? height
+		? Math.ceil(height)
 		: null;
 };

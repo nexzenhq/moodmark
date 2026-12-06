@@ -141,6 +141,8 @@ const PlayerFrame = ({ src, title, isX }: PlayerFrameProps) => {
 			title={title}
 			sandbox={PLAYER_SANDBOX}
 			allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+			// A post a hair taller than its frame would show a scrollbar.
+			scrolling={isX ? "no" : undefined}
 			onLoad={(event) => {
 				event.currentTarget.dataset.loadedAt = String(Date.now());
 				setLoaded(true);
