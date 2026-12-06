@@ -1,6 +1,6 @@
 /**
- * Dragging a site's side changes the window its page is laid out in, at the
- * same scale. Dragging a corner scales the whole site. Shift swaps the two.
+ * Dragging any of a site's handles changes the window its page is laid out
+ * in, at the same scale. With Shift, the whole site scales.
  */
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import {
@@ -10,19 +10,15 @@ import {
 } from "@/lib/canvas/item-data";
 import { getItemPlayer } from "@/lib/canvas/players";
 
-const SIDES: readonly unknown[] = ["n", "e", "s", "w"];
-
-export const isSide = (handle: unknown) => SIDES.includes(handle);
-
 type ResizeStart = Pick<
 	ExcalidrawElement,
 	"type" | "link" | "width" | "customData"
 >;
 
 /**
- * The `customData` of a site resized by a side, from how it was when the drag
- * began, or `null` when it is not a site. Its width stays as it was when only
- * its height changed, or when the whole site was scaled.
+ * The `customData` of a resized site, from how it was when the drag began, or
+ * `null` when it is not a site. Its width stays as it was when only its height
+ * changed, or when the whole site was scaled.
  */
 export const resizeSiteData = (
 	start: ResizeStart,

@@ -45,7 +45,7 @@ The scene itself is what excalidraw.com understands, so copying, saving, backups
 
 ## Resizing a site
 
-Dragging a corner scales a site. Dragging a side resizes the window its page is laid out in (`siteWidth`, or the height), at the same scale (`site-resize.ts`). Shift swaps the two. With several things selected, everything scales.
+Dragging any corner or side resizes freely, as Excalidraw does for embeds; Shift keeps the shape. For a site, that resizes the window its page is laid out in (`siteWidth`, and the height), at the same scale (`site-resize.ts`); with Shift, the site scales. An X post stays as tall as its card. With several things selected, sites keep their `siteWidth` and stretch.
 
 ## The bridge
 

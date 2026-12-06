@@ -80,16 +80,12 @@ export type CanvasItemDisplay = {
 	toView: (element: ExcalidrawElement) => ExcalidrawElement;
 };
 
-export type CanvasResizeHandler = {
-	/** Whether a drag of this handle has Shift's meaning swapped. */
-	swapsShift: (handle: unknown) => boolean;
-	/** After each move. `originals` are the elements as the drag began. */
-	onResize: (
-		originals: ResizeOriginals,
-		handle: unknown,
-		shiftKey: boolean,
-	) => void;
-};
+/** After each move. `originals` are the elements as the drag began. */
+export type CanvasResizeHandler = (
+	originals: ResizeOriginals,
+	handle: unknown,
+	shiftKey: boolean,
+) => void;
 
 type ResizeOriginals = ReadonlyMap<string, ExcalidrawElement>;
 
@@ -249,7 +245,7 @@ export const connectBridge = (
 			canUndo: !history.isUndoStackEmpty,
 			canRedo: !history.isRedoStackEmpty,
 		}),
-		setResizeHandler: ({ swapsShift, onResize }) => {
+		setResizeHandler: (onResize) => {
 			if (typeof internals.maybeHandleResize !== "function") {
 				console.error("Excalidraw's resizing changed.");
 				return;
@@ -258,13 +254,13 @@ export const connectBridge = (
 				internals,
 				"maybeHandleResize",
 				(resize) => (state, event) => {
-					const handle = state.resize.handleType;
-					const { shiftKey, altKey, ctrlKey, metaKey } = event;
-					const keys = swapsShift(handle)
-						? { shiftKey: !shiftKey, altKey, ctrlKey, metaKey }
-						: event;
-					const resized = resize?.call(internals, state, keys);
-					if (resized) onResize(state.originalElements, handle, shiftKey);
+					const resized = resize?.call(internals, state, event);
+					if (resized)
+						onResize(
+							state.originalElements,
+							state.resize.handleType,
+							event.shiftKey,
+						);
 					return resized;
 				},
 			);

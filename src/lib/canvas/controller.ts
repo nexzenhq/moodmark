@@ -57,7 +57,7 @@ import { createPlayerSession } from "@/lib/canvas/player-session";
 import { getItemPlayer } from "@/lib/canvas/players";
 import { fitPost } from "@/lib/canvas/post-size";
 import { requestFrameReload } from "@/lib/canvas/site-reload";
-import { isSide, resizeSiteData } from "@/lib/canvas/site-resize";
+import { resizeSiteData } from "@/lib/canvas/site-resize";
 import { describeSelection, describeStyle } from "@/lib/canvas/selection";
 import type { Underlay, UnderlayItem } from "@/lib/canvas/underlay";
 import { fileDateStamp } from "@/lib/download";
@@ -511,39 +511,27 @@ export const createCanvasSession = ({
 		toView: createItemViews(),
 	});
 
-	bridge?.setResizeHandler({
-		// Excalidraw stretches embeds and keeps an image's shape. Items keep
-		// theirs too, but for a site's sides.
-		swapsShift: (handle) => {
-			if (!handle || handle === "rotation") return false;
-			if (getSelectedSite()) return !isSide(handle);
-			const elements = getSelectedElements();
-			return (
-				elements.some(isItem) && !elements.some(({ type }) => type === "image")
-			);
-		},
-		onResize: (originals, handle, shiftKey) => {
-			const selected = getSelectedElements();
-			for (const post of selected.filter(isPost)) {
-				const start = originals.get(post.id);
-				const { width } = fitPost(post, undefined);
-				// As wide as before, it keeps its height: undone, its card wouldn't
-				// report again. One that changed meanwhile is fitted afterwards.
-				const height =
-					start?.width === width ? start.height : cardHeights.get(post.id);
-				// Several scale as one, each from its own corner.
-				const from = selected.length === 1 ? start : undefined;
-				mutateElement(post, fitPost(post, height, from, from && handle));
-			}
-			const element = isSide(handle) ? getSelectedSite() : undefined;
-			const start = element && originals.get(element.id);
-			const customData =
-				start && resizeSiteData(start, element.width, shiftKey);
-			if (!customData) return;
-			// In place, like Excalidraw's own resize: one undo reverts both.
-			mutateElement(element, { customData });
-			recaptureResized(element.id);
-		},
+	// Excalidraw's own rule: Shift keeps an item's shape, and frees an image's.
+	bridge?.setResizeHandler((originals, handle, shiftKey) => {
+		const selected = getSelectedElements();
+		for (const post of selected.filter(isPost)) {
+			const start = originals.get(post.id);
+			const { width } = fitPost(post, undefined);
+			// As wide as before, it keeps its height: undone, its card wouldn't
+			// report again. One that changed meanwhile is fitted afterwards.
+			const height =
+				start?.width === width ? start.height : cardHeights.get(post.id);
+			// Several scale as one, each from its own corner.
+			const from = selected.length === 1 ? start : undefined;
+			mutateElement(post, fitPost(post, height, from, from && handle));
+		}
+		const element = handle === "rotation" ? undefined : getSelectedSite();
+		const start = element && originals.get(element.id);
+		const customData = start && resizeSiteData(start, element.width, shiftKey);
+		if (!customData) return;
+		// In place, like Excalidraw's own resize: one undo reverts both.
+		mutateElement(element, { customData });
+		recaptureResized(element.id);
 	});
 
 	/** At most once a frame, however many things changed. */
