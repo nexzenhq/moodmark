@@ -13,7 +13,7 @@
 		"build:firefox": "wxt build -b firefox",
 		"zip": "wxt zip",
 		"zip:firefox": "wxt zip -b firefox",
-		"compile": "tsc --noEmit",
+		"compile": "bun check",
 		"lint": "oxlint",
 		"lint:fix": "oxlint --fix",
 		"format": "prettier --write .",
