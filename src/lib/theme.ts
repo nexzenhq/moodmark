@@ -4,7 +4,8 @@ export const THEME_KEY = "moodmark_dark";
 
 export const themeItem = storage.defineItem<boolean>(`local:${THEME_KEY}`);
 
-export const getSystemDark = () => window.matchMedia("(prefers-color-scheme: dark)").matches;
+export const getSystemDark = () =>
+	window.matchMedia("(prefers-color-scheme: dark)").matches;
 
 export const readCachedDark = () => {
 	const stored = localStorage.getItem(THEME_KEY);
