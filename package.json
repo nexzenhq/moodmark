@@ -9,6 +9,8 @@
     "dev": "bun run --filter @moodmark/extension dev",
     "dev:firefox": "bun run --filter @moodmark/extension dev:firefox",
     "dev:web": "bun run --filter @moodmark/web dev",
+    "dev:web:stop": "bun run --filter @moodmark/web stop",
+    "shot": "bun run --filter @moodmark/web shot",
     "build": "bun run --filter './apps/*' build",
     "build:firefox": "bun run --filter @moodmark/extension build:firefox",
     "zip": "bun run --filter @moodmark/extension zip",

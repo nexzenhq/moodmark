@@ -29,3 +29,6 @@ web-ext.config.ts
 # Astro (apps/web)
 dist
 .astro
+
+# agent screenshots (bun run shot)
+.shots/

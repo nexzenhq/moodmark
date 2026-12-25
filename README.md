@@ -22,6 +22,7 @@ Install dependencies with [Bun](https://bun.sh), then:
 | `bun run dev`         | Starts a throwaway Chrome profile with the extension loaded                                 |
 | `bun run dev:firefox` | Same, in Firefox                                                                            |
 | `bun run dev:web`     | Runs the website locally                                                                    |
+| `bun run shot /route` | Screenshots a website route (mobile and desktop) and reports errors                         |
 | `bun run verify`      | Typecheck, lint, format check and tests                                                     |
 | `bun run build`       | Production builds of every app (the extension lands in `apps/extension/.output/chrome-mv3`) |
 | `bun run size`        | Checks the build against its size budgets (run after `build`)                               |
