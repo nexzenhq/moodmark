@@ -13,7 +13,7 @@
     "build:firefox": "wxt build -b firefox",
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
-    "compile": "bun check",
+    "check": "bun check --no-script",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
@@ -21,7 +21,8 @@
     "postinstall": "wxt prepare",
     "tech-data": "bun scripts/build-tech-data.ts",
     "font-data": "bun scripts/build-google-fonts.ts",
-    "test": "bun test"
+    "test": "bun test",
+    "verify": "bun run check && bun run lint && bun run format:check && bun run test"
   },
   "dependencies": {
     "@excalidraw/excalidraw": "0.18.1",
