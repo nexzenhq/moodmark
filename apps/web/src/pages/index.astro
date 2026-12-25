@@ -194,13 +194,15 @@ const faqs = [
       </div>
 
       <!-- From lg up the screenshot sticks beside the text and swaps to match
-           the feature crossing the middle of the screen. -->
-      <div class="grid lg:grid-cols-[2fr_3fr] lg:gap-16">
-        <div class="flex flex-col gap-20 md:gap-32 lg:gap-0">
+           the feature crossing the middle of the screen. `--card-h` is the
+           card's height (3:2 of the 3fr column); every feature is that tall, so
+           a feature centred on screen lines up with the card. -->
+      <div class="grid [--card-h:calc((min(100vw,1400px)-144px)*0.4)] lg:grid-cols-[2fr_3fr] lg:gap-16">
+        <div class="flex flex-col gap-20 md:gap-32 lg:gap-[20vh]">
           {features.map(({ label, title, body, points, image, alt }) => (
             <article
               data-feature
-              class="flex flex-col lg:py-[15vh] lg:first:pt-0 lg:last:pb-0"
+              class="flex flex-col lg:min-h-(--card-h) lg:justify-center"
             >
               <Label class="mb-3">{label}</Label>
               <h3 class="mb-4 text-3xl font-medium tracking-tight md:text-4xl">
@@ -231,8 +233,7 @@ const faqs = [
           ))}
         </div>
         <div class="max-lg:hidden">
-          <!-- Card height is about 35vw, capped by the 1400px container. -->
-          <div class="sticky top-[calc(50dvh-min(17.5vw,251px))]">
+          <div class="sticky top-[calc(50dvh-var(--card-h)/2)]">
             <div class="relative aspect-[3/2] w-full overflow-hidden rounded-3xl border bg-card">
               {features.map(({ image, alt }, index) => (
                 <BrowserFrame
@@ -342,16 +343,20 @@ const faqs = [
 </Layout>
 
 <script>
+  import Snap from "lenis/snap";
+  import { lenis } from "@/scripts/lenis";
   import "@/scripts/shaders";
 
   // Shows the sticky screenshot for the feature crossing the middle of the screen.
-  const features = [...document.querySelectorAll("[data-feature]")];
+  const features = [
+    ...document.querySelectorAll<HTMLElement>("[data-feature]"),
+  ];
   const shots = document.querySelectorAll("[data-feature-shot]");
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        const index = features.indexOf(entry.target);
+        const index = features.findIndex((f) => f === entry.target);
         shots.forEach((shot, i) =>
           shot.toggleAttribute("data-active", i === index),
         );
@@ -360,4 +365,11 @@ const faqs = [
     { rootMargin: "-50% 0px -50% 0px" },
   );
   features.forEach((feature) => observer.observe(feature));
+
+  // From lg up, scrolling settles a nearby feature in the middle of the screen.
+  if (lenis && matchMedia("(min-width: 1024px)").matches)
+    new Snap(lenis, {
+      type: "proximity",
+      distanceThreshold: "30%",
+    }).addElements(features, { align: "center" });
 </script>

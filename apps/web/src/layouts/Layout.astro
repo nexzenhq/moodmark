@@ -88,13 +88,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       </div>
     </footer>
     <script>
-      import Lenis from "lenis";
-      import "lenis/dist/lenis.css";
-
-      // Smooth wheel scrolling and in-page links, off under reduced motion.
-      // Its frame loop idles while the page is not scrolling.
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-        new Lenis({ autoRaf: true, anchors: true });
+      import "@/scripts/lenis";
 
       // The footer cup bounces only while the footer is on screen.
       const footer = document.querySelector("[data-footer]");
