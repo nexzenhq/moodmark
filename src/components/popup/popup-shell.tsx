@@ -6,24 +6,24 @@ import bgPopupLight from "~/assets/bg-popup-light.jpg";
 
 /** The popup's backdrop and padding. Shared by the save window. */
 export const PopupShell = ({
-	children,
-	className,
+  children,
+  className,
 }: {
-	children: ReactNode;
-	className?: string;
+  children: ReactNode;
+  className?: string;
 }) => {
-	const { dark } = useTheme();
-	return (
-		<div
-			className={cn(
-				"flex w-96 max-w-[360px] flex-col bg-cover bg-position-[center_30%] bg-no-repeat p-5 text-foreground",
-				className,
-			)}
-			style={{
-				backgroundImage: `url(${dark ? bgPopupDark : bgPopupLight})`,
-			}}
-		>
-			{children}
-		</div>
-	);
+  const { dark } = useTheme();
+  return (
+    <div
+      className={cn(
+        "flex w-96 max-w-[360px] flex-col bg-cover bg-position-[center_30%] bg-no-repeat p-5 text-foreground",
+        className,
+      )}
+      style={{
+        backgroundImage: `url(${dark ? bgPopupDark : bgPopupLight})`,
+      }}
+    >
+      {children}
+    </div>
+  );
 };

@@ -5,4 +5,4 @@ const MOBILE_SITE_WIDTH = 600;
 
 /** Which of the board's screenshots stands in for a site this wide. */
 export const siteShotLayout = (siteWidth: number): BoardLayout =>
-	siteWidth < MOBILE_SITE_WIDTH ? "moodmark-cs-mobile" : "2grid";
+  siteWidth < MOBILE_SITE_WIDTH ? "moodmark-cs-mobile" : "2grid";

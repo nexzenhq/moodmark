@@ -6,5 +6,5 @@ export type Page = string;
 export const pageItem = storage.defineItem<Page>(`local:${PAGE_KEY}`);
 
 export const persistPage = (page: Page) => {
-	localStorage.setItem(PAGE_KEY, page);
+  localStorage.setItem(PAGE_KEY, page);
 };

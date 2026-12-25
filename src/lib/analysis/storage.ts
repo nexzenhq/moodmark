@@ -20,31 +20,31 @@ export const ANALYSIS_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 let pendingWrite: Promise<unknown> = Promise.resolve();
 
 const withAnalysisLock = <T>(task: () => Promise<T>): Promise<T> => {
-	const locks = globalThis.navigator?.locks;
-	if (locks) return locks.request(ANALYSIS_LOCK_NAME, task) as Promise<T>;
-	const result = pendingWrite.then(task, task);
-	pendingWrite = result.catch(() => undefined);
-	return result;
+  const locks = globalThis.navigator?.locks;
+  if (locks) return locks.request(ANALYSIS_LOCK_NAME, task) as Promise<T>;
+  const result = pendingWrite.then(task, task);
+  pendingWrite = result.catch(() => undefined);
+  return result;
 };
 
 export type AnalysisMap = Record<string, DesignAnalysis>;
 
 const asAnalysisMap = (value: unknown): AnalysisMap =>
-	value && typeof value === "object" ? (value as AnalysisMap) : {};
+  value && typeof value === "object" ? (value as AnalysisMap) : {};
 
 export const getAnalysisMap = async (): Promise<AnalysisMap> =>
-	asAnalysisMap(await storage.getItem<AnalysisMap>(ANALYSES_ITEM));
+  asAnalysisMap(await storage.getItem<AnalysisMap>(ANALYSES_ITEM));
 
 /** Calls `onChange` with every saved change, from any extension context. */
 export const watchAnalyses = (onChange: (analyses: AnalysisMap) => void) =>
-	storage.watch<AnalysisMap>(ANALYSES_ITEM, (value) =>
-		onChange(asAnalysisMap(value)),
-	);
+  storage.watch<AnalysisMap>(ANALYSES_ITEM, (value) =>
+    onChange(asAnalysisMap(value)),
+  );
 
 export const getAnalysis = async (
-	bookmarkId: string,
+  bookmarkId: string,
 ): Promise<DesignAnalysis | null> =>
-	(await getAnalysisMap())[bookmarkId] ?? null;
+  (await getAnalysisMap())[bookmarkId] ?? null;
 
 /**
  * Saves an analysis and drops those of bookmarks that no longer exist.
@@ -52,31 +52,31 @@ export const getAnalysis = async (
  * its bookmark was deleted (or the library cleared) is not saved.
  */
 export const saveAnalysis = (
-	analysis: DesignAnalysis,
-	readBookmarkIds: () => Promise<ReadonlySet<string>>,
+  analysis: DesignAnalysis,
+  readBookmarkIds: () => Promise<ReadonlySet<string>>,
 ): Promise<void> =>
-	withAnalysisLock(async () => {
-		const bookmarkIds = await readBookmarkIds();
-		if (!bookmarkIds.has(analysis.bookmarkId)) return;
-		const current = await getAnalysisMap();
-		const next: AnalysisMap = {};
-		for (const [id, entry] of Object.entries(current)) {
-			if (bookmarkIds.has(id)) next[id] = entry;
-		}
-		next[analysis.bookmarkId] = analysis;
-		await storage.setItem(ANALYSES_ITEM, next);
-	});
+  withAnalysisLock(async () => {
+    const bookmarkIds = await readBookmarkIds();
+    if (!bookmarkIds.has(analysis.bookmarkId)) return;
+    const current = await getAnalysisMap();
+    const next: AnalysisMap = {};
+    for (const [id, entry] of Object.entries(current)) {
+      if (bookmarkIds.has(id)) next[id] = entry;
+    }
+    next[analysis.bookmarkId] = analysis;
+    await storage.setItem(ANALYSES_ITEM, next);
+  });
 
 export const clearAnalyses = (): Promise<void> =>
-	withAnalysisLock(() => storage.setItem(ANALYSES_ITEM, {}));
+  withAnalysisLock(() => storage.setItem(ANALYSES_ITEM, {}));
 
 /** Missing, made for a different URL, or older than 30 days. */
 export const isAnalysisStale = (
-	analysis: DesignAnalysis | null,
-	bookmarkUrl: string,
-	now = Date.now(),
+  analysis: DesignAnalysis | null,
+  bookmarkUrl: string,
+  now = Date.now(),
 ): boolean =>
-	!analysis ||
-	analysis.version !== 1 ||
-	analysis.url !== bookmarkUrl ||
-	now - analysis.analyzedAt > ANALYSIS_MAX_AGE_MS;
+  !analysis ||
+  analysis.version !== 1 ||
+  analysis.url !== bookmarkUrl ||
+  now - analysis.analyzedAt > ANALYSIS_MAX_AGE_MS;

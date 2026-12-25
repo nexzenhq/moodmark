@@ -2,8 +2,8 @@ import type { Bookmark, MediaItem } from "@/types";
 
 /** One record as it travels between devices; deletes stay as tombstones. */
 export type SyncRecord<T> =
-	| { updatedAt: number; value: T; deleted?: never }
-	| { updatedAt: number; deleted: true; value?: never };
+  | { updatedAt: number; value: T; deleted?: never }
+  | { updatedAt: number; deleted: true; value?: never };
 
 export type SyncCollection<T> = Record<string, SyncRecord<T>>;
 
@@ -11,23 +11,23 @@ export type SyncCollection<T> = Record<string, SyncRecord<T>>;
 export type SyncRegister<T> = { updatedAt: number; value: T };
 
 export type SyncData = {
-	bookmarks: SyncCollection<Bookmark>;
-	media: SyncCollection<MediaItem>;
-	tags: SyncRegister<string[]>;
+  bookmarks: SyncCollection<Bookmark>;
+  media: SyncCollection<MediaItem>;
+  tags: SyncRegister<string[]>;
 };
 
 /** The JSON each device writes to `state-<deviceId>.json`. */
 export type SyncState = SyncData & {
-	version: 1;
-	deviceId: string;
-	writtenAt: number;
+  version: 1;
+  deviceId: string;
+  writtenAt: number;
 };
 
 /** The library as it is stored on this device. */
 export type LocalLibrary = {
-	bookmarks: Bookmark[];
-	media: MediaItem[];
-	tags: string[];
+  bookmarks: Bookmark[];
+  media: MediaItem[];
+  tags: string[];
 };
 
 export type RemoteFile = { name: string; modifiedAt: number };
@@ -38,8 +38,8 @@ export type RemoteFile = { name: string; modifiedAt: number };
  * only has to move bytes.
  */
 export interface SyncAdapter {
-	list(): Promise<RemoteFile[]>;
-	read(name: string): Promise<Blob>;
-	write(name: string, data: Blob): Promise<void>;
-	remove(name: string): Promise<void>;
+  list(): Promise<RemoteFile[]>;
+  read(name: string): Promise<Blob>;
+  write(name: string, data: Blob): Promise<void>;
+  remove(name: string): Promise<void>;
 }

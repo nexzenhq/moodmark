@@ -1,22 +1,22 @@
 import { useStore } from "@nanostores/react";
 import {
-	DisplayMenu,
-	DisplayMenuDivider,
-	DisplaySwitch,
+  DisplayMenu,
+  DisplayMenuDivider,
+  DisplaySwitch,
 } from "@/components/bottom-nav/base/display-menu";
 import {
-	$boardDisplay,
-	$boardLive,
-	setBoardLive,
-	toggleBoardDisplay,
-	type BoardDisplayKey,
+  $boardDisplay,
+  $boardLive,
+  setBoardLive,
+  toggleBoardDisplay,
+  type BoardDisplayKey,
 } from "@/stores/board";
 
 const CARD_OPTIONS = [
-	{ key: "title", label: "Title" },
-	{ key: "link", label: "Link" },
-	{ key: "buttons", label: "Buttons" },
-	{ key: "tags", label: "Tags" },
+  { key: "title", label: "Title" },
+  { key: "link", label: "Link" },
+  { key: "buttons", label: "Buttons" },
+  { key: "tags", label: "Tags" },
 ] satisfies { key: BoardDisplayKey; label: string }[];
 
 /**
@@ -26,29 +26,29 @@ const CARD_OPTIONS = [
  * screenshots and load the site only on hover, which is much lighter.
  */
 export function BoardDisplayMenu() {
-	const live = useStore($boardLive);
-	const display = useStore($boardDisplay);
-	const customized = !live || Object.values(display).some((shown) => !shown);
+  const live = useStore($boardLive);
+  const display = useStore($boardDisplay);
+  const customized = !live || Object.values(display).some((shown) => !shown);
 
-	return (
-		<DisplayMenu customized={customized}>
-			<DisplaySwitch
-				label="Live Preview"
-				description="Heavier: live sites"
-				ariaLabel="Live Preview"
-				liveAccent
-				checked={live}
-				onCheckedChange={() => setBoardLive(!live)}
-			/>
-			<DisplayMenuDivider />
-			{CARD_OPTIONS.map(({ key, label }) => (
-				<DisplaySwitch
-					key={key}
-					label={label}
-					checked={display[key]}
-					onCheckedChange={() => toggleBoardDisplay(key)}
-				/>
-			))}
-		</DisplayMenu>
-	);
+  return (
+    <DisplayMenu customized={customized}>
+      <DisplaySwitch
+        label="Live Preview"
+        description="Heavier: live sites"
+        ariaLabel="Live Preview"
+        liveAccent
+        checked={live}
+        onCheckedChange={() => setBoardLive(!live)}
+      />
+      <DisplayMenuDivider />
+      {CARD_OPTIONS.map(({ key, label }) => (
+        <DisplaySwitch
+          key={key}
+          label={label}
+          checked={display[key]}
+          onCheckedChange={() => toggleBoardDisplay(key)}
+        />
+      ))}
+    </DisplayMenu>
+  );
 }

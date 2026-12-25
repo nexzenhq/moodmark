@@ -38,31 +38,31 @@ const MAX_CONCURRENT_LOADS = 4;
 const LOAD_TIMEOUT_MS = 12000;
 
 type PreviewState =
-	| "idle"
-	| "dwelling"
-	| "queued"
-	| "loading"
-	/** No `load` in time. Still listening, in case the site arrives late. */
-	| "timedOut"
-	| "loaded";
+  | "idle"
+  | "dwelling"
+  | "queued"
+  | "loading"
+  /** No `load` in time. Still listening, in case the site arrives late. */
+  | "timedOut"
+  | "loaded";
 
 /** What the card shows: everything before a load or timeout is "loading". */
 export type PreviewStatus = "loading" | "loaded" | "error";
 
 type Preview = {
-	iframe: HTMLIFrameElement;
-	url: string;
-	state: PreviewState;
-	near: boolean;
-	onStatus?: (status: PreviewStatus) => void;
-	timer?: ReturnType<typeof setTimeout>;
-	handleLoad?: () => void;
+  iframe: HTMLIFrameElement;
+  url: string;
+  state: PreviewState;
+  near: boolean;
+  onStatus?: (status: PreviewStatus) => void;
+  timer?: ReturnType<typeof setTimeout>;
+  handleLoad?: () => void;
 };
 
 const previews = new Map<Element, Preview>();
 type RootObservers = {
-	near: IntersectionObserver;
-	park: IntersectionObserver;
+  near: IntersectionObserver;
+  park: IntersectionObserver;
 };
 
 const observers = new Map<Element | null, RootObservers>();
@@ -70,138 +70,138 @@ const queue: Preview[] = [];
 let activeLoads = 0;
 
 const clearTimer = (preview: Preview) => {
-	if (preview.timer == null) return;
-	clearTimeout(preview.timer);
-	preview.timer = undefined;
+  if (preview.timer == null) return;
+  clearTimeout(preview.timer);
+  preview.timer = undefined;
 };
 
 const removeFromQueue = (preview: Preview) => {
-	const index = queue.indexOf(preview);
-	if (index !== -1) queue.splice(index, 1);
+  const index = queue.indexOf(preview);
+  if (index !== -1) queue.splice(index, 1);
 };
 
 const stopListening = (preview: Preview) => {
-	if (!preview.handleLoad) return;
-	preview.iframe.removeEventListener("load", preview.handleLoad);
-	preview.handleLoad = undefined;
+  if (!preview.handleLoad) return;
+  preview.iframe.removeEventListener("load", preview.handleLoad);
+  preview.handleLoad = undefined;
 };
 
 const markLoaded = (preview: Preview) => {
-	stopListening(preview);
-	preview.state = "loaded";
-	preview.onStatus?.("loaded");
+  stopListening(preview);
+  preview.state = "loaded";
+  preview.onStatus?.("loaded");
 };
 
 /** Frees the load slot. A timed-out preview keeps listening for `load`. */
 const finishLoad = (preview: Preview, timedOut = false) => {
-	if (preview.state !== "loading") return;
-	clearTimer(preview);
-	activeLoads -= 1;
-	if (timedOut) {
-		preview.state = "timedOut";
-		preview.onStatus?.("error");
-	} else {
-		markLoaded(preview);
-	}
-	startQueuedLoads();
+  if (preview.state !== "loading") return;
+  clearTimer(preview);
+  activeLoads -= 1;
+  if (timedOut) {
+    preview.state = "timedOut";
+    preview.onStatus?.("error");
+  } else {
+    markLoaded(preview);
+  }
+  startQueuedLoads();
 };
 
 const handleLoad = (preview: Preview) => {
-	if (preview.state === "loading") finishLoad(preview);
-	else if (preview.state === "timedOut") markLoaded(preview);
+  if (preview.state === "loading") finishLoad(preview);
+  else if (preview.state === "timedOut") markLoaded(preview);
 };
 
 const startLoad = (preview: Preview) => {
-	preview.state = "loading";
-	activeLoads += 1;
-	preview.handleLoad = () => handleLoad(preview);
-	preview.iframe.addEventListener("load", preview.handleLoad);
-	preview.timer = setTimeout(() => finishLoad(preview, true), LOAD_TIMEOUT_MS);
-	// Setting the same URL again (a retry) navigates again.
-	preview.iframe.src = preview.url;
+  preview.state = "loading";
+  activeLoads += 1;
+  preview.handleLoad = () => handleLoad(preview);
+  preview.iframe.addEventListener("load", preview.handleLoad);
+  preview.timer = setTimeout(() => finishLoad(preview, true), LOAD_TIMEOUT_MS);
+  // Setting the same URL again (a retry) navigates again.
+  preview.iframe.src = preview.url;
 };
 
 const enqueue = (preview: Preview) => {
-	preview.state = "queued";
-	queue.push(preview);
-	startQueuedLoads();
+  preview.state = "queued";
+  queue.push(preview);
+  startQueuedLoads();
 };
 
 const startQueuedLoads = () => {
-	// No new sites while the tab is in the background; resume when it returns.
-	if (document.hidden) return;
-	while (activeLoads < MAX_CONCURRENT_LOADS) {
-		// Newest first: the latest arrivals are where the user is looking now.
-		const preview = queue.pop();
-		if (!preview) return;
-		startLoad(preview);
-	}
+  // No new sites while the tab is in the background; resume when it returns.
+  if (document.hidden) return;
+  while (activeLoads < MAX_CONCURRENT_LOADS) {
+    // Newest first: the latest arrivals are where the user is looking now.
+    const preview = queue.pop();
+    if (!preview) return;
+    startLoad(preview);
+  }
 };
 
 const handleNearChange = (preview: Preview, near: boolean) => {
-	preview.near = near;
+  preview.near = near;
 
-	if (near && preview.state === "idle") {
-		preview.state = "dwelling";
-		preview.timer = setTimeout(() => {
-			preview.timer = undefined;
-			enqueue(preview);
-		}, DWELL_MS);
-		return;
-	}
+  if (near && preview.state === "idle") {
+    preview.state = "dwelling";
+    preview.timer = setTimeout(() => {
+      preview.timer = undefined;
+      enqueue(preview);
+    }, DWELL_MS);
+    return;
+  }
 
-	if (near) return;
+  if (near) return;
 
-	if (preview.state === "dwelling") {
-		clearTimer(preview);
-		preview.state = "idle";
-		return;
-	}
+  if (preview.state === "dwelling") {
+    clearTimer(preview);
+    preview.state = "idle";
+    return;
+  }
 
-	if (preview.state === "queued") {
-		removeFromQueue(preview);
-		preview.state = "idle";
-	}
+  if (preview.state === "queued") {
+    removeFromQueue(preview);
+    preview.state = "idle";
+  }
 };
 
 const handleIntersections = (entries: IntersectionObserverEntry[]) => {
-	for (const entry of entries) {
-		const preview = previews.get(entry.target);
-		if (preview) handleNearChange(preview, entry.isIntersecting);
-	}
+  for (const entry of entries) {
+    const preview = previews.get(entry.target);
+    if (preview) handleNearChange(preview, entry.isIntersecting);
+  }
 };
 
 const handleParkIntersections = (entries: IntersectionObserverEntry[]) => {
-	for (const entry of entries) {
-		// A zero-size target is not rendered: the board is hidden because
-		// another page is open (the scroll root is shared, so it stays sized).
-		// Leaving those previews as they are lets the board come back without
-		// a blank flash.
-		if (entry.boundingClientRect.height === 0) continue;
-		entry.target.toggleAttribute(PARKED_ATTRIBUTE, !entry.isIntersecting);
-	}
+  for (const entry of entries) {
+    // A zero-size target is not rendered: the board is hidden because
+    // another page is open (the scroll root is shared, so it stays sized).
+    // Leaving those previews as they are lets the board come back without
+    // a blank flash.
+    if (entry.boundingClientRect.height === 0) continue;
+    entry.target.toggleAttribute(PARKED_ATTRIBUTE, !entry.isIntersecting);
+  }
 };
 
 const getObservers = (root: Element | null) => {
-	const existing = observers.get(root);
-	if (existing) return existing;
+  const existing = observers.get(root);
+  if (existing) return existing;
 
-	if (observers.size === 0) {
-		document.addEventListener("visibilitychange", startQueuedLoads);
-	}
+  if (observers.size === 0) {
+    document.addEventListener("visibilitychange", startQueuedLoads);
+  }
 
-	const created: RootObservers = {
-		near: new IntersectionObserver(handleIntersections, {
-			root,
-			rootMargin: NEAR_VIEWPORT_MARGIN,
-		}),
-		park: new IntersectionObserver(handleParkIntersections, {
-			root,
-			rootMargin: PARK_BEYOND_MARGIN,
-		}),
-	};
-	observers.set(root, created);
-	return created;
+  const created: RootObservers = {
+    near: new IntersectionObserver(handleIntersections, {
+      root,
+      rootMargin: NEAR_VIEWPORT_MARGIN,
+    }),
+    park: new IntersectionObserver(handleParkIntersections, {
+      root,
+      rootMargin: PARK_BEYOND_MARGIN,
+    }),
+  };
+  observers.set(root, created);
+  return created;
 };
 
 // Previews are keyed by the clipping frame: the iframe itself is scaled and offset.
@@ -217,40 +217,40 @@ const getTarget = (iframe: HTMLIFrameElement) => iframe.parentElement ?? iframe;
  * and reported loaded right away.
  */
 export const observePreview = (
-	iframe: HTMLIFrameElement,
-	url: string,
-	onStatus?: (status: PreviewStatus) => void,
-	alreadyLoaded = false,
+  iframe: HTMLIFrameElement,
+  url: string,
+  onStatus?: (status: PreviewStatus) => void,
+  alreadyLoaded = false,
 ) => {
-	const target = getTarget(iframe);
-	const { near, park } = getObservers(iframe.closest(SCROLL_ROOT_SELECTOR));
-	const preview: Preview = {
-		iframe,
-		url,
-		state: alreadyLoaded ? "loaded" : "idle",
-		near: false,
-		onStatus,
-	};
+  const target = getTarget(iframe);
+  const { near, park } = getObservers(iframe.closest(SCROLL_ROOT_SELECTOR));
+  const preview: Preview = {
+    iframe,
+    url,
+    state: alreadyLoaded ? "loaded" : "idle",
+    near: false,
+    onStatus,
+  };
 
-	previews.set(target, preview);
-	near.observe(target);
-	park.observe(target);
-	if (alreadyLoaded) onStatus?.("loaded");
+  previews.set(target, preview);
+  near.observe(target);
+  park.observe(target);
+  if (alreadyLoaded) onStatus?.("loaded");
 
-	return () => {
-		preview.onStatus = undefined;
-		near.unobserve(target);
-		park.unobserve(target);
-		target.removeAttribute(PARKED_ATTRIBUTE);
-		previews.delete(target);
-		removeFromQueue(preview);
-		if (preview.state === "loading") {
-			finishLoad(preview);
-			return;
-		}
-		clearTimer(preview);
-		stopListening(preview);
-	};
+  return () => {
+    preview.onStatus = undefined;
+    near.unobserve(target);
+    park.unobserve(target);
+    target.removeAttribute(PARKED_ATTRIBUTE);
+    previews.delete(target);
+    removeFromQueue(preview);
+    if (preview.state === "loading") {
+      finishLoad(preview);
+      return;
+    }
+    clearTimer(preview);
+    stopListening(preview);
+  };
 };
 
 /**
@@ -258,9 +258,9 @@ export const observePreview = (
  * any other preview, reporting "loading" meanwhile.
  */
 export const retryPreview = (iframe: HTMLIFrameElement) => {
-	const preview = previews.get(getTarget(iframe));
-	if (preview?.state !== "timedOut") return;
-	stopListening(preview);
-	preview.onStatus?.("loading");
-	enqueue(preview);
+  const preview = previews.get(getTarget(iframe));
+  if (preview?.state !== "timedOut") return;
+  stopListening(preview);
+  preview.onStatus?.("loading");
+  enqueue(preview);
 };

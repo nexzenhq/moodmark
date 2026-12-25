@@ -7,9 +7,9 @@
 import type { StoredElement } from "@/lib/canvas/db";
 import { PLACEHOLDER_FILE_ID } from "@/lib/canvas/files";
 import {
-	EMBED_PROPS,
-	toCanvasItemData,
-	toItemLink,
+  EMBED_PROPS,
+  toCanvasItemData,
+  toItemLink,
 } from "@/lib/canvas/item-data";
 
 /**
@@ -18,13 +18,13 @@ import {
  * then still hold them.
  */
 const fromPlaceholder = (element: StoredElement): StoredElement => {
-	if (element.type !== "image" || element.fileId !== PLACEHOLDER_FILE_ID)
-		return element;
-	const data = toCanvasItemData(element.customData);
-	if (!data) return element;
-	const { fileId: _, status: _status, scale: _scale, ...rest } = element;
-	const { crop: _crop, ...base } = rest;
-	return { ...base, ...EMBED_PROPS, link: toItemLink(data) };
+  if (element.type !== "image" || element.fileId !== PLACEHOLDER_FILE_ID)
+    return element;
+  const data = toCanvasItemData(element.customData);
+  if (!data) return element;
+  const { fileId: _, status: _status, scale: _scale, ...rest } = element;
+  const { crop: _crop, ...base } = rest;
+  return { ...base, ...EMBED_PROPS, link: toItemLink(data) };
 };
 
 /**
@@ -34,18 +34,18 @@ const fromPlaceholder = (element: StoredElement): StoredElement => {
  * should have them natively; a test in `canvas.test.ts` fails once it does.
  */
 const fromStickyNote = (element: StoredElement): StoredElement => {
-	if (element.type === "stickynote") {
-		const { baseHeight: _, ...rest } = element;
-		return { ...rest, type: "rectangle", fillStyle: "solid" };
-	}
-	if (element.type === "text" && "baseFontSize" in element) {
-		const { baseFontSize: _, ...rest } = element;
-		return { ...rest, type: "text" };
-	}
-	return element;
+  if (element.type === "stickynote") {
+    const { baseHeight: _, ...rest } = element;
+    return { ...rest, type: "rectangle", fillStyle: "solid" };
+  }
+  if (element.type === "text" && "baseFontSize" in element) {
+    const { baseFontSize: _, ...rest } = element;
+    return { ...rest, type: "text" };
+  }
+  return element;
 };
 
 export const toKnownElements = (
-	elements: readonly StoredElement[],
+  elements: readonly StoredElement[],
 ): StoredElement[] =>
-	elements.map((element) => fromStickyNote(fromPlaceholder(element)));
+  elements.map((element) => fromStickyNote(fromPlaceholder(element)));

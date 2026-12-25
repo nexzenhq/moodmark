@@ -22,7 +22,7 @@ export const CANVAS_RELOAD_REQUEST = "moodmark:canvas-reload-request";
 
 /** Cmd+Shift+R, or Ctrl+Shift+R elsewhere than on a Mac. */
 export const isReloadSiteShortcut = (event: KeyboardEvent, isMac: boolean) =>
-	event.shiftKey &&
-	!event.altKey &&
-	(isMac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey) &&
-	event.key.toLowerCase() === "r";
+  event.shiftKey &&
+  !event.altKey &&
+  (isMac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey) &&
+  event.key.toLowerCase() === "r";

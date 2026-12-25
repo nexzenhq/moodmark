@@ -13,14 +13,14 @@ export const MEDIA_KEY = "moodmark_media";
 const MEDIA_ITEM = `local:${MEDIA_KEY}` as const;
 
 const toOptionalString = (value: unknown) => {
-	if (typeof value !== "string") return undefined;
-	const trimmed = value.trim();
-	return trimmed || undefined;
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed || undefined;
 };
 
 const toOptionalSize = (value: unknown) => {
-	const size = Number(value);
-	return Number.isFinite(size) && size > 0 ? Math.round(size) : undefined;
+  const size = Number(value);
+  return Number.isFinite(size) && size > 0 ? Math.round(size) : undefined;
 };
 
 /**
@@ -29,71 +29,71 @@ const toOptionalSize = (value: unknown) => {
  * page or bytes).
  */
 export const toMediaItem = (value: unknown): MediaItem | null => {
-	if (value === null || typeof value !== "object") return null;
-	const item = value as Record<string, unknown>;
+  if (value === null || typeof value !== "object") return null;
+  const item = value as Record<string, unknown>;
 
-	const id = toText(item.id);
-	const kind =
-		item.kind === "video" ? "video" : item.kind === "image" ? "image" : null;
-	if (!id || !kind) return null;
+  const id = toText(item.id);
+  const kind =
+    item.kind === "video" ? "video" : item.kind === "image" ? "image" : null;
+  if (!id || !kind) return null;
 
-	const url = typeof item.url === "string" ? item.url.trim() : "";
-	const posterUrl = toOptionalString(item.posterUrl);
-	const pageUrl = toOptionalString(item.pageUrl);
-	const stored = kind === "image" && Boolean(item.stored);
-	// A video with no usable link still points at the page it played on.
-	if (!url && !posterUrl && !stored && !pageUrl) return null;
+  const url = typeof item.url === "string" ? item.url.trim() : "";
+  const posterUrl = toOptionalString(item.posterUrl);
+  const pageUrl = toOptionalString(item.pageUrl);
+  const stored = kind === "image" && Boolean(item.stored);
+  // A video with no usable link still points at the page it played on.
+  if (!url && !posterUrl && !stored && !pageUrl) return null;
 
-	const createdAt = item.createdAt
-		? new Date(item.createdAt as string | number).getTime()
-		: Date.now();
+  const createdAt = item.createdAt
+    ? new Date(item.createdAt as string | number).getTime()
+    : Date.now();
 
-	return {
-		id,
-		kind,
-		url,
-		pageUrl,
-		posterUrl,
-		title: typeof item.title === "string" ? item.title.trim() : "",
-		tags: Array.isArray(item.tags)
-			? dedupeTags(item.tags.map((tag) => String(tag ?? "")))
-			: [],
-		favourite: Boolean(item.favourite),
-		stored,
-		width: toOptionalSize(item.width),
-		height: toOptionalSize(item.height),
-		createdAt: Number.isFinite(createdAt) ? createdAt : Date.now(),
-	};
+  return {
+    id,
+    kind,
+    url,
+    pageUrl,
+    posterUrl,
+    title: typeof item.title === "string" ? item.title.trim() : "",
+    tags: Array.isArray(item.tags)
+      ? dedupeTags(item.tags.map((tag) => String(tag ?? "")))
+      : [],
+    favourite: Boolean(item.favourite),
+    stored,
+    width: toOptionalSize(item.width),
+    height: toOptionalSize(item.height),
+    createdAt: Number.isFinite(createdAt) ? createdAt : Date.now(),
+  };
 };
 
 export const getMediaItems = async (): Promise<MediaItem[]> => {
-	const stored = await storage.getItem<unknown[]>(MEDIA_ITEM);
-	if (!Array.isArray(stored)) return [];
-	return stored.flatMap((value) => toMediaItem(value) ?? []);
+  const stored = await storage.getItem<unknown[]>(MEDIA_ITEM);
+  if (!Array.isArray(stored)) return [];
+  return stored.flatMap((value) => toMediaItem(value) ?? []);
 };
 
 /** Caller holds the write lock. */
 export const setMediaItemsUnlocked = (items: MediaItem[]) =>
-	storage.setItem(MEDIA_ITEM, items);
+  storage.setItem(MEDIA_ITEM, items);
 
 /**
  * Rewrites every item's tags with `update`, saving only if one changed.
  * Caller holds the write lock.
  */
 export const mapMediaTagsUnlocked = async (
-	update: (tags: string[]) => string[],
+  update: (tags: string[]) => string[],
 ) => {
-	const items = await getMediaItems();
-	let changed = false;
-	const next = items.map((item) => {
-		const tags = update(item.tags);
-		if (
-			tags.length === item.tags.length &&
-			tags.every((tag, index) => tag === item.tags[index])
-		)
-			return item;
-		changed = true;
-		return { ...item, tags };
-	});
-	if (changed) await setMediaItemsUnlocked(next);
+  const items = await getMediaItems();
+  let changed = false;
+  const next = items.map((item) => {
+    const tags = update(item.tags);
+    if (
+      tags.length === item.tags.length &&
+      tags.every((tag, index) => tag === item.tags[index])
+    )
+      return item;
+    changed = true;
+    return { ...item, tags };
+  });
+  if (changed) await setMediaItemsUnlocked(next);
 };

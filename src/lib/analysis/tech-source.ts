@@ -8,4 +8,4 @@ const ICON_BASE = `https://cdn.jsdelivr.net/gh/enthec/webappanalyzer@${TECH_DATA
 
 /** The icon's CDN URL, or "" when the tech has none. */
 export const getTechIconUrl = (icon: string | undefined): string =>
-	icon ? ICON_BASE + encodeURIComponent(icon) : "";
+  icon ? ICON_BASE + encodeURIComponent(icon) : "";
