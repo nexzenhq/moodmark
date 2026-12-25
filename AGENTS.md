@@ -40,7 +40,7 @@ The most common defect in this repo is a change that works on the path you teste
 - Before handing back or pushing, run `bun run verify` (runs `check`, `lint`, `format:check`, and `test`). Also run `bun run build && bun run size` when changing the extension's entrypoints, `wxt.config.ts`, `scripts/vite/`, dependencies, or assets, and `bun run build:firefox` when changing the manifest or browser APIs.
 - Add tests next to the code (`*.test.ts`) only for real user-facing behavior or non-trivial regressions. Skip smoke tests and standalone test files for tiny fixes.
 - For extension UI changes, run `bun run dev` and walk the changed flow across every surface above before calling it done. Use WXT's throwaway browser profile with sample data instead of Playwright or Puppeteer.
-- For website changes, start `bun run dev:web --background`, then `bun run shot /route` (add `--dark` for dark mode) and read the screenshots in `apps/web/.shots/` before handing back. Stop the server with `bun run dev:web:stop`.
+- For website changes, start `bun run dev:web --background`, then `bun run shot /route` (add `--dark` for dark mode) and read the screenshots in `apps/web/.shots/` before handing back. If a dev server already answers on `localhost:4321`, use it and leave it running: `bun run dev:web:stop` stops any dev server for the project, including the developer's own. Only stop a server you started.
 
 ## Pull requests
 
