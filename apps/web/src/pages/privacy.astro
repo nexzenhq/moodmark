@@ -190,7 +190,9 @@ const sections = {
 
 <script>
   // Marks every section that is on screen in the table of contents, with one
-  // band spanning their links. A section runs from its heading to the next.
+  // band spanning their links. A section runs from its heading to the end of
+  // its last block, and counts once MIN_SHOWN px (or half of a shorter
+  // section) is on screen.
   const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc]")];
   const thumb = document.querySelector<HTMLElement>("[data-toc-thumb]");
   const headings = links.map((link) =>
@@ -198,14 +200,18 @@ const sections = {
   );
   const content = headings[0]?.parentElement;
 
+  const MIN_SHOWN = 120;
   let queued = false;
   const update = () => {
     queued = false;
     const end = content?.getBoundingClientRect().bottom ?? 0;
     const visible = links.filter((link, i) => {
       const top = headings[i]?.getBoundingClientRect().top ?? 0;
-      const bottom = headings[i + 1]?.getBoundingClientRect().top ?? end;
-      const shown = top < innerHeight && bottom > 0;
+      const bottom =
+        headings[i + 1]?.previousElementSibling?.getBoundingClientRect()
+          .bottom ?? end;
+      const onScreen = Math.min(bottom, innerHeight) - Math.max(top, 0);
+      const shown = onScreen >= Math.min(MIN_SHOWN, (bottom - top) / 2);
       link.toggleAttribute("data-active", shown);
       return shown;
     });
