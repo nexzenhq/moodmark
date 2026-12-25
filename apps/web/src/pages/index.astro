@@ -1,85 +1,520 @@
 ---
+import { Image } from "astro:assets";
+import Icon from "@/components/Icon.astro";
 import Layout from "@/layouts/Layout.astro";
+import analysisShot from "@/assets/shots/analysis.webp";
+import boardShot from "@/assets/shots/board.webp";
+import canvasShot from "@/assets/shots/canvas.webp";
+import liveSizesShot from "@/assets/shots/live-sizes.webp";
+import mediaShot from "@/assets/shots/media.webp";
 
-const features = [
+const h2 = "text-3xl font-medium tracking-tight lg:text-4xl";
+const h3 = "text-xl font-medium tracking-tight lg:text-2xl";
+const button =
+  "inline-flex justify-center rounded-full px-5 py-3 font-medium tracking-tight transition-colors max-sm:text-sm";
+const primaryButton = `${button} bg-brand text-brand-foreground hover:bg-brand/85`;
+const secondaryButton = `${button} border bg-secondary hover:bg-card`;
+const card = "rounded-2xl border bg-card p-6 text-sm shadow-lg";
+const secondaryCard =
+  "rounded-2xl bg-brand-secondary p-6 text-sm text-brand-secondary-foreground shadow-lg";
+
+const previews = [
   {
-    title: "Live bookmarks",
-    body: "Save a site from the toolbar with tags and a favourite. Your board shows each one live, or as a screenshot that loads the site on hover.",
+    id: "board",
+    name: "Board",
+    image: boardShot,
+    alt: "Moodmark's Board with live previews of saved sites",
   },
   {
-    title: "Images and videos",
-    body: "Right-click any image or video on the web to keep it, or paste and drop files straight onto your media board.",
+    id: "media",
+    name: "Media",
+    image: mediaShot,
+    alt: "Moodmark's Media wall of saved images",
   },
   {
-    title: "Canvas",
-    body: "Lay out sites, images and videos on boards you can draw on, built on Excalidraw.",
+    id: "canvas",
+    name: "Canvas",
+    image: canvasShot,
+    alt: "Sites and images laid out on a Moodmark canvas board",
+  },
+] as const;
+
+const views = [
+  ["Board", "Live previews of every site you save."],
+  ["Media", "A masonry wall of images and videos."],
+  ["Canvas", "Infinite boards, built on Excalidraw."],
+] as const;
+
+const saveWays = [
+  {
+    icon: "puzzle",
+    title: "From the toolbar",
+    body: "Click Moodmark on any site. The title, description, icon and preview come along, and you add tags before you save.",
   },
   {
-    title: "Design analysis",
-    body: "Pull a saved site apart: its tech stack, colour palette, typography, gradients and tokens.",
+    icon: "click",
+    title: "With a right-click",
+    body: "Right-click any image or video on the web to keep it, together with the page you found it on.",
   },
   {
-    title: "Free sync",
-    body: "Sync across your devices through your own Google Drive. No account with us, no subscription.",
+    icon: "clipboard",
+    title: "By paste or drop",
+    body: "Paste a screenshot or drop files straight onto your Media wall or a canvas board.",
   },
-  {
-    title: "Backup and undo",
-    body: "Export and import your whole library. Deleted something by mistake? Undo brings it back.",
-  },
+] as const;
+
+const searchResults = [
+  { title: "Oui Will", tags: ["design", "colorful"] },
+  { title: "Loopsii", tags: ["colorful", "eComm"] },
+  { title: "Fine Acts", tags: ["creative", "colorful"] },
+  { title: "Kiss Branding", tags: ["design", "colorful"] },
 ];
 
-const browsers = ["Chrome", "Edge", "Brave", "Arc", "Firefox"];
+const promises = [
+  {
+    icon: "lock",
+    title: "Stored in your browser.",
+    body: "Your library lives in the extension's own storage on your device.",
+  },
+  {
+    icon: "cloud",
+    title: "Synced through your own Google Drive.",
+    body: "Turn on sync and a copy goes to a hidden folder only Moodmark can read. Nowhere else.",
+  },
+  {
+    icon: "download",
+    title: "Yours to take anywhere.",
+    body: "Export sites, media, tags and canvas boards to one file, and import them on any device.",
+  },
+] as const;
+
+const faqs = [
+  {
+    question: "What is Moodmark?",
+    answer:
+      "A browser extension that saves websites, images and videos into one library. You can tag and search it, lay it out on a canvas, and analyse how any saved site is built.",
+  },
+  {
+    question: "Which browsers does it work in?",
+    answer:
+      "Chrome, Edge, Brave, Arc and Firefox. It is coming soon to the extension stores.",
+  },
+  {
+    question: "Is it free?",
+    answer:
+      "Yes. There are no plans or paywalls, and no Moodmark server to pay for.",
+  },
+  {
+    question: "Do I need an account?",
+    answer:
+      "No. Your Google account only comes in if you turn on sync, and then only to reach your own Drive.",
+  },
+  {
+    question: "Where is my data stored?",
+    answer:
+      "In your browser. With sync on, a copy goes to a hidden app folder in your own Google Drive. The privacy policy has the details.",
+  },
+  {
+    question: "How is it different from browser bookmarks?",
+    answer:
+      "Browser bookmarks are a list of links. Moodmark shows each saved site live, keeps images and videos next to them, and adds tags, search, a canvas and design analysis.",
+  },
+  {
+    question: "Can I undo a delete?",
+    answer:
+      "Yes. Every delete offers undo, from the toast or with Cmd/Ctrl+Z. For bigger mistakes, import a backup.",
+  },
+];
 ---
 
 <Layout
-  title="Moodmark: bookmarks meets mood board"
-  description="Save your favourite website inspirations, images and videos in one place. Live bookmarks, a canvas, design analysis and free sync through your own Google Drive."
+  title="Moodmark: your web inspiration, kept alive"
+  description="Save websites, images and videos in one place. Live bookmarks, a canvas, design analysis and free sync through your own Google Drive."
 >
-  <section class="py-16 sm:py-24">
-    <p class="text-sm font-medium text-primary">Browser extension</p>
-    <h1 class="mt-3 max-w-3xl font-serif text-5xl leading-[1.05] sm:text-7xl">
-      Bookmarks meets <em class="text-primary">mood board</em>.
-    </h1>
-    <p class="mt-6 max-w-xl text-lg text-muted">
-      Save your favourite website inspirations in one place. No more lost tabs
-      and screenshots.
-    </p>
-    <p class="mt-8 text-sm text-muted">
-      Works in {browsers.join(", ")}. Coming soon to the extension stores.
-    </p>
-  </section>
-
-  <section aria-labelledby="features" class="pb-16">
-    <h2 id="features" class="sr-only">
-      Features
-    </h2>
-    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {features.map(({ title, body }) => (
-        <li class="rounded-2xl border border-border bg-card p-5">
-          <h3 class="font-medium">{title}</h3>
-          <p class="mt-2 text-sm leading-relaxed text-muted">{body}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section
-    aria-labelledby="private"
-    class="mb-20 rounded-2xl border border-border p-6 sm:p-8"
-  >
-    <h2 id="private" class="font-serif text-3xl sm:text-4xl">
-      Private by design
-    </h2>
-    <p class="mt-3 max-w-2xl text-muted">
-      There is no Moodmark server. Your library lives in your browser. If you
-      turn on sync, it goes to a hidden folder in your own Google Drive that
-      only Moodmark can see, and nowhere else. No analytics, no tracking.
-    </p>
-    <a
-      href="/privacy"
-      class="mt-5 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+  <div class="pt-4 pb-6 md:pb-12">
+    <section
+      data-hero
+      class="relative mx-auto flex h-[70vh] max-h-[900px] min-h-[600px] w-full max-w-[1400px] overflow-hidden rounded-2xl border"
     >
-      Read the privacy policy
-    </a>
-  </section>
+      <div
+        data-shader="grain"
+        class="absolute inset-0 opacity-0 transition-opacity duration-800"
+      ></div>
+      <div
+        data-shader="sphere"
+        class="absolute size-[720px] opacity-0 transition-opacity duration-500 max-lg:bottom-[-50%] max-lg:left-[-200px] lg:top-[-5%] lg:right-0"
+      ></div>
+      <Image
+        src={boardShot}
+        alt="Moodmark's Board showing live previews of saved sites"
+        widths={[800, 1200, 2000]}
+        sizes="(min-width: 1500px) 1200px, 80vw"
+        loading="eager"
+        fetchpriority="high"
+        class="absolute top-[460px] left-[20%] w-[80%] max-w-[1200px] rounded-xl border-2 lg:top-[400px]"
+      />
+      <div class="relative z-10 flex size-full flex-col px-4 max-md:items-center max-md:text-center md:p-12">
+        <p class="mt-12 w-fit rounded-full border border-brand/50 p-2 text-xs font-medium text-brand">
+          the mood board that lives in your browser.
+        </p>
+        <h1 class="my-8 text-4xl leading-tight font-medium tracking-tight xl:mb-12 xl:text-5xl">
+          Your web inspiration,
+          <br />
+          kept <span class="text-brand">alive</span>.
+        </h1>
+        <div class="flex w-fit flex-row flex-wrap items-center gap-4">
+          <a href="#features" class={primaryButton}>
+            Explore features
+          </a>
+          <a href="/privacy" class={secondaryButton}>
+            Privacy first
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="mx-auto mt-12 grid w-full max-w-[1400px] grid-cols-1 gap-10 px-2 md:px-12 lg:mt-20 lg:grid-cols-2">
+      <p class="col-span-full text-2xl leading-snug font-light tracking-tight md:text-3xl xl:text-4xl">
+        Moodmark is a{" "}
+        <span class="font-medium text-brand">browser extension</span> for{" "}
+        <span class="font-medium text-brand">designers and developers</span> who
+        collect the web. Save sites as live previews, keep images and videos,
+        lay it all out on a canvas, and pull any site apart down to its palette
+        and type. Everything stays{" "}
+        <span class="font-medium text-brand">in your browser</span>.
+      </p>
+
+      <h2
+        id="features"
+        class:list={[
+          h2,
+          "col-span-full mt-8 scroll-mt-20 text-center text-brand",
+        ]}
+      >
+        One library for everything you save.
+      </h2>
+
+      <div class:list={[secondaryCard, "flex items-center justify-center p-0"]}>
+        <div class="preview relative grid w-full p-4 pb-16 md:p-8 md:pb-20">
+          <div
+            role="radiogroup"
+            aria-label="Preview"
+            class="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 flex-row rounded-full border bg-card p-0.5 shadow-xl md:bottom-6"
+          >
+            <div
+              aria-hidden="true"
+              class="preview-thumb absolute h-8 w-20 rounded-full bg-brand transition-transform"
+            ></div>
+            {previews.map(({ id, name }, index) => (
+              <label class="relative h-8 w-20 cursor-pointer content-center rounded-full text-center text-sm font-medium text-muted transition-colors has-checked:text-brand-foreground has-focus-visible:outline-2 has-focus-visible:outline-brand">
+                <input
+                  type="radio"
+                  name="preview"
+                  value={id}
+                  checked={index === 0}
+                  class="sr-only"
+                />
+                {name}
+              </label>
+            ))}
+          </div>
+          {previews.map(({ id, image, alt }) => (
+            <Image
+              src={image}
+              alt={alt}
+              widths={[640, 1000, 1600]}
+              sizes="(min-width: 1024px) 640px, 90vw"
+              data-preview={id}
+              class="col-start-1 row-start-1 rounded-xl border shadow-lg"
+            />
+          ))}
+        </div>
+      </div>
+      <div class:list={[card, "flex flex-col"]}>
+        <h3 class:list={[h3, "mb-6"]}>Sites, media and boards. One tab.</h3>
+        <p class="mb-4">
+          Saved sites live on your <span class="text-brand">Board</span>, as
+          live previews you can scroll and click. Images and videos go on your{" "}
+          <span class="text-brand">Media</span> wall. Mix both on{" "}
+          <span class="text-brand">Canvas</span> boards you can draw on.
+        </p>
+        <p class="mb-8 text-muted">
+          Switch between two and three columns, long previews, fullscreen and a
+          phone view whenever the work calls for it.
+        </p>
+        <div class="mt-auto flex flex-col gap-2">
+          {views.map(([name, description]) => (
+            <div class="flex flex-col gap-2 border border-dashed border-brand-secondary p-2 text-sm sm:flex-row sm:items-center">
+              <p class="font-medium text-nowrap">{name}</p>
+              <p class="flex-1 text-xs sm:text-end">{description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class:list={[card, "flex flex-col"]}>
+        <h3 class:list={[h3, "mb-6"]}>Live at every size.</h3>
+        <p class="mb-4">
+          A saved site is not a dead link. Open it in the preview panel and see
+          it the way visitors do, at desktop, tablet, phone or any custom width,
+          without leaving the tab.
+        </p>
+        <p class="mb-8 text-muted">
+          Prefer stills? Turn live previews off and each card shows a screenshot
+          that wakes up on hover.
+        </p>
+        <p class="mt-auto flex w-fit flex-row gap-2 rounded-xl bg-brand p-2 font-mono text-xs text-brand-foreground">
+          1280 · 768 · 390 · custom
+        </p>
+      </div>
+      <div class:list={[secondaryCard, "overflow-hidden p-0"]}>
+        <Image
+          src={liveSizesShot}
+          alt="A saved site previewed at phone width, next to its editable details"
+          widths={[640, 1000, 1200]}
+          sizes="(min-width: 1024px) 640px, 90vw"
+          class="size-full object-cover"
+        />
+      </div>
+
+      <div class="col-span-full my-12 lg:my-20">
+        <h2 class:list={[h2, "mb-8 text-center text-brand"]}>
+          Save from anywhere.
+        </h2>
+        <p class="mx-auto mb-10 w-full max-w-[800px] text-center">
+          Moodmark sits in your toolbar and your right-click menu, so saving
+          never breaks your flow. Tag things as you go and find them again in
+          seconds.
+        </p>
+        <ul class="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {saveWays.map(({ icon, title, body }) => (
+            <li class:list={[card, "flex flex-col"]}>
+              <Icon name={icon} class="mb-4 size-6 text-brand" />
+              <h3 class="mb-2 text-lg font-medium tracking-tight">{title}</h3>
+              <p>{body}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <h2 class:list={[h2, "col-span-full mb-4 text-center text-brand"]}>
+        Pull any site apart.
+      </h2>
+      <div class="relative z-10 col-span-full min-h-[570px] overflow-hidden rounded-2xl border px-2 py-6 shadow-md">
+        <Image
+          src={analysisShot}
+          alt="Moodmark's design analysis of a saved site: stack, palette, typography and tokens"
+          widths={[800, 1400, 2000]}
+          sizes="(min-width: 1400px) 1400px, 100vw"
+          class="pointer-events-none absolute inset-0 -z-10 size-full object-cover object-top"
+        />
+        <div class="m-auto w-full max-w-[500px] rounded-xl border bg-card/80 p-2 text-start shadow-xl shadow-black/50 backdrop-blur-md md:ms-8 dark:bg-card/70">
+          <div class="px-3 pt-3 pb-1">
+            <h3 class:list={[h3, "mb-4"]}>Design analysis</h3>
+            <p class="mb-4 text-sm">
+              See how any saved site is built: its tech stack, colour palette,
+              typography, gradients, spacing and CSS tokens. Copy a colour in
+              one click, or export the whole set.
+            </p>
+            <ul class="flex flex-wrap gap-2 text-xs">
+              {["Stack", "Palette", "Typography", "Tokens"].map((item) => (
+                <li class="rounded-full border border-brand/50 px-3 py-1 text-brand">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class:list={[card, "flex flex-col max-md:pb-0"]}>
+        <h3 class:list={[h3, "mb-6"]}>Tags and search.</h3>
+        <p class="mb-8">
+          Tag as you save, then narrow your board down by any mix of tags or by
+          searching titles and links. The same tags work on sites and media.
+        </p>
+        <div
+          aria-hidden="true"
+          class="mt-auto flex flex-col rounded-xl border bg-secondary mask-[linear-gradient(to_bottom,white_40%,transparent_90%)] select-none max-md:-mx-4"
+        >
+          <div class="inline-flex items-center gap-2 px-4 py-3 text-sm text-muted">
+            <Icon name="search" class="size-4" />
+            colorful
+          </div>
+          <div class="border-t p-2">
+            {searchResults.map(({ title, tags }, index) => (
+              <div
+                class:list={[
+                  "flex items-center gap-2 rounded-md p-2 text-sm",
+                  index === 0 && "bg-card",
+                ]}
+              >
+                <Icon name="tag" class="size-4 text-muted" />
+                <p>{title}</p>
+                <p class="ms-auto flex gap-1">
+                  {tags.map((tag) => (
+                    <span class="rounded-full bg-brand/15 px-2 py-0.5 text-xs text-brand">
+                      {tag}
+                    </span>
+                  ))}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div class:list={[card, "flex flex-col"]}>
+        <h3 class:list={[h3, "mb-6"]}>Undo anything.</h3>
+        <p class="mb-8">
+          Deleted the wrong thing? Every delete offers undo, from the toast or
+          with{" "}
+          <kbd class="rounded border bg-secondary px-1.5 font-mono text-xs">
+            Cmd/Ctrl+Z
+          </kbd>
+          . Backups export your whole library to one file you keep.
+        </p>
+        <div class="mt-auto flex flex-col gap-3" aria-hidden="true">
+          <div class="flex items-center gap-3 rounded-xl border bg-secondary p-4 shadow-lg">
+            <Icon name="undo" class="size-4 text-brand" />
+            <span>Deleted 3 moodmarks.</span>
+            <span class="ms-auto rounded-full bg-brand px-3 py-1 text-xs font-medium text-brand-foreground">
+              Undo
+            </span>
+          </div>
+          <div class="flex items-center gap-3 rounded-xl border bg-secondary p-4 opacity-60 shadow-lg">
+            <Icon name="download" class="size-4 text-brand" />
+            <span>Imported 16 moodmarks and 24 images.</span>
+          </div>
+        </div>
+      </div>
+
+      <h2 class:list={[h2, "col-span-full mt-8 mb-4 text-center text-brand"]}>
+        Private and free.
+      </h2>
+      <div class:list={[card, "flex flex-col"]}>
+        <Icon name="heart" class="mb-4 size-6 fill-current text-pink-500" />
+        <h3 class:list={[h3, "mb-6"]}>No server. No account. No bill.</h3>
+        <p class="mb-8">
+          There is no Moodmark server, so there is nothing to sign up for and
+          nothing to pay. No analytics, no tracking. Your inspiration is
+          nobody's business but yours.
+        </p>
+        <div class="flex flex-row flex-wrap items-center gap-2">
+          <a href="/privacy" class={primaryButton}>
+            Privacy policy
+          </a>
+          <a href="#faq" class={secondaryButton}>
+            Questions
+          </a>
+        </div>
+      </div>
+      <div class:list={[card, "flex flex-col p-0 pt-8"]}>
+        <p class="mb-4 text-center font-mono text-3xl font-extrabold uppercase lg:text-4xl">
+          Your drive, your data
+        </p>
+        <p class="mb-8 text-center font-mono text-xs opacity-50">
+          sync without a server in the middle.
+        </p>
+        <div
+          aria-hidden="true"
+          class="mt-auto h-[200px] overflow-hidden bg-linear-to-b from-brand-secondary/10 p-8"
+        >
+          <div class="mx-auto size-[500px] rounded-full bg-radial-[circle_at_0%_100%] from-transparent from-60% to-brand-secondary"></div>
+        </div>
+      </div>
+      <ul class:list={[card, "col-span-full flex flex-col gap-6"]}>
+        {promises.map(({ icon, title, body }) => (
+          <li>
+            <span class="flex flex-row items-center gap-2 font-medium">
+              <Icon name={icon} />
+              {title}
+            </span>
+            <span class="mt-2 block text-sm text-muted">{body}</span>
+          </li>
+        ))}
+      </ul>
+
+      <h2
+        id="faq"
+        class:list={[
+          h2,
+          "col-span-full mt-8 mb-4 scroll-mt-20 text-center text-brand",
+        ]}
+      >
+        Questions.
+      </h2>
+      <div class:list={[card, "col-span-full p-2 md:p-4"]}>
+        {faqs.map(({ question, answer }) => (
+          <details class="group border-b last:border-b-0">
+            <summary class="flex cursor-pointer list-none items-center gap-4 rounded-lg p-4 text-base font-medium tracking-tight hover:bg-secondary [&::-webkit-details-marker]:hidden">
+              {question}
+              <Icon
+                name="plus"
+                class="ms-auto size-4 shrink-0 text-muted transition-transform group-open:rotate-45"
+              />
+            </summary>
+            <p class="px-4 pb-4 text-muted">{answer}</p>
+          </details>
+        ))}
+      </div>
+
+      <div class="relative z-10 col-span-full flex min-h-[360px] flex-col items-center justify-center overflow-hidden rounded-2xl border bg-card px-6 py-16 text-center shadow-lg">
+        <div
+          data-shader="warp"
+          aria-hidden="true"
+          class="absolute inset-0 -z-10 mask-[linear-gradient(to_top,white_30%,transparent_calc(100%-120px))] opacity-0 transition-opacity duration-800"
+        ></div>
+        <h2 class:list={[h2, "mb-4"]}>
+          Keep your inspiration <span class="text-brand">alive</span>.
+        </h2>
+        <p class="mb-8 max-w-[520px] text-muted">
+          Moodmark is coming soon to the Chrome Web Store and Firefox Add-ons,
+          free for everyone.
+        </p>
+        <div class="flex flex-row flex-wrap justify-center gap-4">
+          <a href="#features" class={primaryButton}>
+            Explore features
+          </a>
+          <a href="/privacy" class={secondaryButton}>
+            Privacy policy
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
 </Layout>
+
+<style>
+  .preview:has(input[value="media"]:checked) .preview-thumb {
+    transform: translateX(5rem);
+  }
+  .preview:has(input[value="canvas"]:checked) .preview-thumb {
+    transform: translateX(10rem);
+  }
+  [data-preview] {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(3rem);
+    transition:
+      opacity 0.6s,
+      transform 0.6s,
+      visibility 0.6s;
+  }
+  .preview:has(input[value="board"]:checked) [data-preview="board"],
+  .preview:has(input[value="media"]:checked) [data-preview="media"],
+  .preview:has(input[value="canvas"]:checked) [data-preview="canvas"] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-preview],
+    .preview-thumb {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import "@/scripts/shaders";
+</script>

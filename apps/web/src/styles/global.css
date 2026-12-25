@@ -1,26 +1,32 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist";
-@import "@fontsource/instrument-serif";
-@import "@fontsource/instrument-serif/400-italic.css";
 
-/* Same palette as the extension (apps/extension/src/styles/globals.css). */
+/* Palette from the old Fumadocs landing page (neutral base, orange and yellow brand). */
 :root {
-  --background: #d1cfc0;
-  --foreground: #363636;
-  --card: #c6c4b5;
+  --background: #f5f5f5;
+  --foreground: #59592a;
+  --card: #f1f1f1;
+  --secondary: #ededed;
   --muted: #737373;
-  --border: #babab0;
-  --primary: #e35639;
+  --border: rgb(153 153 153 / 0.25);
+  --brand: #dd7627;
+  --brand-foreground: #ffffff;
+  --brand-secondary: #c6bb58;
+  --brand-secondary-foreground: #97890c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #191919;
-    --foreground: #d1cfc0;
-    --card: #1f1f1f;
-    --muted: #919086;
-    --border: #363636;
-    --primary: #f76f53;
+    --background: #0a0a0a;
+    --foreground: #e4e2d0;
+    --card: #141414;
+    --secondary: #1f1f1f;
+    --muted: #a3a3a3;
+    --border: rgb(102 102 102 / 0.25);
+    --brand: #fff383;
+    --brand-foreground: #000000;
+    --brand-secondary: #fc7744;
+    --brand-secondary-foreground: #521700;
   }
 }
 
@@ -28,16 +34,29 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
+  --color-secondary: var(--secondary);
   --color-muted: var(--muted);
   --color-border: var(--border);
-  --color-primary: var(--primary);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-secondary: var(--brand-secondary);
+  --color-brand-secondary-foreground: var(--brand-secondary-foreground);
   --font-sans: "Geist Variable", sans-serif;
-  --font-serif: "Instrument Serif", serif;
 }
 
-html {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+@layer base {
+  html {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    color-scheme: light dark;
+    scroll-behavior: smooth;
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
 }

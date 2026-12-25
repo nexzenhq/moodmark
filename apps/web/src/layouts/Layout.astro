@@ -5,6 +5,11 @@ type Props = { title: string; description: string };
 
 const { title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const links = [
+  { href: "/#features", label: "Features" },
+  { href: "/#faq", label: "FAQ" },
+  { href: "/privacy", label: "Privacy" },
+];
 ---
 
 <!doctype html>
@@ -19,30 +24,45 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="theme-color" content="#191919" />
+    <meta
+      name="theme-color"
+      content="#f5f5f5"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#0a0a0a"
+      media="(prefers-color-scheme: dark)"
+    />
   </head>
-  <body class="min-h-dvh">
-    <div class="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 sm:px-6">
-      <header class="flex items-center justify-between py-6">
+  <body class="flex min-h-dvh flex-col">
+    <header class="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-lg">
+      <nav class="mx-auto flex h-14 w-full max-w-[1400px] items-center gap-6 px-4">
         <a href="/" class="flex items-center gap-2.5 font-medium">
-          <img src="/favicon.svg" alt="" width="28" height="28" />
+          <img src="/favicon.svg" alt="" width="24" height="24" />
           Moodmark
         </a>
-        <nav class="flex gap-5 text-sm text-muted">
-          <a href="/privacy" class="hover:text-foreground">
-            Privacy
-          </a>
-        </nav>
-      </header>
-      <main class="flex-1">
-        <slot />
-      </main>
-      <footer class="flex flex-wrap justify-between gap-2 border-t border-border py-6 text-sm text-muted">
+        <ul class="flex gap-5 text-sm text-muted max-sm:ms-auto sm:gap-6">
+          {links.map(({ href, label }) => (
+            <li>
+              <a href={href} class="transition-colors hover:text-foreground">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+    <main class="flex-1 px-4">
+      <slot />
+    </main>
+    <footer class="border-t">
+      <div class="mx-auto flex w-full max-w-[1400px] flex-wrap justify-between gap-2 px-4 py-8 text-sm text-muted md:px-12">
         <span>© {new Date().getFullYear()} Moodmark</span>
-        <a href="/privacy" class="hover:text-foreground">
+        <a href="/privacy" class="transition-colors hover:text-foreground">
           Privacy policy
         </a>
-      </footer>
-    </div>
+      </div>
+    </footer>
   </body>
 </html>

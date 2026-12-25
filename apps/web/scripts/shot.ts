@@ -82,6 +82,15 @@ for (const route of routes) {
       waitUntil: "networkidle",
     });
     const status = response?.status() ?? 0;
+    // walk down the page so lazy images load before the full-page shot
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += innerHeight) {
+        scrollTo({ top: y, behavior: "instant" });
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      scrollTo({ top: 0, behavior: "instant" });
+    });
+    await page.waitForLoadState("networkidle");
     // the dev toolbar floats over the page and isn't part of the site
     await page.addStyleTag({
       content: "astro-dev-toolbar { display: none !important; }",
