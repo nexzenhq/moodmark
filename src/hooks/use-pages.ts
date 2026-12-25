@@ -5,12 +5,12 @@ import { $page, setPage } from "@/stores/page";
 export const usePages = () => PAGES;
 
 export const usePage = () => {
-	const id = useStore($page);
+  const id = useStore($page);
 
-	return {
-		id,
-		page: getPage(id),
-		pages: PAGES,
-		setPage,
-	};
+  return {
+    id,
+    page: getPage(id),
+    pages: PAGES,
+    setPage,
+  };
 };

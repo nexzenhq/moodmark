@@ -59,7 +59,7 @@ import { atom } from "nanostores";
 export const $ideasQuery = atom("");
 
 export const setIdeasQuery = (query: string) => {
-	$ideasQuery.set(query);
+  $ideasQuery.set(query);
 };
 ```
 

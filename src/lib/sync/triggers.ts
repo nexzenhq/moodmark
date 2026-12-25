@@ -21,29 +21,29 @@ let timer: ReturnType<typeof setTimeout> | undefined;
  * reconnect prompt by itself.
  */
 const syncSoon = (delay = DEBOUNCE_MS) => {
-	clearTimeout(timer);
-	timer = setTimeout(() => {
-		void syncStatusItem.getValue().then(async ({ account }) => {
-			if (!account) return;
-			// The library changed during the round: try again after it settles.
-			if ((await runSync()) === "retry") syncSoon();
-		});
-	}, delay);
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    void syncStatusItem.getValue().then(async ({ account }) => {
+      if (!account) return;
+      // The library changed during the round: try again after it settles.
+      if ((await runSync()) === "retry") syncSoon();
+    });
+  }, delay);
 };
 
 export const startSyncTriggers = () => {
-	void browser.alarms.get(ALARM_NAME).then((alarm) => {
-		if (!alarm)
-			void browser.alarms.create(ALARM_NAME, {
-				periodInMinutes: PERIOD_MINUTES,
-			});
-	});
-	browser.alarms.onAlarm.addListener(({ name }) => {
-		if (name === ALARM_NAME) syncSoon(0);
-	});
-	browser.storage.onChanged.addListener((changes, area) => {
-		if (area === "local" && LIBRARY_KEYS.some((key) => key in changes))
-			syncSoon();
-	});
-	browser.runtime.onStartup.addListener(() => syncSoon(0));
+  void browser.alarms.get(ALARM_NAME).then((alarm) => {
+    if (!alarm)
+      void browser.alarms.create(ALARM_NAME, {
+        periodInMinutes: PERIOD_MINUTES,
+      });
+  });
+  browser.alarms.onAlarm.addListener(({ name }) => {
+    if (name === ALARM_NAME) syncSoon(0);
+  });
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && LIBRARY_KEYS.some((key) => key in changes))
+      syncSoon();
+  });
+  browser.runtime.onStartup.addListener(() => syncSoon(0));
 };

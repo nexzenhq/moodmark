@@ -4,13 +4,13 @@
  */
 import { $editPreviewFrame } from "@/stores/analysis";
 import {
-	FRAME_ANALYZE,
-	FRAME_ANALYZE_ACK,
-	FRAME_ANALYZE_RESULT,
-	sendAnalysisRequest,
-	type AnalysisResponse,
-	type FrameAnalyzeReply,
-	type FrameAnalyzeRequest,
+  FRAME_ANALYZE,
+  FRAME_ANALYZE_ACK,
+  FRAME_ANALYZE_RESULT,
+  sendAnalysisRequest,
+  type AnalysisResponse,
+  type FrameAnalyzeReply,
+  type FrameAnalyzeRequest,
 } from "./messages";
 
 /** A preview not rendered by then isn't coming (narrow window, edited URL). */
@@ -30,76 +30,76 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** The preview iframe once it has loaded `url`, or null if it won't. */
 const waitForLoadedPreview = (url: string) =>
-	new Promise<HTMLIFrameElement | null>((resolve) => {
-		let settled = false;
-		let unsubscribe: (() => void) | undefined;
-		const finish = (frame: HTMLIFrameElement | null) => {
-			if (settled) return;
-			settled = true;
-			clearTimeout(appearTimer);
-			clearTimeout(loadTimer);
-			unsubscribe?.();
-			resolve(frame);
-		};
-		const appearTimer = setTimeout(() => {
-			if ($editPreviewFrame.get()?.url !== url) finish(null);
-		}, FRAME_APPEAR_MS);
-		const loadTimer = setTimeout(() => finish(null), FRAME_LOAD_TIMEOUT_MS);
-		unsubscribe = $editPreviewFrame.subscribe((state) => {
-			if (state?.url === url && state.loaded) finish(state.frame);
-		});
-		if (settled) unsubscribe();
-	});
+  new Promise<HTMLIFrameElement | null>((resolve) => {
+    let settled = false;
+    let unsubscribe: (() => void) | undefined;
+    const finish = (frame: HTMLIFrameElement | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(appearTimer);
+      clearTimeout(loadTimer);
+      unsubscribe?.();
+      resolve(frame);
+    };
+    const appearTimer = setTimeout(() => {
+      if ($editPreviewFrame.get()?.url !== url) finish(null);
+    }, FRAME_APPEAR_MS);
+    const loadTimer = setTimeout(() => finish(null), FRAME_LOAD_TIMEOUT_MS);
+    unsubscribe = $editPreviewFrame.subscribe((state) => {
+      if (state?.url === url && state.loaded) finish(state.frame);
+    });
+    if (settled) unsubscribe();
+  });
 
 /** Asks the preview's content script to run it; null when nothing answers. */
 const analyzeInPreview = (frame: HTMLIFrameElement, bookmarkId: string) =>
-	new Promise<AnalysisResponse | null>((resolve) => {
-		const target = frame.contentWindow;
-		if (!target) {
-			resolve(null);
-			return;
-		}
-		const requestId = crypto.randomUUID();
-		let timer = setTimeout(() => finish(null), ACK_TIMEOUT_MS);
-		const finish = (response: AnalysisResponse | null) => {
-			clearTimeout(timer);
-			window.removeEventListener("message", handleMessage);
-			resolve(response);
-		};
-		const handleMessage = (event: MessageEvent) => {
-			if (event.source !== target) return;
-			const reply = event.data as Partial<FrameAnalyzeReply> | null;
-			if (!reply || reply.requestId !== requestId) return;
-			if (reply.type === FRAME_ANALYZE_ACK) {
-				clearTimeout(timer);
-				timer = setTimeout(
-					() => finish({ ok: false, error: "The analysis timed out." }),
-					RESULT_TIMEOUT_MS,
-				);
-			} else if (reply.type === FRAME_ANALYZE_RESULT && reply.response) {
-				finish(reply.response);
-			}
-		};
-		window.addEventListener("message", handleMessage);
-		const request: FrameAnalyzeRequest = {
-			type: FRAME_ANALYZE,
-			requestId,
-			bookmarkId,
-		};
-		// The site may have redirected to another origin, so any origin may
-		// receive it; it carries only the bookmark's id.
-		target.postMessage(request, "*");
-	});
+  new Promise<AnalysisResponse | null>((resolve) => {
+    const target = frame.contentWindow;
+    if (!target) {
+      resolve(null);
+      return;
+    }
+    const requestId = crypto.randomUUID();
+    let timer = setTimeout(() => finish(null), ACK_TIMEOUT_MS);
+    const finish = (response: AnalysisResponse | null) => {
+      clearTimeout(timer);
+      window.removeEventListener("message", handleMessage);
+      resolve(response);
+    };
+    const handleMessage = (event: MessageEvent) => {
+      if (event.source !== target) return;
+      const reply = event.data as Partial<FrameAnalyzeReply> | null;
+      if (!reply || reply.requestId !== requestId) return;
+      if (reply.type === FRAME_ANALYZE_ACK) {
+        clearTimeout(timer);
+        timer = setTimeout(
+          () => finish({ ok: false, error: "The analysis timed out." }),
+          RESULT_TIMEOUT_MS,
+        );
+      } else if (reply.type === FRAME_ANALYZE_RESULT && reply.response) {
+        finish(reply.response);
+      }
+    };
+    window.addEventListener("message", handleMessage);
+    const request: FrameAnalyzeRequest = {
+      type: FRAME_ANALYZE,
+      requestId,
+      bookmarkId,
+    };
+    // The site may have redirected to another origin, so any origin may
+    // receive it; it carries only the bookmark's id.
+    target.postMessage(request, "*");
+  });
 
 export const runEditViewAnalysis = async (
-	bookmarkId: string,
-	bookmarkUrl: string,
+  bookmarkId: string,
+  bookmarkUrl: string,
 ): Promise<AnalysisResponse> => {
-	const frame = await waitForLoadedPreview(bookmarkUrl);
-	if (frame) {
-		await sleep(FRAME_SETTLE_MS);
-		const response = await analyzeInPreview(frame, bookmarkId);
-		if (response?.ok) return response;
-	}
-	return sendAnalysisRequest({ type: "analysis:run-url", bookmarkId });
+  const frame = await waitForLoadedPreview(bookmarkUrl);
+  if (frame) {
+    await sleep(FRAME_SETTLE_MS);
+    const response = await analyzeInPreview(frame, bookmarkId);
+    if (response?.ok) return response;
+  }
+  return sendAnalysisRequest({ type: "analysis:run-url", bookmarkId });
 };

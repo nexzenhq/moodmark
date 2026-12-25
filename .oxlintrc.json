@@ -1,17 +1,17 @@
 {
-	"$schema": "./node_modules/oxlint/configuration_schema.json",
-	"plugins": ["typescript", "react", "unicorn", "oxc"],
-	"options": { "typeAware": true },
-	"categories": { "correctness": "error" },
-	"rules": {
-		"react/rules-of-hooks": "error",
-		"react/exhaustive-deps": "error",
-		"typescript/no-floating-promises": "error",
-		"typescript/no-misused-promises": [
-			"error",
-			{ "checksVoidReturn": { "attributes": false } }
-		],
-		"no-undef": "off"
-	},
-	"ignorePatterns": [".output", ".wxt", ".ref", ".agents", ".claude"]
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "unicorn", "oxc"],
+  "options": { "typeAware": true },
+  "categories": { "correctness": "error" },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": [
+      "error",
+      { "checksVoidReturn": { "attributes": false } }
+    ],
+    "no-undef": "off"
+  },
+  "ignorePatterns": [".output", ".wxt", ".ref", ".agents", ".claude"]
 }

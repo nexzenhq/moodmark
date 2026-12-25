@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { isEditableTarget } from "@/hooks/use-delete-undo-shortcut";
 import {
-	$canvasController,
-	$canvasTrayOpen,
-	setCanvasTrayOpen,
+  $canvasController,
+  $canvasTrayOpen,
+  setCanvasTrayOpen,
 } from "@/stores/canvas";
 
 /**
@@ -11,28 +11,28 @@ import {
  * Excalidraw's right-click menu leaves the focus on the canvas.
  */
 const isInOverlay = (target: EventTarget | null) =>
-	document.querySelector(".moodmark-canvas .context-menu") !== null ||
-	(target instanceof Element &&
-		target.closest("[role='menu'], [role='dialog']") !== null);
+  document.querySelector(".moodmark-canvas .context-menu") !== null ||
+  (target instanceof Element &&
+    target.closest("[role='menu'], [role='dialog']") !== null);
 
 /** Shift+I opens and closes the tray, except while typing. */
 export const useTrayShortcut = () => {
-	useEffect(() => {
-		const handleKeyDown = (event: KeyboardEvent) => {
-			if (event.code !== "KeyI" || !event.shiftKey || event.repeat) return;
-			if (event.metaKey || event.ctrlKey || event.altKey) return;
-			// The canvas's own text field is a textarea, so it counts as typing.
-			if (event.isComposing || isEditableTarget(event.target)) return;
-			if (isInOverlay(event.target)) return;
-			event.preventDefault();
-			event.stopPropagation();
-			const open = !$canvasTrayOpen.get();
-			setCanvasTrayOpen(open);
-			if (!open) $canvasController.get()?.focus();
-		};
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== "KeyI" || !event.shiftKey || event.repeat) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      // The canvas's own text field is a textarea, so it counts as typing.
+      if (event.isComposing || isEditableTarget(event.target)) return;
+      if (isInOverlay(event.target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const open = !$canvasTrayOpen.get();
+      setCanvasTrayOpen(open);
+      if (!open) $canvasController.get()?.focus();
+    };
 
-		// Ahead of Excalidraw's own shortcuts.
-		window.addEventListener("keydown", handleKeyDown, true);
-		return () => window.removeEventListener("keydown", handleKeyDown, true);
-	}, []);
+    // Ahead of Excalidraw's own shortcuts.
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, []);
 };

@@ -3,75 +3,75 @@
    to the scaled size. The iframe, its loading cover and the parked frame all
    derive from these, so they always line up. */
 .bookmarks-container {
-	--site-height: 1080px;
-	--site-scale: 0.5;
-	--site-margin-top: -265px;
-	--site-margin-bottom: -265px;
+  --site-height: 1080px;
+  --site-scale: 0.5;
+  --site-margin-top: -265px;
+  --site-margin-bottom: -265px;
 }
 .bookmarks-container.moodmark-cs-threeColumn {
-	--site-height: 900px;
-	--site-margin-top: -210px;
-	--site-margin-bottom: -220px;
+  --site-height: 900px;
+  --site-margin-top: -210px;
+  --site-margin-bottom: -220px;
 }
 .bookmarks-container.moodmark-cs-long {
-	--site-height: 1600px;
-	--site-margin-top: -401px;
-	--site-margin-bottom: -389px;
+  --site-height: 1600px;
+  --site-margin-top: -401px;
+  --site-margin-bottom: -389px;
 }
 .bookmarks-container.moodmark-cs-fullscreen {
-	--site-height: 88vh;
-	--site-scale: 1;
-	--site-margin-top: 0px;
-	--site-margin-bottom: 0px;
+  --site-height: 88vh;
+  --site-scale: 1;
+  --site-margin-top: 0px;
+  --site-margin-bottom: 0px;
 }
 .bookmarks-container.moodmark-cs-mobile {
-	--site-height: 70vh;
-	--site-scale: 1;
-	--site-margin-top: 0px;
-	--site-margin-bottom: 0px;
+  --site-height: 70vh;
+  --site-scale: 1;
+  --site-margin-top: 0px;
+  --site-margin-bottom: 0px;
 }
 
 /* Clips the pre-scale iframe box so scrollIntoView can't yank the page.
    Clip-margin keeps the scaled box-shadow visible. Scale/margins stay on the iframe. */
 .bookmark-iframe-frame {
-	position: relative;
-	overflow: hidden;
-	overflow-clip-margin: 45px;
-	width: 100%;
+  position: relative;
+  overflow: hidden;
+  overflow-clip-margin: 45px;
+  width: 100%;
 }
 
 /* Laid out 1/scale times wider than the frame, then scaled down around its
    centre, so the scaled site exactly fills the frame's width. */
 .bookmark-iframe {
-	width: calc(100% / var(--site-scale));
-	height: var(--site-height);
-	transform: scale(var(--site-scale));
-	margin-top: var(--site-margin-top);
-	margin-bottom: var(--site-margin-bottom);
-	position: relative;
-	left: calc(50% - 50% / var(--site-scale));
-	border-radius: 6px;
-	border-style: none;
-	border-image: initial;
-	border: 2px solid rgba(74, 74, 74, 0.7);
-	box-shadow: -2px 2px 45px -8px rgba(74, 74, 74, 0.53);
-	-webkit-box-shadow: -2px 2px 45px -8px rgba(74, 74, 74, 0.53);
-	-moz-box-shadow: -2px 2px 45px -8px rgba(74, 74, 74, 0.53);
-	overflow-clip-margin: content-box !important;
-	overflow: clip !important;
+  width: calc(100% / var(--site-scale));
+  height: var(--site-height);
+  transform: scale(var(--site-scale));
+  margin-top: var(--site-margin-top);
+  margin-bottom: var(--site-margin-bottom);
+  position: relative;
+  left: calc(50% - 50% / var(--site-scale));
+  border-radius: 6px;
+  border-style: none;
+  border-image: initial;
+  border: 2px solid rgba(74, 74, 74, 0.7);
+  box-shadow: -2px 2px 45px -8px rgba(74, 74, 74, 0.53);
+  -webkit-box-shadow: -2px 2px 45px -8px rgba(74, 74, 74, 0.53);
+  -moz-box-shadow: -2px 2px 45px -8px rgba(74, 74, 74, 0.53);
+  overflow-clip-margin: content-box !important;
+  overflow: clip !important;
 }
 
 /* Shown until the site loads. Covers the site's on-screen box: the scaled
    box, centred on where the unscaled one is laid out. */
 .bookmark-iframe-cover {
-	position: absolute;
-	left: 0;
-	right: 0;
-	top: calc(
-		var(--site-margin-top) + var(--site-height) * (1 - var(--site-scale)) / 2
-	);
-	height: calc(var(--site-height) * var(--site-scale));
-	border-radius: calc(6px * var(--site-scale));
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(
+    var(--site-margin-top) + var(--site-height) * (1 - var(--site-scale)) / 2
+  );
+  height: calc(var(--site-height) * var(--site-scale));
+  border-radius: calc(6px * var(--site-scale));
 }
 
 /* Preview mode (live toggle off): a screenshot in the site's on-screen box,
@@ -79,59 +79,59 @@
    it). The frame takes the height the iframe would give it, so the board
    lays out the same whether or not a live site is loaded over the shot. */
 .bookmark-iframe-frame[data-preview] {
-	height: calc(
-		var(--site-height) + var(--site-margin-top) + var(--site-margin-bottom)
-	);
+  height: calc(
+    var(--site-height) + var(--site-margin-top) + var(--site-margin-bottom)
+  );
 }
 .bookmark-site-shot {
-	position: absolute;
-	left: 0;
-	width: 100%;
-	top: calc(
-		var(--site-margin-top) + var(--site-height) * (1 - var(--site-scale)) / 2
-	);
-	height: calc(var(--site-height) * var(--site-scale));
-	border: calc(2px * var(--site-scale)) solid rgba(74, 74, 74, 0.7);
-	border-radius: calc(6px * var(--site-scale));
-	overflow: hidden;
-	box-shadow: calc(-2px * var(--site-scale)) calc(2px * var(--site-scale))
-		calc(45px * var(--site-scale)) calc(-8px * var(--site-scale))
-		rgba(74, 74, 74, 0.53);
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: calc(
+    var(--site-margin-top) + var(--site-height) * (1 - var(--site-scale)) / 2
+  );
+  height: calc(var(--site-height) * var(--site-scale));
+  border: calc(2px * var(--site-scale)) solid rgba(74, 74, 74, 0.7);
+  border-radius: calc(6px * var(--site-scale));
+  overflow: hidden;
+  box-shadow: calc(-2px * var(--site-scale)) calc(2px * var(--site-scale))
+    calc(45px * var(--site-scale)) calc(-8px * var(--site-scale))
+    rgba(74, 74, 74, 0.53);
 }
 
 /* grid sizes */
 .bookmarks-container {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	transition: margin-top 0.3s;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  transition: margin-top 0.3s;
 }
 .bookmark {
-	list-style-type: none;
-	width: 100%;
-	position: relative;
+  list-style-type: none;
+  width: 100%;
+  position: relative;
 }
 .bookmarks-container.moodmark-cs-mobile {
-	display: grid;
-	grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
 }
 .bookmarks-container.moodmark-cs-long {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
 }
 .bookmarks-container.moodmark-cs-threeColumn {
-	display: grid;
-	grid-template-columns: 1fr 1fr 1fr;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
 }
 @media only screen and (max-width: 1850px) {
-	.bookmarks-container.moodmark-cs-mobile {
-		grid-template-columns: 1fr 1fr 1fr 1fr;
-	}
+  .bookmarks-container.moodmark-cs-mobile {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
 }
 .bookmarks-container.moodmark-cs-fullscreen {
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
 
 /* Parked previews: far from the viewport (see preview-loader.ts).
@@ -140,8 +140,8 @@
    over the height the iframe gave it (iframe height + its negative margins)
    and nothing on the board moves. */
 .bookmark-iframe-frame[data-parked] {
-	content-visibility: hidden;
-	height: calc(
-		var(--site-height) + var(--site-margin-top) + var(--site-margin-bottom)
-	);
+  content-visibility: hidden;
+  height: calc(
+    var(--site-height) + var(--site-margin-top) + var(--site-margin-bottom)
+  );
 }
