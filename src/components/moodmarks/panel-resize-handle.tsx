@@ -100,6 +100,8 @@ export const PanelResizeHandle = ({
       aria-valuenow={width}
       aria-valuemin={EDIT_PANEL_WIDTH.min}
       aria-valuemax={EDIT_PANEL_WIDTH.max}
+      // A focusable separator is the ARIA window splitter pattern; arrow keys resize it.
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
       title="Drag to resize"
       onPointerDown={handlePointerDown}

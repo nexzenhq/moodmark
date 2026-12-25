@@ -31,7 +31,7 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
     };
 
     return (
-      <div
+      <label
         className={cn("relative inline-flex items-center", wrapperClassName)}
       >
         <input
@@ -50,9 +50,7 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
               : "border-stone-400/80 bg-stone-400/80 hover:border-stone-500/80",
             className,
           )}
-          //   border-zinc-300 bg-white hover:border-zinc-400
-          // dark:border-zinc-400/80 dark:bg-zinc-400/80 dark:hover:border-zinc-500
-          onClick={() => onCheckedChange?.(!checked)}
+          aria-hidden
         >
           {checked && (
             <svg
@@ -70,7 +68,7 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
             </svg>
           )}
         </div>
-      </div>
+      </label>
     );
   },
 );

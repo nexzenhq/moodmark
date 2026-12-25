@@ -29,24 +29,6 @@ export function isEmailValid(email: string): boolean {
   return regex.test(email);
 }
 
-export function nullChecker(string: any, optinalPassedString?: string) {
-  if (
-    string === undefined ||
-    string === null ||
-    string === "" ||
-    string === " " ||
-    string === false
-  ) {
-    if (
-      optinalPassedString === undefined ||
-      optinalPassedString == null ||
-      optinalPassedString == ""
-    ) {
-      return null;
-    } else return optinalPassedString;
-  } else return string;
-}
-
 // contaverts text to normal case
 export function convertToNormalCase(inputString: string | undefined) {
   if (!inputString) return inputString;

@@ -205,6 +205,8 @@ export const TagListSettings = ({
         note="Deleting a tag cannot be undone"
       >
         <SettingsCard>
+          {/* Drag to reorder is a pointer-only shortcut on top of the list. */}
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
           <ul
             className="-mr-2 grid max-h-80 grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-1.5 overflow-y-auto pr-2"
             onDragOver={handleDragOverList}
@@ -214,6 +216,7 @@ export const TagListSettings = ({
               const editing = editingTag === tag;
 
               return (
+                // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- pointer-only drag reorder
                 <li
                   key={tag}
                   draggable={!editing}

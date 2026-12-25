@@ -62,6 +62,8 @@ const keepCanvasFocus = (event: SyntheticEvent<HTMLElement>) => {
 };
 
 const ContextBarSurface = ({ children }: { children: ReactNode }) => (
+  // The buttons inside are the focus targets; the bar itself must never pull focus off the canvas.
+  // oxlint-disable-next-line jsx-a11y/interactive-supports-focus
   <div
     role="toolbar"
     aria-label="Selection options"
