@@ -193,18 +193,14 @@ const faqs = [
         </p>
       </div>
 
-      <div class="flex flex-col gap-20 md:gap-32">
-        {features.map(({ label, title, body, points, image, alt }, index) => (
-          <article
-            class:list={[
-              "grid items-center gap-8 lg:gap-16",
-              index % 2 === 0
-                ? "lg:grid-cols-[2fr_3fr]"
-                : "lg:grid-cols-[3fr_2fr]",
-            ]}
-          >
-            <div
-              class:list={["flex flex-col", index % 2 === 1 && "lg:order-2"]}
+      <!-- From lg up the screenshot sticks beside the text and swaps to match
+           the feature crossing the middle of the screen. -->
+      <div class="grid lg:grid-cols-[2fr_3fr] lg:gap-16">
+        <div class="flex flex-col gap-20 md:gap-32 lg:gap-0">
+          {features.map(({ label, title, body, points, image, alt }) => (
+            <article
+              data-feature
+              class="flex flex-col lg:min-h-[75vh] lg:justify-center"
             >
               <Label class="mb-3">{label}</Label>
               <h3 class="mb-4 text-3xl font-medium tracking-tight md:text-4xl">
@@ -222,18 +218,36 @@ const faqs = [
                   </li>
                 ))}
               </ul>
+              <div class="mt-8 overflow-hidden rounded-3xl border bg-card p-4 pb-0 md:p-8 md:pb-0 lg:hidden">
+                <BrowserFrame
+                  image={image}
+                  alt={alt}
+                  widths={[640, 1000, 1600]}
+                  sizes="92vw"
+                  cropped
+                />
+              </div>
+            </article>
+          ))}
+        </div>
+        <div class="max-lg:hidden">
+          <div class="sticky top-0 flex h-dvh items-center">
+            <div class="relative aspect-[3/2] w-full overflow-hidden rounded-3xl border bg-card">
+              {features.map(({ image, alt }, index) => (
+                <BrowserFrame
+                  image={image}
+                  alt={alt}
+                  widths={[640, 1000, 1600]}
+                  sizes="760px"
+                  cropped
+                  data-feature-shot
+                  data-active={index === 0 ? "" : undefined}
+                  class="absolute inset-x-8 top-8 bottom-0 flex flex-col opacity-0 transition duration-500 not-data-active:translate-y-3 data-active:opacity-100 motion-reduce:transition-none"
+                />
+              ))}
             </div>
-            <div class="overflow-hidden rounded-3xl border bg-card p-4 pb-0 md:p-8 md:pb-0">
-              <BrowserFrame
-                image={image}
-                alt={alt}
-                widths={[640, 1000, 1600]}
-                sizes="(min-width: 1024px) 760px, 92vw"
-                cropped
-              />
-            </div>
-          </article>
-        ))}
+          </div>
+        </div>
       </div>
     </section>
 
@@ -328,4 +342,21 @@ const faqs = [
 
 <script>
   import "@/scripts/shaders";
+
+  // Shows the sticky screenshot for the feature crossing the middle of the screen.
+  const features = [...document.querySelectorAll("[data-feature]")];
+  const shots = document.querySelectorAll("[data-feature-shot]");
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const index = features.indexOf(entry.target);
+        shots.forEach((shot, i) =>
+          shot.toggleAttribute("data-active", i === index),
+        );
+      }
+    },
+    { rootMargin: "-50% 0px -50% 0px" },
+  );
+  features.forEach((feature) => observer.observe(feature));
 </script>
