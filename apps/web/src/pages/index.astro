@@ -9,7 +9,8 @@ import { REPO_URL } from "@/consts";
 import analysisShot from "@/assets/shots/analysis.webp";
 import boardShot from "@/assets/shots/board.webp";
 import canvasShot from "@/assets/shots/canvas.webp";
-import liveSizesShot from "@/assets/shots/live-sizes.webp";
+import liveShot from "@/assets/shots/live.webp";
+import liveVideo from "@/assets/shots/live.mp4";
 import mediaShot from "@/assets/shots/media.webp";
 
 const features = [
@@ -21,8 +22,9 @@ const features = [
       "Desktop, tablet, phone or any custom width",
       "Grid, long, fullscreen and phone layouts",
     ],
-    image: liveSizesShot,
-    alt: "A saved site running live at tablet width, with the desktop, tablet and phone size buttons",
+    image: liveShot,
+    video: liveVideo,
+    alt: "A cursor scrolls a saved site running live, then switches it between tablet, phone and desktop width",
   },
   {
     title: "Pull any site apart.",
@@ -194,41 +196,47 @@ const faqs = [
         <div class="lg:sticky lg:top-0 lg:flex lg:h-dvh lg:items-center">
           <div class="grid w-full items-center lg:grid-cols-[1fr_2fr] lg:gap-16">
             <div class="grid gap-20 md:gap-32 lg:gap-0 lg:ps-8">
-              {features.map(({ title, body, points, image, alt }, index) => (
-                <article
-                  data-feature
-                  data-active={index === 0 ? "" : undefined}
-                  class="flex flex-col motion-reduce:transition-none lg:col-start-1 lg:row-start-1 lg:transition lg:duration-300 lg:not-data-active:translate-y-16 lg:not-data-active:opacity-0 lg:data-active:delay-200 lg:data-active:duration-500 lg:data-past:-translate-y-16"
-                >
-                  <h2 class="mb-4 text-3xl font-medium tracking-tight md:text-4xl">
-                    {title}
-                  </h2>
-                  <p class="mb-6 text-muted md:text-lg">{body}</p>
-                  <ul class="flex flex-col gap-2.5 text-sm">
-                    {points.map((point) => (
-                      <li class="flex items-start gap-2.5">
-                        <Icon
-                          name="check"
-                          class="mt-0.5 size-4 shrink-0 text-primary"
-                        />
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
-                  <BrowserFrame
-                    image={image}
-                    alt={alt}
-                    widths={[640, 1000, 1600]}
-                    sizes="92vw"
-                    class="mt-8 lg:hidden"
-                  />
-                </article>
-              ))}
+              {features.map(
+                ({ title, body, points, image, video, alt }, index) => (
+                  <article
+                    data-feature
+                    data-active={index === 0 ? "" : undefined}
+                    class="flex flex-col motion-reduce:transition-none lg:col-start-1 lg:row-start-1 lg:transition lg:duration-300 lg:not-data-active:translate-y-16 lg:not-data-active:opacity-0 lg:data-active:delay-200 lg:data-active:duration-500 lg:data-past:-translate-y-16"
+                  >
+                    <h2 class="mb-4 text-3xl font-medium tracking-tight md:text-4xl">
+                      {title}
+                    </h2>
+                    <p class="mb-6 text-muted md:text-lg">{body}</p>
+                    <ul class="flex flex-col gap-2.5 text-sm">
+                      {points.map((point) => (
+                        <li class="flex items-start gap-2.5">
+                          <Icon
+                            name="check"
+                            class="mt-0.5 size-4 shrink-0 text-primary"
+                          />
+                          {point}
+                        </li>
+                      ))}
+                    </ul>
+                    <BrowserFrame
+                      image={image}
+                      video={video}
+                      alt={alt}
+                      widths={[640, 1000, 1600]}
+                      sizes="92vw"
+                      class="mt-8 lg:hidden"
+                    />
+                  </article>
+                ),
+              )}
             </div>
-            <div class="relative aspect-[3/2] w-full max-lg:hidden">
-              {features.map(({ image, alt }, index) => (
+            <!-- 10:7 leaves a roughly 3:2 screen under the title bar, the
+                 shape the screenshots and video are captured at. -->
+            <div class="relative aspect-[10/7] w-full max-lg:hidden">
+              {features.map(({ image, video, alt }, index) => (
                 <BrowserFrame
                   image={image}
+                  video={video}
                   alt={alt}
                   widths={[640, 1000, 1600]}
                   sizes="840px"
@@ -353,6 +361,34 @@ const faqs = [
     ...document.querySelectorAll<HTMLElement>("[data-feature-step]"),
   ];
   const panels = [...document.querySelectorAll("[data-feature]")];
+
+  // Plays a feature video only while it is on screen and, in the pinned
+  // window stack, while its feature is the one showing. Under reduced motion
+  // nothing plays and the poster stays.
+  const videos = matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? []
+    : [...document.querySelectorAll("video")];
+  const visibleVideos = new Set<Element>();
+  const syncVideos = () => {
+    for (const video of videos) {
+      const shown =
+        visibleVideos.has(video) &&
+        !video.parentElement?.matches("[data-feature]:not([data-active])");
+      if (!shown) video.pause();
+      else if (video.paused) video.play().catch(() => {});
+    }
+  };
+  const videoObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visibleVideos.add(entry.target);
+        else visibleVideos.delete(entry.target);
+      }
+      syncVideos();
+    },
+    { threshold: 0.25 },
+  );
+  videos.forEach((video) => videoObserver.observe(video));
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
@@ -363,6 +399,7 @@ const faqs = [
           panel.toggleAttribute("data-past", i % steps.length < index);
         });
       }
+      syncVideos();
     },
     { rootMargin: "-50% 0px -50% 0px" },
   );
