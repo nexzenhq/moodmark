@@ -57,7 +57,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             </a>
           </span>
         </span>
-        <span class="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <span class="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <a
+            href="/privacy"
+            class="underline decoration-muted/50 underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
+          >
+            Privacy policy
+          </a>
+          <span aria-hidden="true">·</span>
           <span>
             Made by{" "}
             <a
@@ -72,12 +79,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
               class="ms-1 inline size-4 rotate-3 fill-[#CD713C]/55 stroke-[#FFBC83]/65 align-[-5px] motion-safe:group-data-playing:animate-bounce"
             />
           </span>
-          <a
-            href="/privacy"
-            class="underline decoration-muted/50 underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
-          >
-            Privacy policy
-          </a>
         </span>
       </div>
     </footer>
