@@ -70,12 +70,6 @@
     color-scheme: light dark;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
-
   *,
   ::before,
   ::after {

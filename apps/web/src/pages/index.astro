@@ -183,7 +183,7 @@ const faqs = [
       id="features"
       class="mx-auto mt-24 w-full max-w-[1400px] scroll-mt-8 px-4 md:mt-32 md:px-10"
     >
-      <div class="mx-auto mb-16 max-w-2xl text-center md:mb-24">
+      <div class="mx-auto mb-16 max-w-2xl text-center">
         <Label class="mb-4 justify-center">What it does</Label>
         <h2 class="text-4xl font-medium tracking-tight md:text-5xl">
           Find it. Save it. Keep it alive.
@@ -200,7 +200,7 @@ const faqs = [
           {features.map(({ label, title, body, points, image, alt }) => (
             <article
               data-feature
-              class="flex flex-col lg:min-h-[75vh] lg:justify-center"
+              class="flex flex-col lg:py-[15vh] lg:first:pt-0 lg:last:pb-0"
             >
               <Label class="mb-3">{label}</Label>
               <h3 class="mb-4 text-3xl font-medium tracking-tight md:text-4xl">
@@ -231,7 +231,8 @@ const faqs = [
           ))}
         </div>
         <div class="max-lg:hidden">
-          <div class="sticky top-0 flex h-dvh items-center">
+          <!-- Card height is about 35vw, capped by the 1400px container. -->
+          <div class="sticky top-[calc(50dvh-min(17.5vw,251px))]">
             <div class="relative aspect-[3/2] w-full overflow-hidden rounded-3xl border bg-card">
               {features.map(({ image, alt }, index) => (
                 <BrowserFrame
