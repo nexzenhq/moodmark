@@ -183,7 +183,7 @@ const faqs = [
       id="features"
       class="mx-auto mt-24 w-full max-w-[1400px] scroll-mt-8 px-4 md:mt-32 md:px-10"
     >
-      <div class="mb-16 max-w-2xl lg:ps-8">
+      <div class="mb-16 max-w-2xl lg:mb-0 lg:ps-8">
         <Label class="mb-4">What it does</Label>
         <h2 class="text-4xl font-medium tracking-tight md:text-5xl">
           Find it. Save it. Keep it alive.
@@ -193,48 +193,51 @@ const faqs = [
         </p>
       </div>
 
-      <!-- From lg up the screenshot sticks beside the text and swaps to match
-           the feature crossing the middle of the screen. `--card-h` is the
-           card's height (3:2 of the 3fr column); every feature is that tall, so
-           a feature centred on screen lines up with the card. -->
-      <div class="grid [--card-h:calc((min(100vw,1400px)-144px)*0.4)] lg:grid-cols-[2fr_3fr] lg:gap-16">
-        <div class="flex flex-col gap-20 md:gap-32 lg:gap-[20vh] lg:ps-8">
-          {features.map(({ label, title, body, points, image, alt }) => (
-            <article
-              data-feature
-              class="flex flex-col lg:min-h-(--card-h) lg:justify-center"
-            >
-              <Label class="mb-3">{label}</Label>
-              <h3 class="mb-4 text-3xl font-medium tracking-tight md:text-4xl">
-                {title}
-              </h3>
-              <p class="mb-6 text-muted md:text-lg">{body}</p>
-              <ul class="flex flex-col gap-2.5 text-sm">
-                {points.map((point) => (
-                  <li class="flex items-start gap-2.5">
-                    <Icon
-                      name="check"
-                      class="mt-0.5 size-4 shrink-0 text-primary"
-                    />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-              <div class="mt-8 overflow-hidden rounded-3xl border bg-card p-4 pb-0 md:p-8 md:pb-0 lg:hidden">
-                <BrowserFrame
-                  image={image}
-                  alt={alt}
-                  widths={[640, 1000, 1600]}
-                  sizes="92vw"
-                  cropped
-                />
-              </div>
-            </article>
-          ))}
-        </div>
-        <div class="max-lg:hidden">
-          <div class="sticky top-[calc(50dvh-var(--card-h)/2)]">
-            <div class="relative aspect-[3/2] w-full overflow-hidden rounded-3xl border bg-card">
+      <!-- From lg up the text and screenshot pin to the screen once the intro
+           has scrolled away, and swap in place as the steps below scroll past.
+           Each step is one feature; the last is a full screen so the panel
+           stays pinned until its step reaches the top. -->
+      <div class="relative">
+        <div class="lg:sticky lg:top-0 lg:flex lg:h-dvh lg:items-center">
+          <div class="grid w-full items-center lg:grid-cols-[2fr_3fr] lg:gap-16">
+            <div class="grid gap-20 md:gap-32 lg:gap-0 lg:ps-8">
+              {features.map(
+                ({ label, title, body, points, image, alt }, index) => (
+                  <article
+                    data-feature
+                    data-active={index === 0 ? "" : undefined}
+                    class="flex flex-col motion-reduce:transition-none lg:col-start-1 lg:row-start-1 lg:transition lg:duration-500 lg:not-data-active:translate-y-3 lg:not-data-active:opacity-0"
+                  >
+                    <Label class="mb-3">{label}</Label>
+                    <h3 class="mb-4 text-3xl font-medium tracking-tight md:text-4xl">
+                      {title}
+                    </h3>
+                    <p class="mb-6 text-muted md:text-lg">{body}</p>
+                    <ul class="flex flex-col gap-2.5 text-sm">
+                      {points.map((point) => (
+                        <li class="flex items-start gap-2.5">
+                          <Icon
+                            name="check"
+                            class="mt-0.5 size-4 shrink-0 text-primary"
+                          />
+                          {point}
+                        </li>
+                      ))}
+                    </ul>
+                    <div class="mt-8 overflow-hidden rounded-3xl border bg-card p-4 pb-0 md:p-8 md:pb-0 lg:hidden">
+                      <BrowserFrame
+                        image={image}
+                        alt={alt}
+                        widths={[640, 1000, 1600]}
+                        sizes="92vw"
+                        cropped
+                      />
+                    </div>
+                  </article>
+                ),
+              )}
+            </div>
+            <div class="relative aspect-[3/2] w-full overflow-hidden rounded-3xl border bg-card max-lg:hidden">
               {features.map(({ image, alt }, index) => (
                 <BrowserFrame
                   image={image}
@@ -242,13 +245,18 @@ const faqs = [
                   widths={[640, 1000, 1600]}
                   sizes="760px"
                   cropped
-                  data-feature-shot
+                  data-feature
                   data-active={index === 0 ? "" : undefined}
                   class="absolute inset-x-8 top-8 bottom-0 flex flex-col opacity-0 transition duration-500 not-data-active:translate-y-3 data-active:opacity-100 motion-reduce:transition-none"
                 />
               ))}
             </div>
           </div>
+        </div>
+        <div aria-hidden="true" class="-mt-[100dvh] max-lg:hidden">
+          {features.map(() => (
+            <div data-feature-step class="h-[70dvh] last:h-dvh" />
+          ))}
         </div>
       </div>
     </section>
@@ -347,29 +355,30 @@ const faqs = [
   import { lenis } from "@/scripts/lenis";
   import "@/scripts/shaders";
 
-  // Shows the sticky screenshot for the feature crossing the middle of the screen.
-  const features = [
-    ...document.querySelectorAll<HTMLElement>("[data-feature]"),
+  // Shows the feature text and screenshot for the step crossing the middle
+  // of the screen. Both are tagged `data-feature`, in feature order.
+  const steps = [
+    ...document.querySelectorAll<HTMLElement>("[data-feature-step]"),
   ];
-  const shots = document.querySelectorAll("[data-feature-shot]");
+  const panels = [...document.querySelectorAll("[data-feature]")];
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        const index = features.findIndex((f) => f === entry.target);
-        shots.forEach((shot, i) =>
-          shot.toggleAttribute("data-active", i === index),
+        const index = steps.findIndex((step) => step === entry.target);
+        panels.forEach((panel, i) =>
+          panel.toggleAttribute("data-active", i % steps.length === index),
         );
       }
     },
     { rootMargin: "-50% 0px -50% 0px" },
   );
-  features.forEach((feature) => observer.observe(feature));
+  steps.forEach((step) => observer.observe(step));
 
-  // From lg up, scrolling settles a nearby feature in the middle of the screen.
+  // From lg up, scrolling settles on a nearby step, pinning its feature.
   if (lenis && matchMedia("(min-width: 1024px)").matches)
     new Snap(lenis, {
       type: "proximity",
       distanceThreshold: "30%",
-    }).addElements(features, { align: "center" });
+    }).addElements(steps, { align: "start" });
 </script>
