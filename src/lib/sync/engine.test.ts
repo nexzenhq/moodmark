@@ -10,6 +10,7 @@ const createRemote = () => {
 	const files = new Map<string, { blob: Blob; modifiedAt: number }>();
 	let clock = 1;
 	const writes: string[] = [];
+	const failing = { stateWrites: false };
 	const adapter: SyncAdapter = {
 		list: async (): Promise<RemoteFile[]> =>
 			[...files].map(([name, { modifiedAt }]) => ({ name, modifiedAt })),
@@ -19,6 +20,8 @@ const createRemote = () => {
 			return file.blob;
 		},
 		write: async (name, blob) => {
+			if (failing.stateWrites && name.startsWith("state-"))
+				throw new Error("offline");
 			writes.push(name);
 			files.set(name, { blob, modifiedAt: clock++ });
 		},
@@ -26,7 +29,7 @@ const createRemote = () => {
 			files.delete(name);
 		},
 	};
-	return { adapter, files, writes };
+	return { adapter, files, writes, failing };
 };
 
 const bookmark = (id: string, createdAt = 0): Bookmark => ({
@@ -80,6 +83,10 @@ const createDevice = (
 			return library;
 		},
 		blobs,
+		/** Disconnect: the base is dropped, the device id is kept. */
+		disconnect: () => {
+			base = null;
+		},
 		edit: (update: (current: LocalLibrary) => LocalLibrary) => {
 			library = update(structuredClone(library));
 		},
@@ -90,9 +97,11 @@ const createDevice = (
 				library: store,
 				deviceId,
 				base,
+				saveBase: async (next) => {
+					base = next;
+				},
 				now: time,
 			});
-			if (result.status === "synced") base = result.base;
 			return result.status;
 		},
 	};
@@ -208,8 +217,52 @@ describe("syncLibrary", () => {
 			library: store,
 			deviceId: "b",
 			base: null,
+			saveBase: async () => undefined,
 		});
 		expect(result.status).toBe("retry");
+	});
+
+	test("reconnecting with a cleared library restores it from Drive", async () => {
+		const remote = createRemote();
+		const a = createDevice("a", remote);
+		a.edit((lib) => ({ ...lib, bookmarks: [bookmark("one")] }));
+		await a.sync();
+
+		a.disconnect();
+		a.edit(() => ({ bookmarks: [], media: [], tags: [] }));
+		await a.sync();
+		expect(ids(a.library.bookmarks)).toEqual(["one"]);
+	});
+
+	test("a round that fails after pulling still remembers the pull", async () => {
+		const remote = createRemote();
+		const a = createDevice("a", remote);
+		const b = createDevice("b", remote);
+		a.edit((lib) => ({ ...lib, bookmarks: [bookmark("one")] }));
+		await a.sync();
+
+		remote.failing.stateWrites = true;
+		const failure = await b.sync().catch((cause: Error) => cause.message);
+		expect(failure).toBe("offline");
+		expect(ids(b.library.bookmarks)).toEqual(["one"]);
+		remote.failing.stateWrites = false;
+
+		b.edit((lib) => ({ ...lib, bookmarks: [] }));
+		await b.sync();
+		await a.sync();
+		expect(b.library.bookmarks).toEqual([]);
+		expect(a.library.bookmarks).toEqual([]);
+	});
+
+	test("a first sync keeps this device's custom tags, not removed defaults", async () => {
+		const remote = createRemote();
+		const a = createDevice("a", remote);
+		const b = createDevice("b", remote);
+		a.edit(() => ({ bookmarks: [], media: [], tags: ["Web"] }));
+		await a.sync();
+		b.edit(() => ({ bookmarks: [], media: [], tags: ["design", "Unused"] }));
+		await b.sync();
+		expect(b.library.tags).toEqual(["Web", "Unused"]);
 	});
 
 	test("tags in use are kept whichever list wins", async () => {

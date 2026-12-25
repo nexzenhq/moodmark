@@ -87,8 +87,8 @@ export const runSync = (): Promise<SyncOutcome> =>
 				library,
 				deviceId: await deviceIdItem.getValue(),
 				base: await syncBaseItem.getValue(),
+				saveBase: (base) => syncBaseItem.setValue(base),
 			});
-			if (result.status === "synced") await syncBaseItem.setValue(result.base);
 			if (result.status !== "retry")
 				await updateSyncStatus({
 					lastSyncAt: Date.now(),

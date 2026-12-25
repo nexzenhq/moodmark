@@ -109,23 +109,6 @@ export const mergeData = (states: readonly SyncData[]): SyncData => {
 	};
 };
 
-const pruneCollection = <T>(
-	collection: SyncCollection<T>,
-	cutoff: number,
-): SyncCollection<T> =>
-	Object.fromEntries(
-		Object.entries(collection).filter(
-			([, record]) => !record.deleted || record.updatedAt >= cutoff,
-		),
-	);
-
-/** Drops tombstones older than `cutoff`; every device has seen them by then. */
-export const pruneTombstones = (data: SyncData, cutoff: number): SyncData => ({
-	...data,
-	bookmarks: pruneCollection(data.bookmarks, cutoff),
-	media: pruneCollection(data.media, cutoff),
-});
-
 /** The live values of a collection, without tombstones. */
 export const liveValues = <T>(collection: SyncCollection<T>): T[] =>
 	Object.values(collection).flatMap((record) =>

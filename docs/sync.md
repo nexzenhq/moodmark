@@ -37,7 +37,7 @@ Synced: moodmarks, media (with stored bytes) and tags. Not synced yet: canvases,
 5. Write the merged library locally, only if the user did not change it meanwhile (else retry).
 6. Write `state-<deviceId>.json` only if its content changed, so devices settle. Delete bytes of deleted media.
 
-Tombstones are dropped after 90 days. States not written for 60 days are ignored.
+Tombstones are kept (a few bytes each), so a device that comes back after months cannot bring deleted items back. After a reconnect (no base), the device also reads its own old state, so a cleared library is restored from Drive instead of overwriting it.
 
 ## Google setup
 

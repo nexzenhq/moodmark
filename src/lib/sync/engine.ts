@@ -7,13 +7,13 @@
  * it, so there are no write races) and `media-<itemId>` per stored image or
  * video (a media item's bytes never change after it is saved).
  */
-import { mergeVocabulary } from "@/lib/bookmarks/tags";
+import { hasTag, mergeVocabulary } from "@/lib/bookmarks/tags";
+import { DEFAULT_TAGS } from "@/lib/data/baseData";
 import type { Bookmark, MediaItem } from "@/types";
 import {
 	applyToList,
 	liveValues,
 	mergeData,
-	pruneTombstones,
 	sameValue,
 	stableStringify,
 	stampCollection,
@@ -28,12 +28,6 @@ import type {
 	SyncData,
 	SyncState,
 } from "./types";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-/** Tombstones older than this are dropped; devices offline longer may resurrect items. */
-const TOMBSTONE_TTL_MS = 90 * DAY_MS;
-/** States not written for this long (an uninstalled browser) are ignored. */
-const STALE_STATE_MS = 60 * DAY_MS;
 
 const STATE_PREFIX = "state-";
 const MEDIA_PREFIX = "media-";
@@ -63,6 +57,12 @@ export type SyncContext = {
 	library: LibraryStore;
 	deviceId: string;
 	base: SyncBase | null;
+	/**
+	 * Called once the merged library is stored locally, and again at the end:
+	 * a round that fails after changing the library must still remember it,
+	 * or the next round would read the user's later deletes as never synced.
+	 */
+	saveBase: (base: SyncBase) => Promise<void>;
 	now?: number;
 };
 
@@ -70,7 +70,7 @@ export type SyncResult =
 	| { status: "unchanged" }
 	/** The library changed during the round; nothing local was written. */
 	| { status: "retry" }
-	| { status: "synced"; base: SyncBase };
+	| { status: "synced" };
 
 const isRecordMap = (value: unknown): value is Record<string, unknown> =>
 	Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -103,11 +103,15 @@ const withoutIds = <T>(collection: SyncCollection<T>, ids: Set<string>) =>
 const byId = <T extends { id: string }>(items: readonly T[]) =>
 	new Map(items.map((item) => [item.id, item]));
 
-/** The merged library laid over this device's lists, minus `pending` media. */
+/**
+ * The merged library laid over this device's lists, minus `pending` media.
+ * On a first sync, this device's own custom tags join the list too.
+ */
 const toLocal = (
 	local: LocalLibrary,
 	merged: SyncData,
 	pending: Set<string>,
+	firstSync: boolean,
 ): LocalLibrary => {
 	const bookmarks = applyToList<Bookmark>(
 		local.bookmarks,
@@ -118,7 +122,11 @@ const toLocal = (
 		byId(liveValues(merged.media).filter(({ id }) => !pending.has(id))),
 	);
 	// A tag in use is never missing from the list, whichever list won.
+	// Defaults are left out, so a new device does not restore ones removed.
 	const tags = mergeVocabulary(merged.tags.value, [
+		...(firstSync
+			? local.tags.filter((tag) => !hasTag(DEFAULT_TAGS, tag))
+			: []),
 		...bookmarks.flatMap((bookmark) => bookmark.tags),
 		...media.flatMap((item) => item.tags),
 	]);
@@ -130,6 +138,7 @@ export const syncLibrary = async ({
 	library,
 	deviceId,
 	base,
+	saveBase,
 	now = Date.now(),
 }: SyncContext): Promise<SyncResult> => {
 	const local = await library.read();
@@ -137,11 +146,10 @@ export const syncLibrary = async ({
 
 	const files = await adapter.list();
 	const ownName = stateFileName(deviceId);
-	const others = files.filter(
-		({ name, modifiedAt }) =>
-			name.startsWith(STATE_PREFIX) &&
-			name !== ownName &&
-			modifiedAt > now - STALE_STATE_MS,
+	// With no base (a reconnect), this device's own state is read too, so a
+	// library cleared meanwhile does not overwrite what Drive still holds.
+	const states = files.filter(
+		({ name }) => name.startsWith(STATE_PREFIX) && (name !== ownName || !base),
 	);
 	// Media files count too: bytes uploaded after their state was written
 	// must still wake up devices that are waiting for them.
@@ -160,12 +168,12 @@ export const syncLibrary = async ({
 		return { status: "unchanged" };
 
 	const remote = await Promise.all(
-		others.map(async ({ name }) => parseState(await adapter.read(name))),
+		states.map(async ({ name }) => parseState(await adapter.read(name))),
 	);
-	const merged = pruneTombstones(
-		mergeData([stamped, ...remote.flatMap((state) => state ?? [])]),
-		now - TOMBSTONE_TTL_MS,
-	);
+	const merged = mergeData([
+		stamped,
+		...remote.flatMap((state) => state ?? []),
+	]);
 	// Stamp 0 means no device has synced its tag list yet: this one claims it.
 	if (merged.tags.updatedAt === 0)
 		merged.tags = { ...merged.tags, updatedAt: now };
@@ -195,7 +203,10 @@ export const syncLibrary = async ({
 		else if (!localMedia.has(item.id)) pending.add(item.id);
 	}
 
-	const stored = await library.replace(local, toLocal(local, merged, pending));
+	const stored = await library.replace(
+		local,
+		toLocal(local, merged, pending, !base),
+	);
 	if (!stored) return { status: "retry" };
 
 	// The base is what this device now holds, stamped as merged. Values the
@@ -207,6 +218,9 @@ export const syncLibrary = async ({
 		media: stampCollection(settled.media, stored.media, now),
 		tags: stampRegister(settled.tags, stored.tags, now),
 	};
+	// No `seen` yet: if the rest fails, the next round runs in full and
+	// writes this device's state.
+	await saveBase({ data, seen: {}, ownDigest: base?.ownDigest ?? "" });
 
 	// Writing only when the content changed lets devices settle instead of
 	// answering each other's writes forever.
@@ -231,5 +245,6 @@ export const syncLibrary = async ({
 			await adapter.remove(name);
 	}
 
-	return { status: "synced", base: { data, seen, ownDigest } };
+	await saveBase({ data, seen, ownDigest });
+	return { status: "synced" };
 };

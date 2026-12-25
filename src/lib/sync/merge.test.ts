@@ -3,7 +3,6 @@ import {
 	applyToList,
 	mergeCollections,
 	mergeData,
-	pruneTombstones,
 	stampCollection,
 	stampLibrary,
 } from "./merge";
@@ -91,18 +90,6 @@ describe("stampLibrary", () => {
 		const merged = mergeData([stampLibrary(base, local, 10), base]);
 		expect(merged.tags.value).toEqual(["b", "a"]);
 	});
-});
-
-test("pruneTombstones drops only old tombstones", () => {
-	const data = {
-		bookmarks: {
-			old: { updatedAt: 1, deleted: true as const },
-			recent: { updatedAt: 20, deleted: true as const },
-		},
-		media: {},
-		tags: { updatedAt: 0, value: [] },
-	};
-	expect(Object.keys(pruneTombstones(data, 10).bookmarks)).toEqual(["recent"]);
 });
 
 describe("applyToList", () => {
