@@ -288,6 +288,7 @@ export const DesignAnalysisPanel = ({
 
   // Waits for the saved analyses to load and the tab to show, then runs
   // once if the saved analysis is missing or stale.
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- starts a stale analysis once the tab becomes active
   useEffect(() => {
     if (active && isStale && !autoRunStartedRef.current) startAutoRun();
   }, [active, isStale]);

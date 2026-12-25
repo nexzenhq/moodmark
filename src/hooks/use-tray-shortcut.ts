@@ -17,6 +17,7 @@ const isInOverlay = (target: EventTarget | null) =>
 
 /** Shift+I opens and closes the tray, except while typing. */
 export const useTrayShortcut = () => {
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- listens for the tray shortcut on the window
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.code !== "KeyI" || !event.shiftKey || event.repeat) return;

@@ -96,10 +96,12 @@ const BoardPage = () => {
   const visibleIdSet = useMemo(() => new Set(visibleIds), [visibleIds]);
   const matchCount = visibleIds.length;
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- publishes the visible ids to the nav's store
   useEffect(() => {
     setBoardVisibleIds(visibleIds);
   }, [visibleIds]);
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- drops selected ids whose bookmarks are gone from the nav's store
   useEffect(() => {
     pruneBoardSelectedIds(bookmarks.map((bookmark) => bookmark.id));
   }, [bookmarks]);
@@ -113,6 +115,7 @@ const BoardPage = () => {
     setEditing(null);
   }
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- holds the viewport's scroll position in the DOM until the user scrolls, clicks or types
   useLayoutEffect(() => {
     if (activePage !== "board" || isLoading || bookmarks.length === 0) return;
 
@@ -141,6 +144,7 @@ const BoardPage = () => {
     return unlock;
   }, [activePage, isLoading, bookmarks.length]);
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- loads bookmarks and saved defaults from storage and follows their changes
   useEffect(() => {
     // Storage reads can resolve out of order; only the newest one may apply.
     let latestRead = 0;

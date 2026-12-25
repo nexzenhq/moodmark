@@ -66,6 +66,7 @@ const TrayPanel = () => {
       })
       .catch((cause) => console.error("Could not read the library.", cause));
   };
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- loads the library from storage on mount
   useEffect(refresh, []);
   useStorageChange(LIBRARY_KEYS, refresh);
 

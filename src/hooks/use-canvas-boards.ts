@@ -33,6 +33,7 @@ export const useCanvasBoards = () => {
     if (board) openCanvasBoard(board.id);
   }, []);
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- loads canvas boards from storage and prunes unused files
   useEffect(() => {
     void refresh()
       .then(pruneCanvasFiles)

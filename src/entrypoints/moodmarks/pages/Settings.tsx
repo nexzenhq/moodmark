@@ -59,6 +59,7 @@ const SettingsPage = () => {
     setDefaultTags(next);
   };
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- loads tags from storage on mount
   useEffect(refreshTags, []);
   // Tags also change outside this page: imports, the popup, another tab.
   useStorageChange(TAG_STORAGE_KEYS, refreshTags);

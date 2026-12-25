@@ -40,6 +40,7 @@ export const DefaultTagsSettings = ({
   // Counts must follow imports, resets, and saves made from the popup.
   const bookmarksRevision = useStorageRevision(BOOKMARK_STORAGE_KEYS);
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- reads bookmarks from storage when tags or the library change
   useEffect(() => {
     let cancelled = false;
     void getBookmarks().then((next) => {
@@ -51,6 +52,7 @@ export const DefaultTagsSettings = ({
     };
   }, [tags, bookmarksRevision]);
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- loads the saved favourite-only default from storage
   useEffect(() => {
     void getDefaultFavouriteOnly().then(setFavouriteOnly);
   }, []);

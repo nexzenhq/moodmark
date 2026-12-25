@@ -117,6 +117,7 @@ const App = () => {
     setError(message);
   }, []);
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- loads the active tab, tags and bookmarks on open
   useEffect(() => {
     const loadPopup = async () => {
       try {
@@ -164,6 +165,7 @@ const App = () => {
     void loadPopup();
   }, [reportError]);
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- refreshes tags when the popup window regains focus
   useEffect(() => {
     const handleFocus = () => {
       void refreshTags().catch((cause) =>
@@ -174,6 +176,7 @@ const App = () => {
     return () => window.removeEventListener("focus", handleFocus);
   }, [refreshTags, reportError]);
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- follows tag and bookmark storage changes
   useEffect(() => {
     const handleStorageChange = (
       changes: { [key: string]: Browser.storage.StorageChange },

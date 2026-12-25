@@ -71,6 +71,7 @@ export const MediaLightbox = ({
   // Like a photo viewer: an arrow shows only while the pointer is near its
   // side. The pointer moves over the page, not one element, so it's followed
   // on the window while the viewer is open.
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- tracks the pointer on the window while the lightbox is open
   useEffect(() => {
     if (!open) return;
     const handlePointerMove = (event: PointerEvent) => {

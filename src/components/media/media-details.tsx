@@ -101,6 +101,7 @@ export const MediaDetails = ({ item, url, naturalSize }: MediaDetailsProps) => {
 
   // The size and type live on the site or in the kept copy: an external read
   // for whatever the preview currently shows.
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- reads file info for the shown media item
   useEffect(() => {
     let current = true;
     void getMediaFileInfo({ id, kind, stored }, fileUrl)

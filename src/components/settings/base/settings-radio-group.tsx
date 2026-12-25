@@ -39,10 +39,12 @@ function SettingsRadioGroup({
     );
   }, []);
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- measures the DOM after every render to place the indicator before paint
   React.useLayoutEffect(() => {
     syncIndicator();
   });
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- observes item size and DOM changes to keep the indicator in place
   React.useEffect(() => {
     const root = rootRef.current;
     if (!root) return;

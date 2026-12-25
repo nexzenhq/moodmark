@@ -61,6 +61,7 @@ export const TagPicker = ({
   const matches = (tag: string) => tag.toLowerCase().includes(query);
 
   // Bring the first match into view, since the pill list scrolls.
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- scrolls the first matching pill into view in the DOM
   useEffect(() => {
     if (!query) return;
     pillsRef.current

@@ -87,6 +87,7 @@ function RulerSlider({
   const thumbLeft = useTransform(smoothPercent, (position) => `${position}%`);
 
   // Hands the new value to the spring, an animation outside React.
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- drives a motion spring, which lives outside React
   React.useEffect(() => {
     smoothPercent.set(percent);
   }, [percent, smoothPercent]);

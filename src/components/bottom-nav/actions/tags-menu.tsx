@@ -72,6 +72,7 @@ export function TagFilterMenu({
   const [tags, setTags] = useState<string[]>([]);
   const [tagQuery, setTagQuery] = useState("");
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- loads tags and follows their storage changes
   useEffect(() => {
     const refresh = async () => {
       setTags(await getTags());

@@ -90,6 +90,7 @@ const SaveMediaApp = () => {
   }, []);
 
   // One read when the window opens; the draft never changes after that.
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- loads the draft, tags and save mode from storage on mount
   useEffect(() => {
     const load = async () => {
       try {

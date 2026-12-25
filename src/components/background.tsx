@@ -19,6 +19,7 @@ export function Bg({ className, dark }: BgProps) {
   const [preferences, setPreferences] =
     useState<BackgroundPreferences>(DEFAULT_BACKGROUND);
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- loads background preferences and follows their storage changes
   useEffect(() => {
     void getBackgroundPreferences().then(setPreferences);
 

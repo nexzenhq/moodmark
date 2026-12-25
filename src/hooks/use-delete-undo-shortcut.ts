@@ -11,6 +11,7 @@ export const isEditableTarget = (target: EventTarget | null) => {
 };
 
 export const useDeleteUndoShortcut = () => {
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- listens for the undo shortcut on the window
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const modifier = isMac ? event.metaKey : event.ctrlKey;

@@ -39,6 +39,7 @@ export const LibrarySettings = () => {
       .then(setSizes)
       .catch((cause) => console.error("Could not measure exports.", cause));
   };
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- loads library sizes from storage on mount
   useEffect(refreshSizes, []);
   useStorageChange(LIBRARY_STORAGE_KEYS, refreshSizes);
 

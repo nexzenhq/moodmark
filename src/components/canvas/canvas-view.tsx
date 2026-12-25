@@ -41,6 +41,7 @@ const CanvasView = () => {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const latestBoardRef = useRef(boardId);
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- loads the opened board from storage
   useEffect(() => {
     latestBoardRef.current = boardId;
     if (!boardId) return;

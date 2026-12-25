@@ -41,6 +41,7 @@ export const MediaSettings = () => {
   const refreshMode = () => void getMediaSaveMode().then(setMode);
   const refreshUsage = () => void readUsage().then(setUsage);
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- loads the save mode and media usage from storage on mount
   useEffect(() => {
     refreshMode();
     refreshUsage();

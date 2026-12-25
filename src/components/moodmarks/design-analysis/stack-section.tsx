@@ -366,6 +366,7 @@ export const StackSection = ({ stack }: { stack: DetectedTech[] }) => {
   // caught on window in capture, before the edit dialog's own document
   // listener would close the whole dialog. Window and document listeners
   // have no React equivalent, hence the effect.
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- closes the open popover on outside pointer down or Escape on the document
   useEffect(() => {
     if (!isOpen) return;
     const handlePointerDown = (event: PointerEvent) => {

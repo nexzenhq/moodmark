@@ -23,6 +23,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     return initial;
   });
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- loads the stored theme and follows its changes
   useEffect(() => {
     let alive = true;
 

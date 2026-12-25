@@ -61,6 +61,7 @@ export const SyncSettings = () => {
   const refreshStatus = () => {
     void syncStatusItem.getValue().then(setStatus);
   };
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- loads the sync status from storage on mount
   useEffect(refreshStatus, []);
   useStorageChange(SYNC_STORAGE_KEYS, refreshStatus);
 
