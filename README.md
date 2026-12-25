@@ -1,12 +1,42 @@
-# Shadxt
+# Moodmark
 
-This template should help get you started developing with React in WXT.
+Bookmarks meets mood board. Save your favorite website inspirations in one place. No more lost tabs and screenshots.
+
+Moodmark works in Chrome, Edge, Brave, Arc and Firefox. There is no Moodmark server: everything stays in your browser, and sync runs through your own Google Drive.
+
+## What it does
+
+- **Live bookmarks.** Save a site from the toolbar popup with tags and a favourite. The board shows each one live, or as a screenshot that loads the site on hover.
+- **Images and videos.** Right-click any image or video to save it, or paste and drop files onto the Media page.
+- **Canvas.** Lay out sites, images and videos on boards you can draw on, built on Excalidraw.
+- **Design analysis.** Pull a saved site apart: its stack, palette, typography, gradients and tokens.
+- **Sync and backup.** Free sync across devices through your Google Drive, plus import and export of your whole library.
+- **Undo.** Deletes show an undo toast, and Cmd/Ctrl+Z brings them back.
+
+## Development
+
+Install dependencies with [Bun](https://bun.sh), then:
+
+| Command               | What it does                                                  |
+| --------------------- | ------------------------------------------------------------- |
+| `bun run dev`         | Starts a throwaway Chrome profile with the extension loaded   |
+| `bun run dev:firefox` | Same, in Firefox                                              |
+| `bun run verify`      | Typecheck, lint, format check and tests                       |
+| `bun run build`       | Production build in `.output/chrome-mv3`                      |
+| `bun run size`        | Checks the build against its size budgets (run after `build`) |
+| `bun run zip`         | Packages the build for the store                              |
+
+Subsystem notes live in [`docs/`](docs). Agents (and humans) should start with [AGENTS.md](AGENTS.md).
+
+## License
+
+The code is [GPL-3.0](LICENSE). The Moodmark name and logo are not covered by it; see [TRADEMARKS.md](TRADEMARKS.md).
 
 ## Feature Roadmap
 
 ### Next up (in order)
 
-1. [ ] Merge the Drive sync PR ([#13](https://github.com/ardzero/moodmark/pull/13))
+1. [x] Merge the Drive sync PR ([#13](https://github.com/ardzero/moodmark/pull/13))
 2. [ ] Bring over DX improvements from the Mitty extension repo
 3. [ ] Turn the repo into a monorepo (`apps/extension` + `apps/web`)
 4. [ ] Add the Moodmark website in `apps/web` at moodmark.nexzen.sh (landing page + privacy policy, needed to publish the Google consent screen)
