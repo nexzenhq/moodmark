@@ -17,16 +17,24 @@ Moodmark works in Chrome, Edge, Brave, Arc and Firefox. There is no Moodmark ser
 
 Install dependencies with [Bun](https://bun.sh), then:
 
-| Command               | What it does                                                  |
-| --------------------- | ------------------------------------------------------------- |
-| `bun run dev`         | Starts a throwaway Chrome profile with the extension loaded   |
-| `bun run dev:firefox` | Same, in Firefox                                              |
-| `bun run verify`      | Typecheck, lint, format check and tests                       |
-| `bun run build`       | Production build in `.output/chrome-mv3`                      |
-| `bun run size`        | Checks the build against its size budgets (run after `build`) |
-| `bun run zip`         | Packages the build for the store                              |
+| Command               | What it does                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------- |
+| `bun run dev`         | Starts a throwaway Chrome profile with the extension loaded                                 |
+| `bun run dev:firefox` | Same, in Firefox                                                                            |
+| `bun run dev:web`     | Runs the website locally                                                                    |
+| `bun run verify`      | Typecheck, lint, format check and tests                                                     |
+| `bun run build`       | Production builds of every app (the extension lands in `apps/extension/.output/chrome-mv3`) |
+| `bun run size`        | Checks the build against its size budgets (run after `build`)                               |
+| `bun run zip`         | Packages the build for the store                                                            |
 
-Subsystem notes live in [`docs/`](docs). Agents (and humans) should start with [AGENTS.md](AGENTS.md).
+Run commands from the repo root. It is a Bun workspaces monorepo:
+
+| App                                | What it is                         |
+| ---------------------------------- | ---------------------------------- |
+| [`apps/extension`](apps/extension) | The browser extension (WXT, React) |
+| [`apps/web`](apps/web)             | The website at moodmark.nexzen.sh  |
+
+Extension subsystem notes live in [`apps/extension/docs/`](apps/extension/docs). Agents (and humans) should start with [AGENTS.md](AGENTS.md).
 
 ## License
 
@@ -38,7 +46,7 @@ The code is [GPL-3.0](LICENSE). The Moodmark name and logo are not covered by it
 
 1. [x] Merge the Drive sync PR ([#13](https://github.com/ardzero/moodmark/pull/13))
 2. [ ] Bring over DX improvements from the Mitty extension repo
-3. [ ] Turn the repo into a monorepo (`apps/extension` + `apps/web`)
+3. [x] Turn the repo into a monorepo (`apps/extension` + `apps/web`)
 4. [ ] Add the Moodmark website in `apps/web` at moodmark.nexzen.sh (landing page + privacy policy, needed to publish the Google consent screen)
 
 ### Features

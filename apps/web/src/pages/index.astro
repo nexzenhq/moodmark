@@ -1,0 +1,85 @@
+---
+import Layout from "@/layouts/Layout.astro";
+
+const features = [
+  {
+    title: "Live bookmarks",
+    body: "Save a site from the toolbar with tags and a favourite. Your board shows each one live, or as a screenshot that loads the site on hover.",
+  },
+  {
+    title: "Images and videos",
+    body: "Right-click any image or video on the web to keep it, or paste and drop files straight onto your media board.",
+  },
+  {
+    title: "Canvas",
+    body: "Lay out sites, images and videos on boards you can draw on, built on Excalidraw.",
+  },
+  {
+    title: "Design analysis",
+    body: "Pull a saved site apart: its tech stack, colour palette, typography, gradients and tokens.",
+  },
+  {
+    title: "Free sync",
+    body: "Sync across your devices through your own Google Drive. No account with us, no subscription.",
+  },
+  {
+    title: "Backup and undo",
+    body: "Export and import your whole library. Deleted something by mistake? Undo brings it back.",
+  },
+];
+
+const browsers = ["Chrome", "Edge", "Brave", "Arc", "Firefox"];
+---
+
+<Layout
+  title="Moodmark: bookmarks meets mood board"
+  description="Save your favourite website inspirations, images and videos in one place. Live bookmarks, a canvas, design analysis and free sync through your own Google Drive."
+>
+  <section class="py-16 sm:py-24">
+    <p class="text-sm font-medium text-primary">Browser extension</p>
+    <h1 class="mt-3 max-w-3xl font-serif text-5xl leading-[1.05] sm:text-7xl">
+      Bookmarks meets <em class="text-primary">mood board</em>.
+    </h1>
+    <p class="mt-6 max-w-xl text-lg text-muted">
+      Save your favourite website inspirations in one place. No more lost tabs
+      and screenshots.
+    </p>
+    <p class="mt-8 text-sm text-muted">
+      Works in {browsers.join(", ")}. Coming soon to the extension stores.
+    </p>
+  </section>
+
+  <section aria-labelledby="features" class="pb-16">
+    <h2 id="features" class="sr-only">
+      Features
+    </h2>
+    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {features.map(({ title, body }) => (
+        <li class="rounded-2xl border border-border bg-card p-5">
+          <h3 class="font-medium">{title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">{body}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section
+    aria-labelledby="private"
+    class="mb-20 rounded-2xl border border-border p-6 sm:p-8"
+  >
+    <h2 id="private" class="font-serif text-3xl sm:text-4xl">
+      Private by design
+    </h2>
+    <p class="mt-3 max-w-2xl text-muted">
+      There is no Moodmark server. Your library lives in your browser. If you
+      turn on sync, it goes to a hidden folder in your own Google Drive that
+      only Moodmark can see, and nowhere else. No analytics, no tracking.
+    </p>
+    <a
+      href="/privacy"
+      class="mt-5 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+    >
+      Read the privacy policy
+    </a>
+  </section>
+</Layout>

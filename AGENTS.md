@@ -33,11 +33,11 @@ The most common defect in this repo is a change that works on the path you teste
 
 - **Entry points.** Popup (save a site), the moodmarks tab pages (Board, Media, Canvas, Explore, Settings), the edit view panel, the save-media window opened from the right-click menu, and the bottom nav actions for each page. Fixing one is not fixing the feature.
 - **Reverse states.** Every way in needs a way out and a way to see it: delete and undo (toast and Cmd/Ctrl+Z), select mode on and off, live previews on and off, sign in and sign out. A one-way door is a bug.
-- **Stored data.** A new or changed stored field needs Drive sync (`src/lib/sync/`), backup export and import (`src/lib/backup/`), and writes through `withWriteLock`. Say so if a field is deliberately left out of sync.
+- **Stored data.** A new or changed stored field needs Drive sync (`apps/extension/src/lib/sync/`), backup export and import (`apps/extension/src/lib/backup/`), and writes through `withWriteLock`. Say so if a field is deliberately left out of sync.
 
 ## Verifying
 
-- Before handing back or pushing, run `bun run verify` (runs `check`, `lint`, `format:check`, and `test`). Also run `bun run build && bun run size` when changing entrypoints, `wxt.config.ts`, `scripts/vite/`, dependencies, or assets, and `bun run build:firefox` when changing the manifest or browser APIs.
+- Before handing back or pushing, run `bun run verify` (runs `check`, `lint`, `format:check`, and `test`). Also run `bun run build && bun run size` when changing the extension's entrypoints, `wxt.config.ts`, `scripts/vite/`, dependencies, or assets, and `bun run build:firefox` when changing the manifest or browser APIs.
 - Add tests next to the code (`*.test.ts`) only for real user-facing behavior or non-trivial regressions. Skip smoke tests and standalone test files for tiny fixes.
 - For UI changes, run `bun run dev` and walk the changed flow across every surface above before calling it done. Use WXT's throwaway browser profile with sample data instead of Playwright or Puppeteer.
 
@@ -52,18 +52,25 @@ The most common defect in this repo is a change that works on the path you teste
 
 ## Where code lives
 
+This is a Bun workspaces monorepo. Run every command from the repo root; root scripts pass work to each app with `bun run --filter`. Lint and format config (`.oxlintrc.json`, `.oxfmtrc.json`, `oxlint-plugin-moodmark.mjs`) is shared at the root.
+
+- `apps/extension/` (`@moodmark/extension`) is the browser extension, built with WXT. Paths below are relative to it.
+- `apps/web/` (`@moodmark/web`) is the website at moodmark.nexzen.sh.
+
+In `apps/extension/`:
+
 - `src/entrypoints/` holds the WXT entrypoints. `background.ts` is the worker (context menus, header rules, analysis, sync triggers), `moodmarks/` is the main tab, `popup/` saves the current site, `save-media/` is the window the right-click menu opens and `preview-frame.content.ts` runs inside the edit preview and canvas iframes.
-- `src/entrypoints/moodmarks/pages/` holds one file per page. Capitalized files are auto-discovered; see [docs/pages.md](docs/pages.md).
-- Shared helpers sit at the top level (`write-lock.ts`, `undo.tsx`, `preferences.ts`, `mount-app.tsx`).
-- `src/stores/` holds Nanostores atoms for state shared inside one document. Read [docs/state.md](docs/state.md) before adding state.
+- `src/entrypoints/moodmarks/pages/` holds one file per page. Capitalized files are auto-discovered; see [docs/pages.md](apps/extension/docs/pages.md).
+- `src/lib/` holds logic by feature. Shared helpers sit at its top level (`write-lock.ts`, `undo.tsx`, `preferences.ts`, `mount-app.tsx`).
+- `src/stores/` holds Nanostores atoms for state shared inside one document. Read [docs/state.md](apps/extension/docs/state.md) before adding state.
 - `src/components/` holds React UI by feature. Base controls are shadcn components in `components/ui/`.
 - `scripts/` builds the tech and Google Fonts data in `public/analysis/` and trims Excalidraw at build time (`scripts/vite/`).
 
 ## Taste
 
-- Pick state with [docs/state.md](docs/state.md): React state for one component, a Nanostores atom inside one document, a WXT storage item across reloads or entrypoints. Keep mutations behind named functions next to the store.
+- Pick state with [docs/state.md](apps/extension/docs/state.md): React state for one component, a Nanostores atom inside one document, a WXT storage item across reloads or entrypoints. Keep mutations behind named functions next to the store.
 - Wrap every library read-change-write in `withWriteLock` so the popup, tabs, save window and worker never overwrite each other.
-- Destructive actions offer undo through `offerUndo` in `src/lib/undo.tsx`, which also wires Cmd/Ctrl+Z.
+- Destructive actions offer undo through `offerUndo` in `apps/extension/src/lib/undo.tsx`, which also wires Cmd/Ctrl+Z.
 - Register service worker listeners synchronously inside `defineBackground()` so the browser wakes the worker for them.
 - Keep `@excalidraw/excalidraw` pinned to its exact version. A bump needs its own PR and a full canvas walkthrough.
 - Use `useEffect` only to sync with an external source like storage changes, `window` events or Excalidraw. Derive state in render, act in handlers, and justify any remaining effect with `// oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- <why>`.

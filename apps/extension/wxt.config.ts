@@ -27,6 +27,8 @@ export default defineConfig({
     },
   },
   manifest: ({ browser, mode }) => ({
+    // WXT would otherwise use the workspace package name, @moodmark/extension.
+    name: "Moodmark",
     ...(browser !== "firefox" &&
       mode === "development" && { key: DEV_CHROME_KEY }),
     // A fixed add-on ID keeps Firefox's sign-in redirect URI stable.
