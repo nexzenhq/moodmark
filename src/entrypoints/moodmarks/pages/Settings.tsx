@@ -6,6 +6,7 @@ import { DesignAnalysisSettings } from "@/components/settings/design-analysis-se
 import { DefaultTagsSettings } from "@/components/settings/default-tags-settings";
 import { LibrarySettings } from "@/components/settings/library-settings";
 import { MediaSettings } from "@/components/settings/media-settings";
+import { SyncSettings } from "@/components/settings/sync-settings";
 import { TagListSettings } from "@/components/settings/tag-list-settings";
 import { keepKnownTagFilters } from "@/components/moodmarks/filters";
 import { useStorageChange } from "@/hooks/use-storage-change";
@@ -79,6 +80,7 @@ const SettingsPage = () => {
 				/>
 				<MediaSettings />
 				<DesignAnalysisSettings />
+				<SyncSettings />
 				<LibrarySettings />
 				<DangerZoneSettings
 					defaultTags={defaultTags}

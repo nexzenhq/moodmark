@@ -34,6 +34,13 @@ export const getBookmarks = async (): Promise<Bookmark[]> => {
 
 const saveTags = async (tags: string[]) => storage.setItem(TAGS_ITEM, tags);
 
+/** Replaces the whole list, for sync. Caller holds the write lock. */
+export const setBookmarksUnlocked = (bookmarks: Bookmark[]) =>
+	storage.setItem(BOOKMARKS_ITEM, bookmarks);
+
+/** Replaces the tag vocabulary, for sync. Caller holds the write lock. */
+export const setTagsUnlocked = saveTags;
+
 /** Adds any new tags to the vocabulary and returns it. Caller holds the write lock. */
 export const registerTags = async (incoming: readonly string[]) => {
 	const tags = await getTagsUnlocked();
@@ -143,7 +150,7 @@ export const reorderTags = (order: readonly string[]): Promise<void> =>
 	});
 
 /** Reads the tag vocabulary, saving defaults or a repaired list if needed. Caller holds the write lock. */
-const getTagsUnlocked = async (): Promise<string[]> => {
+export const getTagsUnlocked = async (): Promise<string[]> => {
 	const storedTags = await storage.getItem<string[]>(TAGS_ITEM);
 	if (storedTags === null || storedTags === undefined) {
 		const defaults = getDefaultTags();

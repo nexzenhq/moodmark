@@ -16,8 +16,11 @@ import {
 } from "@/lib/media/context-menu";
 import { MEDIA_KEY, getMediaItems } from "@/lib/media/items";
 import { mediaOrigins, syncMediaRefererRules } from "@/lib/media/referer-rules";
+import { startSyncTriggers } from "@/lib/sync/triggers";
 
 export default defineBackground(() => {
+	startSyncTriggers();
+
 	const ICON_DEFAULT_PATH = "/icon.png" as const;
 	const ICON_MARKED_PATH = "/icon_marked.png" as const;
 	const ICON_SIZES = [16, 32] as const;
