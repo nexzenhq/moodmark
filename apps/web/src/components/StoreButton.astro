@@ -7,6 +7,8 @@ import chromeIcon from "@/assets/browsers/chrome.svg";
 import edgeIcon from "@/assets/browsers/edge.svg";
 import firefoxIcon from "@/assets/browsers/firefox.svg";
 
+// `full` fills its container at full size; otherwise the button shrinks on
+// small screens.
 type Props = { full?: boolean };
 
 const { full = false } = Astro.props;
@@ -40,12 +42,20 @@ const stores = [
   <a
     href={href}
     class:list={[
-      "h-11 items-center justify-center gap-1 rounded-lg bg-[#f8f4f4] px-4 text-sm leading-[17px] font-semibold text-ink transition-transform hover:-translate-y-0.5",
+      "items-center justify-center gap-1 rounded-lg bg-[#f8f4f4] font-semibold text-ink transition-transform hover:-translate-y-0.5",
       show,
-      full && "w-full",
+      full
+        ? "h-11 w-full px-4 text-sm leading-[17px]"
+        : "h-9 px-3 text-xs md:h-11 md:px-4 md:text-sm md:leading-[17px]",
     ]}
   >
-    <img src={icon.src} alt="" width="24" height="24" class="size-6" />
+    <img
+      src={icon.src}
+      alt=""
+      width="24"
+      height="24"
+      class:list={[full ? "size-6" : "size-5 md:size-6"]}
+    />
     Get it on {label}
   </a>
 ))}
