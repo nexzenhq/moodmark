@@ -1,0 +1,18 @@
+---
+// The dithered coral sky behind the hero and the closing call to action.
+// `src/scripts/shaders.ts` mounts the dither into `[data-sky]`; `animate`
+// lets it drift (only the hero does, see AGENTS.md). The mask keeps the
+// dots faint behind the text up top, thick like clouds lower down, and
+// fades them out at the very bottom so the edge never cuts hard.
+type Props = { animate?: boolean };
+
+const { animate = false } = Astro.props;
+---
+
+<div aria-hidden="true" class="absolute inset-0 -z-10 bg-(image:--sky)">
+  <div
+    data-sky
+    data-animate={animate ? "" : undefined}
+    class="absolute inset-0 mask-[linear-gradient(to_bottom,rgb(0_0_0/0.12),rgb(0_0_0/0.15)_45%,black_80%,transparent)] opacity-0 transition-opacity duration-1000"
+  ></div>
+</div>
