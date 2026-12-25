@@ -22,6 +22,7 @@
     "tech-data": "bun scripts/build-tech-data.ts",
     "font-data": "bun scripts/build-google-fonts.ts",
     "test": "bun test",
+    "size": "bun scripts/check-size.ts",
     "verify": "bun run check && bun run lint && bun run format:check && bun run test"
   },
   "dependencies": {
