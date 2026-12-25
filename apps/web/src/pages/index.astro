@@ -185,7 +185,7 @@ const faqs = [
            next section starts right under the panel, off screen while pinned. -->
       <div class="relative">
         <div class="lg:sticky lg:top-0 lg:flex lg:h-dvh lg:items-center">
-          <div class="grid w-full items-center lg:grid-cols-[2fr_3fr] lg:gap-16">
+          <div class="grid w-full items-center lg:grid-cols-[1fr_2fr] lg:gap-16">
             <div class="grid gap-20 md:gap-32 lg:gap-0 lg:ps-8">
               {features.map(({ title, body, points, image, alt }, index) => (
                 <article
@@ -208,29 +208,26 @@ const faqs = [
                       </li>
                     ))}
                   </ul>
-                  <div class="mt-8 overflow-hidden rounded-3xl border bg-card p-4 pb-0 md:p-8 md:pb-0 lg:hidden">
-                    <BrowserFrame
-                      image={image}
-                      alt={alt}
-                      widths={[640, 1000, 1600]}
-                      sizes="92vw"
-                      cropped
-                    />
-                  </div>
+                  <BrowserFrame
+                    image={image}
+                    alt={alt}
+                    widths={[640, 1000, 1600]}
+                    sizes="92vw"
+                    class="mt-8 lg:hidden"
+                  />
                 </article>
               ))}
             </div>
-            <div class="relative aspect-[3/2] w-full overflow-hidden rounded-3xl border bg-card max-lg:hidden">
+            <div class="relative aspect-[3/2] w-full max-lg:hidden">
               {features.map(({ image, alt }, index) => (
                 <BrowserFrame
                   image={image}
                   alt={alt}
                   widths={[640, 1000, 1600]}
-                  sizes="760px"
-                  cropped
+                  sizes="840px"
                   data-feature
                   data-active={index === 0 ? "" : undefined}
-                  class="absolute inset-x-8 top-8 bottom-0 flex flex-col opacity-0 transition-opacity duration-500 data-active:opacity-100 motion-reduce:transition-none"
+                  class="absolute inset-0 flex flex-col opacity-0 transition-opacity duration-500 data-active:opacity-100 motion-reduce:transition-none"
                 />
               ))}
             </div>
