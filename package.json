@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "bun run --filter @moodmark/extension dev",
     "dev:firefox": "bun run --filter @moodmark/extension dev:firefox",
+    "dev:web": "bun run --filter @moodmark/web dev",
     "build": "bun run --filter './apps/*' build",
     "build:firefox": "bun run --filter @moodmark/extension build:firefox",
     "zip": "bun run --filter @moodmark/extension zip",

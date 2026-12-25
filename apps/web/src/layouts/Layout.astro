@@ -1,0 +1,48 @@
+---
+import "@/styles/global.css";
+
+type Props = { title: string; description: string };
+
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="theme-color" content="#191919" />
+  </head>
+  <body class="min-h-dvh">
+    <div class="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 sm:px-6">
+      <header class="flex items-center justify-between py-6">
+        <a href="/" class="flex items-center gap-2.5 font-medium">
+          <img src="/favicon.svg" alt="" width="28" height="28" />
+          Moodmark
+        </a>
+        <nav class="flex gap-5 text-sm text-muted">
+          <a href="/privacy" class="hover:text-foreground">
+            Privacy
+          </a>
+        </nav>
+      </header>
+      <main class="flex-1">
+        <slot />
+      </main>
+      <footer class="flex flex-wrap justify-between gap-2 border-t border-border py-6 text-sm text-muted">
+        <span>© {new Date().getFullYear()} Moodmark</span>
+        <a href="/privacy" class="hover:text-foreground">
+          Privacy policy
+        </a>
+      </footer>
+    </div>
+  </body>
+</html>
