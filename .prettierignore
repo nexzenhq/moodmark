@@ -1,8 +1,0 @@
-node_modules
-.wxt
-.output
-dist
-bun.lock
-skills-lock.json
-.agents
-public/analysis
