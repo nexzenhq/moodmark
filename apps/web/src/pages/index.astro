@@ -183,8 +183,8 @@ const faqs = [
       id="features"
       class="mx-auto mt-24 w-full max-w-[1400px] scroll-mt-8 px-4 md:mt-32 md:px-10"
     >
-      <div class="mx-auto mb-16 max-w-2xl text-center">
-        <Label class="mb-4 justify-center">What it does</Label>
+      <div class="mb-16 max-w-2xl lg:ps-8">
+        <Label class="mb-4">What it does</Label>
         <h2 class="text-4xl font-medium tracking-tight md:text-5xl">
           Find it. Save it. Keep it alive.
         </h2>
@@ -198,7 +198,7 @@ const faqs = [
            card's height (3:2 of the 3fr column); every feature is that tall, so
            a feature centred on screen lines up with the card. -->
       <div class="grid [--card-h:calc((min(100vw,1400px)-144px)*0.4)] lg:grid-cols-[2fr_3fr] lg:gap-16">
-        <div class="flex flex-col gap-20 md:gap-32 lg:gap-[20vh]">
+        <div class="flex flex-col gap-20 md:gap-32 lg:gap-[20vh] lg:ps-8">
           {features.map(({ label, title, body, points, image, alt }) => (
             <article
               data-feature
