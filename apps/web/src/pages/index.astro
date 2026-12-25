@@ -181,20 +181,10 @@ const faqs = [
 
     <section
       id="features"
-      class="mx-auto mt-24 w-full max-w-[1400px] scroll-mt-8 px-4 md:mt-32 md:px-10"
+      class="mx-auto mt-24 w-full max-w-[1400px] px-4 md:mt-32 md:px-10 lg:mt-0"
     >
-      <div class="mb-16 max-w-2xl lg:mb-0 lg:ps-8">
-        <Label class="mb-4">What it does</Label>
-        <h2 class="text-4xl font-medium tracking-tight md:text-5xl">
-          Find it. Save it. Keep it alive.
-        </h2>
-        <p class="mt-5 text-lg text-muted">
-          One tab for every site, image and video you collect.
-        </p>
-      </div>
-
-      <!-- From lg up the text and screenshot pin to the screen once the intro
-           has scrolled away, and swap in place as the steps below scroll past.
+      <!-- From lg up the text and screenshot pin to the screen once they reach
+           the middle, and swap in place as the steps below scroll past.
            Each step is one feature; the last is a full screen so the panel
            stays pinned until its step reaches the top. -->
       <div class="relative">
@@ -209,9 +199,9 @@ const faqs = [
                     class="flex flex-col motion-reduce:transition-none lg:col-start-1 lg:row-start-1 lg:transition lg:duration-300 lg:not-data-active:translate-y-16 lg:not-data-active:opacity-0 lg:data-active:delay-200 lg:data-active:duration-500 lg:data-past:-translate-y-16"
                   >
                     <Label class="mb-3">{label}</Label>
-                    <h3 class="mb-4 text-3xl font-medium tracking-tight md:text-4xl">
+                    <h2 class="mb-4 text-3xl font-medium tracking-tight md:text-4xl">
                       {title}
-                    </h3>
+                    </h2>
                     <p class="mb-6 text-muted md:text-lg">{body}</p>
                     <ul class="flex flex-col gap-2.5 text-sm">
                       {points.map((point) => (
