@@ -69,6 +69,7 @@ export const useOnDemandSite = (enabled: boolean) => {
     setWasEnabled(enabled);
     if (!enabled) setLive(false);
   }
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- keeps the live flag current for timers that outlive the render
   useLayoutEffect(() => {
     liveRef.current = enabled && live;
   });

@@ -92,6 +92,7 @@ const saveTransfer = async (data: DataTransfer, origin: "paste" | "drop") => {
 export const useMediaPasteDrop = () => {
   const [dragging, setDragging] = useState(false);
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- listens for paste and drag events on the document
   useEffect(() => {
     let depth = 0;
 

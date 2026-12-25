@@ -66,7 +66,7 @@ The most common defect in this repo is a change that works on the path you teste
 - Destructive actions offer undo through `offerUndo` in `src/lib/undo.tsx`, which also wires Cmd/Ctrl+Z.
 - Register service worker listeners synchronously inside `defineBackground()` so the browser wakes the worker for them.
 - Keep `@excalidraw/excalidraw` pinned to its exact version. A bump needs its own PR and a full canvas walkthrough.
-- Use `useEffect` only to sync with an external source like storage changes, `window` events or Excalidraw. Derive state in render and act in handlers.
+- Use `useEffect` only to sync with an external source like storage changes, `window` events or Excalidraw. Derive state in render, act in handlers, and justify any remaining effect with `// oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- <why>`.
 - No continuously repainting animations; they peg the GPU on high-refresh displays. Import motion as `import { motion } from "motion/react"`.
 - Inferred types over annotations. `any` is the enemy (`typescript/no-explicit-any` enforces this).
 - Skip comments that restate the code. Write a short comment above a function for how it is used, or for a browser quirk, timing constraint, or invariant the code cannot show.

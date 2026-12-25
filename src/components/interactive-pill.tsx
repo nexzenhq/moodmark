@@ -67,6 +67,7 @@ export const InteractivePill = ({
     setMenuOpen(false);
   }
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- a new tag or edit session must forget a blur that was ignored for the previous one
   useEffect(() => {
     ignoreBlurRef.current = false;
   }, [tag, editing]);

@@ -367,6 +367,7 @@ const ColorInput = ({
   const handleChange = useEffectEvent(onChange);
   const inputRef = useRef<HTMLInputElement>(null);
   // React's `onChange` is the input event, fired for every color passed over.
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- the native change event fires once on picker close, unlike React's onChange
   useEffect(() => {
     const input = inputRef.current;
     const listener = () => input && handleChange(input.value);

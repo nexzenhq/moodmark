@@ -71,6 +71,7 @@ export const BackdropSettings = () => {
     background[optionsKey],
   );
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- loads background preferences from storage on mount
   useEffect(() => {
     void getBackgroundPreferences().then((preferences) => {
       setBackground(preferences);

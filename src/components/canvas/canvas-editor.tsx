@@ -109,12 +109,14 @@ export const CanvasEditor = ({ boardId, scene, dark }: CanvasEditorProps) => {
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const darkRef = useRef(dark);
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- keeps the latest theme for canvas session callbacks without restarting the session
   useEffect(() => {
     darkRef.current = dark;
   }, [dark]);
 
   // The session owns timers, a channel and the store the nav reads, for as
   // long as this Excalidraw instance lives.
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- owns the Excalidraw canvas session for this instance's lifetime
   useEffect(() => {
     const root = rootRef.current;
     const container = root?.querySelector<HTMLElement>(".excalidraw");

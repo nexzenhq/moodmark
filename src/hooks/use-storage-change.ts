@@ -11,6 +11,7 @@ export const useStorageChange = (
 ) => {
   const handleChange = useEffectEvent(onChange);
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- subscribes to extension storage changes
   useEffect(() => {
     const handleStorageChange = (
       changes: { [key: string]: Browser.storage.StorageChange },

@@ -16,6 +16,7 @@ export const ImportDropzone = () => {
   const [isDragging, setIsDragging] = useState(false);
   const [isOverOtherTarget, setIsOverOtherTarget] = useState(false);
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- listens for file drags on the window
   useEffect(() => {
     const reset = () => {
       dragDepthRef.current = 0;

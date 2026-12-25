@@ -65,6 +65,7 @@ export const TagListSettings = ({
   // Counts must follow imports, resets, and saves made from the popup.
   const bookmarksRevision = useStorageRevision(BOOKMARK_STORAGE_KEYS);
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- reads bookmarks from storage when tags or the library change
   useEffect(() => {
     let cancelled = false;
     void getBookmarks().then((bookmarks) => {

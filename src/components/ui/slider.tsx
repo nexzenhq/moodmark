@@ -64,6 +64,7 @@ function SmoothRange({
     (position) => `${100 - position}%`,
   );
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- drives motion springs, which live outside React
   React.useEffect(() => {
     smoothStart.set(start);
     smoothEnd.set(end);
@@ -106,6 +107,7 @@ function SmoothThumb({
     (value) => `max(2px, calc(${value}% - 12px))`,
   );
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- drives a motion spring, which lives outside React
   React.useEffect(() => {
     smoothPosition.set(position);
   }, [position, smoothPosition]);

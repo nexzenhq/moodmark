@@ -79,6 +79,7 @@ const MediaPage = () => {
   );
 
   // Select All in the nav selects what the board shows.
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- publishes the visible ids to the nav's store
   useEffect(() => {
     setMediaVisibleIds(visibleItems.map((item) => item.id));
   }, [visibleItems]);
@@ -104,7 +105,9 @@ const MediaPage = () => {
     });
   }, []);
 
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- loads tags from storage on mount
   useEffect(refreshTags, [refreshTags]);
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- loads media from storage and prunes orphaned bytes
   useEffect(() => {
     void refresh().then((loaded) =>
       // Bytes of items deleted with no undo, or never saved.

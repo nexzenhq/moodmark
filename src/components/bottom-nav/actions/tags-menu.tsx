@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useStorageChange } from "@/hooks/use-storage-change";
 import { useStore } from "@nanostores/react";
 import { Heart, Tags, BrushCleaning } from "lucide-react";
 import {
@@ -25,6 +26,8 @@ import {
   UNTAGGED_FILTER,
   UNTAGGED_LABEL,
 } from "@/components/moodmarks/filters";
+
+const TAG_STORAGE_KEYS = ["moodmark_tags"];
 
 /** The Moodmarks board's tag and favourite filters. */
 export function TagsMenu() {
@@ -72,24 +75,10 @@ export function TagFilterMenu({
   const [tags, setTags] = useState<string[]>([]);
   const [tagQuery, setTagQuery] = useState("");
 
-  useEffect(() => {
-    const refresh = async () => {
-      setTags(await getTags());
-    };
-
-    void refresh();
-
-    const handleStorageChange = (
-      changes: { [key: string]: Browser.storage.StorageChange },
-      area: string,
-    ) => {
-      if (area !== "local") return;
-      if (changes.moodmark_tags) void refresh();
-    };
-
-    browser.storage.onChanged.addListener(handleStorageChange);
-    return () => browser.storage.onChanged.removeListener(handleStorageChange);
-  }, []);
+  const refresh = () => void getTags().then(setTags);
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- loads tags from storage on mount
+  useEffect(refresh, []);
+  useStorageChange(TAG_STORAGE_KEYS, refresh);
 
   const needle = tagQuery.trim().toLowerCase();
   const visibleTags = needle

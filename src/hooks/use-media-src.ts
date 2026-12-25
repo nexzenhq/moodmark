@@ -13,6 +13,7 @@ export const useMediaSrc = (item: MediaItem, active: boolean) => {
 
   // The object URL is an external resource tied to this component being on
   // screen, so it is acquired and released with it.
+  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- acquires and releases a blob object URL
   useEffect(() => {
     if (!stored || !active) return;
     let current = true;
