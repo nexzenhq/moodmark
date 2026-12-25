@@ -180,8 +180,9 @@ const faqs = [
     >
       <!-- From lg up the text and screenshot pin to the screen once they reach
            the middle, and swap in place as the steps below scroll past.
-           Each step is one feature; the last is a full screen so the panel
-           stays pinned until its step reaches the top. -->
+           Each step is one feature; the last runs a quarter screen past a
+           full screen, so the panel holds briefly before the page moves on. The
+           next section starts right under the panel, off screen while pinned. -->
       <div class="relative">
         <div class="lg:sticky lg:top-0 lg:flex lg:h-dvh lg:items-center">
           <div class="grid w-full items-center lg:grid-cols-[2fr_3fr] lg:gap-16">
@@ -237,13 +238,13 @@ const faqs = [
         </div>
         <div aria-hidden="true" class="-mt-[100dvh] max-lg:hidden">
           {features.map(() => (
-            <div data-feature-step class="h-[70dvh] last:h-dvh" />
+            <div data-feature-step class="h-[70dvh] last:h-[125dvh]" />
           ))}
         </div>
       </div>
     </section>
 
-    <section class="mx-auto mt-28 w-full max-w-[1400px] px-4 md:mt-40 md:px-10">
+    <section class="mx-auto mt-28 w-full max-w-[1400px] px-4 md:mt-40 md:px-10 lg:mt-0">
       <h2 class="mb-12 max-w-xl text-3xl font-medium tracking-tight md:text-4xl">
         The small things...
       </h2>
