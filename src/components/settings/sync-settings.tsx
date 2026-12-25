@@ -17,6 +17,21 @@ import {
 } from "@/lib/sync/sync";
 import { SettingsSection } from "./settings-section";
 
+/** The Google profile picture, or the cloud icon when there is none. */
+const AccountAvatar = ({ photo }: { photo?: string }) => {
+	const [failed, setFailed] = useState(false);
+	if (!photo || failed) return <Cloud />;
+	return (
+		<img
+			src={photo}
+			alt=""
+			referrerPolicy="no-referrer"
+			className="size-full rounded-lg object-cover"
+			onError={() => setFailed(true)}
+		/>
+	);
+};
+
 const SYNC_STORAGE_KEYS = [SYNC_STATUS_KEY];
 
 type Busy = "connect" | "sync" | null;
@@ -77,7 +92,13 @@ export const SyncSettings = () => {
 		>
 			{account ? (
 				<SettingsActionCard
-					icon={needsReconnect || error ? <CloudAlert /> : <Cloud />}
+					icon={
+						needsReconnect || error ? (
+							<CloudAlert />
+						) : (
+							<AccountAvatar photo={account.photo} />
+						)
+					}
 					title={account.email}
 					description={describeStatus(status)}
 					destructive={Boolean(needsReconnect || error)}

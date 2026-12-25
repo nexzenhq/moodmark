@@ -113,9 +113,18 @@ export const createDriveAdapter = (getToken: TokenSource) => {
 	/** The signed-in Google account, shown in Settings. */
 	const account = async (): Promise<SyncAccount> => {
 		const { user } = (await (
-			await request(`${API}/about?fields=user(displayName,emailAddress)`)
-		).json()) as { user: { displayName: string; emailAddress: string } };
-		return { email: user.emailAddress, name: user.displayName };
+			await request(
+				`${API}/about?fields=user(displayName,emailAddress,photoLink)`,
+			)
+		).json()) as {
+			user: { displayName: string; emailAddress: string; photoLink?: string };
+		};
+		return {
+			email: user.emailAddress,
+			name: user.displayName,
+			// Google sends 64px; ask for 128px so it stays sharp on retina screens.
+			photo: user.photoLink?.replace(/=s\d+$/, "=s128") ?? "",
+		};
 	};
 
 	return { list, read, write, remove, account } satisfies SyncAdapter & {

@@ -82,8 +82,9 @@ export const runSync = (): Promise<SyncOutcome> =>
 		const { account } = await syncStatusItem.getValue();
 		if (!account) return "disconnected";
 		try {
+			const adapter = driveFor(account);
 			const result = await syncLibrary({
-				adapter: driveFor(account),
+				adapter,
 				library,
 				deviceId: await deviceIdItem.getValue(),
 				base: await syncBaseItem.getValue(),
@@ -94,6 +95,10 @@ export const runSync = (): Promise<SyncOutcome> =>
 					lastSyncAt: Date.now(),
 					error: undefined,
 					needsReconnect: false,
+					// Accounts connected before avatars were shown lack a photo.
+					...(account.photo === undefined && {
+						account: await adapter.account(),
+					}),
 				});
 			return result.status;
 		} catch (cause) {

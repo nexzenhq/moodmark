@@ -7,7 +7,12 @@ import type { SyncData } from "./types";
 
 export const SYNC_STATUS_KEY = "moodmark_sync";
 
-export type SyncAccount = { email: string; name: string };
+export type SyncAccount = {
+	email: string;
+	name: string;
+	/** Google profile picture URL; empty when the account has none. */
+	photo?: string;
+};
 
 export type SyncStatus = {
 	/** Set while connected. */
