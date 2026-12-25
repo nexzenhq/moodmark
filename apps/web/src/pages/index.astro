@@ -1,7 +1,6 @@
 ---
 import BrowserFrame from "@/components/BrowserFrame.astro";
 import Icon from "@/components/Icon.astro";
-import Label from "@/components/Label.astro";
 import Nav from "@/components/Nav.astro";
 import Sky from "@/components/Sky.astro";
 import StoreButton from "@/components/StoreButton.astro";
@@ -14,7 +13,6 @@ import mediaShot from "@/assets/shots/media.webp";
 
 const features = [
   {
-    label: "Live bookmarks",
     title: "A saved site is still the site.",
     body: "Your Board shows every saved site live. Scroll it, click through it, or check it at desktop, tablet and phone width without opening another tab.",
     points: [
@@ -26,7 +24,6 @@ const features = [
     alt: "A saved site running live at tablet width, with the desktop, tablet and phone size buttons",
   },
   {
-    label: "Design analysis",
     title: "Pull any site apart.",
     body: "See how a saved site is built: its tech stack, colour palette, typography, spacing and CSS tokens. Copy a colour in one click or export the set.",
     points: [
@@ -38,7 +35,6 @@ const features = [
     alt: "Moodmark's design analysis panel showing a site's stack, palette and typography",
   },
   {
-    label: "Media wall",
     title: "Keep the images and videos, too.",
     body: "Right-click anything on the web to keep it with the page it came from. Paste a screenshot or drop files straight in.",
     points: [
@@ -50,7 +46,6 @@ const features = [
     alt: "Moodmark's Media wall of saved posters, 3D renders and web designs",
   },
   {
-    label: "Canvas",
     title: "Lay it all out.",
     body: "Mix sites, images and videos on infinite boards you can sketch on, built on Excalidraw. Turn live sites on and they run right on the board.",
     points: [
@@ -191,41 +186,38 @@ const faqs = [
         <div class="lg:sticky lg:top-0 lg:flex lg:h-dvh lg:items-center">
           <div class="grid w-full items-center lg:grid-cols-[2fr_3fr] lg:gap-16">
             <div class="grid gap-20 md:gap-32 lg:gap-0 lg:ps-8">
-              {features.map(
-                ({ label, title, body, points, image, alt }, index) => (
-                  <article
-                    data-feature
-                    data-active={index === 0 ? "" : undefined}
-                    class="flex flex-col motion-reduce:transition-none lg:col-start-1 lg:row-start-1 lg:transition lg:duration-300 lg:not-data-active:translate-y-16 lg:not-data-active:opacity-0 lg:data-active:delay-200 lg:data-active:duration-500 lg:data-past:-translate-y-16"
-                  >
-                    <Label class="mb-3">{label}</Label>
-                    <h2 class="mb-4 text-3xl font-medium tracking-tight md:text-4xl">
-                      {title}
-                    </h2>
-                    <p class="mb-6 text-muted md:text-lg">{body}</p>
-                    <ul class="flex flex-col gap-2.5 text-sm">
-                      {points.map((point) => (
-                        <li class="flex items-start gap-2.5">
-                          <Icon
-                            name="check"
-                            class="mt-0.5 size-4 shrink-0 text-primary"
-                          />
-                          {point}
-                        </li>
-                      ))}
-                    </ul>
-                    <div class="mt-8 overflow-hidden rounded-3xl border bg-card p-4 pb-0 md:p-8 md:pb-0 lg:hidden">
-                      <BrowserFrame
-                        image={image}
-                        alt={alt}
-                        widths={[640, 1000, 1600]}
-                        sizes="92vw"
-                        cropped
-                      />
-                    </div>
-                  </article>
-                ),
-              )}
+              {features.map(({ title, body, points, image, alt }, index) => (
+                <article
+                  data-feature
+                  data-active={index === 0 ? "" : undefined}
+                  class="flex flex-col motion-reduce:transition-none lg:col-start-1 lg:row-start-1 lg:transition lg:duration-300 lg:not-data-active:translate-y-16 lg:not-data-active:opacity-0 lg:data-active:delay-200 lg:data-active:duration-500 lg:data-past:-translate-y-16"
+                >
+                  <h2 class="mb-4 text-3xl font-medium tracking-tight md:text-4xl">
+                    {title}
+                  </h2>
+                  <p class="mb-6 text-muted md:text-lg">{body}</p>
+                  <ul class="flex flex-col gap-2.5 text-sm">
+                    {points.map((point) => (
+                      <li class="flex items-start gap-2.5">
+                        <Icon
+                          name="check"
+                          class="mt-0.5 size-4 shrink-0 text-primary"
+                        />
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
+                  <div class="mt-8 overflow-hidden rounded-3xl border bg-card p-4 pb-0 md:p-8 md:pb-0 lg:hidden">
+                    <BrowserFrame
+                      image={image}
+                      alt={alt}
+                      widths={[640, 1000, 1600]}
+                      sizes="92vw"
+                      cropped
+                    />
+                  </div>
+                </article>
+              ))}
             </div>
             <div class="relative aspect-[3/2] w-full overflow-hidden rounded-3xl border bg-card max-lg:hidden">
               {features.map(({ image, alt }, index) => (
@@ -268,7 +260,6 @@ const faqs = [
 
     <section class="mx-auto mt-28 grid w-full max-w-[1400px] items-center gap-10 px-4 md:mt-40 md:px-10 lg:grid-cols-2">
       <div>
-        <Label class="mb-4">Pricing</Label>
         <h2 class="mb-5 text-4xl font-medium tracking-tight md:text-5xl">
           Free. Private. Yours.
         </h2>
@@ -306,7 +297,6 @@ const faqs = [
       class="mx-auto mt-24 grid w-full max-w-[1400px] scroll-mt-8 gap-10 px-4 md:mt-32 md:px-10 lg:grid-cols-[1fr_2fr]"
     >
       <div>
-        <Label class="mb-4">FAQ</Label>
         <h2 class="text-4xl font-medium tracking-tight md:text-5xl">
           Questions.
         </h2>
