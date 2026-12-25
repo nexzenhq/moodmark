@@ -117,14 +117,18 @@ export const runSync = (): Promise<SyncOutcome> =>
  * round merges this device's library with that Drive instead of deleting.
  */
 export const connectDrive = async () => {
-	const token = await requestDriveToken(true);
-	const account = await createDriveAdapter(async () => token).account();
-	const { account: previous } = await syncStatusItem.getValue();
-	if (previous?.email !== account.email) await syncBaseItem.setValue(null);
-	await updateSyncStatus({
-		account,
-		error: undefined,
-		needsReconnect: false,
+	// Under the sync lock, so a round already running never mixes accounts
+	// or saves the old account's base over the reset.
+	await navigator.locks.request(SYNC_LOCK_NAME, async () => {
+		const token = await requestDriveToken(true);
+		const account = await createDriveAdapter(async () => token).account();
+		const { account: previous } = await syncStatusItem.getValue();
+		if (previous?.email !== account.email) await syncBaseItem.setValue(null);
+		await updateSyncStatus({
+			account,
+			error: undefined,
+			needsReconnect: false,
+		});
 	});
 	return runSync();
 };

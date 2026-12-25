@@ -15,12 +15,16 @@ const LIBRARY_KEYS = ["moodmark_bookmarks", "moodmark_tags", MEDIA_KEY];
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-/** Runs a sync unless Google is waiting for the user to sign in again. */
+/**
+ * Runs a sync while connected. A failed silent sign-in (often just being
+ * offline at startup) is retried too: the next success clears the
+ * reconnect prompt by itself.
+ */
 const syncSoon = (delay = DEBOUNCE_MS) => {
 	clearTimeout(timer);
 	timer = setTimeout(() => {
-		void syncStatusItem.getValue().then(async ({ account, needsReconnect }) => {
-			if (!account || needsReconnect) return;
+		void syncStatusItem.getValue().then(async ({ account }) => {
+			if (!account) return;
 			// The library changed during the round: try again after it settles.
 			if ((await runSync()) === "retry") syncSoon();
 		});

@@ -38,7 +38,7 @@ type Busy = "connect" | "sync" | null;
 
 const describeStatus = ({ needsReconnect, error, lastSyncAt }: SyncStatus) => {
 	if (needsReconnect)
-		return "Google signed you out. Reconnect to keep syncing.";
+		return "Could not renew the Google sign-in. Moodmark keeps retrying; reconnect if this stays.";
 	if (error) return `Last sync failed: ${error}`;
 	if (!lastSyncAt) return "Syncing for the first time…";
 	const when = new Date(lastSyncAt).toLocaleString(undefined, {

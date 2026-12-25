@@ -59,7 +59,8 @@ export const requestDriveToken = async (
 			? new Error("Google sign-in was cancelled.")
 			: new ReconnectError();
 	});
-	const params = new URLSearchParams(new URL(redirect ?? "").hash.slice(1));
+	if (!redirect) throw new Error("Google sign-in failed.");
+	const params = new URLSearchParams(new URL(redirect).hash.slice(1));
 	const accessToken = params.get("access_token");
 	if (!accessToken) {
 		if (!interactive) throw new ReconnectError();

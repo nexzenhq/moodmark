@@ -39,6 +39,11 @@ Synced: moodmarks, media (with stored bytes) and tags. Not synced yet: canvases,
 
 Tombstones are kept (a few bytes each), so a device that comes back after months cannot bring deleted items back. After a reconnect (no base), the device also reads its own old state, so a cleared library is restored from Drive instead of overwriting it.
 
+## Known limits
+
+- **Chrome builds other than dev** (`wxt build`, `wxt zip`) have no pinned extension ID, so Google rejects the sign-in redirect until the Chrome Web Store ID's redirect URI is added.
+- **Firefox sign-in is untested in a real browser.** The code path exists, but silent renewal there is unproven; treat Firefox sync as experimental.
+
 ## Google setup
 
 - Cloud project `moodmark-518803`, OAuth client type **Web application**, consent screen **External**.
