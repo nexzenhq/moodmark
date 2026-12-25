@@ -1,14 +1,15 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist";
 
-/* Same palette as the extension (apps/extension/src/styles/globals.css). */
+/* The extension's dark palette (apps/extension/src/styles/globals.css); the
+   site is dark only. */
 :root {
-  --background: #d1cfc0;
-  --foreground: #363636;
-  --card: #e3e1d4;
-  --muted: #55554f;
-  --border: #babab0;
-  --primary: #e35639;
+  --background: #191919;
+  --foreground: #d1cfc0;
+  --card: #1f1f1f;
+  --muted: #919086;
+  --border: #363636;
+  --primary: #f76f53;
   --primary-foreground: #faf5f5;
   --ink: #191919;
   --paper: #faf5f5;
@@ -17,34 +18,13 @@
      for skies boxed inside a card. */
   --sky: linear-gradient(
     to bottom,
-    #a8331b 0%,
-    #c4401f 52%,
-    #e06a4c 78%,
-    #d1cfc0 100%
+    #6e2112 0%,
+    #8f301c 45%,
+    #5a2519 75%,
+    #191919 100%
   );
-  --sky-closed: linear-gradient(to bottom, #a8331b, #c4401f 60%, #d9593a);
-  --sky-dots: #f9c2b1;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #191919;
-    --foreground: #d1cfc0;
-    --card: #1f1f1f;
-    --muted: #919086;
-    --border: #363636;
-    --primary: #f76f53;
-    --primary-foreground: #faf5f5;
-    --sky: linear-gradient(
-      to bottom,
-      #6e2112 0%,
-      #8f301c 45%,
-      #5a2519 75%,
-      #191919 100%
-    );
-    --sky-closed: linear-gradient(to bottom, #6e2112, #8f301c 60%, #6b2a1c);
-    --sky-dots: #f76f53;
-  }
+  --sky-closed: linear-gradient(to bottom, #6e2112, #8f301c 60%, #6b2a1c);
+  --sky-dots: #f76f53;
 }
 
 /* Set by the inline script in Layout.astro; see StoreButton.astro. */
@@ -70,7 +50,7 @@
     color: var(--foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    color-scheme: light dark;
+    color-scheme: dark;
   }
 
   *,

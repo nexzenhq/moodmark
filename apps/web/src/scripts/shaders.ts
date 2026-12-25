@@ -17,7 +17,6 @@ const DRIFT = 0.35;
 // A frame where the still skies look good.
 const STILL_FRAME = 40_000;
 
-const darkQuery = matchMedia("(prefers-color-scheme: dark)");
 const reducedMotionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 
 // The dot colour lives in global.css (`--sky-dots`) next to the gradient.
@@ -99,7 +98,6 @@ const mountSky = (element: HTMLElement) => {
     1,
     1920 * 1080,
   );
-  darkQuery.addEventListener("change", () => shader.setUniforms(dotColor()));
   if (element.hasAttribute("data-animate")) animate(shader, element);
   element.classList.replace("opacity-0", "opacity-100");
 };

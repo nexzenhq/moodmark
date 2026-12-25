@@ -22,16 +22,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta
-      name="theme-color"
-      content="#d1cfc0"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#191919"
-      media="(prefers-color-scheme: dark)"
-    />
+    <meta name="theme-color" content="#191919" />
     <!-- Picks the store StoreButton shows before first paint. -->
     <script is:inline>
       document.documentElement.dataset.browser = /firefox|fxios/i.test(
@@ -78,7 +69,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             with 28 cups of <em>latte</em>
             <Icon
               name="coffee"
-              class="ms-1 inline size-4 rotate-3 fill-[#CD713C]/55 stroke-[#b4572a] align-[-5px] motion-safe:group-data-playing:animate-bounce dark:stroke-[#FFBC83]/65"
+              class="ms-1 inline size-4 rotate-3 fill-[#CD713C]/55 stroke-[#FFBC83]/65 align-[-5px] motion-safe:group-data-playing:animate-bounce"
             />
           </span>
           <a href="/privacy" class="transition-colors hover:text-foreground">
