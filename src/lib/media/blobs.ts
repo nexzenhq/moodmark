@@ -89,6 +89,13 @@ export const getMediaBlob = async (id: string): Promise<Blob | undefined> => {
 	return record?.blob;
 };
 
+/** Ids of every item whose bytes are stored. */
+export const getMediaBlobIds = async () => {
+	const store = await getStore("readonly");
+	const keys = await requestToPromise(store.getAllKeys());
+	return new Set(keys.map(String));
+};
+
 export const deleteMediaBlobs = async (ids: readonly string[]) => {
 	if (ids.length === 0) return;
 	const store = await getStore("readwrite");
