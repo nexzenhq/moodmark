@@ -2,7 +2,7 @@
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 80,
   "sortTailwindcss": {
-    "stylesheet": "./src/styles/globals.css",
+    "stylesheet": "./apps/extension/src/styles/globals.css",
     "functions": ["clsx", "cn", "cva"]
   },
   "ignorePatterns": [
@@ -11,6 +11,6 @@
     ".agents",
     ".ref",
     ".claude",
-    "public/analysis"
+    "apps/extension/public/analysis"
   ]
 }
