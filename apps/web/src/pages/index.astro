@@ -206,7 +206,7 @@ const faqs = [
                   <article
                     data-feature
                     data-active={index === 0 ? "" : undefined}
-                    class="flex flex-col motion-reduce:transition-none lg:col-start-1 lg:row-start-1 lg:transition lg:duration-500 lg:not-data-active:translate-y-3 lg:not-data-active:opacity-0"
+                    class="flex flex-col motion-reduce:transition-none lg:col-start-1 lg:row-start-1 lg:transition lg:duration-300 lg:not-data-active:translate-y-16 lg:not-data-active:opacity-0 lg:data-active:delay-200 lg:data-active:duration-500 lg:data-past:-translate-y-16"
                   >
                     <Label class="mb-3">{label}</Label>
                     <h3 class="mb-4 text-3xl font-medium tracking-tight md:text-4xl">
@@ -247,7 +247,7 @@ const faqs = [
                   cropped
                   data-feature
                   data-active={index === 0 ? "" : undefined}
-                  class="absolute inset-x-8 top-8 bottom-0 flex flex-col opacity-0 transition duration-500 not-data-active:translate-y-3 data-active:opacity-100 motion-reduce:transition-none"
+                  class="absolute inset-x-8 top-8 bottom-0 flex flex-col opacity-0 transition-opacity duration-500 data-active:opacity-100 motion-reduce:transition-none"
                 />
               ))}
             </div>
@@ -356,7 +356,8 @@ const faqs = [
   import "@/scripts/shaders";
 
   // Shows the feature text and screenshot for the step crossing the middle
-  // of the screen. Both are tagged `data-feature`, in feature order.
+  // of the screen. Both are tagged `data-feature`, in feature order; text
+  // marked `data-past` slides out upward, later text waits below.
   const steps = [
     ...document.querySelectorAll<HTMLElement>("[data-feature-step]"),
   ];
@@ -366,9 +367,10 @@ const faqs = [
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         const index = steps.findIndex((step) => step === entry.target);
-        panels.forEach((panel, i) =>
-          panel.toggleAttribute("data-active", i % steps.length === index),
-        );
+        panels.forEach((panel, i) => {
+          panel.toggleAttribute("data-active", i % steps.length === index);
+          panel.toggleAttribute("data-past", i % steps.length < index);
+        });
       }
     },
     { rootMargin: "-50% 0px -50% 0px" },
