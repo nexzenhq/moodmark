@@ -3,16 +3,28 @@
 // `src/scripts/shaders.ts` mounts the dither into `[data-sky]`; `animate`
 // lets it drift (only the hero does, see AGENTS.md). The mask keeps the
 // dots faint behind the text up top, thick like clouds lower down, and
-// fades them out at the very bottom so the edge never cuts hard.
-type Props = { animate?: boolean };
+// fades them out at the very bottom so the edge never cuts hard. `closed`
+// keeps colour and dots to the bottom edge, for a sky boxed in a card.
+type Props = { animate?: boolean; closed?: boolean };
 
-const { animate = false } = Astro.props;
+const { animate = false, closed = false } = Astro.props;
 ---
 
-<div aria-hidden="true" class="absolute inset-0 -z-10 bg-(image:--sky)">
+<div
+  aria-hidden="true"
+  class:list={[
+    "absolute inset-0 -z-10",
+    closed ? "bg-(image:--sky-closed)" : "bg-(image:--sky)",
+  ]}
+>
   <div
     data-sky
     data-animate={animate ? "" : undefined}
-    class="absolute inset-0 mask-[linear-gradient(to_bottom,rgb(0_0_0/0.12),rgb(0_0_0/0.15)_45%,black_80%,transparent)] opacity-0 transition-opacity duration-1000"
+    class:list={[
+      "absolute inset-0 opacity-0 transition-opacity duration-1000",
+      closed
+        ? "mask-[linear-gradient(to_bottom,rgb(0_0_0/0.12),rgb(0_0_0/0.15)_40%,black)]"
+        : "mask-[linear-gradient(to_bottom,rgb(0_0_0/0.12),rgb(0_0_0/0.15)_45%,black_80%,transparent)]",
+    ]}
   ></div>
 </div>

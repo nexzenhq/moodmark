@@ -13,7 +13,8 @@
   --ink: #191919;
   --paper: #faf5f5;
   /* The dithered sky: deep coral at the top (dark enough for paper text)
-     fading into the page. */
+     fading into the page. `--sky-closed` stays coral to the bottom edge,
+     for skies boxed inside a card. */
   --sky: linear-gradient(
     to bottom,
     #a8331b 0%,
@@ -21,6 +22,7 @@
     #e06a4c 78%,
     #d1cfc0 100%
   );
+  --sky-closed: linear-gradient(to bottom, #a8331b, #c4401f 60%, #d9593a);
   --sky-dots: #f9c2b1;
 }
 
@@ -40,6 +42,7 @@
       #5a2519 75%,
       #191919 100%
     );
+    --sky-closed: linear-gradient(to bottom, #6e2112, #8f301c 60%, #6b2a1c);
     --sky-dots: #f76f53;
   }
 }
