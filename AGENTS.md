@@ -1,16 +1,16 @@
 # Moodmark
 
-Moodmark is an open-source browser extension for mordernizing bookmarks, it can store  website inspirations, images and videos in one place, tag them, lay them out on a canvas and pull a site's design apart (stack, palette, type etc). 
+Moodmark is an open-source browser extension for mordernizing bookmarks, it can store website inspirations, images and videos in one place, tag them, lay them out on a canvas and pull a site's design apart (stack, palette, type etc).
 
 ## What makes Moodmark special?
 
-### 1. Live bookmarks 
+### 1. Live bookmarks
 
 Bookmarks saved in moodmark are live bookmarks meaning users can interact with them live on different sizes and alot more.
 
 ### 2. Performance without compromise
 
-Our top most priority is good UX and good performance. So all changes are considerate of performance impact. and we 
+Our top most priority is good UX and good performance. So all changes are considerate of performance impact. and we
 always try to find the most performent and optimise way of implimenting things while keeping things secure.
 
 ### 3. Private and free
