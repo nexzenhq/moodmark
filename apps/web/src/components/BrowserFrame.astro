@@ -1,6 +1,6 @@
 ---
-// A browser window around a product screenshot. `glass` frosts it for the
-// dithered sky; otherwise it sits solid on the page. `cropped` cuts the
+// A browser window around a product screenshot. `glass` is the dark frosted
+// window for the hero sky; otherwise it sits solid on the page. `cropped` cuts the
 // bottom edge off so the window runs out of its card.
 import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
@@ -30,10 +30,10 @@ const {
 
 <figure
   class:list={[
-    "rounded-2xl border p-2 md:p-3",
+    "border",
     glass
-      ? "border-paper/40 bg-paper/25 shadow-2xl shadow-ink/25 backdrop-blur-md"
-      : "bg-background shadow-xl shadow-ink/10",
+      ? "rounded-3xl border-paper/10 bg-ink/80 p-3 shadow-2xl shadow-ink/40 backdrop-blur-md md:p-4"
+      : "rounded-2xl bg-background p-2 shadow-xl shadow-ink/10 md:p-3",
     cropped && "rounded-b-none border-b-0 pb-0 md:pb-0",
     className,
   ]}

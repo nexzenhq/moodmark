@@ -1,0 +1,51 @@
+---
+// "Get it on <store>" for the visitor's browser. The inline script in
+// Layout.astro sets `data-browser` on <html>; the `firefox:` and `edge:`
+// variants in global.css show the matching link, so there is no flash and no
+// client JS here. Chrome's link is the default for every other browser.
+import chromeIcon from "@/assets/browsers/chrome.svg";
+import edgeIcon from "@/assets/browsers/edge.svg";
+import firefoxIcon from "@/assets/browsers/firefox.svg";
+
+type Props = { full?: boolean };
+
+const { full = false } = Astro.props;
+
+// Swap in the store listing URLs once Moodmark is published.
+const stores = [
+  {
+    label: "Chrome Web Store",
+    href: "#",
+    icon: chromeIcon,
+    show: full
+      ? "flex firefox:hidden edge:hidden"
+      : "inline-flex firefox:hidden edge:hidden",
+  },
+  {
+    label: "Edge Add-ons",
+    href: "#",
+    icon: edgeIcon,
+    show: full ? "hidden edge:flex" : "hidden edge:inline-flex",
+  },
+  {
+    label: "Firefox Add-ons",
+    href: "#",
+    icon: firefoxIcon,
+    show: full ? "hidden firefox:flex" : "hidden firefox:inline-flex",
+  },
+];
+---
+
+{stores.map(({ label, href, icon, show }) => (
+  <a
+    href={href}
+    class:list={[
+      "items-center justify-center gap-2.5 rounded-xl border border-ink/10 bg-paper px-4 py-3 text-sm font-medium text-ink shadow-lg shadow-ink/15 transition-transform hover:-translate-y-0.5",
+      show,
+      full && "w-full",
+    ]}
+  >
+    <img src={icon.src} alt="" width="20" height="20" class="size-5" />
+    Get it on {label}
+  </a>
+))}

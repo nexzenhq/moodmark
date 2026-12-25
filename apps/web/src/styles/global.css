@@ -44,6 +44,10 @@
   }
 }
 
+/* Set by the inline script in Layout.astro; see StoreButton.astro. */
+@custom-variant firefox (&:where([data-browser="firefox"] *));
+@custom-variant edge (&:where([data-browser="edge"] *));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

@@ -4,19 +4,13 @@ import Icon from "@/components/Icon.astro";
 import Label from "@/components/Label.astro";
 import Nav from "@/components/Nav.astro";
 import Sky from "@/components/Sky.astro";
+import StoreButton from "@/components/StoreButton.astro";
 import Layout from "@/layouts/Layout.astro";
 import analysisShot from "@/assets/shots/analysis.webp";
 import boardShot from "@/assets/shots/board.webp";
 import canvasShot from "@/assets/shots/canvas.webp";
 import liveSizesShot from "@/assets/shots/live-sizes.webp";
 import mediaShot from "@/assets/shots/media.webp";
-
-const inkButton =
-  "inline-flex items-center gap-1.5 rounded-xl bg-ink px-5 py-3 text-sm font-medium text-paper shadow-lg shadow-ink/20 transition-transform hover:-translate-y-0.5";
-const paperButton =
-  "inline-flex items-center gap-1.5 rounded-xl border border-ink/10 bg-paper px-5 py-3 text-sm font-medium text-ink shadow-lg shadow-ink/10 transition-transform hover:-translate-y-0.5";
-const eyebrow =
-  "w-fit rounded-lg border border-paper/30 bg-paper/15 px-2.5 py-1 text-xs text-paper backdrop-blur-sm sm:text-sm";
 
 const features = [
   {
@@ -118,7 +112,7 @@ const faqs = [
   {
     question: "Which browsers does it work in?",
     answer:
-      "Chrome, Edge, Brave, Arc and Firefox. It is coming soon to the extension stores.",
+      "Chrome, Edge, Brave, Arc and Firefox. Get it from the Chrome Web Store, Edge Add-ons or Firefox Add-ons.",
   },
   {
     question: "Is it really free?",
@@ -144,49 +138,45 @@ const faqs = [
 ---
 
 <Layout
-  title="Moodmark: every site you love, one living mood board"
+  title="Moodmark: bookmarks meets mood board"
   description="A free, open-source browser extension for the sites, images and videos that inspire you. Live bookmarks, a canvas and design analysis. No account, no server."
   navOnSky
 >
   <div class="p-2 md:p-4">
-    <section class="relative isolate mx-auto w-full overflow-hidden rounded-3xl pb-6 md:pb-16">
-      <Sky animate />
+    <section class="@container relative isolate">
+      <!-- From md up the sky stops partway down the frame, so it hangs over the page.
+           Its bottom tracks the frame: about a third of the frame's width. -->
+      <div class="absolute inset-x-0 top-0 bottom-8 -z-10 overflow-hidden rounded-3xl md:bottom-[calc((min(100cqw,1400px)-5rem)*0.34+2rem)]">
+        <Sky animate />
+      </div>
       <Nav onSky />
-      <div class="mx-auto grid w-full max-w-[1400px] gap-8 px-6 pt-14 md:px-10 md:pt-24 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-        <div class="flex flex-col gap-5">
-          <p class={eyebrow}>Open source · Coming soon to Chrome and Firefox</p>
-          <h1 class="text-4xl leading-[1.05] font-medium tracking-tight text-balance text-paper sm:text-5xl md:text-6xl">
-            Every site you love.
+      <div class="mx-auto w-full max-w-[1400px] px-6 md:px-10">
+        <div class="grid gap-6 pt-14 md:pt-24 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+          <h1 class="text-3xl leading-[1.1] font-semibold tracking-tight text-balance text-paper md:text-[2.5rem]">
+            Bookmarks meets mood board.
             <br />
-            One living mood board.
+            Save your inspirations in one place.
           </h1>
-        </div>
-        <div class="flex flex-col justify-between gap-8 lg:items-end lg:pt-12 lg:text-end">
-          <p class="max-w-md text-base text-pretty text-paper md:text-lg">
-            A free browser extension for the sites, images and videos that
-            inspire you. Keep every site live, lay them out on a canvas and pull
-            any design apart.
+          <p class="max-w-[37rem] text-base text-pretty text-paper md:text-lg lg:justify-self-end lg:pt-2">
+            An open-source, local-first browser extension that lets you save
+            your favourite website, image and video inspirations in one
+            interactive place.
           </p>
-          <div class="flex flex-wrap gap-3">
-            <a href="#features" class={inkButton}>
-              See how it works
-            </a>
-            <a href="#faq" class={paperButton}>
-              Read the FAQ
-              <Icon name="chevron" class="size-4" />
-            </a>
+        </div>
+        <div class="relative mt-16 md:mt-20">
+          <div class="absolute top-0 right-4 z-10 -translate-y-1/2 md:right-10">
+            <StoreButton />
           </div>
+          <BrowserFrame
+            image={boardShot}
+            alt="Moodmark's Board with live previews of saved Awwwards sites"
+            widths={[800, 1400, 2400]}
+            sizes="(min-width: 1400px) 1320px, 92vw"
+            eager
+            glass
+          />
         </div>
       </div>
-      <BrowserFrame
-        image={boardShot}
-        alt="Moodmark's Board with live previews of saved Awwwards sites"
-        widths={[800, 1200, 2000]}
-        sizes="(min-width: 1400px) 1100px, 90vw"
-        eager
-        glass
-        class="mx-auto mt-12 w-[92%] max-w-[1100px] md:mt-20"
-      />
     </section>
 
     <section
@@ -286,9 +276,7 @@ const faqs = [
             </li>
           ))}
         </ul>
-        <p class="text-center text-sm text-muted">
-          Coming soon to the Chrome Web Store and Firefox Add-ons
-        </p>
+        <StoreButton full />
         <a
           href="/privacy"
           class="mt-4 flex items-center justify-center gap-1 text-sm text-muted underline-offset-4 hover:text-foreground hover:underline"
@@ -331,13 +319,9 @@ const faqs = [
         Keep your inspiration alive.
       </h2>
       <p class="mb-8 max-w-md text-pretty text-paper md:text-lg">
-        Coming soon to the Chrome Web Store and Firefox Add-ons. Free and open
-        source.
+        Free and open source. Works in Chrome, Edge, Brave, Arc and Firefox.
       </p>
-      <a href="/privacy" class={paperButton}>
-        Read the privacy policy
-        <Icon name="chevron" class="size-4" />
-      </a>
+      <StoreButton />
     </section>
   </div>
 </Layout>

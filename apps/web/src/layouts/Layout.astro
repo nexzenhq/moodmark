@@ -31,6 +31,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       content="#191919"
       media="(prefers-color-scheme: dark)"
     />
+    <!-- Picks the store StoreButton shows before first paint. -->
+    <script is:inline>
+      document.documentElement.dataset.browser = /firefox|fxios/i.test(
+        navigator.userAgent,
+      )
+        ? "firefox"
+        : /\bedg(a|ios)?\//i.test(navigator.userAgent)
+          ? "edge"
+          : "chrome";
+    </script>
   </head>
   <body class="flex min-h-dvh flex-col">
     {!navOnSky && (
