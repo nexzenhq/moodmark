@@ -160,7 +160,7 @@ export const syncLibrary = async ({
 	);
 	const ownExists = files.some(({ name }) => name === ownName);
 	if (
-		base &&
+		base?.ownDigest &&
 		ownExists &&
 		sameValue(stamped, base.data) &&
 		sameValue(seen, base.seen)
@@ -218,9 +218,9 @@ export const syncLibrary = async ({
 		media: stampCollection(settled.media, stored.media, now),
 		tags: stampRegister(settled.tags, stored.tags, now),
 	};
-	// No `seen` yet: if the rest fails, the next round runs in full and
-	// writes this device's state.
-	await saveBase({ data, seen: {}, ownDigest: base?.ownDigest ?? "" });
+	// An empty digest marks our state as not written yet: until a round
+	// writes it, the next one cannot stop early as unchanged.
+	await saveBase({ data, seen, ownDigest: "" });
 
 	// Writing only when the content changed lets devices settle instead of
 	// answering each other's writes forever.

@@ -254,6 +254,24 @@ describe("syncLibrary", () => {
 		expect(a.library.bookmarks).toEqual([]);
 	});
 
+	test("a failed state upload is retried even with no other devices", async () => {
+		const remote = createRemote();
+		const a = createDevice("a", remote);
+		a.edit((lib) => ({ ...lib, bookmarks: [bookmark("one")] }));
+		await a.sync();
+
+		a.edit((lib) => ({ ...lib, tags: ["Custom"] }));
+		remote.failing.stateWrites = true;
+		await a.sync().catch(() => undefined);
+		remote.failing.stateWrites = false;
+
+		expect(await a.sync()).toBe("synced");
+		const state = (await remote.files.get("state-a.json")?.blob.json()) as {
+			tags: { value: string[] };
+		};
+		expect(state.tags.value).toEqual(["Custom"]);
+	});
+
 	test("a first sync keeps this device's custom tags, not removed defaults", async () => {
 		const remote = createRemote();
 		const a = createDevice("a", remote);

@@ -35,7 +35,7 @@ export type SyncBase = {
 	data: SyncData;
 	/** Remote files (except our own state) by name, with the modified time last seen. */
 	seen: Record<string, number>;
-	/** Hash of the state this device last wrote, to skip identical writes. */
+	/** Hash of the state this device last wrote, to skip identical writes; empty while a write is owed. */
 	ownDigest: string;
 };
 
