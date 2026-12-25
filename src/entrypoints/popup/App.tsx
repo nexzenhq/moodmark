@@ -23,6 +23,7 @@ import {
 } from "@/lib/bookmarks/storage";
 import { openMoodmarks } from "@/lib/open-moodmarks";
 import { cn } from "@/lib/utils";
+import { useStorageChange } from "@/hooks/use-storage-change";
 import type { Bookmark, PageMetadata } from "@/types";
 
 const EMPTY_META: PageMetadata = {
@@ -33,6 +34,8 @@ const EMPTY_META: PageMetadata = {
 };
 
 const METADATA_TIMEOUT_MS = 1500;
+const TAG_STORAGE_KEYS = ["moodmark_tags"];
+const BOOKMARK_STORAGE_KEYS = ["moodmark_bookmarks"];
 
 const asString = (value: unknown) => (typeof value === "string" ? value : "");
 
@@ -176,28 +179,17 @@ const App = () => {
     return () => window.removeEventListener("focus", handleFocus);
   }, [refreshTags, reportError]);
 
-  // oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- follows tag and bookmark storage changes
-  useEffect(() => {
-    const handleStorageChange = (
-      changes: { [key: string]: Browser.storage.StorageChange },
-      area: string,
-    ) => {
-      if (area !== "local") return;
-      if (changes.moodmark_tags) {
-        void refreshTags().catch((cause) =>
-          reportError("Could not refresh tags.", cause),
-        );
-      }
-      if (changes.moodmark_bookmarks && url) {
-        void syncBookmarkState(url).catch((cause) =>
-          reportError("Could not refresh bookmarks.", cause),
-        );
-      }
-    };
-
-    browser.storage.onChanged.addListener(handleStorageChange);
-    return () => browser.storage.onChanged.removeListener(handleStorageChange);
-  }, [refreshTags, reportError, syncBookmarkState, url]);
+  useStorageChange(TAG_STORAGE_KEYS, () => {
+    void refreshTags().catch((cause) =>
+      reportError("Could not refresh tags.", cause),
+    );
+  });
+  useStorageChange(BOOKMARK_STORAGE_KEYS, () => {
+    if (!url) return;
+    void syncBookmarkState(url).catch((cause) =>
+      reportError("Could not refresh bookmarks.", cause),
+    );
+  });
 
   const handleBookmark = async () => {
     setLoading(true);
