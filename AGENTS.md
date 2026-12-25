@@ -1,16 +1,21 @@
 # Moodmark
 
-Moodmark is an open-source browser extension where bookmarks meet a mood board. Save website inspirations, images and videos in one place, tag them, lay them out on a canvas and pull a site's design apart (stack, palette, type). No more lost tabs and screenshots.
+Moodmark is an open-source browser extension for mordernizing bookmarks, it can store  website inspirations, images and videos in one place, tag them, lay them out on a canvas and pull a site's design apart (stack, palette, type etc). 
 
 ## What makes Moodmark special?
 
-### 1. Yours, not ours
+### 1. Live bookmarks 
+
+Bookmarks saved in moodmark are live bookmarks meaning users can interact with them live on different sizes and alot more.
+
+### 2. Performance without compromise
+
+Our top most priority is good UX and good performance. So all changes are considerate of performance impact. and we 
+always try to find the most performent and optimise way of implimenting things while keeping things secure.
+
+### 3. Private and free
 
 There is no Moodmark server. Everything lives in the browser, and sync runs through the user's own Google Drive (`drive.appdata` only). Never add a backend, analytics or a network call that sends user data anywhere the user did not choose.
-
-### 2. Works in every browser
-
-Moodmark targets Chrome, Edge, Brave, Arc and Firefox. Prefer APIs that work across all of them (`identity.launchWebAuthFlow` over `getAuthToken`, for example) and check Firefox when touching the manifest or browser APIs.
 
 ## A note from Ard
 
@@ -47,14 +52,12 @@ The most common defect in this repo is a change that works on the path you teste
 
 ## Where code lives
 
-- `src/entrypoints/` holds the WXT entrypoints. `background.ts` is the worker (context menus, header rules, analysis, sync triggers), `moodmarks/` is the main tab, `popup/` saves the current site, `save-media/` is the window the right-click menu opens, `options/` redirects to Settings, and `preview-frame.content.ts` runs inside the edit preview and canvas iframes.
+- `src/entrypoints/` holds the WXT entrypoints. `background.ts` is the worker (context menus, header rules, analysis, sync triggers), `moodmarks/` is the main tab, `popup/` saves the current site, `save-media/` is the window the right-click menu opens and `preview-frame.content.ts` runs inside the edit preview and canvas iframes.
 - `src/entrypoints/moodmarks/pages/` holds one file per page. Capitalized files are auto-discovered; see [docs/pages.md](docs/pages.md).
-- `src/lib/` holds logic by feature: `bookmarks/`, `media/`, `canvas/`, `analysis/`, `sync/`, `backup/`. Shared helpers sit at the top level (`write-lock.ts`, `undo.tsx`, `preferences.ts`, `mount-app.tsx`).
+- Shared helpers sit at the top level (`write-lock.ts`, `undo.tsx`, `preferences.ts`, `mount-app.tsx`).
 - `src/stores/` holds Nanostores atoms for state shared inside one document. Read [docs/state.md](docs/state.md) before adding state.
 - `src/components/` holds React UI by feature. Base controls are shadcn components in `components/ui/`.
-- `src/hooks/` holds shared React hooks, `src/types/` shared types.
 - `scripts/` builds the tech and Google Fonts data in `public/analysis/` and trims Excalidraw at build time (`scripts/vite/`).
-- `docs/` explains each subsystem. Read the matching one before changing [sync](docs/sync.md), [canvas](docs/canvas.md), [design analysis](docs/analysis.md), [boot](docs/boot.md), [pages](docs/pages.md) or [state](docs/state.md), and update it when behavior changes.
 
 ## Taste
 
