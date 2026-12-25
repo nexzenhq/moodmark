@@ -51,7 +51,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             © {new Date().getFullYear()}{" "}
             <a
               href="https://nexzen.sh"
-              class="transition-colors hover:text-foreground"
+              class="underline decoration-muted/50 underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
             >
               Nexzen Collective
             </a>
@@ -62,7 +62,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             Made by{" "}
             <a
               href="https://github.com/ardzero"
-              class="transition-colors hover:text-foreground"
+              class="underline decoration-muted/50 underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
             >
               ardzero
             </a>{" "}
@@ -72,7 +72,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
               class="ms-1 inline size-4 rotate-3 fill-[#CD713C]/55 stroke-[#FFBC83]/65 align-[-5px] motion-safe:group-data-playing:animate-bounce"
             />
           </span>
-          <a href="/privacy" class="transition-colors hover:text-foreground">
+          <a
+            href="/privacy"
+            class="underline decoration-muted/50 underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
+          >
             Privacy policy
           </a>
         </span>

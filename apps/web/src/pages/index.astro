@@ -5,6 +5,7 @@ import Nav from "@/components/Nav.astro";
 import Sky from "@/components/Sky.astro";
 import StoreButton from "@/components/StoreButton.astro";
 import Layout from "@/layouts/Layout.astro";
+import { REPO_URL } from "@/consts";
 import analysisShot from "@/assets/shots/analysis.webp";
 import boardShot from "@/assets/shots/board.webp";
 import canvasShot from "@/assets/shots/canvas.webp";
@@ -153,9 +154,15 @@ const faqs = [
             Save your inspirations in one place.
           </h1>
           <p class="max-w-[37rem] text-base text-pretty text-paper md:text-lg lg:justify-self-end lg:pt-2">
-            An open-source, local-first browser extension that lets you save
-            your favourite website, image and video inspirations in one
-            interactive place.
+            An{" "}
+            <a
+              href={REPO_URL}
+              class="underline decoration-paper/50 underline-offset-4 transition-colors hover:decoration-paper"
+            >
+              open-source
+            </a>
+            , local-first browser extension that lets you save your favourite
+            website, image and video inspirations in one interactive place.
           </p>
         </div>
         <div class="relative mt-16 md:mt-20">
