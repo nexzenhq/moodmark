@@ -399,26 +399,43 @@ const faqs = [
     { threshold: 0.25 },
   );
   videos.forEach((video) => videoObserver.observe(video));
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const index = steps.findIndex((step) => step === entry.target);
-        panels.forEach((panel, i) => {
-          panel.toggleAttribute("data-active", i % steps.length === index);
-          panel.toggleAttribute("data-past", i % steps.length < index);
-        });
-      }
-      syncVideos();
-    },
-    { rootMargin: "-50% 0px -50% 0px" },
-  );
-  steps.forEach((step) => observer.observe(step));
+  const handleStepEntries = (entries: IntersectionObserverEntry[]) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const index = steps.findIndex((step) => step === entry.target);
+      panels.forEach((panel, i) => {
+        panel.toggleAttribute("data-active", i % steps.length === index);
+        panel.toggleAttribute("data-past", i % steps.length < index);
+      });
+    }
+    syncVideos();
+  };
+  // Watches a 1px band across the middle of the screen. The margins are in
+  // pixels because rootMargin percentages resolve against the width, so the
+  // band is rebuilt when the window resizes.
+  let stepObserver: IntersectionObserver | undefined;
+  const observeSteps = () => {
+    stepObserver?.disconnect();
+    const above = Math.floor(innerHeight / 2);
+    stepObserver = new IntersectionObserver(handleStepEntries, {
+      rootMargin: `-${above}px 0px -${innerHeight - above - 1}px 0px`,
+    });
+    steps.forEach((step) => stepObserver?.observe(step));
+  };
+  observeSteps();
+  addEventListener("resize", observeSteps);
 
   // From lg up, scrolling settles on a nearby step, pinning its feature.
-  if (lenis && matchMedia("(min-width: 1024px)").matches)
-    new Snap(lenis, {
-      type: "proximity",
-      distanceThreshold: "30%",
-    }).addElements(steps, { align: "start" });
+  // Below lg the steps are hidden, so snapping comes and goes with the width.
+  const wide = matchMedia("(min-width: 1024px)");
+  let snap: Snap | undefined;
+  const syncSnap = () => {
+    snap?.destroy();
+    snap = undefined;
+    if (!lenis || !wide.matches) return;
+    snap = new Snap(lenis, { type: "proximity", distanceThreshold: "30%" });
+    snap.addElements(steps, { align: "start" });
+  };
+  syncSnap();
+  wide.addEventListener("change", syncSnap);
 </script>
