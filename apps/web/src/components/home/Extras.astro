@@ -1,0 +1,52 @@
+---
+// "The small things": a grid of smaller features.
+import Icon from "@/components/Icon.astro";
+
+const extras = [
+  {
+    icon: "puzzle",
+    title: "One-click save",
+    body: "Title, icon and preview come along. Add tags before you save.",
+  },
+  {
+    icon: "search",
+    title: "Tags and search",
+    body: "Narrow any board by a mix of tags, or search titles and links.",
+  },
+  {
+    icon: "undo",
+    title: "Undo everything",
+    body: "Every delete offers undo, from the toast or with Cmd/Ctrl+Z.",
+  },
+  {
+    icon: "download",
+    title: "Backup in one file",
+    body: "Export sites, media, tags and boards, and import them anywhere.",
+  },
+  {
+    icon: "cloud",
+    title: "Sync on your terms",
+    body: "Your own Google Drive keeps your devices in step. Off until you say so.",
+  },
+  {
+    icon: "lock",
+    title: "Stays in your browser",
+    body: "No account and no Moodmark server. Your library stays local unless you turn on Drive sync.",
+  },
+] as const;
+---
+
+<section class="mx-auto mt-28 w-full max-w-[1400px] px-4 md:mt-40 md:px-10 lg:mt-0">
+  <h2 class="mb-12 max-w-xl text-3xl font-medium tracking-tight md:text-4xl">
+    The small things...
+  </h2>
+  <ul class="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-10">
+    {extras.map(({ icon, title, body }) => (
+      <li class="border-t pt-6">
+        <Icon name={icon} class="mb-4 size-5 text-primary" />
+        <h3 class="mb-1.5 text-sm font-medium md:text-base">{title}</h3>
+        <p class="text-sm text-muted">{body}</p>
+      </li>
+    ))}
+  </ul>
+</section>

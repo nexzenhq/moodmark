@@ -1,0 +1,51 @@
+---
+// Hero: the dithered sky, nav, pitch and the Board screenshot in a frame.
+import BrowserFrame from "@/components/BrowserFrame.astro";
+import Nav from "@/components/Nav.astro";
+import Sky from "@/components/Sky.astro";
+import StoreButton from "@/components/StoreButton.astro";
+import boardShot from "@/assets/screenshots/board.webp";
+import { REPO_URL } from "@/lib/data/siteData";
+---
+
+<section class="@container relative isolate">
+  <!-- From md up the sky stops partway down the frame, so it hangs over the page.
+       Its bottom tracks the frame: about a third of the frame's width. -->
+  <div class="absolute inset-x-0 top-0 bottom-8 -z-10 overflow-hidden rounded-3xl md:bottom-[calc((min(100cqw,1400px)-5rem)*0.34+2rem)]">
+    <Sky animate />
+  </div>
+  <Nav onSky />
+  <div class="mx-auto w-full max-w-[1400px] px-6 md:px-10">
+    <div class="grid gap-6 pt-14 md:pt-24 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+      <h1 class="text-3xl leading-[1.1] font-semibold tracking-tight text-balance text-paper md:text-[2.5rem]">
+        Bookmarks meets mood board.
+        <br />
+        Save your inspirations in one place.
+      </h1>
+      <p class="max-w-[37rem] text-base text-pretty text-paper md:text-lg lg:justify-self-end lg:pt-2">
+        An{" "}
+        <a
+          href={REPO_URL}
+          class="underline decoration-paper/50 underline-offset-4 transition-colors hover:decoration-paper"
+        >
+          open-source
+        </a>
+        , local-first browser extension that lets you save your favourite
+        website, image and video inspirations in one interactive place.
+      </p>
+    </div>
+    <div class="relative mt-16 md:mt-20">
+      <div class="absolute top-0 right-4 z-10 -translate-y-1/2 md:right-10">
+        <StoreButton />
+      </div>
+      <BrowserFrame
+        image={boardShot}
+        alt="Moodmark's Board with live previews of saved Awwwards sites"
+        widths={[800, 1400, 2400]}
+        sizes="(min-width: 1400px) 1320px, 92vw"
+        eager
+        glass
+      />
+    </div>
+  </div>
+</section>

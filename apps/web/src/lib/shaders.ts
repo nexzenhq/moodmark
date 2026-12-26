@@ -1,5 +1,6 @@
 // Mounts the dithered sky into every `[data-sky]` element (see Sky.astro).
 // Skies marked `data-animate` drift; the rest render a single frame.
+// `mountSkies` returns the cleanup that frees them before the next page.
 import {
   DitheringShapes,
   DitheringTypes,
@@ -79,12 +80,19 @@ const animate = (shader: ShaderMount, element: HTMLElement) => {
     raf = requestAnimationFrame(tick);
   };
 
-  new IntersectionObserver(([entry]) => {
+  const observer = new IntersectionObserver(([entry]) => {
     onScreen = entry?.isIntersecting ?? false;
     update();
-  }).observe(element);
+  });
+  observer.observe(element);
   document.addEventListener("visibilitychange", update);
   reducedMotionQuery.addEventListener("change", update);
+  return () => {
+    cancelAnimationFrame(raf);
+    observer.disconnect();
+    document.removeEventListener("visibilitychange", update);
+    reducedMotionQuery.removeEventListener("change", update);
+  };
 };
 
 const mountSky = (element: HTMLElement) => {
@@ -98,15 +106,27 @@ const mountSky = (element: HTMLElement) => {
     1,
     1920 * 1080,
   );
-  if (element.hasAttribute("data-animate")) animate(shader, element);
+  const stop = element.hasAttribute("data-animate")
+    ? animate(shader, element)
+    : undefined;
   element.classList.replace("opacity-0", "opacity-100");
+  return () => {
+    stop?.();
+    shader.dispose();
+  };
 };
 
 // Without WebGL the sky keeps its CSS gradient, which still reads fine.
-for (const element of document.querySelectorAll<HTMLElement>("[data-sky]")) {
-  try {
-    mountSky(element);
-  } catch (error) {
-    console.warn("Dithered sky unavailable", error);
-  }
-}
+export const mountSkies = () => {
+  const unmounts = [
+    ...document.querySelectorAll<HTMLElement>("[data-sky]"),
+  ].flatMap((element) => {
+    try {
+      return [mountSky(element)];
+    } catch (error) {
+      console.warn("Dithered sky unavailable", error);
+      return [];
+    }
+  });
+  return () => unmounts.forEach((unmount) => unmount());
+};

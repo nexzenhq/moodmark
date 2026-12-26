@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://moodmark.nexzen.sh/sitemap-index.xml

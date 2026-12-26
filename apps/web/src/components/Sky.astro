@@ -1,6 +1,6 @@
 ---
 // The dithered coral sky behind the hero and the closing call to action.
-// `src/scripts/shaders.ts` mounts the dither into `[data-sky]`; `animate`
+// `src/lib/shaders.ts` mounts the dither into `[data-sky]`; `animate`
 // lets it drift (only the hero does, see AGENTS.md). The mask keeps the
 // dots faint behind the text up top, thick like clouds lower down, and
 // fades them out at the very bottom so the edge never cuts hard. `closed`
@@ -28,3 +28,10 @@ const { animate = false, closed = false } = Astro.props;
     ]}
   ></div>
 </div>
+
+<script>
+  import { onPageLoad } from "@/lib/helpers";
+  import { mountSkies } from "@/lib/shaders";
+
+  onPageLoad(mountSkies);
+</script>

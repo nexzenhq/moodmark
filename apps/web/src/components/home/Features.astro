@@ -1,0 +1,224 @@
+---
+// The four headline features. From lg up they pin to the screen and swap as
+// the visitor scrolls; below lg they stack.
+import BrowserFrame from "@/components/BrowserFrame.astro";
+import Icon from "@/components/Icon.astro";
+import analysisShot from "@/assets/screenshots/analysis.webp";
+import canvasShot from "@/assets/screenshots/canvas.webp";
+import liveShot from "@/assets/screenshots/live.webp";
+import liveVideo from "@/assets/screenshots/live.mp4";
+import mediaShot from "@/assets/screenshots/media.webp";
+
+const features = [
+  {
+    title: "A saved site is still live.",
+    body: "Your Board shows every saved site live. Scroll it, click through it, or check it at desktop, tablet and phone width without opening another tab.",
+    points: [
+      "Live previews, or still screenshots that wake on hover",
+      "Desktop, tablet, phone or any custom width",
+      "Grid, long, fullscreen and phone layouts",
+    ],
+    image: liveShot,
+    video: liveVideo,
+    alt: "A cursor scrolls a saved site running live, then switches it between tablet, phone and desktop width",
+  },
+  {
+    title: "Pull any site apart.",
+    body: "See how a saved site is built: its tech stack, colour palette, typography, spacing and CSS tokens. Copy a colour in one click or export the set.",
+    points: [
+      "Tech stack detection",
+      "Palette, fonts and type scale",
+      "Spacing and CSS variables, ready to export",
+    ],
+    image: analysisShot,
+    alt: "Moodmark's design analysis panel showing a site's stack, palette and typography",
+  },
+  {
+    title: "Keep the images and videos, too.",
+    body: "Right-click anything on the web to keep it with the page it came from. Paste a screenshot or drop files straight in.",
+    points: [
+      "Save images and videos from the right-click menu",
+      "Paste screenshots and drop files",
+      "The same tags as your sites",
+    ],
+    image: mediaShot,
+    alt: "Moodmark's Media wall of saved posters, 3D renders and web designs",
+  },
+  {
+    title: "Lay it all out.",
+    body: "Mix sites, images and videos on infinite boards you can sketch on, built on Excalidraw. Turn live sites on and they run right on the board.",
+    points: [
+      "Infinite boards for every project",
+      "Live sites next to images and notes",
+      "Draw, arrow and annotate",
+    ],
+    image: canvasShot,
+    alt: "Sites and images arranged on a Moodmark canvas board",
+  },
+];
+---
+
+<section
+  id="features"
+  class="mx-auto mt-24 w-full max-w-[1400px] px-4 md:mt-32 md:px-10 lg:mt-0"
+>
+  <!-- From lg up the text and screenshot pin to the screen once they reach
+       the middle, and swap in place as the steps below scroll past.
+       Each step is one feature; the last runs a quarter screen past a
+       full screen, so the panel holds briefly before the page moves on. The
+       next section starts right under the panel, off screen while pinned. -->
+  <div class="relative">
+    <div class="lg:sticky lg:top-0 lg:flex lg:h-dvh lg:items-center">
+      <div class="grid w-full items-center lg:grid-cols-[1fr_2fr] lg:gap-16">
+        <div class="grid gap-20 md:gap-32 lg:gap-0 lg:ps-8">
+          {features.map(({ title, body, points, image, video, alt }, index) => (
+            <article
+              data-feature
+              data-active={index === 0 ? "" : undefined}
+              class="flex flex-col motion-reduce:transition-none lg:col-start-1 lg:row-start-1 lg:transition lg:duration-300 lg:not-data-active:translate-y-16 lg:not-data-active:opacity-0 lg:data-active:delay-200 lg:data-active:duration-500 lg:data-past:-translate-y-16"
+            >
+              <h2 class="mb-4 text-3xl font-medium tracking-tight md:text-4xl">
+                {title}
+              </h2>
+              <p class="mb-6 text-muted md:text-lg">{body}</p>
+              <ul class="flex flex-col gap-2.5 text-sm">
+                {points.map((point) => (
+                  <li class="flex items-start gap-2.5">
+                    <Icon
+                      name="check"
+                      class="mt-0.5 size-4 shrink-0 text-primary"
+                    />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+              <BrowserFrame
+                image={image}
+                video={video}
+                alt={alt}
+                widths={[640, 1000, 1600]}
+                sizes="92vw"
+                class="mt-8 lg:hidden"
+              />
+            </article>
+          ))}
+        </div>
+        <!-- 10:7 leaves a roughly 3:2 screen under the title bar, the
+             shape the screenshots and video are captured at. -->
+        <div class="relative aspect-[10/7] w-full max-lg:hidden">
+          {features.map(({ image, video, alt }, index) => (
+            <BrowserFrame
+              image={image}
+              video={video}
+              alt={alt}
+              widths={[640, 1000, 1600]}
+              sizes="840px"
+              data-feature
+              data-active={index === 0 ? "" : undefined}
+              class="absolute inset-0 flex flex-col opacity-0 transition-opacity duration-500 data-active:opacity-100 motion-reduce:transition-none"
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+    <div aria-hidden="true" class="-mt-[100dvh] max-lg:hidden">
+      {features.map(() => (
+        <div data-feature-step class="h-[70dvh] last:h-[125dvh]" />
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import Snap from "lenis/snap";
+  import { onPageLoad } from "@/lib/helpers";
+  import { getLenis } from "@/lib/lenis";
+
+  // Shows the feature text and screenshot for the step crossing the middle
+  // of the screen. Both are tagged `data-feature`, in feature order; text
+  // marked `data-past` slides out upward, later text waits below.
+  onPageLoad(() => {
+    const steps = [
+      ...document.querySelectorAll<HTMLElement>("[data-feature-step]"),
+    ];
+    if (!steps.length) return;
+    const panels = [...document.querySelectorAll("[data-feature]")];
+
+    // Plays a feature video only while it is on screen and, in the pinned
+    // window stack, while its feature is the one showing. Under reduced
+    // motion nothing plays and the poster stays.
+    const videos = matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? []
+      : [...document.querySelectorAll("video")];
+    const visibleVideos = new Set<Element>();
+    const syncVideos = () => {
+      for (const video of videos) {
+        const shown =
+          visibleVideos.has(video) &&
+          !video.parentElement?.matches("[data-feature]:not([data-active])");
+        if (!shown) video.pause();
+        else if (video.paused) video.play().catch(() => {});
+      }
+    };
+    const videoObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visibleVideos.add(entry.target);
+          else visibleVideos.delete(entry.target);
+        }
+        syncVideos();
+      },
+      { threshold: 0.25 },
+    );
+    videos.forEach((video) => videoObserver.observe(video));
+    const handleStepEntries = (entries: IntersectionObserverEntry[]) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const index = steps.findIndex((step) => step === entry.target);
+        panels.forEach((panel, i) => {
+          panel.toggleAttribute("data-active", i % steps.length === index);
+          panel.toggleAttribute("data-past", i % steps.length < index);
+        });
+      }
+      syncVideos();
+    };
+    // Watches a 1px band across the middle of the screen. The margins are in
+    // pixels because rootMargin percentages resolve against the width, so
+    // the band is rebuilt when the window resizes.
+    let stepObserver: IntersectionObserver | undefined;
+    const observeSteps = () => {
+      stepObserver?.disconnect();
+      const above = Math.floor(innerHeight / 2);
+      stepObserver = new IntersectionObserver(handleStepEntries, {
+        rootMargin: `-${above}px 0px -${innerHeight - above - 1}px 0px`,
+      });
+      steps.forEach((step) => stepObserver?.observe(step));
+    };
+    observeSteps();
+    addEventListener("resize", observeSteps);
+
+    // From lg up, scrolling settles on a nearby step, pinning its feature.
+    // Below lg the steps are hidden, so snapping comes and goes with the
+    // width.
+    const wide = matchMedia("(min-width: 1024px)");
+    let snap: Snap | undefined;
+    const syncSnap = () => {
+      snap?.destroy();
+      snap = undefined;
+      const lenis = getLenis();
+      if (!lenis || !wide.matches) return;
+      snap = new Snap(lenis, { type: "proximity", distanceThreshold: "30%" });
+      snap.addElements(steps, { align: "start" });
+    };
+    syncSnap();
+    wide.addEventListener("change", syncSnap);
+
+    return () => {
+      videoObserver.disconnect();
+      stepObserver?.disconnect();
+      removeEventListener("resize", observeSteps);
+      wide.removeEventListener("change", syncSnap);
+      snap?.destroy();
+    };
+  });
+</script>
