@@ -1,85 +1,441 @@
 ---
+import BrowserFrame from "@/components/BrowserFrame.astro";
+import GithubIcon from "@/components/GithubIcon.astro";
+import Icon from "@/components/Icon.astro";
+import Nav from "@/components/Nav.astro";
+import Sky from "@/components/Sky.astro";
+import StoreButton from "@/components/StoreButton.astro";
 import Layout from "@/layouts/Layout.astro";
+import { REPO_URL } from "@/consts";
+import analysisShot from "@/assets/shots/analysis.webp";
+import boardShot from "@/assets/shots/board.webp";
+import canvasShot from "@/assets/shots/canvas.webp";
+import liveShot from "@/assets/shots/live.webp";
+import liveVideo from "@/assets/shots/live.mp4";
+import mediaShot from "@/assets/shots/media.webp";
 
 const features = [
   {
-    title: "Live bookmarks",
-    body: "Save a site from the toolbar with tags and a favourite. Your board shows each one live, or as a screenshot that loads the site on hover.",
+    title: "A saved site is still live.",
+    body: "Your Board shows every saved site live. Scroll it, click through it, or check it at desktop, tablet and phone width without opening another tab.",
+    points: [
+      "Live previews, or still screenshots that wake on hover",
+      "Desktop, tablet, phone or any custom width",
+      "Grid, long, fullscreen and phone layouts",
+    ],
+    image: liveShot,
+    video: liveVideo,
+    alt: "A cursor scrolls a saved site running live, then switches it between tablet, phone and desktop width",
   },
   {
-    title: "Images and videos",
-    body: "Right-click any image or video on the web to keep it, or paste and drop files straight onto your media board.",
+    title: "Pull any site apart.",
+    body: "See how a saved site is built: its tech stack, colour palette, typography, spacing and CSS tokens. Copy a colour in one click or export the set.",
+    points: [
+      "Tech stack detection",
+      "Palette, fonts and type scale",
+      "Spacing and CSS variables, ready to export",
+    ],
+    image: analysisShot,
+    alt: "Moodmark's design analysis panel showing a site's stack, palette and typography",
   },
   {
-    title: "Canvas",
-    body: "Lay out sites, images and videos on boards you can draw on, built on Excalidraw.",
+    title: "Keep the images and videos, too.",
+    body: "Right-click anything on the web to keep it with the page it came from. Paste a screenshot or drop files straight in.",
+    points: [
+      "Save images and videos from the right-click menu",
+      "Paste screenshots and drop files",
+      "The same tags as your sites",
+    ],
+    image: mediaShot,
+    alt: "Moodmark's Media wall of saved posters, 3D renders and web designs",
   },
   {
-    title: "Design analysis",
-    body: "Pull a saved site apart: its tech stack, colour palette, typography, gradients and tokens.",
-  },
-  {
-    title: "Free sync",
-    body: "Sync across your devices through your own Google Drive. No account with us, no subscription.",
-  },
-  {
-    title: "Backup and undo",
-    body: "Export and import your whole library. Deleted something by mistake? Undo brings it back.",
+    title: "Lay it all out.",
+    body: "Mix sites, images and videos on infinite boards you can sketch on, built on Excalidraw. Turn live sites on and they run right on the board.",
+    points: [
+      "Infinite boards for every project",
+      "Live sites next to images and notes",
+      "Draw, arrow and annotate",
+    ],
+    image: canvasShot,
+    alt: "Sites and images arranged on a Moodmark canvas board",
   },
 ];
 
-const browsers = ["Chrome", "Edge", "Brave", "Arc", "Firefox"];
+const extras = [
+  {
+    icon: "puzzle",
+    title: "One-click save",
+    body: "Title, icon and preview come along. Add tags before you save.",
+  },
+  {
+    icon: "search",
+    title: "Tags and search",
+    body: "Narrow any board by a mix of tags, or search titles and links.",
+  },
+  {
+    icon: "undo",
+    title: "Undo everything",
+    body: "Every delete offers undo, from the toast or with Cmd/Ctrl+Z.",
+  },
+  {
+    icon: "download",
+    title: "Backup in one file",
+    body: "Export sites, media, tags and boards, and import them anywhere.",
+  },
+  {
+    icon: "cloud",
+    title: "Sync on your terms",
+    body: "Your own Google Drive keeps your devices in step. Off until you say so.",
+  },
+  {
+    icon: "lock",
+    title: "Stays in your browser",
+    body: "No account and no Moodmark server. Your library stays local unless you turn on Drive sync.",
+  },
+] as const;
+
+const included = [
+  "Open source, every feature included",
+  "Live bookmarks, media, canvas and design analysis",
+  "Sync through your own Google Drive",
+  "No account, no analytics, no tracking",
+];
+
+const faqs = [
+  {
+    question: "What is Moodmark?",
+    answer:
+      "A browser extension that saves websites, images and videos into one library. You can tag and search it, lay it out on a canvas, and analyse how any saved site is built.",
+  },
+  {
+    question: "Which browsers does it work in?",
+    answer:
+      "Chrome, Edge, Brave, Arc and Firefox. Get it from the Chrome Web Store, Edge Add-ons or Firefox Add-ons.",
+  },
+  {
+    question: "Is it really free?",
+    answer:
+      "Yes. There are no plans or paywalls, and no Moodmark server to pay for.",
+  },
+  {
+    question: "Do I need an account?",
+    answer:
+      "No. Your Google account only comes in if you turn on sync, and then only to reach your own Drive.",
+  },
+  {
+    question: "Where is my data stored?",
+    answer:
+      "In your browser. With sync on, a copy goes to a hidden app folder in your own Google Drive. The privacy policy has the details.",
+  },
+  {
+    question: "How is it different from browser bookmarks?",
+    answer:
+      "Browser bookmarks are a list of links. Moodmark shows each saved site live, keeps images and videos next to them, and adds tags, search, a canvas and design analysis.",
+  },
+];
 ---
 
 <Layout
   title="Moodmark: bookmarks meets mood board"
-  description="Save your favourite website inspirations, images and videos in one place. Live bookmarks, a canvas, design analysis and free sync through your own Google Drive."
+  description="A free, open-source browser extension for the sites, images and videos that inspire you. Live bookmarks, a canvas and design analysis. No account, no server."
+  navOnSky
 >
-  <section class="py-16 sm:py-24">
-    <p class="text-sm font-medium text-primary">Browser extension</p>
-    <h1 class="mt-3 max-w-3xl font-serif text-5xl leading-[1.05] sm:text-7xl">
-      Bookmarks meets <em class="text-primary">mood board</em>.
-    </h1>
-    <p class="mt-6 max-w-xl text-lg text-muted">
-      Save your favourite website inspirations in one place. No more lost tabs
-      and screenshots.
-    </p>
-    <p class="mt-8 text-sm text-muted">
-      Works in {browsers.join(", ")}. Coming soon to the extension stores.
-    </p>
-  </section>
+  <div class="p-2 md:p-4">
+    <section class="@container relative isolate">
+      <!-- From md up the sky stops partway down the frame, so it hangs over the page.
+           Its bottom tracks the frame: about a third of the frame's width. -->
+      <div class="absolute inset-x-0 top-0 bottom-8 -z-10 overflow-hidden rounded-3xl md:bottom-[calc((min(100cqw,1400px)-5rem)*0.34+2rem)]">
+        <Sky animate />
+      </div>
+      <Nav onSky />
+      <div class="mx-auto w-full max-w-[1400px] px-6 md:px-10">
+        <div class="grid gap-6 pt-14 md:pt-24 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+          <h1 class="text-3xl leading-[1.1] font-semibold tracking-tight text-balance text-paper md:text-[2.5rem]">
+            Bookmarks meets mood board.
+            <br />
+            Save your inspirations in one place.
+          </h1>
+          <p class="max-w-[37rem] text-base text-pretty text-paper md:text-lg lg:justify-self-end lg:pt-2">
+            An{" "}
+            <a
+              href={REPO_URL}
+              class="underline decoration-paper/50 underline-offset-4 transition-colors hover:decoration-paper"
+            >
+              open-source
+            </a>
+            , local-first browser extension that lets you save your favourite
+            website, image and video inspirations in one interactive place.
+          </p>
+        </div>
+        <div class="relative mt-16 md:mt-20">
+          <div class="absolute top-0 right-4 z-10 -translate-y-1/2 md:right-10">
+            <StoreButton />
+          </div>
+          <BrowserFrame
+            image={boardShot}
+            alt="Moodmark's Board with live previews of saved Awwwards sites"
+            widths={[800, 1400, 2400]}
+            sizes="(min-width: 1400px) 1320px, 92vw"
+            eager
+            glass
+          />
+        </div>
+      </div>
+    </section>
 
-  <section aria-labelledby="features" class="pb-16">
-    <h2 id="features" class="sr-only">
-      Features
-    </h2>
-    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {features.map(({ title, body }) => (
-        <li class="rounded-2xl border border-border bg-card p-5">
-          <h3 class="font-medium">{title}</h3>
-          <p class="mt-2 text-sm leading-relaxed text-muted">{body}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section
-    aria-labelledby="private"
-    class="mb-20 rounded-2xl border border-border p-6 sm:p-8"
-  >
-    <h2 id="private" class="font-serif text-3xl sm:text-4xl">
-      Private by design
-    </h2>
-    <p class="mt-3 max-w-2xl text-muted">
-      There is no Moodmark server. Your library lives in your browser. If you
-      turn on sync, it goes to a hidden folder in your own Google Drive that
-      only Moodmark can see, and nowhere else. No analytics, no tracking.
-    </p>
-    <a
-      href="/privacy"
-      class="mt-5 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+    <section
+      id="features"
+      class="mx-auto mt-24 w-full max-w-[1400px] px-4 md:mt-32 md:px-10 lg:mt-0"
     >
-      Read the privacy policy
-    </a>
-  </section>
+      <!-- From lg up the text and screenshot pin to the screen once they reach
+           the middle, and swap in place as the steps below scroll past.
+           Each step is one feature; the last runs a quarter screen past a
+           full screen, so the panel holds briefly before the page moves on. The
+           next section starts right under the panel, off screen while pinned. -->
+      <div class="relative">
+        <div class="lg:sticky lg:top-0 lg:flex lg:h-dvh lg:items-center">
+          <div class="grid w-full items-center lg:grid-cols-[1fr_2fr] lg:gap-16">
+            <div class="grid gap-20 md:gap-32 lg:gap-0 lg:ps-8">
+              {features.map(
+                ({ title, body, points, image, video, alt }, index) => (
+                  <article
+                    data-feature
+                    data-active={index === 0 ? "" : undefined}
+                    class="flex flex-col motion-reduce:transition-none lg:col-start-1 lg:row-start-1 lg:transition lg:duration-300 lg:not-data-active:translate-y-16 lg:not-data-active:opacity-0 lg:data-active:delay-200 lg:data-active:duration-500 lg:data-past:-translate-y-16"
+                  >
+                    <h2 class="mb-4 text-3xl font-medium tracking-tight md:text-4xl">
+                      {title}
+                    </h2>
+                    <p class="mb-6 text-muted md:text-lg">{body}</p>
+                    <ul class="flex flex-col gap-2.5 text-sm">
+                      {points.map((point) => (
+                        <li class="flex items-start gap-2.5">
+                          <Icon
+                            name="check"
+                            class="mt-0.5 size-4 shrink-0 text-primary"
+                          />
+                          {point}
+                        </li>
+                      ))}
+                    </ul>
+                    <BrowserFrame
+                      image={image}
+                      video={video}
+                      alt={alt}
+                      widths={[640, 1000, 1600]}
+                      sizes="92vw"
+                      class="mt-8 lg:hidden"
+                    />
+                  </article>
+                ),
+              )}
+            </div>
+            <!-- 10:7 leaves a roughly 3:2 screen under the title bar, the
+                 shape the screenshots and video are captured at. -->
+            <div class="relative aspect-[10/7] w-full max-lg:hidden">
+              {features.map(({ image, video, alt }, index) => (
+                <BrowserFrame
+                  image={image}
+                  video={video}
+                  alt={alt}
+                  widths={[640, 1000, 1600]}
+                  sizes="840px"
+                  data-feature
+                  data-active={index === 0 ? "" : undefined}
+                  class="absolute inset-0 flex flex-col opacity-0 transition-opacity duration-500 data-active:opacity-100 motion-reduce:transition-none"
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+        <div aria-hidden="true" class="-mt-[100dvh] max-lg:hidden">
+          {features.map(() => (
+            <div data-feature-step class="h-[70dvh] last:h-[125dvh]" />
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="mx-auto mt-28 w-full max-w-[1400px] px-4 md:mt-40 md:px-10 lg:mt-0">
+      <h2 class="mb-12 max-w-xl text-3xl font-medium tracking-tight md:text-4xl">
+        The small things...
+      </h2>
+      <ul class="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-10">
+        {extras.map(({ icon, title, body }) => (
+          <li class="border-t pt-6">
+            <Icon name={icon} class="mb-4 size-5 text-primary" />
+            <h3 class="mb-1.5 text-sm font-medium md:text-base">{title}</h3>
+            <p class="text-sm text-muted">{body}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="mx-auto mt-28 w-full max-w-[1400px] px-4 md:mt-40 md:px-10">
+      <div class="relative isolate grid items-center gap-10 overflow-hidden rounded-3xl px-4 py-10 md:p-16 lg:grid-cols-2">
+        <Sky closed />
+        <div>
+          <h2 class="mb-5 text-4xl font-medium tracking-tight text-paper md:text-5xl">
+            Free. Private. Yours.
+          </h2>
+          <p class="max-w-md text-lg font-medium text-paper">
+            There is no Moodmark server, so there is nothing to sign up for and
+            nothing to pay. Your inspiration is nobody's business but yours.
+          </p>
+        </div>
+        <div class="rounded-2xl border bg-card p-6 shadow-2xl shadow-ink/20 md:p-8">
+          <p class="flex items-baseline gap-2">
+            <span class="text-5xl font-medium tracking-tight">$0</span>
+            <span class="text-muted">forever</span>
+          </p>
+          <ul class="my-8 flex flex-col gap-3 text-sm">
+            {included.map((item) => (
+              <li class="flex items-start gap-2.5">
+                <Icon
+                  name="check"
+                  class="mt-0.5 size-4 shrink-0 text-primary"
+                />
+                {item}
+              </li>
+            ))}
+          </ul>
+          <StoreButton full />
+          <a
+            href="/privacy"
+            class="mt-4 flex items-center justify-center gap-1 text-sm text-muted underline-offset-4 hover:text-foreground hover:underline"
+          >
+            Read how your data stays local
+            <Icon name="chevron" class="size-4" />
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="faq"
+      class="mx-auto mt-24 grid w-full max-w-[1400px] scroll-mt-8 gap-10 px-4 md:mt-32 md:px-10 lg:grid-cols-[1fr_2fr]"
+    >
+      <div>
+        <h2 class="text-4xl font-medium tracking-tight md:text-5xl">
+          Questions.
+        </h2>
+      </div>
+      <div class="border-t">
+        {faqs.map(({ question, answer }) => (
+          <details class="group border-b">
+            <summary class="flex cursor-pointer list-none items-center gap-4 py-5 text-lg font-medium tracking-tight [&::-webkit-details-marker]:hidden">
+              {question}
+              <Icon
+                name="plus"
+                class="ms-auto size-5 shrink-0 text-muted transition-transform group-open:rotate-45"
+              />
+            </summary>
+            <p class="pb-6 text-muted">{answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="relative isolate mx-auto mt-24 mb-4 flex w-full flex-col items-center overflow-hidden rounded-3xl px-6 pt-20 pb-32 text-center md:mt-32 md:pt-28 md:pb-40">
+      <Sky />
+      <h2 class="mb-4 max-w-4xl text-4xl font-medium tracking-tight text-balance text-paper md:text-6xl">
+        Keep your inspiration alive.
+      </h2>
+      <p class="mb-8 max-w-2xl text-balance text-paper md:text-lg">
+        Free and open source. Works in Chrome, Edge, Brave, Arc and Firefox.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <StoreButton />
+        <a
+          href={REPO_URL}
+          class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#f8f4f4] px-3 text-xs font-semibold text-ink transition-transform hover:-translate-y-0.5 md:h-11 md:px-4 md:text-sm"
+        >
+          <GithubIcon class="size-4 md:size-5" />
+          Star on GitHub
+        </a>
+      </div>
+    </section>
+  </div>
 </Layout>
+
+<script>
+  import Snap from "lenis/snap";
+  import { lenis } from "@/scripts/lenis";
+  import "@/scripts/shaders";
+
+  // Shows the feature text and screenshot for the step crossing the middle
+  // of the screen. Both are tagged `data-feature`, in feature order; text
+  // marked `data-past` slides out upward, later text waits below.
+  const steps = [
+    ...document.querySelectorAll<HTMLElement>("[data-feature-step]"),
+  ];
+  const panels = [...document.querySelectorAll("[data-feature]")];
+
+  // Plays a feature video only while it is on screen and, in the pinned
+  // window stack, while its feature is the one showing. Under reduced motion
+  // nothing plays and the poster stays.
+  const videos = matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? []
+    : [...document.querySelectorAll("video")];
+  const visibleVideos = new Set<Element>();
+  const syncVideos = () => {
+    for (const video of videos) {
+      const shown =
+        visibleVideos.has(video) &&
+        !video.parentElement?.matches("[data-feature]:not([data-active])");
+      if (!shown) video.pause();
+      else if (video.paused) video.play().catch(() => {});
+    }
+  };
+  const videoObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visibleVideos.add(entry.target);
+        else visibleVideos.delete(entry.target);
+      }
+      syncVideos();
+    },
+    { threshold: 0.25 },
+  );
+  videos.forEach((video) => videoObserver.observe(video));
+  const handleStepEntries = (entries: IntersectionObserverEntry[]) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const index = steps.findIndex((step) => step === entry.target);
+      panels.forEach((panel, i) => {
+        panel.toggleAttribute("data-active", i % steps.length === index);
+        panel.toggleAttribute("data-past", i % steps.length < index);
+      });
+    }
+    syncVideos();
+  };
+  // Watches a 1px band across the middle of the screen. The margins are in
+  // pixels because rootMargin percentages resolve against the width, so the
+  // band is rebuilt when the window resizes.
+  let stepObserver: IntersectionObserver | undefined;
+  const observeSteps = () => {
+    stepObserver?.disconnect();
+    const above = Math.floor(innerHeight / 2);
+    stepObserver = new IntersectionObserver(handleStepEntries, {
+      rootMargin: `-${above}px 0px -${innerHeight - above - 1}px 0px`,
+    });
+    steps.forEach((step) => stepObserver?.observe(step));
+  };
+  observeSteps();
+  addEventListener("resize", observeSteps);
+
+  // From lg up, scrolling settles on a nearby step, pinning its feature.
+  // Below lg the steps are hidden, so snapping comes and goes with the width.
+  const wide = matchMedia("(min-width: 1024px)");
+  let snap: Snap | undefined;
+  const syncSnap = () => {
+    snap?.destroy();
+    snap = undefined;
+    if (!lenis || !wide.matches) return;
+    snap = new Snap(lenis, { type: "proximity", distanceThreshold: "30%" });
+    snap.addElements(steps, { align: "start" });
+  };
+  syncSnap();
+  wide.addEventListener("change", syncSnap);
+</script>

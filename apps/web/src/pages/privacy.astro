@@ -3,147 +3,234 @@ import Layout from "@/layouts/Layout.astro";
 
 const CONTACT_EMAIL = "legal@nexzen.sh";
 const UPDATED = "December 25, 2026";
+
+// Section titles, keyed by heading id. The table of contents reads this too.
+const sections = {
+  stores: "What Moodmark stores",
+  sync: "Google Drive sync",
+  services: "Other services Moodmark contacts",
+  permissions: "Why Moodmark needs its permissions",
+  deleting: "Deleting your data",
+  changes: "Changes",
+  contact: "Contact",
+};
 ---
 
 <Layout
   title="Privacy policy | Moodmark"
   description="How the Moodmark browser extension handles your data: everything stays in your browser, and sync only uses a hidden folder in your own Google Drive."
 >
-  <article class="mx-auto max-w-2xl py-12 leading-relaxed text-foreground/90 [&_a]:text-primary [&_a]:underline-offset-4 hover:[&_a]:underline [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:font-serif [&_h2]:text-3xl [&_h2]:text-foreground [&_li]:mt-2 [&_p]:mt-3 [&_ul]:list-disc [&_ul]:pl-5">
-    <h1 class="font-serif text-5xl text-foreground">Privacy policy</h1>
-    <p class="text-sm text-muted">Last updated {UPDATED}</p>
+  <article class="mx-auto grid w-full max-w-[1400px] gap-8 px-4 py-12 md:px-10 md:py-20 lg:grid-cols-[1fr_2fr] lg:gap-10">
+    <header class="lg:sticky lg:top-12 lg:self-start">
+      <h1 class="text-4xl font-medium tracking-tight text-foreground md:text-5xl">
+        Privacy policy.
+      </h1>
+      <p class="mt-3 text-sm text-muted">Last updated {UPDATED}</p>
+      <nav aria-label="On this page" class="mt-12 max-lg:hidden">
+        <ul class="relative flex flex-col border-s text-sm">
+          <li
+            aria-hidden="true"
+            data-toc-thumb
+            class="absolute -start-px top-0 h-0 w-full border-s-2 border-primary bg-linear-to-r from-primary/15 to-transparent to-70% transition-[top,height] duration-300 motion-reduce:transition-none"
+          />
+          {Object.entries(sections).map(([id, title]) => (
+            <li class="relative">
+              <a
+                href={`#${id}`}
+                data-toc={id}
+                class="block py-1.5 ps-4 text-muted transition-colors hover:text-foreground data-active:text-foreground"
+              >
+                {title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+    <div class="leading-relaxed text-foreground/90 [&_a]:underline [&_a]:decoration-primary [&_a]:underline-offset-4 [&_a:hover]:decoration-2 [&_h2]:mt-12 [&_h2]:mb-3 [&_h2]:scroll-mt-12 [&_h2]:text-2xl [&_h2]:font-medium [&_h2]:tracking-tight [&_h2]:text-foreground [&_li]:mt-2 [&_p]:mt-3 [&_ul]:list-disc [&_ul]:pl-5 [&>p:first-child]:mt-0">
+      <p>
+        Moodmark is a browser extension for saving websites, images and videos.
+        This policy explains what data it handles and where that data goes. The
+        short version: Moodmark has no server. Your data stays in your browser,
+        and if you turn on sync, in your own Google Drive.
+      </p>
 
-    <p>
-      Moodmark is a browser extension for saving websites, images and videos.
-      This policy explains what data it handles and where that data goes. The
-      short version: Moodmark has no server. Your data stays in your browser,
-      and if you turn on sync, in your own Google Drive.
-    </p>
+      <h2 id="stores">{sections.stores}</h2>
+      <p>
+        Moodmark stores the following on your device, in the extension's own
+        browser storage:
+      </p>
+      <ul>
+        <li>
+          Bookmarks you save: the page address, title, description, favicon and
+          preview image, plus your tags, favourites and when you saved it.
+        </li>
+        <li>
+          Images and videos you save: their address, the page they came from,
+          your title and tags, and a copy of the file if you choose to keep one.
+        </li>
+        <li>
+          Screenshots Moodmark takes of saved sites for its preview cards.
+        </li>
+        <li>
+          Canvas boards, design analyses of saved sites, and your settings.
+        </li>
+      </ul>
+      <p>
+        None of this is sent to Moodmark. We have no server to send it to, and
+        we do not use analytics, tracking or advertising.
+      </p>
 
-    <h2>What Moodmark stores</h2>
-    <p>
-      Moodmark stores the following on your device, in the extension's own
-      browser storage:
-    </p>
-    <ul>
-      <li>
-        Bookmarks you save: the page address, title, description, favicon and
-        preview image, plus your tags, favourites and when you saved it.
-      </li>
-      <li>
-        Images and videos you save: their address, the page they came from, your
-        title and tags, and a copy of the file if you choose to keep one.
-      </li>
-      <li>Screenshots Moodmark takes of saved sites for its preview cards.</li>
-      <li>Canvas boards, design analyses of saved sites, and your settings.</li>
-    </ul>
-    <p>
-      None of this is sent to Moodmark. We have no server to send it to, and we
-      do not use analytics, tracking or advertising.
-    </p>
-
-    <h2>Google Drive sync</h2>
-    <p>
-      Sync is off until you sign in with Google in Moodmark's settings. When you
-      do, Moodmark asks for one permission: <code>drive.appdata</code>. It lets
-      Moodmark read and write files in a hidden app folder in your Google Drive.
-      Moodmark cannot see or change any other file in your Drive.
-    </p>
-    <ul>
-      <li>
-        Moodmark writes your bookmarks, saved media and tags to that folder so
-        your other devices can read them.
-      </li>
-      <li>
-        It reads your Google account's name, email address and profile photo
-        through the Drive API, only to show which account is connected. They are
-        kept on your device.
-      </li>
-      <li>
-        Your Google data goes only between your browser and Google. It is not
-        sent to Moodmark or anyone else, sold, or used for advertising.
-      </li>
-    </ul>
-    <p>
-      Moodmark's use and transfer of information received from Google APIs
-      adheres to the{" "}
-      <a href="https://developers.google.com/terms/api-services-user-data-policy">
-        Google API Services User Data Policy
-      </a>
-      , including the Limited Use requirements.
-    </p>
-
-    <h2>Other services Moodmark contacts</h2>
-    <ul>
-      <li>
-        <strong>Google's favicon service.</strong> To show site icons, Moodmark
-        asks Google for the icon of each saved site, which shares that site's
-        domain name with Google.
-      </li>
-      <li>
-        <strong>jsDelivr.</strong> The design analysis tab loads technology
-        logos from the jsDelivr CDN, which sees which logos are requested.
-      </li>
-      <li>
-        <strong>The sites you save.</strong> Live previews, screenshots, design
-        analysis and saved media load directly from those sites, as if you
-        visited them.
-      </li>
-      <li>
-        <strong>YouTube and X.</strong> Videos and posts you place on a canvas
-        show YouTube thumbnails and play through YouTube's and X's embedded
-        players.
-      </li>
-    </ul>
-
-    <h2>Why Moodmark needs its permissions</h2>
-    <ul>
-      <li>
-        <strong>Access to websites and tabs:</strong> to read the page you save,
-        run a design analysis when you ask, show saved sites as live previews,
-        and save images and videos from the right-click menu.
-      </li>
-      <li>
-        <strong>Network request rules:</strong> to let saved sites load inside
-        Moodmark's previews and to fetch media that sites only serve to
-        themselves. They apply only to Moodmark's own pages and requests.
-      </li>
-      <li>
-        <strong>Storage:</strong> to keep your library on your device.
-      </li>
-      <li>
-        <strong>Identity and alarms:</strong> for Google sign-in and syncing on
-        a schedule, only if you turn sync on.
-      </li>
-    </ul>
-
-    <h2>Deleting your data</h2>
-    <ul>
-      <li>Delete items in Moodmark at any time.</li>
-      <li>
-        Uninstalling Moodmark removes everything it stored on that device.
-      </li>
-      <li>
-        To remove synced data, open Google Drive settings, choose Manage apps,
-        find Moodmark and delete its hidden app data. You can revoke Moodmark's
-        access in your{" "}
-        <a href="https://myaccount.google.com/permissions">
-          Google Account permissions
+      <h2 id="sync">{sections.sync}</h2>
+      <p>
+        Sync is off until you sign in with Google in Moodmark's settings. When
+        you do, Moodmark asks for one permission: <code>drive.appdata</code>. It
+        lets Moodmark read and write files in a hidden app folder in your Google
+        Drive. Moodmark cannot see or change any other file in your Drive.
+      </p>
+      <ul>
+        <li>
+          Moodmark writes your bookmarks, saved media and tags to that folder so
+          your other devices can read them.
+        </li>
+        <li>
+          It reads your Google account's name, email address and profile photo
+          through the Drive API, only to show which account is connected. They
+          are kept on your device.
+        </li>
+        <li>
+          Your Google data goes only between your browser and Google. It is not
+          sent to Moodmark or anyone else, sold, or used for advertising.
+        </li>
+      </ul>
+      <p>
+        Moodmark's use and transfer of information received from Google APIs
+        adheres to the{" "}
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">
+          Google API Services User Data Policy
         </a>
-        .
-      </li>
-    </ul>
+        , including the Limited Use requirements.
+      </p>
 
-    <h2>Changes</h2>
-    <p>
-      If this policy changes, the new version will be posted here with a new
-      date.
-    </p>
+      <h2 id="services">{sections.services}</h2>
+      <ul>
+        <li>
+          <strong>Google's favicon service.</strong> To show site icons,
+          Moodmark asks Google for the icon of each saved site, which shares
+          that site's domain name with Google.
+        </li>
+        <li>
+          <strong>jsDelivr.</strong> The design analysis tab loads technology
+          logos from the jsDelivr CDN, which sees which logos are requested.
+        </li>
+        <li>
+          <strong>The sites you save.</strong> Live previews, screenshots,
+          design analysis and saved media load directly from those sites, as if
+          you visited them.
+        </li>
+        <li>
+          <strong>YouTube and X.</strong> Videos and posts you place on a canvas
+          show YouTube thumbnails and play through YouTube's and X's embedded
+          players.
+        </li>
+      </ul>
 
-    <h2>Contact</h2>
-    <p>
-      Questions about privacy:{" "}
-      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-    </p>
+      <h2 id="permissions">{sections.permissions}</h2>
+      <ul>
+        <li>
+          <strong>Access to websites and tabs:</strong> to read the page you
+          save, run a design analysis when you ask, show saved sites as live
+          previews, and save images and videos from the right-click menu.
+        </li>
+        <li>
+          <strong>Network request rules:</strong> to let saved sites load inside
+          Moodmark's previews and to fetch media that sites only serve to
+          themselves. They apply only to Moodmark's own pages and requests.
+        </li>
+        <li>
+          <strong>Storage:</strong> to keep your library on your device.
+        </li>
+        <li>
+          <strong>Identity and alarms:</strong> for Google sign-in and syncing
+          on a schedule, only if you turn sync on.
+        </li>
+      </ul>
+
+      <h2 id="deleting">{sections.deleting}</h2>
+      <ul>
+        <li>Delete items in Moodmark at any time.</li>
+        <li>
+          Uninstalling Moodmark removes everything it stored on that device.
+        </li>
+        <li>
+          To remove synced data, open Google Drive settings, choose Manage apps,
+          find Moodmark and delete its hidden app data. You can revoke
+          Moodmark's access in your{" "}
+          <a href="https://myaccount.google.com/permissions">
+            Google Account permissions
+          </a>
+          .
+        </li>
+      </ul>
+
+      <h2 id="changes">{sections.changes}</h2>
+      <p>
+        If this policy changes, the new version will be posted here with a new
+        date.
+      </p>
+
+      <h2 id="contact">{sections.contact}</h2>
+      <p>
+        Questions about privacy:{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+      </p>
+    </div>
   </article>
 </Layout>
+
+<script>
+  // Marks every section that is on screen in the table of contents, with one
+  // band spanning their links. A section runs from its heading to the end of
+  // its last block, and counts once MIN_SHOWN px (or half of a shorter
+  // section) is on screen.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc]")];
+  const thumb = document.querySelector<HTMLElement>("[data-toc-thumb]");
+  const headings = links.map((link) =>
+    document.getElementById(link.dataset.toc ?? ""),
+  );
+  const content = headings[0]?.parentElement;
+
+  const MIN_SHOWN = 120;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const end = content?.getBoundingClientRect().bottom ?? 0;
+    const visible = links.filter((link, i) => {
+      const top = headings[i]?.getBoundingClientRect().top ?? 0;
+      const bottom =
+        headings[i + 1]?.previousElementSibling?.getBoundingClientRect()
+          .bottom ?? end;
+      const onScreen = Math.min(bottom, innerHeight) - Math.max(top, 0);
+      const shown = onScreen >= Math.min(MIN_SHOWN, (bottom - top) / 2);
+      link.toggleAttribute("data-active", shown);
+      return shown;
+    });
+    if (!thumb) return;
+    const first = visible[0]?.parentElement;
+    const last = visible.at(-1)?.parentElement;
+    thumb.style.top = `${first?.offsetTop ?? 0}px`;
+    thumb.style.height =
+      first && last
+        ? `${last.offsetTop + last.offsetHeight - first.offsetTop}px`
+        : "0px";
+  };
+  const handleScroll = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+
+  addEventListener("scroll", handleScroll, { passive: true });
+  addEventListener("resize", handleScroll, { passive: true });
+  update();
+</script>

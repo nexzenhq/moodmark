@@ -1,0 +1,61 @@
+---
+// "Get it on <store>" for the visitor's browser. The inline script in
+// Layout.astro sets `data-browser` on <html>; the `firefox:` and `edge:`
+// variants in global.css show the matching link, so there is no flash and no
+// client JS here. Chrome's link is the default for every other browser.
+import chromeIcon from "@/assets/browsers/chrome.svg";
+import edgeIcon from "@/assets/browsers/edge.svg";
+import firefoxIcon from "@/assets/browsers/firefox.svg";
+
+// `full` fills its container at full size; otherwise the button shrinks on
+// small screens.
+type Props = { full?: boolean };
+
+const { full = false } = Astro.props;
+
+// Swap in the store listing URLs once Moodmark is published.
+const stores = [
+  {
+    label: "Chrome Web Store",
+    href: "#",
+    icon: chromeIcon,
+    show: full
+      ? "flex firefox:hidden edge:hidden"
+      : "inline-flex firefox:hidden edge:hidden",
+  },
+  {
+    label: "Edge Add-ons",
+    href: "#",
+    icon: edgeIcon,
+    show: full ? "hidden edge:flex" : "hidden edge:inline-flex",
+  },
+  {
+    label: "Firefox Add-ons",
+    href: "#",
+    icon: firefoxIcon,
+    show: full ? "hidden firefox:flex" : "hidden firefox:inline-flex",
+  },
+];
+---
+
+{stores.map(({ label, href, icon, show }) => (
+  <a
+    href={href}
+    class:list={[
+      "items-center justify-center gap-1 rounded-lg bg-[#f8f4f4] font-semibold text-ink transition-transform hover:-translate-y-0.5",
+      show,
+      full
+        ? "h-11 w-full px-4 text-sm leading-[17px]"
+        : "h-9 px-3 text-xs md:h-11 md:px-4 md:text-sm md:leading-[17px]",
+    ]}
+  >
+    <img
+      src={icon.src}
+      alt=""
+      width="24"
+      height="24"
+      class:list={[full ? "size-6" : "size-5 md:size-6"]}
+    />
+    Get it on {label}
+  </a>
+))}

@@ -1,6 +1,6 @@
 // Screenshots routes of a running dev server at mobile and desktop widths, and
 // reports each page's HTTP status plus any console or page errors.
-// Usage: bun run shot / /privacy [--base http://localhost:4322] [--dark]
+// Usage: bun run shot / /privacy [--base http://localhost:4322]
 // Start `bun run dev:web --background` first. Images land in apps/web/.shots/ (gitignored).
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -18,7 +18,6 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     base: { type: "string", default: "http://localhost:4321" },
-    dark: { type: "boolean", default: false },
   },
 });
 const routes = positionals.length > 0 ? positionals : ["/"];
@@ -56,7 +55,6 @@ if (!(await isServerUp())) {
 }
 
 mkdirSync(OUT_DIR, { recursive: true });
-const suffix = values.dark ? "-dark" : "";
 const browser = await launchBrowser();
 let hasProblems = false;
 let staleDeps = false;
@@ -68,7 +66,6 @@ for (const route of routes) {
   for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     const page = await browser.newPage({
       viewport,
-      colorScheme: values.dark ? "dark" : "light",
       // skip entrance animations so the shot shows the settled page
       reducedMotion: "reduce",
     });
@@ -82,11 +79,20 @@ for (const route of routes) {
       waitUntil: "networkidle",
     });
     const status = response?.status() ?? 0;
+    // walk down the page so lazy images load before the full-page shot
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += innerHeight) {
+        scrollTo({ top: y, behavior: "instant" });
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      scrollTo({ top: 0, behavior: "instant" });
+    });
+    await page.waitForLoadState("networkidle");
     // the dev toolbar floats over the page and isn't part of the site
     await page.addStyleTag({
       content: "astro-dev-toolbar { display: none !important; }",
     });
-    const file = join(OUT_DIR, `${slug}-${name}${suffix}.png`);
+    const file = join(OUT_DIR, `${slug}-${name}.png`);
     await page.screenshot({ path: file, fullPage: true });
     await page.close();
 

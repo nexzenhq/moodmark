@@ -1,9 +1,12 @@
 ---
 import "@/styles/global.css";
+import Icon from "@/components/Icon.astro";
+import Nav from "@/components/Nav.astro";
 
-type Props = { title: string; description: string };
+// `navOnSky`: the page renders its own nav inside the dithered hero.
+type Props = { title: string; description: string; navOnSky?: boolean };
 
-const { title, description } = Astro.props;
+const { title, description, navOnSky = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -20,29 +23,74 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="theme-color" content="#191919" />
+    <!-- Picks the store StoreButton shows before first paint. -->
+    <script is:inline>
+      document.documentElement.dataset.browser = /firefox|fxios/i.test(
+        navigator.userAgent,
+      )
+        ? "firefox"
+        : /\bedg(a|ios)?\//i.test(navigator.userAgent)
+          ? "edge"
+          : "chrome";
+    </script>
   </head>
-  <body class="min-h-dvh">
-    <div class="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 sm:px-6">
-      <header class="flex items-center justify-between py-6">
-        <a href="/" class="flex items-center gap-2.5 font-medium">
-          <img src="/favicon.svg" alt="" width="28" height="28" />
-          Moodmark
-        </a>
-        <nav class="flex gap-5 text-sm text-muted">
-          <a href="/privacy" class="hover:text-foreground">
-            Privacy
-          </a>
-        </nav>
+  <body class="flex min-h-dvh flex-col">
+    {!navOnSky && (
+      <header class="border-b">
+        <Nav />
       </header>
-      <main class="flex-1">
-        <slot />
-      </main>
-      <footer class="flex flex-wrap justify-between gap-2 border-t border-border py-6 text-sm text-muted">
-        <span>© {new Date().getFullYear()} Moodmark</span>
-        <a href="/privacy" class="hover:text-foreground">
-          Privacy policy
-        </a>
-      </footer>
-    </div>
+    )}
+    <main class="flex-1">
+      <slot />
+    </main>
+    <footer data-footer class="group border-t">
+      <div class="mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-2 px-6 py-8 text-sm text-muted md:px-10">
+        <span class="flex items-center gap-2">
+          <img src="/favicon.svg" alt="" width="18" height="18" />
+          <span>
+            © {new Date().getFullYear()}{" "}
+            <a
+              href="https://nexzen.sh"
+              class="underline decoration-muted/50 underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
+            >
+              Nexzen Collective
+            </a>
+          </span>
+        </span>
+        <span class="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <a
+            href="/privacy"
+            class="underline decoration-muted/50 underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
+          >
+            Privacy policy
+          </a>
+          <span aria-hidden="true" class="size-1 rounded-full bg-muted" />
+          <span>
+            Made by{" "}
+            <a
+              href="https://github.com/ardzero"
+              class="underline decoration-muted/50 underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
+            >
+              ardzero
+            </a>{" "}
+            with 28 cups of <em>latte</em>
+            <Icon
+              name="coffee"
+              class="ms-1 inline size-4 rotate-3 fill-[#CD713C]/55 stroke-[#FFBC83]/65 align-[-5px] motion-safe:group-data-playing:animate-bounce"
+            />
+          </span>
+        </span>
+      </div>
+    </footer>
+    <script>
+      import "@/scripts/lenis";
+
+      // The footer cup bounces only while the footer is on screen.
+      const footer = document.querySelector("[data-footer]");
+      if (footer)
+        new IntersectionObserver(([entry]) =>
+          footer.toggleAttribute("data-playing", entry?.isIntersecting),
+        ).observe(footer);
+    </script>
   </body>
 </html>
