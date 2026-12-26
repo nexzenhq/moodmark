@@ -32,3 +32,5 @@ dist
 
 # agent screenshots (bun run shot)
 .shots/
+.vercel
+.env*
