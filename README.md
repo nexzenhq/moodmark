@@ -4,7 +4,7 @@ Bookmarks meets mood board. Save the sites, images and videos that inspire you i
 
 [Website](https://moodmark.nexzen.sh) · [Privacy policy](https://moodmark.nexzen.sh/privacy) · Chrome Web Store (coming soon)
 
-![Moodmark's Board with live previews of saved sites](apps/web/public/ogImage.webp)
+![Moodmark's Board: saved sites as live previews with tags, a favourite and the bottom nav](apps/web/src/assets/screenshots/board.webp)
 
 Moodmark works in Chrome, Edge, Brave, Arc and Firefox. It's free and open source, and there is no Moodmark server: everything stays in your browser, and sync runs through your own Google Drive.
 
