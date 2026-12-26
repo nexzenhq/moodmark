@@ -1,8 +1,29 @@
 # Moodmark
 
-Bookmarks meets mood board. Save your favorite website inspirations in one place. No more lost tabs and screenshots.
+Bookmarks meets mood board. Save the sites, images and videos that inspire you in one place. No more lost tabs and screenshots.
 
-Moodmark works in Chrome, Edge, Brave, Arc and Firefox. There is no Moodmark server: everything stays in your browser, and sync runs through your own Google Drive.
+[Website](https://moodmark.nexzen.sh) · [Privacy policy](https://moodmark.nexzen.sh/privacy) · Chrome Web Store (coming soon)
+
+![Moodmark's Board with live previews of saved sites](apps/web/public/ogImage.webp)
+
+Moodmark works in Chrome, Edge, Brave, Arc and Firefox. It's free and open source, and there is no Moodmark server: everything stays in your browser, and sync runs through your own Google Drive.
+
+<table>
+  <tr>
+    <td><img src="apps/web/src/assets/screenshots/media.webp" alt="Media page with saved images and videos" /></td>
+    <td><img src="apps/web/src/assets/screenshots/canvas.webp" alt="Canvas with sites and images laid out on an Excalidraw board" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Media</b>: images and videos from anywhere</td>
+    <td align="center"><b>Canvas</b>: lay out and draw on your inspirations</td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="apps/web/src/assets/screenshots/analysis.webp" alt="Design analysis of a saved site showing its palette and typography" width="60%" />
+  <br />
+  <b>Design analysis</b>: a site's stack, palette and type
+</p>
 
 ## What it does
 
@@ -12,6 +33,21 @@ Moodmark works in Chrome, Edge, Brave, Arc and Firefox. There is no Moodmark ser
 - **Design analysis.** Pull a saved site apart: its stack, palette, typography, gradients and tokens.
 - **Sync and backup.** Free sync across devices through your Google Drive, plus import and export of your whole library.
 - **Undo.** Deletes show an undo toast, and Cmd/Ctrl+Z brings them back.
+
+## Install
+
+The Chrome Web Store listing is on its way. Until then, build it yourself:
+
+1. Run `bun install && bun run build`.
+2. Open `chrome://extensions`, turn on **Developer mode** and click **Load unpacked**.
+3. Pick `apps/extension/.output/chrome-mv3`.
+
+## Privacy
+
+- No account, no analytics, no Moodmark server.
+- Your library stays in your browser.
+- Sync is optional and only touches Moodmark's own hidden folder in your Google Drive (`drive.appdata`).
+- Full details in the [privacy policy](https://moodmark.nexzen.sh/privacy).
 
 ## Development
 
@@ -48,7 +84,9 @@ The code is [GPL-3.0](LICENSE). The Moodmark name and logo are not covered by it
 1. [x] Merge the Drive sync PR ([#13](https://github.com/nexzenhq/moodmark/pull/13))
 2. [ ] Bring over DX improvements from the Mitty extension repo
 3. [x] Turn the repo into a monorepo (`apps/extension` + `apps/web`)
-4. [ ] Add the Moodmark website in `apps/web` at moodmark.nexzen.sh (landing page + privacy policy, needed to publish the Google consent screen)
+4. [x] Add the Moodmark website in `apps/web` at moodmark.nexzen.sh (landing page + privacy policy, needed to publish the Google consent screen)
+5. [ ] Publish the Google consent screen
+6. [ ] Submit to the Chrome Web Store
 
 ### Features
 
