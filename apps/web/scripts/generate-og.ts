@@ -16,6 +16,8 @@ const OG_STYLES = `
   astro-dev-toolbar, nav { display: none !important; }
   html { scrollbar-gutter: auto !important; }
   body { overflow: hidden; }
+  /* At 1200px the headline column is too narrow, so each sentence holds its own line. */
+  h1 { white-space: nowrap; }
 `;
 
 const browser = await chromium.launch({ channel: "chrome" });
