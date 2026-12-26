@@ -1,0 +1,59 @@
+---
+import Icon from "@/components/Icon.astro";
+
+const faqs = [
+  {
+    question: "What is Moodmark?",
+    answer:
+      "A browser extension that saves websites, images and videos into one library. You can tag and search it, lay it out on a canvas, and analyse how any saved site is built.",
+  },
+  {
+    question: "Which browsers does it work in?",
+    answer:
+      "Chrome, Edge, Brave, Arc and Firefox. Get it from the Chrome Web Store, Edge Add-ons or Firefox Add-ons.",
+  },
+  {
+    question: "Is it really free?",
+    answer:
+      "Yes. There are no plans or paywalls, and no Moodmark server to pay for.",
+  },
+  {
+    question: "Do I need an account?",
+    answer:
+      "No. Your Google account only comes in if you turn on sync, and then only to reach your own Drive.",
+  },
+  {
+    question: "Where is my data stored?",
+    answer:
+      "In your browser. With sync on, a copy goes to a hidden app folder in your own Google Drive. The privacy policy has the details.",
+  },
+  {
+    question: "How is it different from browser bookmarks?",
+    answer:
+      "Browser bookmarks are a list of links. Moodmark shows each saved site live, keeps images and videos next to them, and adds tags, search, a canvas and design analysis.",
+  },
+];
+---
+
+<section
+  id="faq"
+  class="mx-auto mt-24 grid w-full max-w-[1400px] scroll-mt-8 gap-10 px-4 md:mt-32 md:px-10 lg:grid-cols-[1fr_2fr]"
+>
+  <div>
+    <h2 class="text-4xl font-medium tracking-tight md:text-5xl">Questions.</h2>
+  </div>
+  <div class="border-t">
+    {faqs.map(({ question, answer }) => (
+      <details class="group border-b">
+        <summary class="flex cursor-pointer list-none items-center gap-4 py-5 text-lg font-medium tracking-tight [&::-webkit-details-marker]:hidden">
+          {question}
+          <Icon
+            name="plus"
+            class="ms-auto size-5 shrink-0 text-muted transition-transform group-open:rotate-45"
+          />
+        </summary>
+        <p class="pb-6 text-muted">{answer}</p>
+      </details>
+    ))}
+  </div>
+</section>

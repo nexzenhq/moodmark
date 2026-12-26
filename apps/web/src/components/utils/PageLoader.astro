@@ -1,0 +1,39 @@
+---
+// A small pill at the bottom of the screen while the ClientRouter fetches the
+// next page. Hidden otherwise; its dots pulse only while it shows.
+import { cn } from "@/lib/utils";
+
+type Props = { className?: string };
+
+const { className } = Astro.props;
+---
+
+<div
+  id="page-loader"
+  role="status"
+  aria-label="Loading page"
+  class={cn(
+    "group pointer-events-none fixed bottom-6 left-1/2 z-50 flex h-10 -translate-x-1/2 items-center gap-1.5 rounded-2xl border bg-card/80 px-5 opacity-0 shadow-xl shadow-ink/30 backdrop-blur-xl transition-opacity select-none data-active:opacity-100",
+    className,
+  )}
+>
+  {[0, 150, 300].map((delay) => (
+    <span
+      class="size-1.5 rounded-full bg-foreground/80 motion-safe:group-data-active:animate-pulse"
+      style={{ animationDelay: `${delay}ms` }}
+    />
+  ))}
+</div>
+
+<script>
+  // Shows the pill for as long as the router's loader runs.
+  document.addEventListener("astro:before-preparation", (event) => {
+    const originalLoader = event.loader;
+    event.loader = async () => {
+      const loader = document.getElementById("page-loader");
+      loader?.toggleAttribute("data-active", true);
+      await originalLoader();
+      loader?.toggleAttribute("data-active", false);
+    };
+  });
+</script>

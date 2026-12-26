@@ -56,7 +56,7 @@ The most common defect in this repo is a change that works on the path you teste
 This is a Bun workspaces monorepo. Run every command from the repo root; root scripts pass work to each app with `bun run --filter`. Lint and format config (`.oxlintrc.json`, `.oxfmtrc.json`, `oxlint-plugin-moodmark.mjs`) is shared at the root.
 
 - `apps/extension/` (`@moodmark/extension`) is the browser extension, built with WXT. Paths below are relative to it.
-- `apps/web/` (`@moodmark/web`) is the website at moodmark.nexzen.sh.
+- `apps/web/` (`@moodmark/web`) is the website at moodmark.nexzen.sh. See [apps/web/AGENTS.md](apps/web/AGENTS.md).
 
 In `apps/extension/`:
 
@@ -75,7 +75,7 @@ In `apps/extension/`:
 - Register service worker listeners synchronously inside `defineBackground()` so the browser wakes the worker for them.
 - Keep `@excalidraw/excalidraw` pinned to its exact version. A bump needs its own PR and a full canvas walkthrough.
 - Use `useEffect` only to sync with an external source like storage changes, `window` events or Excalidraw. Derive state in render, act in handlers, and justify any remaining effect with `// oxlint-disable-next-line moodmark/no-unreasoned-state-sync -- <why>`.
-- No continuously repainting animations; they peg the GPU on high-refresh displays. Import motion as `import { motion } from "motion/react"`. Three website exceptions are signed off: the hero shader (`apps/web/src/scripts/shaders.ts`) plays only while on screen, caps at 120 fps and stays still under reduced motion; the footer coffee cup bounces only while the footer is on screen and stays still under reduced motion; the live bookmarks video on the landing page loops only while its feature is showing on screen and keeps its poster under reduced motion.
+- No continuously repainting animations; they peg the GPU on high-refresh displays. Import motion as `import { motion } from "motion/react"`. Three website exceptions are signed off: the hero shader (`apps/web/src/lib/shaders.ts`) plays only while on screen, caps at 120 fps and stays still under reduced motion; the footer coffee cup bounces only while the footer is on screen and stays still under reduced motion; the live bookmarks video on the landing page loops only while its feature is showing on screen and keeps its poster under reduced motion.
 - Inferred types over annotations. `any` is the enemy (`typescript/no-explicit-any` enforces this).
 - Skip comments that restate the code. Write a short comment above a function for how it is used, or for a browser quirk, timing constraint, or invariant the code cannot show.
 - Use `bun` as the package manager.

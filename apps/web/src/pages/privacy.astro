@@ -17,7 +17,7 @@ const sections = {
 ---
 
 <Layout
-  title="Privacy policy | Moodmark"
+  title="Privacy policy"
   description="How the Moodmark browser extension handles your data: everything stays in your browser, and sync only uses a hidden folder in your own Google Drive."
 >
   <article class="mx-auto grid w-full max-w-[1400px] gap-8 px-4 py-12 md:px-10 md:py-20 lg:grid-cols-[1fr_2fr] lg:gap-10">
@@ -189,48 +189,59 @@ const sections = {
 </Layout>
 
 <script>
+  import { onPageLoad } from "@/lib/helpers";
+
   // Marks every section that is on screen in the table of contents, with one
   // band spanning their links. A section runs from its heading to the end of
   // its last block, and counts once MIN_SHOWN px (or half of a shorter
   // section) is on screen.
-  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc]")];
-  const thumb = document.querySelector<HTMLElement>("[data-toc-thumb]");
-  const headings = links.map((link) =>
-    document.getElementById(link.dataset.toc ?? ""),
-  );
-  const content = headings[0]?.parentElement;
-
   const MIN_SHOWN = 120;
-  let queued = false;
-  const update = () => {
-    queued = false;
-    const end = content?.getBoundingClientRect().bottom ?? 0;
-    const visible = links.filter((link, i) => {
-      const top = headings[i]?.getBoundingClientRect().top ?? 0;
-      const bottom =
-        headings[i + 1]?.previousElementSibling?.getBoundingClientRect()
-          .bottom ?? end;
-      const onScreen = Math.min(bottom, innerHeight) - Math.max(top, 0);
-      const shown = onScreen >= Math.min(MIN_SHOWN, (bottom - top) / 2);
-      link.toggleAttribute("data-active", shown);
-      return shown;
-    });
-    if (!thumb) return;
-    const first = visible[0]?.parentElement;
-    const last = visible.at(-1)?.parentElement;
-    thumb.style.top = `${first?.offsetTop ?? 0}px`;
-    thumb.style.height =
-      first && last
-        ? `${last.offsetTop + last.offsetHeight - first.offsetTop}px`
-        : "0px";
-  };
-  const handleScroll = () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(update);
-  };
 
-  addEventListener("scroll", handleScroll, { passive: true });
-  addEventListener("resize", handleScroll, { passive: true });
-  update();
+  onPageLoad(() => {
+    const links = [
+      ...document.querySelectorAll<HTMLAnchorElement>("[data-toc]"),
+    ];
+    if (!links.length) return;
+    const thumb = document.querySelector<HTMLElement>("[data-toc-thumb]");
+    const headings = links.map((link) =>
+      document.getElementById(link.dataset.toc ?? ""),
+    );
+    const content = headings[0]?.parentElement;
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const end = content?.getBoundingClientRect().bottom ?? 0;
+      const visible = links.filter((link, i) => {
+        const top = headings[i]?.getBoundingClientRect().top ?? 0;
+        const bottom =
+          headings[i + 1]?.previousElementSibling?.getBoundingClientRect()
+            .bottom ?? end;
+        const onScreen = Math.min(bottom, innerHeight) - Math.max(top, 0);
+        const shown = onScreen >= Math.min(MIN_SHOWN, (bottom - top) / 2);
+        link.toggleAttribute("data-active", shown);
+        return shown;
+      });
+      if (!thumb) return;
+      const first = visible[0]?.parentElement;
+      const last = visible.at(-1)?.parentElement;
+      thumb.style.top = `${first?.offsetTop ?? 0}px`;
+      thumb.style.height =
+        first && last
+          ? `${last.offsetTop + last.offsetHeight - first.offsetTop}px`
+          : "0px";
+    };
+    const handleScroll = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+
+    addEventListener("scroll", handleScroll, { passive: true });
+    addEventListener("resize", handleScroll, { passive: true });
+    update();
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", handleScroll);
+      removeEventListener("resize", handleScroll);
+    };
+  });
 </script>

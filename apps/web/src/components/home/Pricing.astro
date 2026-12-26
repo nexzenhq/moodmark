@@ -1,0 +1,50 @@
+---
+// Pricing: Moodmark is free, with what's included and the store button.
+import Icon from "@/components/Icon.astro";
+import Sky from "@/components/Sky.astro";
+import StoreButton from "@/components/StoreButton.astro";
+
+const included = [
+  "Open source, every feature included",
+  "Live bookmarks, media, canvas and design analysis",
+  "Sync through your own Google Drive",
+  "No account, no analytics, no tracking",
+];
+---
+
+<section class="mx-auto mt-28 w-full max-w-[1400px] px-4 md:mt-40 md:px-10">
+  <div class="relative isolate grid items-center gap-10 overflow-hidden rounded-3xl px-4 py-10 md:p-16 lg:grid-cols-2">
+    <Sky closed />
+    <div>
+      <h2 class="mb-5 text-4xl font-medium tracking-tight text-paper md:text-5xl">
+        Free. Private. Yours.
+      </h2>
+      <p class="max-w-md text-lg font-medium text-paper">
+        There is no Moodmark server, so there is nothing to sign up for and
+        nothing to pay. Your inspiration is nobody's business but yours.
+      </p>
+    </div>
+    <div class="rounded-2xl border bg-card p-6 shadow-2xl shadow-ink/20 md:p-8">
+      <p class="flex items-baseline gap-2">
+        <span class="text-5xl font-medium tracking-tight">$0</span>
+        <span class="text-muted">forever</span>
+      </p>
+      <ul class="my-8 flex flex-col gap-3 text-sm">
+        {included.map((item) => (
+          <li class="flex items-start gap-2.5">
+            <Icon name="check" class="mt-0.5 size-4 shrink-0 text-primary" />
+            {item}
+          </li>
+        ))}
+      </ul>
+      <StoreButton full />
+      <a
+        href="/privacy"
+        class="mt-4 flex items-center justify-center gap-1 text-sm text-muted underline-offset-4 hover:text-foreground hover:underline"
+      >
+        Read how your data stays local
+        <Icon name="chevron" class="size-4" />
+      </a>
+    </div>
+  </div>
+</section>

@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "@fontsource-variable/geist";
 
 /* The extension's dark palette (apps/extension/src/styles/globals.css); the
    site is dark only. */
@@ -41,7 +40,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-ink: var(--ink);
   --color-paper: var(--paper);
-  --font-sans: "Geist Variable", sans-serif;
+  --font-sans: var(--font-geist);
 }
 
 @layer base {

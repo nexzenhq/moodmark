@@ -1,0 +1,27 @@
+---
+// Closing call to action: the store button and a GitHub star link.
+import GithubIcon from "@/components/GithubIcon.astro";
+import Sky from "@/components/Sky.astro";
+import StoreButton from "@/components/StoreButton.astro";
+import { REPO_URL } from "@/lib/data/siteData";
+---
+
+<section class="relative isolate mx-auto mt-24 mb-4 flex w-full flex-col items-center overflow-hidden rounded-3xl px-6 pt-20 pb-32 text-center md:mt-32 md:pt-28 md:pb-40">
+  <Sky />
+  <h2 class="mb-4 max-w-4xl text-4xl font-medium tracking-tight text-balance text-paper md:text-6xl">
+    Keep your inspiration alive.
+  </h2>
+  <p class="mb-8 max-w-2xl text-balance text-paper md:text-lg">
+    Free and open source. Works in Chrome, Edge, Brave, Arc and Firefox.
+  </p>
+  <div class="flex flex-wrap items-center justify-center gap-3">
+    <StoreButton />
+    <a
+      href={REPO_URL}
+      class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#f8f4f4] px-3 text-xs font-semibold text-ink transition-transform hover:-translate-y-0.5 md:h-11 md:px-4 md:text-sm"
+    >
+      <GithubIcon class="size-4 md:size-5" />
+      Star on GitHub
+    </a>
+  </div>
+</section>
