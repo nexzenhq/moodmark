@@ -14,5 +14,5 @@ export const DEFAULT_TAGS = [
   "portfolios",
 ];
 export const baseData = {
-  githubUrl: "https://github.com/ardzero/moodmarkit",
+  githubUrl: "https://github.com/nexzenhq/moodmark",
 };

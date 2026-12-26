@@ -45,7 +45,7 @@ The code is [GPL-3.0](LICENSE). The Moodmark name and logo are not covered by it
 
 ### Next up (in order)
 
-1. [x] Merge the Drive sync PR ([#13](https://github.com/ardzero/moodmark/pull/13))
+1. [x] Merge the Drive sync PR ([#13](https://github.com/nexzenhq/moodmark/pull/13))
 2. [ ] Bring over DX improvements from the Mitty extension repo
 3. [x] Turn the repo into a monorepo (`apps/extension` + `apps/web`)
 4. [ ] Add the Moodmark website in `apps/web` at moodmark.nexzen.sh (landing page + privacy policy, needed to publish the Google consent screen)
